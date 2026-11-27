@@ -1,0 +1,109 @@
+/* Full-screen diagram viewer with deep zoom. Every colour comes from the
+   host's shadcn theme variables; --link falls back to --primary. The modal
+   wears the page's own theme, so a themed diagram looks the same full screen. */
+.diagram-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+.diagram-zoom .diagram-zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.diagram-zoom .diagram-zoom-bar button,
+.diagram-zoom-expand {
+  font: inherit;
+  font-size: 0.8rem;
+  line-height: 1;
+  cursor: pointer;
+  min-width: 2rem;
+  padding: 0.4rem 0.7rem;
+  color: var(--foreground);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.diagram-zoom .diagram-zoom-bar button:focus-visible,
+.diagram-zoom-expand:focus-visible {
+  outline: 2px solid var(--link, var(--primary));
+  outline-offset: 2px;
+}
+.diagram-zoom .diagram-zoom-hint {
+  flex: 1;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.diagram-zoom .diagram-zoom-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.diagram-zoom .diagram-zoom-stage.diagram-zoom-dragging {
+  cursor: grabbing;
+}
+/* An SVG fills the stage; its viewBox does the zooming, so it stays sharp. */
+.diagram-zoom .diagram-zoom-stage > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.diagram-zoom .diagram-zoom-stage > img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+.diagram-zoom .diagram-zoom-graph {
+  position: absolute;
+  inset: 0;
+  cursor: default;
+}
+body.diagram-zoom-open {
+  overflow: hidden;
+}
+
+/* The graph's own way in: a click inside a graph is for dragging its nodes.
+   Its container must be positioned. */
+.diagram-zoom-expand {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 5;
+  opacity: 0.85;
+}
+.diagram-zoom-expand:hover {
+  opacity: 1;
+}
+
+@media (max-width: 40rem) {
+  .diagram-zoom .diagram-zoom-hint {
+    display: none;
+  }
+  .diagram-zoom .diagram-zoom-bar {
+    justify-content: space-between;
+  }
+}
+
+@media print {
+  .diagram-zoom,
+  .diagram-zoom-expand {
+    display: none !important;
+  }
+}

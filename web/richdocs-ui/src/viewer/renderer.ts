@@ -5,11 +5,12 @@
 // upgrades. Tokens land first so nothing paints in fallback colours.
 //
 // Everything md2html.py injects arrives through the #rd-config JSON block, so
-// this source carries no template placeholders (richdocs ADR-008). The shared
-// helpers rdInitToc, rdInitZoom, rdRenderCytoscape and rdRenderDeckGL are still
-// classic scripts that the page inlines before this bundle, because the
-// showcase inlines them too. They move into the registry in M2.
+// this source carries no template placeholders (richdocs ADR-008). The heading
+// sidebar is the jpeakai/ui docs/toc-sidebar Registry Component. The block
+// renderers rdRenderCytoscape and rdRenderDeckGL are still classic scripts that
+// the page inlines before this bundle, because the showcase shares them.
 
+import { initTocSidebar } from "@/components/docs/toc-sidebar/toc-sidebar";
 import { applyTokenCss, type Brandpack, type Mode } from "@/theme/tokens";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -43,10 +44,25 @@ declare global {
     Plotly: any;
     hljs: any;
   }
-  function rdInitToc(article: HTMLElement): unknown;
-  function rdInitZoom(options: { pictures: string; exclude: string }): unknown;
   function rdRenderCytoscape(block: Block, tokens: Tokens, theme: Mode): void;
   function rdRenderDeckGL(block: Block, tokens: Tokens, theme: Mode): void;
+}
+
+// Change documents opt into review marks with an empty marker element
+// (resources/change-documents.md); review mode shows the sidebar for one heading.
+const REVIEW_MARKER = '[data-rd-document-type="pr-review"], [data-rd-document-type="plan"]';
+
+function initToc(article: HTMLElement): void {
+  const nav = document.getElementById("rd-toc");
+  const toggle = document.getElementById("rd-toc-toggle");
+  if (!nav || !toggle) throw new Error("richdocs: the shell lacks #rd-toc or #rd-toc-toggle");
+  initTocSidebar(article, {
+    nav,
+    toggle,
+    header: document.querySelector<HTMLElement>("header.rd-header"),
+    storageKey: "richdocs-toc",
+    review: (a) => a.querySelector(REVIEW_MARKER) !== null,
+  });
 }
 
 const RICH = ["mermaid", "cytoscape", "plotly", "deckgl"];
@@ -174,6 +190,9 @@ export class Viewer {
     for (const b of this.cyBlocks) {
       try {
         rdRenderCytoscape(b, this.tokens, theme);
+        // The classic renderer adds the graph's "Full screen" button; the
+        // docs/diagram-zoom component finds it by this class.
+        b.el.querySelector(".rd-zoom-expand")?.classList.add("diagram-zoom-expand");
       } catch (e) {
         showError(b.el, e);
       }
@@ -292,7 +311,7 @@ export class Viewer {
         wrap.appendChild(table);
       }
       // Before the fence upgrades, so only authored headings are indexed (ADR-021).
-      rdInitToc(article);
+      initToc(article);
       await Promise.all([this.upgradeFences(article), this.highlightCode(article)]);
     } catch (err) {
       showError(article, err);

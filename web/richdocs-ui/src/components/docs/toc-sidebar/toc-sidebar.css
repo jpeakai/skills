@@ -1,0 +1,315 @@
+/* Heading sidebar and section folds. Every colour comes from the host's shadcn
+   theme variables; --link falls back to --primary. */
+
+/* The layout row only matters once the controller marks the root
+   .toc-sidebar-active. Without a sidebar, the content column is untouched. */
+.toc-sidebar-layout {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* Land a heading just below the sticky header, not underneath it. The
+   controller measures the header into --toc-sidebar-header-h. */
+.toc-sidebar-active :is(h1, h2, h3, h4)[id] {
+  scroll-margin-top: calc(var(--toc-sidebar-header-h, 3rem) + 0.75rem);
+}
+
+/* Sidebar */
+.toc-sidebar {
+  display: none;
+}
+.toc-sidebar-active .toc-sidebar {
+  display: block;
+  box-sizing: border-box;
+  position: sticky;
+  top: var(--toc-sidebar-header-h, 3rem);
+  flex: 0 0 16rem;
+  width: 16rem;
+  height: calc(100vh - var(--toc-sidebar-header-h, 3rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.6rem 2rem 0.75rem;
+  border-right: 1px solid var(--border);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.toc-sidebar .toc-sidebar-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-bottom: 0.4rem;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+.toc-sidebar .toc-sidebar-title {
+  flex: 1;
+  font-weight: 600;
+  color: var(--foreground);
+  font-family: var(--font-heading, var(--font-sans));
+}
+.toc-sidebar .toc-sidebar-collapse {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.toc-sidebar .toc-sidebar-collapse > span {
+  transition: transform 160ms ease;
+}
+
+/* Wide and collapsed: a rail that keeps only the expand control, so the
+   article gets the room back and the way in stays exactly where it was. */
+.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar {
+  flex-basis: 2.9rem;
+  width: 2.9rem;
+  overflow: hidden;
+  padding: 0 0.5rem;
+}
+.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-head {
+  justify-content: center;
+  border-bottom: 0;
+}
+.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-title,
+.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-list {
+  display: none;
+}
+.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-collapse > span {
+  transform: rotate(180deg);
+}
+
+/* Contents tree */
+.toc-sidebar ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-sidebar ol ol {
+  margin-left: 0.8rem;
+  padding-left: 0.35rem;
+  border-left: 1px solid var(--border);
+}
+.toc-sidebar ol[hidden] {
+  display: none;
+}
+.toc-sidebar .toc-sidebar-row {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}
+.toc-sidebar .toc-sidebar-spacer {
+  flex: 0 0 1.35rem;
+}
+.toc-sidebar .toc-sidebar-branch {
+  flex: 0 0 1.35rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.2rem;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius, 0.5rem) / 2);
+  cursor: pointer;
+}
+/* A drawn chevron, so it never depends on a webfont having the glyph. */
+.toc-sidebar .toc-sidebar-branch::before {
+  content: '';
+  width: 0.38rem;
+  height: 0.38rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-20%) rotate(45deg);
+  transition: transform 160ms ease;
+}
+.toc-sidebar .toc-sidebar-branch[aria-expanded='false']::before {
+  transform: rotate(-45deg);
+}
+.toc-sidebar .toc-sidebar-branch:hover {
+  color: var(--foreground);
+  background: var(--card);
+}
+.toc-sidebar a {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  padding: 0.25rem 0.5rem;
+  margin: 1px 0;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+}
+.toc-sidebar a:hover {
+  color: var(--foreground);
+  background: var(--card);
+}
+.toc-sidebar :is(a, button):focus-visible {
+  outline: 2px solid var(--link, var(--primary));
+  outline-offset: -2px;
+}
+/* The current entry: text-safe accent for the words, the fill only as a rule. */
+.toc-sidebar a[aria-current] {
+  color: var(--link, var(--primary));
+  font-weight: 600;
+  border-left-color: var(--primary);
+  background: var(--card);
+}
+/* A folded branch holding the current entry says so on its visible parent. */
+.toc-sidebar .toc-sidebar-closed > .toc-sidebar-row > a.toc-sidebar-trail {
+  color: var(--foreground);
+  border-left-color: var(--border);
+}
+
+/* Narrow: the sidebar becomes a drawer over the article, which keeps its
+   width. Closed is display:none there, so a closed drawer is out of the tab
+   order. Keep the breakpoint in step with TOC_SIDEBAR_NARROW_QUERY. */
+@media (max-width: 72rem) {
+  .toc-sidebar-active .toc-sidebar,
+  .toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar {
+    display: none;
+  }
+  .toc-sidebar-active[data-toc-sidebar='open'] .toc-sidebar {
+    display: block;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 20;
+    width: min(18rem, 85vw);
+    height: auto;
+    background: var(--background);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+  }
+}
+/* Wide: the rail is the control, so the header button is only for the drawer. */
+@media (min-width: 72.01rem) {
+  .toc-sidebar-active .toc-sidebar-toggle {
+    display: none;
+  }
+}
+
+/* Section folds */
+/* The button sits beside the heading, baseline-aligned with its first line. */
+.toc-sidebar-fold-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.toc-sidebar-fold-head > :is(h1, h2, h3, h4, h5, h6) {
+  flex: 1;
+  min-width: 0;
+}
+.toc-sidebar-fold {
+  flex: 0 0 auto;
+  position: relative;
+  top: 0.15rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.5rem);
+  cursor: pointer;
+}
+/* Drawn, like the contents branches, so no webfont can shrink or drop it. */
+.toc-sidebar-fold::before {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-20%) rotate(45deg);
+  transition: transform 160ms ease;
+}
+.toc-sidebar-fold[aria-expanded='false']::before {
+  transform: rotate(-45deg);
+}
+.toc-sidebar-fold:hover,
+.toc-sidebar-fold[aria-expanded='false'] {
+  color: var(--foreground);
+  background: var(--card);
+}
+.toc-sidebar-fold:focus-visible {
+  outline: 2px solid var(--link, var(--primary));
+  outline-offset: 2px;
+}
+/* Folded, but NOT display:none. The body keeps its width in the layout, so a
+   chart or diagram re-rendered while folded still measures a real box.
+   visibility:hidden also drops it from the tab order and accessibility tree. */
+.toc-sidebar-fold-body[hidden] {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* Review */
+.toc-sidebar-review {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.45rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 0.5rem);
+  cursor: pointer;
+}
+.toc-sidebar-review[aria-pressed='true'] {
+  border-color: var(--link, var(--primary));
+}
+.toc-sidebar-review:focus-visible {
+  outline: 2px solid var(--link, var(--primary));
+  outline-offset: 2px;
+}
+.toc-sidebar .toc-sidebar-review-nav {
+  margin-left: auto;
+}
+.toc-sidebar a[data-toc-reviewed='true']::after {
+  content: ' ✓';
+}
+.toc-sidebar a[data-toc-reviewed='mixed']::after {
+  content: ' ◐';
+}
+@media (max-width: 40rem) {
+  .toc-sidebar-fold-head {
+    flex-wrap: wrap;
+  }
+  .toc-sidebar-fold-head > :is(h1, h2, h3, h4, h5, h6) {
+    flex-basis: 100%;
+  }
+}
+
+/* The sidebar and folds are screen navigation. Paper gets every section, in
+   the single-column layout. */
+@media print {
+  .toc-sidebar,
+  .toc-sidebar-toggle,
+  .toc-sidebar-fold,
+  .toc-sidebar-review {
+    display: none !important;
+  }
+  .toc-sidebar-fold-body[hidden] {
+    height: auto;
+    overflow: visible;
+    visibility: visible;
+  }
+}

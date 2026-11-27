@@ -1,37 +1,24 @@
-import { ListTree, Moon, Sun } from "lucide-react";
-import { useState } from "react";
+import { ListTree } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/docs/theme-toggle/theme-toggle";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Mode } from "@/theme/tokens";
 
 export interface HeaderProps {
   title: string;
   source: string;
   buildId: string;
-  initialTheme: Mode;
   onThemeChange: (mode: Mode) => void;
 }
 
-// The page chrome. Two ids are a contract with the classic helpers:
-// viewer-toc.js finds #rd-toc-toggle, unhides it when the document has enough
-// headings and owns its aria-expanded state, and measures header.rd-header for
-// the sticky offset. The props below never change after mount, so React never
-// overwrites what viewer-toc.js sets.
-export function Header({ title, source, buildId, initialTheme, onThemeChange }: HeaderProps) {
-  const [theme, setTheme] = useState<Mode>(initialTheme);
-
-  const toggleTheme = () => {
-    const next: Mode = theme === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("richdocs-theme", next);
-    } catch {
-      // Storage can be blocked; the flip still applies to this page view.
-    }
-    setTheme(next);
-    onThemeChange(next);
-  };
-
+// The page chrome. #rd-toc-toggle is a contract with the docs/toc-sidebar
+// controller: it unhides the button when the document has enough headings and
+// owns its aria-expanded state, and it measures header.rd-header for the
+// sticky offset. The props below never change after mount, so React never
+// overwrites what the controller sets. The pre-paint script in the shell has
+// already resolved the mode, so the theme toggle reads it from <html>.
+export function Header({ title, source, buildId, onThemeChange }: HeaderProps) {
   return (
     <header className="rd-header sticky top-0 z-10 flex items-center gap-3 border-b bg-card px-4 py-2">
       <Button
@@ -51,17 +38,12 @@ export function Header({ title, source, buildId, initialTheme, onThemeChange }: 
       </h1>
       <span className="rd-meta hidden font-mono text-xs text-muted-foreground sm:inline">{source}</span>
       <span className="rd-meta hidden font-mono text-xs text-muted-foreground sm:inline">build {buildId}</span>
-      <Button
+      <ThemeToggle
         id="rd-theme-toggle"
-        type="button"
-        variant="outline"
-        size="icon"
-        className="ml-auto size-8"
-        aria-label="Toggle theme"
-        onClick={toggleTheme}
-      >
-        {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-      </Button>
+        storageKey="richdocs-theme"
+        className={cn(buttonVariants({ variant: "outline", size: "icon" }), "ml-auto size-8")}
+        onThemeChange={onThemeChange}
+      />
     </header>
   );
 }

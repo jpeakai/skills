@@ -50,12 +50,26 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 
 ## Viewer seams
 
-- **React owns the header** and the ids the classic helpers look up, pinned by `src/viewer/Header.test.tsx`.
-- **The skill's classic helpers own the rest**: the `viewer-*.js` files run before the bundle, because the showcase shares them.
+- **React owns the header** and the ids the sidebar controller looks up, pinned by `src/viewer/Header.test.tsx`.
+- **Registry Components own the sidebar, zoom and theme toggle**: `src/viewer/renderer.ts` and `src/viewer/main.tsx` pass them the richdocs ids and storage keys.
+- **The skill's classic block renderers own graphs and 3D**: `viewer-cytoscape.js` and `viewer-deckgl.js` run before the bundle, because the showcase shares them.
 - **Rendered markdown keeps browser defaults**: `src/viewer/viewer.css` reverts Tailwind's reset inside the article, sidebar and zoom modal.
-- **The dev page stands in for md2html**: `src/dev.ts` loads the helpers and a sample document.
+- **The dev page stands in for md2html**: `src/dev.ts` loads the block renderers and a sample document.
 
 ## Components
 
 shadcn primitives live in `src/components/ui/`.
-Bespoke components are curated in the `jpeakai/ui` registry and installed from it at a pinned commit.
+Bespoke components are curated in the `jpeakai/ui` registry and installed from it at a pinned commit, into `src/components/<collection>/<name>/`.
+Never edit an installed copy; change the registry, then reinstall at the new commit:
+
+```sh
+bunx shadcn@4.22.1 add -c web/richdocs-ui jpeakai/ui/docs/toc-sidebar#<sha>
+```
+
+| Component | Pinned commit |
+|-----------|---------------|
+| `docs/toc-sidebar` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
+| `docs/diagram-zoom` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
+| `docs/theme-toggle` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
+
+The registry pins `lucide-react@1.31.0`; this project keeps its newer pin, which serves the same icons.

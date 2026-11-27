@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Header } from "./Header";
 
 const html = renderToStaticMarkup(
-  <Header title="Doc &lt;1&gt;" source="doc.md" buildId="B1" initialTheme="light" onThemeChange={() => {}} />,
+  <Header title="Doc &lt;1&gt;" source="doc.md" buildId="B1" onThemeChange={() => {}} />,
 );
 
 describe("Header", () => {

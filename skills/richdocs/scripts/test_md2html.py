@@ -215,20 +215,15 @@ def test_deckgl_renderer_is_inlined_and_hoisted_before_the_bundle() -> None:
     assert html.index("function rdRenderDeckGL(") < _bundle_start(html)
 
 
-def test_viewer_toc_js_has_no_template_placeholders() -> None:
-    """ADR-008 applies to the heading sidebar too (ADR-021)."""
-    js = md2html.VIEWER_TOC_JS.read_text(encoding="utf-8")
-    assert "{{" not in js
-    assert "function rdInitToc(" in js
-
-
-def test_toc_is_inlined_and_hoisted_before_the_bundle() -> None:
-    """The bundle calls rdInitToc after parsing, so it must be DEFINED earlier in the page."""
+def test_sidebar_and_zoom_ship_inside_the_bundle() -> None:
+    """The viewer uses the jpeakai/ui docs components, not the showcase's classic helpers."""
     html = md2html.build_multi_html(build_id="B", title="T", source="doc.md")
-    start = _bundle_start(html)
-    assert html.index("function rdInitToc(") < start
-    assert html.index('id="rd-config"') < start
-    assert "rdInitToc(" in html[start:]
+    assert html.index('id="rd-config"') < _bundle_start(html)
+    assert "function rdInitToc(" not in html
+    assert "function rdInitZoom(" not in html
+    js = md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")
+    assert "richdocs-toc" in js
+    assert "diagram-zoom-expand" in js
 
 
 @pytest.mark.parametrize("inline", [False, True])
@@ -250,9 +245,10 @@ def test_every_output_mode_ships_the_sidebar_shell(inline: bool) -> None:
     assert '<div id="rd-header-root"></div>' in html
     assert html.index('id="rd-header-root"') < html.index('id="rd-toc"')
     assert html.index('id="rd-toc"') < html.index('id="rd-article"')
-    # The sidebar and fold styles are inlined, not left as a placeholder (ADR-022).
-    assert ".rd-fold-body[hidden]" in html
-    assert "{{VIEWER_TOC_CSS}}" not in html
+    # The sidebar and fold styles arrive with the bundle CSS (ADR-022).
+    assert ".toc-sidebar-fold-body[hidden]" in html
+    assert 'class="rd-layout toc-sidebar-layout"' in html
+    assert "{{" not in html.split("<body>", 1)[1].split('id="rd-config"', 1)[0]
 
 
 def test_embed_json_escapes_script_close() -> None:

@@ -14,7 +14,7 @@
  * subtrees back to the browser. Replaced elements and SVG keep preflight:
  * reverting them would drop their width, height and fill attributes. */
 @layer base {
-  :is(#rd-article, #rd-toc, .rd-zoom) :not(svg, svg *, img, video, canvas, iframe) {
+  :is(#rd-article, #rd-toc, .diagram-zoom) :not(svg, svg *, img, video, canvas, iframe) {
     all: revert;
   }
 }
@@ -23,7 +23,7 @@ body {
   line-height: 1.65;
 }
 
-/* The layout row and the sidebar live in viewer-toc.css (ADR-021, ADR-022).
+/* The layout row and the sidebar come from docs/toc-sidebar (ADR-021, ADR-022).
    Without a sidebar, main keeps its centred 52rem column. */
 main {
   flex: 1 1 auto;
@@ -31,6 +31,12 @@ main {
   max-width: 52rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 5rem;
+}
+
+/* A change document's review marker is an empty element that only switches
+   the sidebar's review mode on (resources/change-documents.md). */
+[data-rd-document-type] {
+  display: none;
 }
 
 /* Headings wear the brand's display face (fonts.heading in the brandpack). */

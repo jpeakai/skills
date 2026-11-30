@@ -149,9 +149,10 @@ main th {
   white-space: pre-wrap;
 }
 
-/* Diagrams open full screen on click; the modal lives in viewer-zoom.css (ADR-024). */
+/* Diagrams open full screen on click, through docs/diagram-zoom (ADR-024). */
 #rd-article img,
-#rd-article svg {
+#rd-article svg,
+#rd-article .rd-mermaid {
   cursor: zoom-in;
 }
 #rd-article .rd-plotly svg {

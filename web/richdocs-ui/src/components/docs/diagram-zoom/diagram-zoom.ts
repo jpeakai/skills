@@ -59,6 +59,8 @@ export interface DiagramZoomOptions {
   pictures: string;
   /** Containers whose SVGs are interactive surfaces (a chart), not pictures. */
   exclude?: string;
+  /** Containers, such as a diagram's padded block, that open their picture from a click anywhere inside. */
+  frames?: string;
   /** The graph an element renders, or null. Walked from the event target up. */
   graphOf?: (el: Element) => ZoomGraph | null;
   /** Cytoscape factory for the full-screen copy, typically `cytoscape` itself. */
@@ -387,26 +389,28 @@ function zoomGraph(graph: ZoomGraph, createGraph: (options: CytoscapeOptions) =>
     const host = document.createElement('div');
     host.className = 'diagram-zoom-graph';
     stage.appendChild(host);
-    const elements: ElementDefinition[] = [
-      ...graph.cy.nodes().map((node) => ({
-        group: 'nodes' as const,
-        data: node.data(),
-        position: { ...node.position() },
-        classes: node.classes(),
-      })),
-      ...graph.cy
-        .edges()
-        .map((edge) => ({ group: 'edges' as const, data: edge.data(), classes: edge.classes() })),
-    ];
+    const nodes: ElementDefinition[] = graph.cy.nodes().map((node) => ({
+      group: 'nodes' as const,
+      data: { ...node.data() },
+      position: { ...node.position() },
+      classes: node.classes(),
+    }));
+    const edges: ElementDefinition[] = graph.cy
+      .edges()
+      .map((edge) => ({ group: 'edges' as const, data: { ...edge.data() }, classes: edge.classes() }));
     const copy = createGraph({
       container: host,
-      elements,
+      elements: nodes,
       style: graph.style,
       layout: { name: 'preset' },
       boxSelectionEnabled: false,
       minZoom: 0.05,
       maxZoom: 20,
     });
+    // Bezier edges created in one batch with label-sized nodes get no geometry,
+    // because no layout moves the nodes afterwards, so they never draw. Adding
+    // them once the nodes exist computes it.
+    copy.add(edges);
     copy.fit(undefined, 30);
     return { ...cyZoom(copy, 0), destroy: () => copy.destroy() };
   }, opener);
@@ -422,9 +426,16 @@ export function initDiagramZoom(options: DiagramZoomOptions): DiagramZoomHandle 
   const root = options.root ?? document;
   const { pictures, graphOf, createGraph } = options;
   const exclude = options.exclude ?? '';
+  const frames = options.frames ?? '';
   if (graphOf && !createGraph) throw new Error('initDiagramZoom needs createGraph when graphOf is given');
 
   const pictureAt = (target: Element): SVGSVGElement | HTMLImageElement | null => {
+    const frame = frames ? target.closest(frames) : null;
+    if (frame && !frame.closest('.diagram-zoom')) {
+      // The first picture in document order is the outermost one.
+      const inner = frame.querySelector('svg, img');
+      if (inner instanceof SVGSVGElement || inner instanceof HTMLImageElement) return inner;
+    }
     let hit = target.closest(pictures);
     if (!hit || hit.closest('.diagram-zoom')) return null;
     if (exclude && hit.closest(exclude)) return null;

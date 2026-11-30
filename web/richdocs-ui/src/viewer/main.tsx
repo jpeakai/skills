@@ -36,6 +36,8 @@ void viewer.boot(article);
 initDiagramZoom({
   pictures: "#rd-article img, #rd-article svg",
   exclude: ".rd-plotly, .rd-deckgl, .rd-cytoscape",
+  // A click anywhere in a Mermaid block opens its diagram, padding included.
+  frames: ".rd-mermaid",
   // The style travels with the graph: its category colours are functions.
   graphOf: (el) => viewer.graphOf(el),
   createGraph: (options: CytoscapeOptions) => window.cytoscape(options),

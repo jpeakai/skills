@@ -29,7 +29,9 @@ export interface Architecture {
 }
 
 export interface Brand {
+  /** A design profile's name ends in " profile", apart from its namesake theme. */
   name: string;
+  kind: "theme" | "profile";
   tokens: Tokens;
 }
 

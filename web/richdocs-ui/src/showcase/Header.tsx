@@ -32,7 +32,7 @@ export function Header({ brands, single }: HeaderProps) {
         Contents
       </Button>
       <h1 id="sc-title" className="m-0 mr-auto min-w-0 truncate font-heading text-base font-semibold">
-        {single ? `${brand.name} theme showcase` : "Theme showcase"}
+        {single ? `${brand.name} ${brand.kind === "profile" ? "" : "theme "}showcase` : "Theme showcase"}
       </h1>
       {single ? null : (
         <ToggleGroup

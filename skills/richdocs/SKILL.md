@@ -48,6 +48,7 @@ the conversion routes below.
 | "Add a new brand theme" | `resources/themes/<name>/design-tokens.json` (+ optional `theme.css`) |
 | "Is this theme readable?" | `themecheck.py` — contrast gate over every brandpack; part of `make ci` |
 | "Show off / compare the themes" | `showcase.py` → gallery of all brands; `showcase.py --theme NAME` → that brand alone |
+| "Compare a design profile with the themes" | `showcase.py --all --profile NAME` → the profile beside every theme |
 | "Upgrade an existing doc" | read `resources/upgrade-recipes.md` (per-archetype recipes) |
 
 ## Resolve the skill location
@@ -161,17 +162,21 @@ For HTML, select the matching mode's tokens and rerender from source after a pro
 
 ## Command reference
 
-### `showcase.py [--theme NAME] [--out DIR]`
+### `showcase.py [--theme NAME ...] [--profile NAME ...] [--all] [--out DIR]`
 
 Emits a theme showcase exercising the full brand surface: colour ramps, the glyph
 disambiguation gate, type specimens, components, Plotly charts, a Cytoscape graph,
 Mermaid, and architecture diagrams built from the stencil pack.
 
-- **no `--theme`** — a **gallery**: every installed brand, with a brand switcher and a
-  light/dark toggle. The opening brand's `defaultTheme` sets the first mode; switching
-  brand keeps the current mode, so modes compare like for like.
-- **`--theme NAME`** — that brand **alone**: no switcher, and no other brand's tokens
-  or CSS anywhere in the file. Safe to hand to a client.
+- **no `--theme` or `--profile`:** a **gallery** of every installed brand, with a brand
+  switcher and a light/dark toggle. The opening brand's `defaultTheme` sets the first
+  mode; switching brand keeps the current mode, so modes compare like for like.
+- **one `--theme NAME` or `--profile NAME`:** that brand **alone**: no switcher, and no
+  other brand's tokens or CSS anywhere in the file. Safe to hand to a client.
+- **several, or `--all`:** a gallery of just those brands; `--all` adds every theme.
+- **`--profile NAME`** resolves like `md2html.py --profile` and shows as the brand
+  `NAME profile`, placed right after the theme of the same name. A gallery holding
+  profiles is written as `showcase-profiles.html`.
 
 Architecture SVGs carry their `mxfile` source in a `content` attribute, so
 "Download editable SVG" / "Download .drawio" re-open in diagrams.net as real AWS
@@ -180,6 +185,7 @@ shapes rather than a flat image.
 ```bash
 uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py                     # gallery
 uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --theme osakanights # one brand
+uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --all --profile acme # acme beside every theme
 ```
 
 ### `md2html.py DOC.md [--out DIR] [--inline] [--profile NAME] [--theme NAME] [--tokens FILE] [--title T] [--lint-config]`

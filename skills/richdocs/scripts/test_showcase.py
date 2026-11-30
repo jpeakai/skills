@@ -22,8 +22,30 @@ PROFILE_FIXTURE = (
 )
 
 
-def _args(out: Path, theme: str | None = None) -> Namespace:
-    return Namespace(out=str(out), theme=theme)
+def _args(
+    out: Path,
+    theme: str | None = None,
+    *,
+    profile: list[str] | None = None,
+    all: bool = False,
+) -> Namespace:
+    return Namespace(
+        out=str(out), theme=[theme] if theme else [], profile=profile or [], all=all
+    )
+
+
+@pytest.fixture
+def profile_store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    """A project holding one design profile, `acme`, and no user profiles."""
+    project = tmp_path / "project"
+    store = project / ".design-profiles" / "acme"
+    store.mkdir(parents=True)
+    (store / "design-tokens.json").write_text(
+        PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.chdir(project)
+    return project
 
 
 # ── CSS scoping ─────────────────────────────────────────────────────────────
@@ -231,6 +253,46 @@ def test_single_theme_artifact_contains_no_other_brand(tmp_path: Path) -> None:
     assert other not in html
 
 
+def test_a_profile_alone_is_a_single_brand_showcase(
+    profile_store: Path, tmp_path: Path
+) -> None:
+    showcase.main(_args(tmp_path, profile=["acme"]))
+    html = (tmp_path / "showcase-acme-profile.html").read_text(encoding="utf-8")
+    assert '"single": true' in html
+    assert '"name": "acme profile", "kind": "profile"' in html
+    assert "<title>acme profile showcase</title>" in html
+    for name in md2html.available_themes():
+        assert f'"name": "{name}"' not in html
+
+
+def test_all_places_each_profile_beside_its_namesake_theme(
+    profile_store: Path, tmp_path: Path
+) -> None:
+    """A profile compares best next to the theme it mirrors, so it follows that theme."""
+    store = profile_store / ".design-profiles"
+    (store / "osakanights").mkdir()
+    (store / "osakanights" / "design-tokens.json").write_text(
+        PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    args = _args(tmp_path, profile=["osakanights", "acme"], all=True)
+    names = [t.name for t in showcase.select_brands(args)]
+    themes = showcase.gallery_order(md2html.available_themes())
+    at = names.index("osakanights")
+    assert names[at + 1] == "osakanights profile"
+    assert names[-1] == "acme profile"  # no namesake: it closes the gallery
+    assert [n for n in names if not n.endswith(" profile")] == themes
+
+    showcase.main(args)
+    html = (tmp_path / "showcase-profiles.html").read_text(encoding="utf-8")
+    assert '"single": false' in html
+    assert '"name": "osakanights profile", "kind": "profile"' in html
+
+
+def test_unknown_profile_crashes_loudly(profile_store: Path, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit, match="resolves nowhere"):
+        showcase.main(_args(tmp_path, profile=["nope"]))
+
+
 def test_unknown_theme_crashes_loudly(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="unknown theme"):
         showcase.main(_args(tmp_path, theme="nope"))
@@ -350,7 +412,7 @@ def test_showcase_shares_the_viewer_components(tmp_path: Path) -> None:
 
 def test_build_parser_defaults() -> None:
     args = showcase.build_parser().parse_args([])
-    assert args.theme is None
+    assert (args.theme, args.profile, args.all) == ([], [], False)
     assert args.out == str(showcase.DEFAULT_OUT)
 
 

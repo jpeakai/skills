@@ -45,6 +45,7 @@ from md2html import (
     load_theme,
     make_build_id,
     read_brandpack,
+    resolve_profile_theme,
 )
 from stencil import DEFAULT_ZIP, load_stencils
 
@@ -536,6 +537,7 @@ def build_payload(
         "brands": [
             {
                 "name": t.name,
+                "kind": t.kind,
                 "tokens": read_brandpack(t.tokens_path),
             }
             for t in themes
@@ -572,7 +574,7 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
     default_theme = read_brandpack(opening.tokens_path).get("defaultTheme", "dark")
     subs = {
         "{{TITLE}}": (
-            f"{themes[0].name} theme showcase"
+            f"{themes[0].name} {'' if themes[0].kind == 'profile' else 'theme '}showcase"
             if single
             else "Theme showcase: all brands"
         ),
@@ -598,14 +600,37 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="showcase.py",
-        description="Generate a theme showcase — every brand, or one brand alone.",
+        description=(
+            "Generate a theme showcase: every brand, the brands you name, or one "
+            "brand alone."
+        ),
     )
     parser.add_argument(
         "--theme",
+        action="append",
+        default=[],
         help=(
-            "Show ONE brand, alone — no switcher, nothing from any other brand in "
-            f"the artifact. Omit for a gallery of all installed brands "
+            "Show this theme. Repeatable. One brand alone gets no switcher and "
+            "nothing from any other brand. With no --theme or --profile, the page "
+            "is a gallery of all installed themes "
             f"(available: {', '.join(available_themes()) or 'none installed'})."
+        ),
+    )
+    parser.add_argument(
+        "--profile",
+        action="append",
+        default=[],
+        help=(
+            "Show this design profile, as the brand '<name> profile'. Repeatable. "
+            "Resolved like md2html.py --profile; a name that resolves nowhere fails."
+        ),
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help=(
+            "Add every installed theme, so each profile sits beside the theme of "
+            "the same name."
         ),
     )
     parser.add_argument(
@@ -616,28 +641,49 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(args: argparse.Namespace) -> None:
-    if args.theme:
-        themes = [load_theme(args.theme)]
-        stem = f"showcase-{args.theme}"
-    else:
-        names = gallery_order(available_themes())
-        if not names:
-            print(f"error: no themes installed under {THEMES_DIR}", file=sys.stderr)
-            raise SystemExit(1)
-        themes = [load_theme(n) for n in names]
-        stem = "showcase"
+def load_showcase_profile(name: str) -> Theme:
+    """A design profile as a showcase brand, named apart from the theme it may mirror."""
+    theme = resolve_profile_theme(name, None, None)
+    assert theme is not None  # an explicit name either resolves or raises
+    return theme._replace(name=f"{name} profile")
 
+
+def select_brands(args: argparse.Namespace) -> list[Theme]:
+    """The brands to show, each profile placed right after its namesake theme."""
+    names = list(args.theme)
+    if args.all or not (args.theme or args.profile):
+        names += [n for n in available_themes() if n not in names]
+    themes = [load_theme(n) for n in gallery_order(names)]
+    for profile in map(load_showcase_profile, args.profile):
+        base = profile.name.removesuffix(" profile")
+        at = next((i + 1 for i, t in enumerate(themes) if t.name == base), len(themes))
+        themes.insert(at, profile)
+    if not themes:
+        print(f"error: no themes installed under {THEMES_DIR}", file=sys.stderr)
+        raise SystemExit(1)
+    return themes
+
+
+def output_stem(themes: list[Theme], args: argparse.Namespace) -> str:
+    """`showcase` or `showcase-profiles` for a gallery, else the brands shown."""
+    if args.all or not (args.theme or args.profile):
+        return "showcase-profiles" if args.profile else "showcase"
+    return "showcase-" + "-".join(t.name.replace(" ", "-") for t in themes)
+
+
+def main(args: argparse.Namespace) -> None:
+    themes = select_brands(args)
+    single = len(themes) == 1
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{stem}.html"
+    path = out_dir / f"{output_stem(themes, args)}.html"
     path.write_text(
-        build_html(themes, build_id=make_build_id(), single=bool(args.theme)),
+        build_html(themes, build_id=make_build_id(), single=single),
         encoding="utf-8",
     )
     which = (
         themes[0].name
-        if args.theme
+        if single
         else f"{len(themes)} brands: " + ", ".join(t.name for t in themes)
     )
     print(f"wrote {path} ({which})")

@@ -105,6 +105,8 @@ Existing numeric prefixes are replaced, so repeated runs do not duplicate number
 ATX and Setext headings are supported, including headings in lists and blockquotes.
 Front matter, fenced examples and non-heading prose are preserved.
 Heading numbers live in the source, so rendered headings and navigation share the same text.
+The HTML viewer numbers the headings of any document whose source is not numbered, by the same nesting, and leaves numbered sources as written.
+A lone first heading is the page title, so the viewer leaves it unnumbered.
 After numbering, update local heading links to their numbered anchors and verify them in the final output.
 
 Every chart or diagram must have its own descriptive heading section.

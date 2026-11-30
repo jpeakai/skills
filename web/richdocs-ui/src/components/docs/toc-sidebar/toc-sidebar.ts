@@ -6,9 +6,9 @@
 // any embedded diagram is upgraded, so only authored headings are indexed.
 
 import './toc-sidebar.css';
-import { reviewState, slugify, subtreeRange, uniqueId } from './slug';
+import { outlineNumbers, reviewState, slugify, subtreeRange, uniqueId } from './slug';
 
-export { slugify } from './slug';
+export { outlineNumbers, slugify } from './slug';
 
 // Fewer headings than this and a sidebar is noise: the page keeps its
 // single-column layout and the toggle stays hidden.
@@ -90,6 +90,30 @@ export function assignHeadingIds(headings: HTMLElement[], doc: Document = docume
   });
 }
 
+const NUMBER_ATTR = 'data-toc-number';
+
+/**
+ * Number the article's headings by nesting (1, 1.1, 1.1.1), with the same
+ * tree the sidebar builds, and return how many were numbered. The number is
+ * an attribute rendered by CSS, so heading text, ids and anchors never change.
+ * Works with or without a sidebar; the sidebar mirrors numbers it finds.
+ */
+export function numberHeadings(article: HTMLElement, selector: string = TOC_SIDEBAR_SELECTOR): number {
+  const headings = Array.from(article.querySelectorAll<HTMLElement>(selector));
+  const numbers = outlineNumbers(headings.map((h) => Number(h.tagName.charAt(1))));
+  let numbered = 0;
+  headings.forEach((h, i) => {
+    if (numbers[i]) {
+      h.setAttribute(NUMBER_ATTR, numbers[i]);
+      numbered += 1;
+    } else {
+      h.removeAttribute(NUMBER_ATTR);
+    }
+  });
+  article.classList.add('toc-sidebar-numbered');
+  return numbered;
+}
+
 interface Frame {
   level: number | null;
   list: HTMLOListElement;
@@ -114,7 +138,10 @@ export function buildTocList(
     let top = frames[frames.length - 1];
     if (top.level === null) top.level = e.level;
     if (e.level > top.level && top.last) {
-      const sub = doc.createElement('ol');
+      // Reopen the entry's list when a deeper run already made one, so a
+      // skipped level never leaves the entry with two child lists.
+      const open = top.last.lastElementChild;
+      const sub = open instanceof HTMLOListElement ? open : doc.createElement('ol');
       top.last.appendChild(sub);
       top = { level: e.level, list: sub, last: null };
       frames.push(top);
@@ -128,6 +155,8 @@ export function buildTocList(
     a.href = '#' + encodeURIComponent(e.id);
     a.textContent = e.text;
     a.setAttribute(LINK_ID, e.id);
+    const number = e.el.getAttribute(NUMBER_ATTR);
+    if (number) a.setAttribute(NUMBER_ATTR, number);
     a.className = `toc-sidebar-level-${e.level}`;
     row.append(spacer, a);
     li.appendChild(row);

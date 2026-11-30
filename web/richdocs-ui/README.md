@@ -68,7 +68,7 @@ bunx shadcn@4.22.1 add -c web/richdocs-ui jpeakai/ui/docs/toc-sidebar#<sha>
 
 | Component | Pinned commit |
 |-----------|---------------|
-| `docs/toc-sidebar` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
+| `docs/toc-sidebar` | `9d0d43bd2228080df0e99fe502f0cd927ea40030` |
 | `docs/diagram-zoom` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
 | `docs/theme-toggle` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
 

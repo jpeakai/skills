@@ -224,6 +224,8 @@ def test_sidebar_and_zoom_ship_inside_the_bundle() -> None:
     js = md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")
     assert "richdocs-toc" in js
     assert "diagram-zoom-expand" in js
+    # Every page numbers its headings unless the source already does (structure.py).
+    assert "data-toc-number" in js
 
 
 @pytest.mark.parametrize("inline", [False, True])

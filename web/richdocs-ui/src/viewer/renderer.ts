@@ -10,7 +10,12 @@
 // renderers rdRenderCytoscape and rdRenderDeckGL are still classic scripts that
 // the page inlines before this bundle, because the showcase shares them.
 
-import { initTocSidebar } from "@/components/docs/toc-sidebar/toc-sidebar";
+import {
+  initTocSidebar,
+  numberHeadings,
+  TOC_SIDEBAR_SELECTOR,
+} from "@/components/docs/toc-sidebar/toc-sidebar";
+import { hasSourceNumbers } from "./numbering";
 import { applyTokenCss, type Brandpack, type Mode } from "@/theme/tokens";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -56,6 +61,9 @@ function initToc(article: HTMLElement): void {
   const nav = document.getElementById("rd-toc");
   const toggle = document.getElementById("rd-toc-toggle");
   if (!nav || !toggle) throw new Error("richdocs: the shell lacks #rd-toc or #rd-toc-toggle");
+  // Numbers first, so the sidebar's entries mirror them.
+  const texts = Array.from(article.querySelectorAll(TOC_SIDEBAR_SELECTOR), (h) => h.textContent ?? "");
+  if (!hasSourceNumbers(texts)) numberHeadings(article);
   initTocSidebar(article, {
     nav,
     toggle,

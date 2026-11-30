@@ -313,3 +313,13 @@
     visibility: visible;
   }
 }
+
+/* Outline numbers from numberHeadings(). They are generated content, so the
+   heading text, its id and its anchor stay exactly as authored. */
+.toc-sidebar-numbered [data-toc-number]::before,
+.toc-sidebar a[data-toc-number]::before {
+  content: attr(data-toc-number);
+  margin-right: 0.5em;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}

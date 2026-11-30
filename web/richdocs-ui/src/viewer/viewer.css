@@ -23,6 +23,13 @@ body {
   line-height: 1.65;
 }
 
+/* The React mount wraps the header. A sticky element sticks only within its
+   parent, and this one is exactly as tall as the header, so take the mount
+   out of the box tree and let the header stick to the body instead. */
+#rd-header-root {
+  display: contents;
+}
+
 /* The layout row and the sidebar come from docs/toc-sidebar (ADR-021, ADR-022).
    Without a sidebar, main keeps its centred 52rem column. */
 main {

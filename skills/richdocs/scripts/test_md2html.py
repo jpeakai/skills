@@ -243,6 +243,9 @@ def test_every_output_mode_ships_the_sidebar_shell(inline: bool) -> None:
     # The React header renders the toggle into this mount; web/richdocs-ui's
     # Header test pins its id and aria-controls.
     assert '<div id="rd-header-root"></div>' in html
+    # The header is sticky; a sticky box only sticks inside its parent, so the
+    # mount must drop out of the box tree or the header scrolls away with it.
+    assert "#rd-header-root{display:contents}" in html
     assert html.index('id="rd-header-root"') < html.index('id="rd-toc"')
     assert html.index('id="rd-toc"') < html.index('id="rd-article"')
     # The sidebar and fold styles arrive with the bundle CSS (ADR-022).

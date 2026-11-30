@@ -41,7 +41,9 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 
 ## Output contract
 
-- **The build writes straight into `skills/richdocs/assets/`**: `viewer.html` from `src/viewer/shell.html`, plus `viewer.bundle.js` and `viewer.bundle.css`.
+- **The build writes straight into `skills/richdocs/assets/`**, one page per Vite build.
+  `vite build` writes the `viewer.*` shell, bundle and styles from `src/viewer/`.
+  `vite build --mode showcase` writes the `showcase.*` equivalents from `src/showcase/`.
 - **Committed output must match the source**, and `make ui-ci` fails when a rebuild changes it.
 - **One IIFE file and one CSS file per entry**, inlined verbatim by the generator, so no ES modules, chunks or asset URLs.
 - **No `{{` in any bundle**, because only the HTML shell carries placeholders.
@@ -57,6 +59,14 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 - **Rendered markdown keeps browser defaults**: `src/viewer/viewer.css` reverts Tailwind's reset inside the article, sidebar and zoom modal.
 - **The dev page stands in for md2html**: `src/dev.ts` writes the config block and a sample document.
 
+## Showcase seams
+
+- **showcase.py injects one JSON block**, `#sc-payload`: brands, categories, embeddings, architectures and CDN URLs (`src/showcase/payload.ts`).
+- **Every brand's token rule ships at once**, scoped to `:root[data-brand]`, so a brand switch never waits on a stylesheet.
+- **The same Registry Components draw both pages**, and `src/theme/canvas.ts` maps a brandpack onto their themes for both.
+- **A section's direct children never change after mount**, because `docs/toc-sidebar` moves them into fold bodies.
+  Conditional or listed content sits inside a stable wrapper.
+
 ## Components
 
 shadcn primitives live in `src/components/ui/`.
@@ -69,10 +79,10 @@ bunx shadcn@4.22.1 add -c web/richdocs-ui jpeakai/ui/docs/toc-sidebar#<sha>
 
 | Component | Pinned commit |
 |-----------|---------------|
-| `docs/toc-sidebar` | `9d0d43bd2228080df0e99fe502f0cd927ea40030` |
-| `docs/diagram-zoom` | `0062469bb75d24ca48cf48a77d333dfc452c9a26` |
-| `docs/theme-toggle` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
-| `viz/rich-canvas` | `1189a0a1a60935e0cc3d04078ab77e34d17dd66a` |
-| `viz/rich-cytoscape` | `1189a0a1a60935e0cc3d04078ab77e34d17dd66a` |
+| `docs/toc-sidebar` | `830b70c643ebfe2494b805d8c8dfabdd11c2ce21` |
+| `docs/diagram-zoom` | `830b70c643ebfe2494b805d8c8dfabdd11c2ce21` |
+| `docs/theme-toggle` | `830b70c643ebfe2494b805d8c8dfabdd11c2ce21` |
+| `viz/rich-canvas` | `830b70c643ebfe2494b805d8c8dfabdd11c2ce21` |
+| `viz/rich-cytoscape` | `830b70c643ebfe2494b805d8c8dfabdd11c2ce21` |
 
 The registry pins `lucide-react@1.31.0` and a caret range for `@types/cytoscape`; this project keeps its own exact pins.

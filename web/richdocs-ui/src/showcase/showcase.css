@@ -1,0 +1,251 @@
+/* Theme showcase styles.
+ *
+ * Every colour and font is a shadcn variable that the brand's injected token
+ * rule sets; never hardcode a hex here. The showcase's own furniture (the
+ * switcher bar, section rules) stays neutral so it never competes with the
+ * brand it is displaying.
+ */
+
+/* The draw.io SVGs are plain markup composed in Python; they read these. */
+:root {
+  --sc-edge: var(--muted-foreground);
+  /* Icons are strokes, so they take the text-safe accent. */
+  --sc-icon: var(--link, var(--primary));
+  --sc-foreground: var(--foreground);
+  --sc-muted-foreground: var(--muted-foreground);
+}
+
+/* The sidebar and modal build their own subtrees against browser defaults;
+   hand them back from Tailwind's preflight, as the viewer does. */
+@layer base {
+  :is(#rd-toc, .diagram-zoom) :not(svg, svg *, img, video, canvas, iframe) {
+    all: revert;
+  }
+}
+
+body {
+  line-height: 1.65;
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+}
+
+/* The React mount wraps the header; let it stick to the body instead. */
+#sc-header-root {
+  display: contents;
+}
+
+main {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+}
+
+/* ── sections ─────────────────────────────────────────────────────────── */
+.sc-section {
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.sc-section:last-of-type {
+  border-bottom: 0;
+}
+
+.sc-eyebrow {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.sc-section h2 {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  /* The text-safe accent, never the fill (richdocs ADR-012). */
+  color: var(--link, var(--primary));
+}
+.sc-section h3 {
+  margin: 2.25rem 0 0.6rem;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+.sc-section h4,
+.sc-subhead {
+  margin: 1.75rem 0 0.5rem;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.sc-lede {
+  max-width: 44rem;
+  margin: 0 0 0.75rem;
+}
+.sc-note {
+  max-width: 44rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+.sc-note strong,
+.sc-lede strong {
+  color: var(--foreground);
+}
+
+.sc-code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) / 2);
+  background: var(--muted);
+}
+
+/* ── surfaces ─────────────────────────────────────────────────────────── */
+.sc-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+.sc-grid > .sc-panel {
+  margin-top: 0;
+}
+.sc-grid-wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(21rem, 100%), 1fr));
+  margin-top: 1rem;
+}
+/* Layered, so a Tailwind margin utility on one title wins. */
+@layer components {
+  .sc-card-title {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 650;
+  }
+}
+.sc-quote {
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem;
+  /* A rule, not text: the fill is allowed here. */
+  border-left: 3px solid var(--primary);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+
+/* A brand's pill radius on its controls; 999px by default. */
+.sc-pill {
+  border-radius: var(--pill);
+}
+
+/* ── swatches ─────────────────────────────────────────────────────────── */
+.sc-ramp {
+  display: flex;
+  gap: 2px;
+  margin: 1rem 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.sc-swatch {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  height: 76px;
+  padding: 0.5rem;
+}
+.sc-swatch b,
+.sc-swatch span {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc-swatch b {
+  font-size: 0.68rem;
+}
+
+/* ── type specimen ────────────────────────────────────────────────────── */
+.sc-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+.sc-sizes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+@media (max-width: 56rem) {
+  .sc-sizes {
+    grid-template-columns: 1fr;
+  }
+}
+.sc-size {
+  padding: 1.2rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+.sc-display {
+  font-family: var(--font-heading);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--link, var(--primary));
+}
+.sc-spec {
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.sc-spec:first-of-type {
+  margin-top: 1.5rem;
+}
+
+/* ── diagrams ─────────────────────────────────────────────────────────── */
+.sc-mermaid {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem;
+  cursor: zoom-in;
+}
+.sc-mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+svg.sc-arch {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+.sc-footer {
+  padding: 3rem 0 1rem;
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 40rem) {
+  main {
+    padding: 0 1rem 2rem;
+  }
+  .sc-section {
+    padding: 3rem 0;
+  }
+}

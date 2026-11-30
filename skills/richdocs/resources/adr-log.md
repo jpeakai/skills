@@ -9,11 +9,32 @@ apply to the next related decision.
 This file holds ADR-014 onwards, newest first. The founding records, ADR-001 to
 ADR-013, are in [`adr-log-foundations.md`](adr-log-foundations.md).
 
+### ADR-035: the showcase is built by the UI Build, and the classic helpers retire
+
+- **Status:** accepted; partially supersedes ADR-034 (its clause keeping the classic
+  helpers hand-written for the showcase) and ADR-008 (the hand-written
+  `showcase.css` and `showcase.js`). Extends ADR-022: the showcase still shares the
+  viewer's sidebar, folds and zoom, now as the same Registry Components.
+- **Context:** the showcase inlined `viewer-toc.js`, `viewer-zoom.js`,
+  `viewer-cytoscape.js` and `viewer-deckgl.js` while the viewer had moved to the
+  jpeakai/ui components. Two implementations of one behaviour can drift, and the
+  showcase was the last reader of the classic files.
+- **Decision:** `web/richdocs-ui/` builds `assets/showcase.html` (the shell, the only
+  showcase file with `{{...}}`), `assets/showcase.bundle.js` and
+  `assets/showcase.bundle.css` in a second Vite build. `showcase.py` injects one
+  `#sc-payload` JSON block, the brands' scoped `theme.css` and the bundle. The
+  classic helpers, `showcase.js`, `showcase.css` and their happy-dom tests retire;
+  the component suites in jpeakai/ui cover that behaviour. `src/theme/canvas.ts`
+  maps a brandpack onto the canvas themes for both pages.
+- **Lens:** a page that demonstrates a component must run that component, never a
+  copy of it. Retire the copy in the same change that moves its last reader.
+
 ### ADR-034: the viewer page is built by the UI Build, not written by hand
 
 - **Status:** accepted; partially supersedes ADR-008 (its hand-written
   `viewer.html`, `viewer.css` and `viewer.js`, and the two seam tests it names).
   ADR-008's generator split and `#rd-config` contract stay. Applies root ADR-0011.
+  Its clause keeping the classic helpers for the showcase is superseded by ADR-035.
 - **Context:** the viewer chrome was being rebuilt from shadcn components, which
   need React, Tailwind and a bundler. The skill itself must stay Tier B: no
   toolchain on an end user's machine.

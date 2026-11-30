@@ -11,6 +11,7 @@ test: install
 
 build: install
 	bunx --bun vite build
+	bunx --bun vite build --mode showcase
 
 ci: typecheck test build
 

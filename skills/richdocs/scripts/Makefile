@@ -37,8 +37,8 @@ PYTEST_ARGS = -v -c /dev/null --rootdir .
         format-check format-check-py \
         lint lint-py lint-cognitive \
         lint-fix lint-fix-py \
-        typecheck typecheck-py typecheck-ts \
-        test test-py test-js \
+        typecheck typecheck-py \
+        test test-py \
         test-cov test-cov-py \
         ci fix $(PY_TEST_TARGETS) $(PY_COV_TARGETS)
 
@@ -79,19 +79,15 @@ lint-fix-py: $(PY_SRC)
 
 # ── Typecheck ──────────────────────────────────────────────────────────────
 
-typecheck: typecheck-py typecheck-ts
+typecheck: typecheck-py
 
 # mypy resolved hermetically via `uv run --with mypy` — no system install assumed.
 typecheck-py: $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS))
 	$(UV) --with mypy mypy $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS)) --ignore-missing-imports --strict
 
-# The DOM tests for the viewer's own JavaScript are TypeScript (ADR-021).
-typecheck-ts:
-	bunx --bun tsc --noEmit -p $(THIS_DIR)tsconfig.json
-
 # ── Test ───────────────────────────────────────────────────────────────────
 
-test: test-py test-js
+test: test-py
 
 # Discover PEP-723 test entry points while preserving their isolated dependencies.
 test-py: $(PY_TEST_TARGETS)
@@ -99,13 +95,7 @@ test-py: $(PY_TEST_TARGETS)
 $(PY_TEST_TARGETS): test-py-%: test_%.py
 	$(UV) $< $(PYTEST_ARGS)
 
-# The viewer's JavaScript runs in a browser, not here. Its behaviour is
-# asserted in happy-dom (ADR-021); bun is a test-time dependency only, and the
-# shipped scripts declare their dependencies in PEP-723 headers.
-test-js:
-	bun test --cwd $(THIS_DIR)
-
-test-cov: test-cov-py test-js
+test-cov: test-cov-py
 
 test-cov-py: $(PY_COV_TARGETS)
 

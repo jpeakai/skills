@@ -369,7 +369,7 @@ def check_theme(name: str, tokens: dict[str, Any]) -> list[str]:
         if got < AA_TEXT:
             failures.append(
                 f"{name}/{mode}: graph node label — {cy['nodeLabel']} on {cy['nodeFill']} "
-                f"= {got:.2f}:1 (needs {AA_TEXT}) · guards viewer-cytoscape.js"
+                f"= {got:.2f}:1 (needs {AA_TEXT}) · guards viz/rich-cytoscape"
             )
     return failures
 

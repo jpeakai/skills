@@ -29,7 +29,8 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `scripts/stencil.py` | stencil query/extract CLI (stdlib, in-memory zip load) |
 | `scripts/themecheck.py` | **brandpack contrast gate** — part of `make ci`. Checks the pairings the CSS actually renders (ADR-012) |
 | `scripts/showcase.py` | **theme showcase** generator — gallery of every brand, or one brand alone (`--theme`). Composes architecture diagrams from the stencil pack as drawio-editable SVG (ADR-011) |
-| `assets/showcase.{html,css,js}` | the showcase page. Placeholder-free JS/CSS; only `showcase.html` carries `{{...}}` |
+| `assets/showcase.html` | **generated** showcase shell, the only showcase file carrying `{{...}}`. Source: `web/richdocs-ui/src/showcase/shell.html` (ADR-034) |
+| `assets/showcase.bundle.{js,css}` | **generated** showcase IIFE and styles: the React page (shadcn), the same jpeakai/ui `docs` and `viz` Registry Components as the viewer, and per-brand token rules. Reads everything from `#sc-payload`. Never hand-edit; run `make -C web/richdocs-ui build` (ADR-034) |
 | `scripts/md2html.py` | markdown → HTML companion **generator** (stdlib). Contains no HTML/CSS/JS source — it assembles the `assets/viewer.*` files (ADR-008) |
 | `scripts/profile_resolver.py` | Python compatibility reader for the design-profiles `.mjs` resolver: five-tier cascade, `.default-profile`, and DTCG reading. Cross-language tests check agreement. `md2html.py` maps a profile onto the brandpack schema (ADR-028) |
 | `scripts/testdata/osakanights/design-tokens.json` | a design profile built by design-profiles from its `osakanights` example, for the profile tests |
@@ -37,15 +38,6 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (ADR-034) |
 | `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (ADR-034) |
 | `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables, with `--rd-*` aliases for one release (ADR-034) |
-| `assets/viewer-cytoscape.js` | graph styling + render (`rdRenderCytoscape`), and the categorical palette helpers (`rdCategorical`, `rdCategorySlots`, `rdCategoryColour`) every diagram uses (ADR-023). **Showcase only**: the viewer bundle carries `viz/rich-cytoscape` instead. Placeholder-free (ADR-008) |
-| `assets/viewer-toc.js` | heading sidebar (`rdInitToc`): anchors, foldable contents tree, rail/drawer state, section folds. **Showcase only**: the viewer bundle carries the `docs/toc-sidebar` Registry Component instead; both retire when the showcase moves to the UI Build (ADR-021, ADR-022) |
-| `assets/viewer-zoom.js` | full-screen diagrams with deep zoom (`rdInitZoom`): SVG and image modal, graph copy, in-page Ctrl/Cmd + wheel zoom. **Showcase only**: the viewer bundle carries `docs/diagram-zoom` instead (ADR-024) |
-| `assets/viewer-zoom.css` | the modal, its toolbar and the graph's "Full screen" button, inlined by the showcase (ADR-024) |
-| `scripts/viewer_zoom.test.ts` | zoom maths and modal behaviour in happy-dom (`bun test`) (ADR-024) |
-| `assets/viewer-toc.css` | sidebar, rail, drawer and fold styles, inlined verbatim by `showcase.html` (ADR-022) |
-| `scripts/viewer_palette.test.ts` | tests for the categorical palette helpers (`bun test`, no DOM) (ADR-023) |
-| `scripts/viewer_toc.test.ts` | DOM tests for the sidebar and folds in happy-dom (`bun test`), part of `make ci`. Test-time only: bun and happy-dom never ship in a script (ADR-021) |
-| `assets/viewer-deckgl.js` | 3D / geographic render (`rdRenderDeckGL`) + the OKLab/OKLCH maths and colour-space projections. **Showcase only**: the viewer bundle carries `viz/rich-canvas` instead (ADR-014) |
 | `resources/themes/<name>/` | a built-in brand theme: `design-tokens.json` (required) + `theme.css` (optional). Selected with `--theme`; default brand is `osakanights` (ADR-009, ADR-018) |
 | `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (ADR-018) |
 | `scripts/Makefile` | fix/ci contract for this skill |
@@ -150,12 +142,12 @@ invariant; it is one log, just split out.
   hex** — deck.gl's lit layers (`PointCloudLayer`, `ColumnLayer`, …) shade each mark
   as a 3D solid under ambient+directional light, so the fill darkens and no longer
   matches its own colour. In a colour-space visualiser the mark *is* a colour claim;
-  a lit mark makes it false. `rdBuildLayers` defaults `material: false` (lighting off)
+  a lit mark makes it false. `viz/rich-canvas` defaults `material: false` (lighting off)
   for exactly this reason — an author wanting shaded geometry opts back in per layer.
 - **Symptom: a `deckgl` map with `basemapStyle` shows arcs but no basemap** —
-  MapLibre was not loaded, so the showcase's `rdRenderDeckGL` fell through to the
-  plain-Deck path (which draws no tiles). Load `cdn.maplibre` (+ its CSS) before
-  rendering (ADR-017). The viewer loads it whenever a block sets `basemapStyle`, and
+  MapLibre was not loaded, so the classic `rdRenderDeckGL` fell through to the
+  plain-Deck path (which drew no tiles). Load `cdn.maplibre` (+ its CSS) before
+  rendering (ADR-017). The viewer loads it whenever a block sets `basemapStyle`, the showcase always does, and
   `viz/rich-canvas` fails such a block loudly rather than dropping the basemap.
 - **Symptom: duckdb-wasm dies with a cross-origin worker error** — a CDN worker URL
   cannot go straight to `new Worker`. Wrap it in a same-origin Blob that
@@ -208,10 +200,10 @@ invariant; it is one log, just split out.
       degradation behaviour on GitHub noted in `upgrade-recipes.md`.
 - [ ] New stencil pack: re-vendor zip per `stencil-library.md`, smoke-test
       `packs`/`extract`, update NOTICE if provenance changed.
-- [ ] Any `assets/viewer.*` change: run all three block types + theme flip in a
+- [ ] Any `assets/viewer.*` or `assets/showcase.*` change: run all three block types + theme flip in a
       real browser, in **both** `--inline` and multi-file mode. `make ci` cannot
       see browser behaviour (ADR-006). For the sidebar, also check the current
-      entry while scrolling and after a click, since happy-dom has no layout
+      entry while scrolling and after a click, since unit tests have no layout
       (ADR-021). Fold a section holding a diagram, flip the theme, unfold it:
       the diagram must keep its size (ADR-022). Open each diagram kind full
       screen and zoom about the cursor; Ctrl + wheel in the page (ADR-024).

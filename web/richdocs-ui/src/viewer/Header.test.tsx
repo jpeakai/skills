@@ -11,7 +11,7 @@ const html = renderToStaticMarkup(
 );
 
 describe("Header", () => {
-  test("is the header.rd-header that viewer-toc.js measures", () => {
+  test("is the header.rd-header that docs/toc-sidebar measures", () => {
     expect(html).toStartWith('<header class="rd-header');
   });
 

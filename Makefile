@@ -68,7 +68,8 @@ skills-ci:
 # (ADR-0011). Only its built output ships in skills/richdocs/assets/, so the
 # gate rebuilds it and fails when the committed copy differs from the source.
 UI_OUTPUT := skills/richdocs/assets/viewer.html skills/richdocs/assets/viewer.bundle.js \
-             skills/richdocs/assets/viewer.bundle.css
+             skills/richdocs/assets/viewer.bundle.css skills/richdocs/assets/showcase.html \
+             skills/richdocs/assets/showcase.bundle.js skills/richdocs/assets/showcase.bundle.css
 
 ui-ci:
 	$(MAKE) -C web/richdocs-ui ci

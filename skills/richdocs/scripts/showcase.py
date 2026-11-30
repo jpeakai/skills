@@ -19,7 +19,8 @@ a Cytoscape graph, Mermaid, and architecture diagrams composed from the vendored
 draw.io stencils — emitted as **editable SVG** (drawio round-trips them via the
 `content` attribute, so a reader can open one and keep editing).
 
-This module is a *generator*. The page lives in `assets/showcase.*` (ADR-008).
+This module is a *generator*. The page is the UI Build's showcase entry
+(`web/richdocs-ui/src/showcase/`), built into `assets/showcase.*` (ADR-008).
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ from md2html import (
     DEFAULT_THEME,
     THEMES_DIR,
     Theme,
+    _script_safe,
     available_themes,
     load_theme,
     make_build_id,
@@ -50,15 +52,10 @@ from stencil import DEFAULT_ZIP, load_stencils
 SCRIPT_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = SCRIPT_DIR.parent / "assets"
 
+# Generated Files from web/richdocs-ui: the shell, and the bundle it inlines.
 SHOWCASE_HTML = ASSETS_DIR / "showcase.html"
-SHOWCASE_CSS = ASSETS_DIR / "showcase.css"
-SHOWCASE_JS = ASSETS_DIR / "showcase.js"
-VIEWER_CYTOSCAPE_JS = ASSETS_DIR / "viewer-cytoscape.js"
-VIEWER_DECKGL_JS = ASSETS_DIR / "viewer-deckgl.js"
-VIEWER_TOC_JS = ASSETS_DIR / "viewer-toc.js"
-VIEWER_TOC_CSS = ASSETS_DIR / "viewer-toc.css"
-VIEWER_ZOOM_JS = ASSETS_DIR / "viewer-zoom.js"
-VIEWER_ZOOM_CSS = ASSETS_DIR / "viewer-zoom.css"
+SHOWCASE_BUNDLE_CSS = ASSETS_DIR / "showcase.bundle.css"
+SHOWCASE_BUNDLE_JS = ASSETS_DIR / "showcase.bundle.js"
 # Committed, precomputed 3D embeddings so the showcase is self-contained and its build
 # stays OFFLINE. These are regenerated out-of-band by a Tier-A helper (model2vec +
 # umap-learn; needs network + a model download), never during `make ci`.
@@ -505,11 +502,14 @@ def _load_embeddings(path: Path) -> dict[str, Any]:
     return data
 
 
-def build_payload(themes: list[Theme], *, build_id: str) -> dict[str, object]:
-    """Everything showcase.js needs, as one JSON block (ADR-008)."""
+def build_payload(
+    themes: list[Theme], *, build_id: str, single: bool
+) -> dict[str, object]:
+    """Everything the showcase bundle needs, as one JSON block (ADR-008)."""
     stencils = load_stencils(DEFAULT_ZIP)
     return {
         "buildId": build_id,
+        "single": single,
         # The gallery opens on the skill's default brand (ADR-018), whose own
         # defaultTheme then picks the mode. A gallery without it opens on the first.
         "defaultBrand": (
@@ -518,6 +518,7 @@ def build_payload(themes: list[Theme], *, build_id: str) -> dict[str, object]:
             else themes[0].name
         ),
         "cdn": {
+            "mermaid": CDN["mermaid"],
             "cytoscape": CDN["cytoscape"],
             "dagre": CDN["dagre"],
             "cytoscapeDagre": CDN["cytoscape-dagre"],
@@ -566,26 +567,26 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
         # in everything but which brands are present.
         scoped.append(scope_css(rest, t.name))
 
+    payload = build_payload(themes, build_id=build_id, single=single)
+    opening = next(t for t in themes if t.name == payload["defaultBrand"])
+    default_theme = read_brandpack(opening.tokens_path).get("defaultTheme", "dark")
     subs = {
-        "{{BUILD_ID}}": build_id,
         "{{TITLE}}": (
-            f"{themes[0].name} — theme showcase"
+            f"{themes[0].name} theme showcase"
             if single
-            else "Theme showcase — all brands"
+            else "Theme showcase: all brands"
         ),
+        "{{DEFAULT_BRAND}}": html.escape(str(payload["defaultBrand"]), quote=True),
+        # The bundle sets the mode again from the same brandpack; this only
+        # keeps the first paint from flashing the other mode.
+        "{{DEFAULT_THEME}}": "light" if default_theme == "light" else "dark",
         "{{THEME_IMPORTS}}": "\n".join(imports),
         "{{THEME_CSS}}": "\n".join(scoped),
-        "{{SHOWCASE_CSS}}": SHOWCASE_CSS.read_text(encoding="utf-8"),
-        "{{VIEWER_TOC_CSS}}": VIEWER_TOC_CSS.read_text(encoding="utf-8"),
-        "{{VIEWER_TOC_JS}}": VIEWER_TOC_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_ZOOM_CSS}}": VIEWER_ZOOM_CSS.read_text(encoding="utf-8"),
-        "{{VIEWER_ZOOM_JS}}": VIEWER_ZOOM_JS.read_text(encoding="utf-8"),
-        "{{SHOWCASE_JS}}": SHOWCASE_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_CYTOSCAPE_JS}}": VIEWER_CYTOSCAPE_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_DECKGL_JS}}": VIEWER_DECKGL_JS.read_text(encoding="utf-8"),
-        "{{SINGLE}}": "true" if single else "false",
-        "{{PAYLOAD}}": _embed_json(build_payload(themes, build_id=build_id)),
-        "{{CDN_MERMAID}}": CDN["mermaid"],
+        "{{SHOWCASE_BUNDLE_CSS}}": SHOWCASE_BUNDLE_CSS.read_text(encoding="utf-8"),
+        "{{SHOWCASE_BUNDLE_JS}}": _script_safe(
+            SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")
+        ),
+        "{{PAYLOAD}}": _embed_json(payload),
     }
     out = SHOWCASE_HTML.read_text(encoding="utf-8")
     for k, v in subs.items():

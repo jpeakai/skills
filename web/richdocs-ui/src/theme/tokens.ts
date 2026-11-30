@@ -16,6 +16,8 @@ export interface ModeTokens {
   link?: string;
   border: string;
   radius?: string;
+  /** Radius of pill-shaped controls: buttons, tags and segmented toggles. */
+  pill?: string;
   muted?: string;
 }
 
@@ -42,6 +44,7 @@ export function modeVariables(tokens: Brandpack, mode: Mode): [string, string][]
     ["--link", t.link ?? t.primary],
     ["--border", t.border],
     ["--radius", t.radius ?? "8px"],
+    ["--pill", t.pill ?? "999px"],
     ["--font-sans", tokens.fonts.sans],
     ["--font-mono", tokens.fonts.mono],
     ["--font-heading", tokens.fonts.heading ?? tokens.fonts.sans],

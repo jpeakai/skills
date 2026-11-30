@@ -212,7 +212,7 @@ def test_gallery_embeds_every_installed_brand(tmp_path: Path) -> None:
     showcase.main(_args(tmp_path))
     html = (tmp_path / "showcase.html").read_text(encoding="utf-8")
     assert "{{" not in html
-    assert "var SC_SINGLE = false;" in html
+    assert '"single": false' in html
     for name in md2html.available_themes():
         assert f'"name": "{name}"' in html
         assert f':root[data-brand="{name}"]' in html
@@ -226,7 +226,7 @@ def test_single_theme_artifact_contains_no_other_brand(tmp_path: Path) -> None:
 
     showcase.main(_args(tmp_path, theme=mine))
     html = (tmp_path / f"showcase-{mine}.html").read_text(encoding="utf-8")
-    assert "var SC_SINGLE = true;" in html
+    assert '"single": true' in html
     assert f'"name": "{mine}"' in html
     assert other not in html
 
@@ -236,10 +236,27 @@ def test_unknown_theme_crashes_loudly(tmp_path: Path) -> None:
         showcase.main(_args(tmp_path, theme="nope"))
 
 
-def test_showcase_js_has_no_template_placeholders() -> None:
-    """ADR-008 applies to the showcase assets too."""
-    assert "{{" not in showcase.SHOWCASE_JS.read_text(encoding="utf-8")
-    assert "{{" not in showcase.SHOWCASE_CSS.read_text(encoding="utf-8")
+def test_showcase_bundle_has_no_template_placeholders() -> None:
+    """ADR-008: only the shell carries placeholders, never the generated bundle."""
+    assert "{{" not in showcase.SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")
+    assert "{{" not in showcase.SHOWCASE_BUNDLE_CSS.read_text(encoding="utf-8")
+    shell = showcase.SHOWCASE_HTML.read_text(encoding="utf-8")
+    for placeholder in ["{{PAYLOAD}}", "{{SHOWCASE_BUNDLE_JS}}", "{{THEME_CSS}}"]:
+        assert placeholder in shell
+
+
+def test_showcase_opens_in_the_default_brand_mode(tmp_path: Path) -> None:
+    """The first paint already wears the opening brand and its own mode."""
+    showcase.main(_args(tmp_path))
+    html = (tmp_path / "showcase.html").read_text(encoding="utf-8")
+    brand = md2html.read_brandpack(
+        md2html.load_theme(md2html.DEFAULT_THEME).tokens_path
+    )
+    mode = "light" if brand.get("defaultTheme") == "light" else "dark"
+    assert (
+        f'<html lang="en" data-brand="{md2html.DEFAULT_THEME}" data-theme="{mode}">'
+        in html
+    )
 
 
 def test_gallery_order_puts_the_listed_brands_first() -> None:
@@ -260,12 +277,13 @@ def test_gallery_opens_on_the_default_brand() -> None:
     """osakanights (dark-native) first, whatever the alphabetical order (ADR-018)."""
     themes = [md2html.load_theme(n) for n in md2html.available_themes()]
     assert (
-        showcase.build_payload(themes, build_id="B")["defaultBrand"]
+        showcase.build_payload(themes, build_id="B", single=False)["defaultBrand"]
         == md2html.DEFAULT_THEME
     )
     others = [t for t in themes if t.name != md2html.DEFAULT_THEME]
     assert (
-        showcase.build_payload(others, build_id="B")["defaultBrand"] == others[0].name
+        showcase.build_payload(others, build_id="B", single=False)["defaultBrand"]
+        == others[0].name
     )
 
 
@@ -303,19 +321,30 @@ def test_embeddings_drop_baked_colours() -> None:
     ]
 
 
-def test_showcase_reuses_the_viewer_sidebar_and_folds(tmp_path: Path) -> None:
-    """Same file as the doc viewer, so the two pages cannot drift (ADR-022)."""
+def test_showcase_shares_the_viewer_components(tmp_path: Path) -> None:
+    """The UI Build gives both pages the same jpeakai/ui components, so they cannot drift."""
     name = md2html.available_themes()[0]
     showcase.main(_args(tmp_path, theme=name))
     html = (tmp_path / f"showcase-{name}.html").read_text(encoding="utf-8")
-    assert "function rdInitToc(" in html
-    assert ".rd-fold-body[hidden]" in html
     assert '<nav id="rd-toc" aria-label="Contents">' in html
-    assert 'id="rd-toc-toggle"' in html
-    # Hoisted: defined before the showcase script that calls it.
-    assert html.index("function rdInitToc(") < html.index(
-        "rdInitToc(document.querySelector"
-    )
+    # The classic globals are gone; the registry components ship in the bundle.
+    for classic in [
+        "function rdInitToc(",
+        "function rdInitZoom(",
+        "function rdRenderCytoscape(",
+    ]:
+        assert classic not in html
+    js = showcase.SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")
+    for marker in [
+        "rd-toc-toggle",
+        "diagram-zoom-expand",
+        "rich-canvas-error",
+        "rich-cytoscape-hover",
+    ]:
+        assert marker in js
+    # The payload is parsed before the bundle that reads it.
+    assert html.index('id="sc-payload"') < html.index("rich-cytoscape-hover")
+    assert "</script" not in js.replace("<\\/script", "")
     assert "{{" not in html
 
 

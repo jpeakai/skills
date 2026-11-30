@@ -85,17 +85,6 @@ def test_script_safe_escapes_script_close() -> None:
     assert md2html._script_safe("a</b") == "a</b"
 
 
-def test_showcase_block_renderers_have_no_template_placeholders() -> None:
-    """ADR-008 applies to the classic renderers the showcase still inlines."""
-    for name, fn in [
-        ("viewer-deckgl.js", "function rdRenderDeckGL("),
-        ("viewer-cytoscape.js", "function rdRenderCytoscape("),
-    ]:
-        js = (md2html.ASSETS_DIR / name).read_text(encoding="utf-8")
-        assert "{{" not in js
-        assert fn in js
-
-
 def test_build_config_carries_everything_the_viewer_needs() -> None:
     cfg = md2html.build_config(build_id="B1", source="doc.md", title="Doc")
     assert cfg["buildId"] == "B1"

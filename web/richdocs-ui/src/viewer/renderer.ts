@@ -18,113 +18,16 @@ import {
 import {
   createRichCanvas,
   type CanvasRenderer,
-  type CanvasTheme,
   type RichCanvasHandle,
 } from "@/components/viz/rich-canvas/rich-canvas";
-import { mermaidRenderer, type MermaidLike } from "@/components/viz/rich-canvas/mermaid";
-import { plotlyRenderer, type PlotlyLike } from "@/components/viz/rich-canvas/plotly";
-import {
-  deckglRenderer,
-  type DeckLike,
-  type DeckPalette,
-  type MapLibreLike,
-} from "@/components/viz/rich-canvas/deckgl";
-import {
-  cytoscapeRenderer,
-  graphPaletteFrom,
-  type CytoscapeRenderer,
-  type GraphPalette,
-  type ZoomableGraph,
-} from "@/components/viz/rich-cytoscape/rich-cytoscape";
-import type { Core, CytoscapeOptions, Ext } from "cytoscape";
+import { mermaidRenderer } from "@/components/viz/rich-canvas/mermaid";
+import { plotlyRenderer } from "@/components/viz/rich-canvas/plotly";
+import { deckglRenderer } from "@/components/viz/rich-canvas/deckgl";
+import { cytoscapeRenderer, type CytoscapeRenderer, type ZoomableGraph } from "@/components/viz/rich-cytoscape/rich-cytoscape";
+import { loadCss, loadCytoscape, loadScript } from "@/lib/cdn";
+import { canvasTheme, deckPalette, graphPalette, type Tokens } from "@/theme/canvas";
 import { hasSourceNumbers } from "./numbering";
-import { applyTokenCss, type Brandpack, type Mode } from "@/theme/tokens";
-
-// The canvas half of a brandpack (ADR-004): canvases cannot read CSS variables.
-// Only the five cytoscape keys are required; the rest refine older packs.
-type CytoscapeTokens = {
-  nodeFill: string;
-  nodeLabel: string;
-  edge: string;
-  compoundBg: string;
-  compoundBorder: string;
-  nodeBorder?: string;
-  nodeFillAlt?: string;
-  edgeLabel?: string;
-  edgeLabelBg?: string;
-  selected?: string;
-  shape?: GraphPalette["shape"];
-  roundness?: number;
-};
-type DeckTokens = { background?: string; ink?: string; text?: string; warn?: string };
-
-type Canvas = {
-  plotly: Record<Mode, { paper: string; plot: string; font: string; grid: string; series: string[] }>;
-  mermaid?: Record<Mode, Record<string, string>>;
-  cytoscape?: Partial<Record<Mode, CytoscapeTokens>>;
-  deckgl?: Partial<Record<Mode, DeckTokens>>;
-};
-
-export type Tokens = Brandpack & {
-  canvas: Canvas;
-  defaultTheme?: Mode;
-  status?: Partial<Record<Mode, { colours?: { warning?: string } }>>;
-};
-
-/** The rich-canvas theme for a mode, from the brandpack's canvas palettes. */
-export function canvasTheme(tokens: Tokens, mode: Mode): CanvasTheme {
-  const p = tokens.canvas.plotly[mode];
-  const mermaid = tokens.canvas.mermaid?.[mode];
-  return {
-    mode,
-    fontSans: tokens.fonts.sans,
-    fontMono: tokens.fonts.mono,
-    paper: p.paper,
-    plot: p.plot,
-    text: p.font,
-    grid: p.grid,
-    ink: tokens.themes[mode].mutedForeground,
-    // The brand owns a warning colour; this amber stands in for packs without one.
-    warning: tokens.status?.[mode]?.colours?.warning ?? "#ebb25f",
-    series: p.series,
-    ...(mermaid ? { mermaid } : {}),
-  };
-}
-
-/** A 3D scene's colours: `canvas.deckgl` overrides the shared theme roles. */
-export function deckPalette(tokens: Tokens, theme: CanvasTheme): DeckPalette {
-  const dg = tokens.canvas.deckgl?.[theme.mode] ?? {};
-  return {
-    background: dg.background ?? theme.plot,
-    ink: dg.ink ?? theme.ink,
-    text: dg.text ?? theme.text,
-    warning: dg.warn ?? theme.warning,
-  };
-}
-
-/** Graph colours from `canvas.cytoscape`, refinements falling back as packs expect. */
-export function graphPalette(tokens: Tokens, theme: CanvasTheme): GraphPalette {
-  const c = tokens.canvas.cytoscape?.[theme.mode];
-  const base = graphPaletteFrom(theme);
-  if (!c) return { ...base, canvas: tokens.themes[theme.mode].background };
-  const nodeBorder = c.nodeBorder ?? c.nodeFill;
-  return {
-    nodeFill: c.nodeFill,
-    nodeBorder,
-    nodeLabel: c.nodeLabel,
-    nodeFillAlt: c.nodeFillAlt ?? c.compoundBg,
-    edge: c.edge,
-    edgeLabel: c.edgeLabel ?? c.nodeLabel,
-    edgeLabelBg: c.edgeLabelBg ?? tokens.themes[theme.mode].background,
-    compoundBg: c.compoundBg,
-    compoundBorder: c.compoundBorder,
-    selected: c.selected ?? nodeBorder,
-    // Category tints blend toward the page, so labels keep their contrast.
-    canvas: tokens.themes[theme.mode].background,
-    shape: c.shape ?? base.shape,
-    roundness: c.roundness ?? base.roundness,
-  };
-}
+import { applyTokenCss, type Mode } from "@/theme/tokens";
 
 export interface ViewerConfig {
   buildId: string;
@@ -133,22 +36,6 @@ export interface ViewerConfig {
   tokensSource?: string;
   cdn: Record<string, string>;
   fallbackTokens: Tokens;
-}
-
-// The CDN libraries' globals, typed by what this viewer uses of each.
-declare global {
-  interface Window {
-    __DOC_MD__?: string;
-    __DOC_TOKENS__?: Tokens;
-    marked: { parse(md: string): string };
-    mermaid: MermaidLike;
-    cytoscape: ((options: CytoscapeOptions) => Core) & { use(ext: Ext): void };
-    cytoscapeDagre: Ext;
-    Plotly: PlotlyLike;
-    deck: DeckLike;
-    maplibregl: MapLibreLike;
-    hljs: { getLanguage(name: string | undefined): unknown; highlightElement(el: HTMLElement): void };
-  }
 }
 
 type Pending = { el: HTMLElement; lang: string; payload: unknown };
@@ -207,7 +94,6 @@ export class Viewer {
   // Re-fed on every theme flip; a deck.gl block is finalized and rebuilt.
   private readonly canvas: RichCanvasHandle;
   private graphs: CytoscapeRenderer | null = null;
-  private lazyLoaded: Record<string, Promise<unknown>> = {};
 
   constructor(cfg: ViewerConfig) {
     this.cfg = cfg;
@@ -223,20 +109,6 @@ export class Viewer {
     return this.graphs?.graphOf(el) ?? null;
   }
 
-  private loadScript(name: string, url: string): Promise<unknown> {
-    const cached = this.lazyLoaded[name];
-    if (cached) return cached;
-    const loading = new Promise((resolve, reject) => {
-      const s = document.createElement("script");
-      s.src = url;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error(`failed to load ${url}`));
-      document.head.appendChild(s);
-    });
-    this.lazyLoaded[name] = loading;
-    return loading;
-  }
-
   // ?v=BUILD_ID + no-store: a browser refresh in the live-authoring loop must
   // show the edited markdown, never a cached copy.
   private async fetchNoStore(url: string): Promise<Response> {
@@ -245,28 +117,14 @@ export class Viewer {
     return r;
   }
 
-  private async loadCytoscapeLibs(): Promise<void> {
-    const cdn = this.cfg.cdn;
-    await this.loadScript("cytoscape", cdn.cytoscape!);
-    await this.loadScript("dagre", cdn.dagre!);
-    await this.loadScript("cytoscapeDagre", cdn.cytoscapeDagre!);
-    window.cytoscape.use(window.cytoscapeDagre);
-  }
-
   // A map with a vector basemap hands its camera to MapLibre.
   private async loadDeckLibs(blocks: Pending[]): Promise<void> {
     const cdn = this.cfg.cdn;
-    await this.loadScript("deckgl", cdn.deckgl!);
+    await loadScript(cdn.deckgl!);
     const vector = blocks.some((b) => isRecord(b.payload) && b.payload.basemapStyle !== undefined);
     if (!vector) return;
-    if (!document.querySelector("link[data-rd-maplibre]")) {
-      const css = document.createElement("link");
-      css.rel = "stylesheet";
-      css.href = cdn.maplibreCss!;
-      css.dataset.rdMaplibre = "";
-      document.head.appendChild(css);
-    }
-    await this.loadScript("maplibre", cdn.maplibre!);
+    loadCss(cdn.maplibreCss!);
+    await loadScript(cdn.maplibre!);
   }
 
   // A block's `data` may be a URL string instead of inline data: fetch and merge.
@@ -311,8 +169,11 @@ export class Viewer {
     const blocks = (await Promise.all(jobs)).filter((b): b is Pending => b !== null);
     const of = (lang: string) => blocks.filter((b) => b.lang === lang);
     const loads: Promise<unknown>[] = [];
-    if (of("cytoscape").length) loads.push(this.loadCytoscapeLibs());
-    if (of("plotly").length) loads.push(this.loadScript("plotly", this.cfg.cdn.plotly!));
+    if (of("cytoscape").length) {
+      const cdn = this.cfg.cdn;
+      loads.push(loadCytoscape({ cytoscape: cdn.cytoscape!, dagre: cdn.dagre!, cytoscapeDagre: cdn.cytoscapeDagre! }));
+    }
+    if (of("plotly").length) loads.push(loadScript(this.cfg.cdn.plotly!));
     if (of("deckgl").length) loads.push(this.loadDeckLibs(of("deckgl")));
     await Promise.all(loads);
 
@@ -349,7 +210,7 @@ export class Viewer {
     });
     if (!blocks.length) return;
     try {
-      await this.loadScript("highlight", this.cfg.cdn.highlight!);
+      await loadScript(this.cfg.cdn.highlight!);
     } catch (err) {
       // A CDN failure must not hide the source or stop diagram upgrades.
       console.warn("Syntax highlighting unavailable", err);

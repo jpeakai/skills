@@ -66,8 +66,6 @@ DEFAULT_TOKENS = ASSETS_DIR / "design-tokens.json"
 VIEWER_HTML = ASSETS_DIR / "viewer.html"
 VIEWER_BUNDLE_CSS = ASSETS_DIR / "viewer.bundle.css"
 VIEWER_BUNDLE_JS = ASSETS_DIR / "viewer.bundle.js"
-VIEWER_CYTOSCAPE_JS = ASSETS_DIR / "viewer-cytoscape.js"
-VIEWER_DECKGL_JS = ASSETS_DIR / "viewer-deckgl.js"
 
 DEFAULT_OUT = Path("tmp/richdocs")
 
@@ -521,8 +519,6 @@ def _base_html(
         "{{VIEWER_BUNDLE_JS}}": _script_safe(
             VIEWER_BUNDLE_JS.read_text(encoding="utf-8")
         ),
-        "{{VIEWER_CYTOSCAPE_JS}}": VIEWER_CYTOSCAPE_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_DECKGL_JS}}": VIEWER_DECKGL_JS.read_text(encoding="utf-8"),
         "{{RD_CONFIG}}": _embed_json(
             build_config(
                 build_id=build_id,

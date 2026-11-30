@@ -1,6 +1,6 @@
-// The viewer bundle's entry. md2html.py inlines it after the #rd-config block
-// and the classic helper scripts, at the end of <body>, so the shell is parsed.
-import type { Core, CytoscapeOptions, StylesheetJson } from "cytoscape";
+// The viewer bundle's entry. md2html.py inlines it after the #rd-config block,
+// at the end of <body>, so the shell is parsed.
+import type { CytoscapeOptions } from "cytoscape";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
@@ -9,10 +9,6 @@ import "./viewer.css";
 import { initDiagramZoom } from "@/components/docs/diagram-zoom/diagram-zoom";
 import { Header } from "./Header";
 import { readConfig, Viewer } from "./renderer";
-
-// What the classic viewer-cytoscape.js leaves on a graph's container. The style
-// cannot be read back from the instance: its category colours are functions.
-type GraphHost = Element & { __rdCy?: Core; __rdCyStyle?: StylesheetJson };
 
 const cfg = readConfig();
 const viewer = new Viewer(cfg);
@@ -40,9 +36,7 @@ void viewer.boot(article);
 initDiagramZoom({
   pictures: "#rd-article img, #rd-article svg",
   exclude: ".rd-plotly, .rd-deckgl, .rd-cytoscape",
-  graphOf: (el) => {
-    const host = el as GraphHost;
-    return host.__rdCy ? { cy: host.__rdCy, style: host.__rdCyStyle } : null;
-  },
-  createGraph: (options: CytoscapeOptions) => window.cytoscape(options) as Core,
+  // The style travels with the graph: its category colours are functions.
+  graphOf: (el) => viewer.graphOf(el),
+  createGraph: (options: CytoscapeOptions) => window.cytoscape(options),
 });

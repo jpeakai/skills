@@ -52,9 +52,10 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 
 - **React owns the header** and the ids the sidebar controller looks up, pinned by `src/viewer/Header.test.tsx`.
 - **Registry Components own the sidebar, zoom and theme toggle**: `src/viewer/renderer.ts` and `src/viewer/main.tsx` pass them the richdocs ids and storage keys.
-- **The skill's classic block renderers own graphs and 3D**: `viewer-cytoscape.js` and `viewer-deckgl.js` run before the bundle, because the showcase shares them.
+- **Registry Components own the block canvases**: `viz/rich-canvas` draws Mermaid, Plotly and deck.gl, and `viz/rich-cytoscape` draws graphs.
+  `src/viewer/renderer.ts` maps the brandpack's canvas palettes onto their theme and loads each library from its pinned CDN only when a document uses it.
 - **Rendered markdown keeps browser defaults**: `src/viewer/viewer.css` reverts Tailwind's reset inside the article, sidebar and zoom modal.
-- **The dev page stands in for md2html**: `src/dev.ts` loads the block renderers and a sample document.
+- **The dev page stands in for md2html**: `src/dev.ts` writes the config block and a sample document.
 
 ## Components
 
@@ -71,5 +72,7 @@ bunx shadcn@4.22.1 add -c web/richdocs-ui jpeakai/ui/docs/toc-sidebar#<sha>
 | `docs/toc-sidebar` | `9d0d43bd2228080df0e99fe502f0cd927ea40030` |
 | `docs/diagram-zoom` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
 | `docs/theme-toggle` | `6f025995e44d17b0e80045bcd104098b866c1d51` |
+| `viz/rich-canvas` | `1189a0a1a60935e0cc3d04078ab77e34d17dd66a` |
+| `viz/rich-cytoscape` | `1189a0a1a60935e0cc3d04078ab77e34d17dd66a` |
 
-The registry pins `lucide-react@1.31.0`; this project keeps its newer pin, which serves the same icons.
+The registry pins `lucide-react@1.31.0` and a caret range for `@types/cytoscape`; this project keeps its own exact pins.

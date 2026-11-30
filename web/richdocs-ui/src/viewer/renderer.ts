@@ -6,26 +6,125 @@
 //
 // Everything md2html.py injects arrives through the #rd-config JSON block, so
 // this source carries no template placeholders (richdocs ADR-008). The heading
-// sidebar is the jpeakai/ui docs/toc-sidebar Registry Component. The block
-// renderers rdRenderCytoscape and rdRenderDeckGL are still classic scripts that
-// the page inlines before this bundle, because the showcase shares them.
+// sidebar is the jpeakai/ui docs/toc-sidebar Registry Component, and the block
+// renderers are viz/rich-canvas and viz/rich-cytoscape. Their libraries load
+// lazily from the pinned CDNs, so a prose doc pays for none (ADR-005).
 
 import {
   initTocSidebar,
   numberHeadings,
   TOC_SIDEBAR_SELECTOR,
 } from "@/components/docs/toc-sidebar/toc-sidebar";
+import {
+  createRichCanvas,
+  type CanvasRenderer,
+  type CanvasTheme,
+  type RichCanvasHandle,
+} from "@/components/viz/rich-canvas/rich-canvas";
+import { mermaidRenderer, type MermaidLike } from "@/components/viz/rich-canvas/mermaid";
+import { plotlyRenderer, type PlotlyLike } from "@/components/viz/rich-canvas/plotly";
+import {
+  deckglRenderer,
+  type DeckLike,
+  type DeckPalette,
+  type MapLibreLike,
+} from "@/components/viz/rich-canvas/deckgl";
+import {
+  cytoscapeRenderer,
+  graphPaletteFrom,
+  type CytoscapeRenderer,
+  type GraphPalette,
+  type ZoomableGraph,
+} from "@/components/viz/rich-cytoscape/rich-cytoscape";
+import type { Core, CytoscapeOptions, Ext } from "cytoscape";
 import { hasSourceNumbers } from "./numbering";
 import { applyTokenCss, type Brandpack, type Mode } from "@/theme/tokens";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
+// The canvas half of a brandpack (ADR-004): canvases cannot read CSS variables.
+// Only the five cytoscape keys are required; the rest refine older packs.
+type CytoscapeTokens = {
+  nodeFill: string;
+  nodeLabel: string;
+  edge: string;
+  compoundBg: string;
+  compoundBorder: string;
+  nodeBorder?: string;
+  nodeFillAlt?: string;
+  edgeLabel?: string;
+  edgeLabelBg?: string;
+  selected?: string;
+  shape?: GraphPalette["shape"];
+  roundness?: number;
+};
+type DeckTokens = { background?: string; ink?: string; text?: string; warn?: string };
+
 type Canvas = {
   plotly: Record<Mode, { paper: string; plot: string; font: string; grid: string; series: string[] }>;
   mermaid?: Record<Mode, Record<string, string>>;
-  [other: string]: unknown;
+  cytoscape?: Partial<Record<Mode, CytoscapeTokens>>;
+  deckgl?: Partial<Record<Mode, DeckTokens>>;
 };
 
-export type Tokens = Brandpack & { canvas: Canvas; defaultTheme?: Mode };
+export type Tokens = Brandpack & {
+  canvas: Canvas;
+  defaultTheme?: Mode;
+  status?: Partial<Record<Mode, { colours?: { warning?: string } }>>;
+};
+
+/** The rich-canvas theme for a mode, from the brandpack's canvas palettes. */
+export function canvasTheme(tokens: Tokens, mode: Mode): CanvasTheme {
+  const p = tokens.canvas.plotly[mode];
+  const mermaid = tokens.canvas.mermaid?.[mode];
+  return {
+    mode,
+    fontSans: tokens.fonts.sans,
+    fontMono: tokens.fonts.mono,
+    paper: p.paper,
+    plot: p.plot,
+    text: p.font,
+    grid: p.grid,
+    ink: tokens.themes[mode].mutedForeground,
+    // The brand owns a warning colour; this amber stands in for packs without one.
+    warning: tokens.status?.[mode]?.colours?.warning ?? "#ebb25f",
+    series: p.series,
+    ...(mermaid ? { mermaid } : {}),
+  };
+}
+
+/** A 3D scene's colours: `canvas.deckgl` overrides the shared theme roles. */
+export function deckPalette(tokens: Tokens, theme: CanvasTheme): DeckPalette {
+  const dg = tokens.canvas.deckgl?.[theme.mode] ?? {};
+  return {
+    background: dg.background ?? theme.plot,
+    ink: dg.ink ?? theme.ink,
+    text: dg.text ?? theme.text,
+    warning: dg.warn ?? theme.warning,
+  };
+}
+
+/** Graph colours from `canvas.cytoscape`, refinements falling back as packs expect. */
+export function graphPalette(tokens: Tokens, theme: CanvasTheme): GraphPalette {
+  const c = tokens.canvas.cytoscape?.[theme.mode];
+  const base = graphPaletteFrom(theme);
+  if (!c) return { ...base, canvas: tokens.themes[theme.mode].background };
+  const nodeBorder = c.nodeBorder ?? c.nodeFill;
+  return {
+    nodeFill: c.nodeFill,
+    nodeBorder,
+    nodeLabel: c.nodeLabel,
+    nodeFillAlt: c.nodeFillAlt ?? c.compoundBg,
+    edge: c.edge,
+    edgeLabel: c.edgeLabel ?? c.nodeLabel,
+    edgeLabelBg: c.edgeLabelBg ?? tokens.themes[theme.mode].background,
+    compoundBg: c.compoundBg,
+    compoundBorder: c.compoundBorder,
+    selected: c.selected ?? nodeBorder,
+    // Category tints blend toward the page, so labels keep their contrast.
+    canvas: tokens.themes[theme.mode].background,
+    shape: c.shape ?? base.shape,
+    roundness: c.roundness ?? base.roundness,
+  };
+}
 
 export interface ViewerConfig {
   buildId: string;
@@ -36,22 +135,23 @@ export interface ViewerConfig {
   fallbackTokens: Tokens;
 }
 
-type Block = { el: HTMLElement; payload: any; cy?: unknown; deck?: unknown };
-
+// The CDN libraries' globals, typed by what this viewer uses of each.
 declare global {
   interface Window {
     __DOC_MD__?: string;
     __DOC_TOKENS__?: Tokens;
     marked: { parse(md: string): string };
-    mermaid: any;
-    cytoscape: any;
-    cytoscapeDagre: any;
-    Plotly: any;
-    hljs: any;
+    mermaid: MermaidLike;
+    cytoscape: ((options: CytoscapeOptions) => Core) & { use(ext: Ext): void };
+    cytoscapeDagre: Ext;
+    Plotly: PlotlyLike;
+    deck: DeckLike;
+    maplibregl: MapLibreLike;
+    hljs: { getLanguage(name: string | undefined): unknown; highlightElement(el: HTMLElement): void };
   }
-  function rdRenderCytoscape(block: Block, tokens: Tokens, theme: Mode): void;
-  function rdRenderDeckGL(block: Block, tokens: Tokens, theme: Mode): void;
 }
+
+type Pending = { el: HTMLElement; lang: string; payload: unknown };
 
 // Change documents opt into review marks with an empty marker element
 // (resources/change-documents.md); review mode shows the sidebar for one heading.
@@ -85,6 +185,10 @@ export function currentTheme(doc: Document = document): Mode {
   return doc.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 function fenceLang(code: Element): string | undefined {
   return (code.className.match(/language-([\w-]+)/) ?? [])[1];
 }
@@ -100,15 +204,23 @@ export function showError(el: HTMLElement, err: unknown): void {
 export class Viewer {
   readonly cfg: ViewerConfig;
   tokens: Tokens;
-  private cyBlocks: Block[] = [];
-  private plotlyBlocks: Block[] = [];
-  private deckBlocks: Block[] = []; // holds a WebGL context; finalized on re-theme
-  private mermaidSources: { el: HTMLElement; src: string }[] = [];
+  // Re-fed on every theme flip; a deck.gl block is finalized and rebuilt.
+  private readonly canvas: RichCanvasHandle;
+  private graphs: CytoscapeRenderer | null = null;
   private lazyLoaded: Record<string, Promise<unknown>> = {};
 
   constructor(cfg: ViewerConfig) {
     this.cfg = cfg;
     this.tokens = cfg.fallbackTokens;
+    this.canvas = createRichCanvas({
+      theme: () => canvasTheme(this.tokens, currentTheme()),
+      onError: showError,
+    });
+  }
+
+  /** The graph a container renders, for docs/diagram-zoom. */
+  graphOf(el: Element): ZoomableGraph | null {
+    return this.graphs?.graphOf(el) ?? null;
   }
 
   private loadScript(name: string, url: string): Promise<unknown> {
@@ -133,35 +245,6 @@ export class Viewer {
     return r;
   }
 
-  // ── Mermaid ──────────────────────────────────────────────────────────────
-  // Rendered mermaid SVG is not re-themable in place: it is re-rendered from
-  // source on every theme flip. fontFamily makes mermaid measure the face the
-  // page paints; fonts.ready stops it measuring a swap fallback.
-  private async renderAllMermaid(): Promise<void> {
-    if (this.mermaidSources.length === 0) return;
-    const theme = currentTheme();
-    const fonts = this.tokens.fonts.sans;
-    const profile = this.tokens.canvas.mermaid?.[theme];
-    window.mermaid.initialize({
-      startOnLoad: false,
-      theme: profile ? "base" : theme === "dark" ? "dark" : "default",
-      themeVariables: profile
-        ? { ...profile, darkMode: theme === "dark", fontFamily: fonts }
-        : {},
-      fontFamily: fonts,
-      securityLevel: "loose",
-    });
-    if (document.fonts?.ready) await document.fonts.ready;
-    for (const [i, m] of this.mermaidSources.entries()) {
-      try {
-        const out = await window.mermaid.render(`rd-mmd-${this.cfg.buildId}-${i}-${theme}`, m.src);
-        m.el.innerHTML = out.svg;
-      } catch (err) {
-        showError(m.el, err);
-      }
-    }
-  }
-
   private async loadCytoscapeLibs(): Promise<void> {
     const cdn = this.cfg.cdn;
     await this.loadScript("cytoscape", cdn.cytoscape!);
@@ -170,68 +253,41 @@ export class Viewer {
     window.cytoscape.use(window.cytoscapeDagre);
   }
 
-  // ── Plotly ───────────────────────────────────────────────────────────────
-  // A fresh layout per chart: Plotly mutates the layout it is handed.
-  private plotlyLayout(payload: any): any {
-    const p = this.tokens.canvas.plotly[currentTheme()];
-    const layout = { ...(payload.layout ?? {}) };
-    layout.paper_bgcolor = p.paper;
-    layout.plot_bgcolor = p.plot;
-    layout.font = { ...(layout.font ?? {}), color: p.font, family: this.tokens.fonts.sans };
-    layout.colorway = p.series;
-    layout.xaxis = { ...(layout.xaxis ?? {}), gridcolor: p.grid };
-    layout.yaxis = { ...(layout.yaxis ?? {}), gridcolor: p.grid };
-    return layout;
-  }
-
-  // `responsive: true` sizes Plotly to its parent, and .rd-canvas has no height
-  // of its own, so every renderer owes its container an explicit height.
-  private renderPlotly(block: Block): Promise<unknown> {
-    block.el.style.height = `${block.payload.height ?? 420}px`;
-    return window.Plotly.react(block.el, block.payload.data, this.plotlyLayout(block.payload), {
-      responsive: true,
-    });
-  }
-
-  private renderCanvases(): void {
-    const theme = currentTheme();
-    for (const b of this.cyBlocks) {
-      try {
-        rdRenderCytoscape(b, this.tokens, theme);
-        // The classic renderer adds the graph's "Full screen" button; the
-        // docs/diagram-zoom component finds it by this class.
-        b.el.querySelector(".rd-zoom-expand")?.classList.add("diagram-zoom-expand");
-      } catch (e) {
-        showError(b.el, e);
-      }
+  // A map with a vector basemap hands its camera to MapLibre.
+  private async loadDeckLibs(blocks: Pending[]): Promise<void> {
+    const cdn = this.cfg.cdn;
+    await this.loadScript("deckgl", cdn.deckgl!);
+    const vector = blocks.some((b) => isRecord(b.payload) && b.payload.basemapStyle !== undefined);
+    if (!vector) return;
+    if (!document.querySelector("link[data-rd-maplibre]")) {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = cdn.maplibreCss!;
+      css.dataset.rdMaplibre = "";
+      document.head.appendChild(css);
     }
-    for (const b of this.plotlyBlocks) this.renderPlotly(b).catch((e) => showError(b.el, e));
-    for (const b of this.deckBlocks) {
-      try {
-        rdRenderDeckGL(b, this.tokens, theme);
-      } catch (e) {
-        showError(b.el, e);
-      }
-    }
+    await this.loadScript("maplibre", cdn.maplibre!);
   }
 
   // A block's `data` may be a URL string instead of inline data: fetch and merge.
-  private async resolvePayload(raw: string): Promise<any> {
-    let payload = JSON.parse(raw);
-    if (typeof payload.data !== "string") return payload;
-    const remote = await (await this.fetchNoStore(payload.data)).json();
+  private async resolvePayload(raw: string): Promise<unknown> {
+    let payload: unknown = JSON.parse(raw);
+    if (!isRecord(payload) || typeof payload.data !== "string") return payload;
+    const remote: unknown = await (await this.fetchNoStore(payload.data)).json();
     if (Array.isArray(remote)) {
       payload.data = remote;
+    } else if (isRecord(remote)) {
+      const { data: _url, ...rest } = payload;
+      payload = { ...remote, ...rest };
     } else {
-      delete payload.data;
-      payload = { ...remote, ...payload };
+      throw new Error(`${payload.data} holds neither an array nor an object`);
     }
     return payload;
   }
 
   // Libraries are injected only when a doc uses them, so a prose doc pays for none.
   private async upgradeFences(article: HTMLElement): Promise<void> {
-    const jobs: Promise<void>[] = [];
+    const jobs: Promise<Pending | null>[] = [];
     for (const code of article.querySelectorAll("pre > code")) {
       const lang = fenceLang(code);
       if (!lang || !RICH.includes(lang)) continue;
@@ -240,29 +296,49 @@ export class Viewer {
       code.parentElement!.replaceWith(div);
       const raw = code.textContent ?? "";
       if (lang === "mermaid") {
-        this.mermaidSources.push({ el: div, src: raw });
+        jobs.push(Promise.resolve({ el: div, lang, payload: raw }));
         continue;
       }
       jobs.push(
         this.resolvePayload(raw)
-          .then((payload) => {
-            const block = { el: div, payload };
-            if (lang === "cytoscape") this.cyBlocks.push(block);
-            else if (lang === "deckgl") this.deckBlocks.push(block);
-            else this.plotlyBlocks.push(block);
-          })
-          .catch((err) => showError(div, err)),
+          .then((payload) => ({ el: div, lang, payload }))
+          .catch((err: unknown) => {
+            showError(div, err);
+            return null;
+          }),
       );
     }
-    await Promise.all(jobs);
-    const cdn = this.cfg.cdn;
+    const blocks = (await Promise.all(jobs)).filter((b): b is Pending => b !== null);
+    const of = (lang: string) => blocks.filter((b) => b.lang === lang);
     const loads: Promise<unknown>[] = [];
-    if (this.cyBlocks.length) loads.push(this.loadCytoscapeLibs());
-    if (this.plotlyBlocks.length) loads.push(this.loadScript("plotly", cdn.plotly!));
-    if (this.deckBlocks.length) loads.push(this.loadScript("deckgl", cdn.deckgl!));
+    if (of("cytoscape").length) loads.push(this.loadCytoscapeLibs());
+    if (of("plotly").length) loads.push(this.loadScript("plotly", this.cfg.cdn.plotly!));
+    if (of("deckgl").length) loads.push(this.loadDeckLibs(of("deckgl")));
     await Promise.all(loads);
-    this.renderCanvases();
-    await this.renderAllMermaid();
+
+    // A renderer exists only for a library this document loaded.
+    const register = <P>(lang: string, make: () => CanvasRenderer<P>): void => {
+      const mine = of(lang);
+      if (!mine.length) return;
+      const renderer = make();
+      for (const b of mine) this.canvas.add(b.el, renderer, b.payload);
+    };
+    register("mermaid", () => mermaidRenderer(window.mermaid, { securityLevel: "loose" }));
+    register("plotly", () => plotlyRenderer(window.Plotly));
+    register("deckgl", () =>
+      deckglRenderer({
+        deck: window.deck,
+        ...(window.maplibregl ? { maplibre: window.maplibregl } : {}),
+        palette: (theme) => deckPalette(this.tokens, theme),
+      }),
+    );
+    register("cytoscape", () => {
+      this.graphs = cytoscapeRenderer(window.cytoscape, {
+        palette: (theme) => graphPalette(this.tokens, canvasTheme(this.tokens, theme.mode)),
+      });
+      return this.graphs;
+    });
+    await this.canvas.render();
   }
 
   // Ordinary language-tagged snippets only; unknown languages stay readable.
@@ -286,8 +362,7 @@ export class Viewer {
 
   // CSS variables flip themselves; the canvas renderers must be re-fed by hand.
   retheme(): void {
-    this.renderCanvases();
-    void this.renderAllMermaid();
+    void this.canvas.render();
   }
 
   // --inline mode pre-seeds window.__DOC_*__; multi-file mode fetches.

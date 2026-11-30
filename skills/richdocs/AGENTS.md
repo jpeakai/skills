@@ -35,9 +35,9 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `scripts/testdata/osakanights/design-tokens.json` | a design profile built by design-profiles from its `osakanights` example, for the profile tests |
 | `tmp/richdocs/profile/<name>/` | the brandpack a design profile maps to, written on each render (ADR-028) |
 | `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (ADR-034) |
-| `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle) and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (ADR-034) |
+| `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (ADR-034) |
 | `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables, with `--rd-*` aliases for one release (ADR-034) |
-| `assets/viewer-cytoscape.js` | graph styling + render (`rdRenderCytoscape`), and the categorical palette helpers (`rdCategorical`, `rdCategorySlots`, `rdCategoryColour`) every diagram uses (ADR-023). Inlined *before* the viewer bundle so its functions are global. Placeholder-free (ADR-008) |
+| `assets/viewer-cytoscape.js` | graph styling + render (`rdRenderCytoscape`), and the categorical palette helpers (`rdCategorical`, `rdCategorySlots`, `rdCategoryColour`) every diagram uses (ADR-023). **Showcase only**: the viewer bundle carries `viz/rich-cytoscape` instead. Placeholder-free (ADR-008) |
 | `assets/viewer-toc.js` | heading sidebar (`rdInitToc`): anchors, foldable contents tree, rail/drawer state, section folds. **Showcase only**: the viewer bundle carries the `docs/toc-sidebar` Registry Component instead; both retire when the showcase moves to the UI Build (ADR-021, ADR-022) |
 | `assets/viewer-zoom.js` | full-screen diagrams with deep zoom (`rdInitZoom`): SVG and image modal, graph copy, in-page Ctrl/Cmd + wheel zoom. **Showcase only**: the viewer bundle carries `docs/diagram-zoom` instead (ADR-024) |
 | `assets/viewer-zoom.css` | the modal, its toolbar and the graph's "Full screen" button, inlined by the showcase (ADR-024) |
@@ -45,7 +45,7 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `assets/viewer-toc.css` | sidebar, rail, drawer and fold styles, inlined verbatim by `showcase.html` (ADR-022) |
 | `scripts/viewer_palette.test.ts` | tests for the categorical palette helpers (`bun test`, no DOM) (ADR-023) |
 | `scripts/viewer_toc.test.ts` | DOM tests for the sidebar and folds in happy-dom (`bun test`), part of `make ci`. Test-time only: bun and happy-dom never ship in a script (ADR-021) |
-| `assets/viewer-deckgl.js` | 3D / geographic render (`rdRenderDeckGL`) + the OKLab/OKLCH maths and colour-space projections. Inlined *before* the viewer bundle, same contract (ADR-014) |
+| `assets/viewer-deckgl.js` | 3D / geographic render (`rdRenderDeckGL`) + the OKLab/OKLCH maths and colour-space projections. **Showcase only**: the viewer bundle carries `viz/rich-canvas` instead (ADR-014) |
 | `resources/themes/<name>/` | a built-in brand theme: `design-tokens.json` (required) + `theme.css` (optional). Selected with `--theme`; default brand is `osakanights` (ADR-009, ADR-018) |
 | `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (ADR-018) |
 | `scripts/Makefile` | fix/ci contract for this skill |
@@ -153,9 +153,10 @@ invariant; it is one log, just split out.
   a lit mark makes it false. `rdBuildLayers` defaults `material: false` (lighting off)
   for exactly this reason — an author wanting shaded geometry opts back in per layer.
 - **Symptom: a `deckgl` map with `basemapStyle` shows arcs but no basemap** —
-  MapLibre was not loaded, so `rdRenderDeckGL` fell through to the plain-Deck path
-  (which draws no tiles). The block only takes the MapLibre-overlay path when
-  `maplibregl` is defined; load `cdn.maplibre` (+ its CSS) before rendering (ADR-017).
+  MapLibre was not loaded, so the showcase's `rdRenderDeckGL` fell through to the
+  plain-Deck path (which draws no tiles). Load `cdn.maplibre` (+ its CSS) before
+  rendering (ADR-017). The viewer loads it whenever a block sets `basemapStyle`, and
+  `viz/rich-canvas` fails such a block loudly rather than dropping the basemap.
 - **Symptom: duckdb-wasm dies with a cross-origin worker error** — a CDN worker URL
   cannot go straight to `new Worker`. Wrap it in a same-origin Blob that
   `importScripts` it (`new Blob(['importScripts("'+bundle.mainWorker+'");'])`). Pin

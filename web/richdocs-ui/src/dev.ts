@@ -1,8 +1,6 @@
 // Dev-server entry only; the production build never includes it. It stands in
-// for md2html.py: the #rd-config block, the inline-mode globals, and the
-// classic block renderers evaluated as global scripts, then the real viewer entry.
-import cytoscapeJs from "../../../skills/richdocs/assets/viewer-cytoscape.js?raw";
-import deckglJs from "../../../skills/richdocs/assets/viewer-deckgl.js?raw";
+// for md2html.py: the #rd-config block and the inline-mode globals, then the
+// real viewer entry.
 import tokens from "../../../skills/richdocs/assets/design-tokens.json";
 
 const SAMPLE = `# richdocs dev page
@@ -27,12 +25,6 @@ flowchart LR
 |------|-------|
 | a    | 1     |
 `;
-
-for (const js of [cytoscapeJs, deckglJs]) {
-  const script = document.createElement("script");
-  script.textContent = js;
-  document.body.appendChild(script);
-}
 
 const config = document.createElement("script");
 config.type = "application/json";

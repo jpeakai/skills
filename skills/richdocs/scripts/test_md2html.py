@@ -85,11 +85,15 @@ def test_script_safe_escapes_script_close() -> None:
     assert md2html._script_safe("a</b") == "a</b"
 
 
-def test_viewer_deckgl_js_has_no_template_placeholders() -> None:
-    """ADR-008 applies to every hoisted renderer, not just the bundle."""
-    js = md2html.VIEWER_DECKGL_JS.read_text(encoding="utf-8")
-    assert "{{" not in js
-    assert "function rdRenderDeckGL(" in js
+def test_showcase_block_renderers_have_no_template_placeholders() -> None:
+    """ADR-008 applies to the classic renderers the showcase still inlines."""
+    for name, fn in [
+        ("viewer-deckgl.js", "function rdRenderDeckGL("),
+        ("viewer-cytoscape.js", "function rdRenderCytoscape("),
+    ]:
+        js = (md2html.ASSETS_DIR / name).read_text(encoding="utf-8")
+        assert "{{" not in js
+        assert fn in js
 
 
 def test_build_config_carries_everything_the_viewer_needs() -> None:
@@ -208,11 +212,14 @@ def _bundle_start(html: str) -> int:
     )
 
 
-def test_deckgl_renderer_is_inlined_and_hoisted_before_the_bundle() -> None:
-    """The bundle calls rdRenderDeckGL, so it must be DEFINED earlier in the page."""
+def test_block_renderers_ship_inside_the_bundle() -> None:
+    """The viewer uses jpeakai/ui viz/rich-canvas and viz/rich-cytoscape, not the classic globals."""
     html = md2html.build_multi_html(build_id="B", title="T", source="doc.md")
-    assert "function rdRenderDeckGL(" in html
-    assert html.index("function rdRenderDeckGL(") < _bundle_start(html)
+    assert "function rdRenderDeckGL(" not in html
+    assert "function rdRenderCytoscape(" not in html
+    js = md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")
+    assert "rich-canvas-error" in js
+    assert "rich-cytoscape-hover" in js
 
 
 def test_sidebar_and_zoom_ship_inside_the_bundle() -> None:
@@ -333,15 +340,7 @@ def test_assembled_html_inlines_every_asset() -> None:
         md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8"))
         in html
     )
-    assert md2html.VIEWER_CYTOSCAPE_JS.read_text(encoding="utf-8") in html
     assert '<script type="application/json" id="rd-config">' in html
-
-
-def test_viewer_cytoscape_js_has_no_template_placeholders() -> None:
-    """ADR-008 applies to every asset, not just the bundle."""
-    js = md2html.VIEWER_CYTOSCAPE_JS.read_text(encoding="utf-8")
-    assert "{{" not in js
-    assert "function rdRenderCytoscape(" in js
 
 
 # ── Named themes ────────────────────────────────────────────────────────────

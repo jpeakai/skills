@@ -1,0 +1,14 @@
+/* The graph surface. Graph colours come from the theme; docs/diagram-zoom styles
+   the full-screen button, so this only keeps it in the corner without it. */
+.rich-cytoscape {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.rich-cytoscape .diagram-zoom-expand {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 5;
+}

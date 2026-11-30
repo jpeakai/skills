@@ -1,8 +1,8 @@
 // The theme injection contract: a richdocs brandpack (design-tokens.json, keys
 // per richdocs ADR-033) becomes shadcn CSS variables, one rule per mode.
 //
-// Port of applyTokenCss() from skills/richdocs/assets/viewer.js. The --rd-*
-// names it used to write are now aliases declared in styles.css.
+// Port of applyTokenCss() from the retired assets/viewer.js. The --rd-* names it
+// used to write are gone (richdocs ADR-036); brand CSS reads these names.
 
 export type Mode = "light" | "dark";
 

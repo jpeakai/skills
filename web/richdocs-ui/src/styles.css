@@ -54,24 +54,6 @@
     --link: #93c5fd;
   }
 
-  /* Aliases for one release: brand theme.css files and design-profile CSS
-     still read the pre-shadcn --rd-* names (richdocs ADR-033). */
-  :root {
-    --rd-background: var(--background);
-    --rd-foreground: var(--foreground);
-    --rd-card: var(--card);
-    --rd-muted-foreground: var(--muted-foreground);
-    --rd-primary: var(--primary);
-    --rd-primary-foreground: var(--primary-foreground);
-    --rd-link: var(--link);
-    --rd-border: var(--border);
-    --rd-radius: var(--radius);
-    --rd-pill: var(--pill);
-    --rd-font-sans: var(--font-sans);
-    --rd-font-mono: var(--font-mono);
-    --rd-font-heading: var(--font-heading);
-  }
-
   * {
     @apply border-border outline-ring/50;
   }

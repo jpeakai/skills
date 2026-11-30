@@ -37,7 +37,8 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 - **Variables:** the shadcn colour roles, `--radius` and `--ring`, as listed in `src/theme/tokens.ts`.
 - **Extensions:** `--link` for text-safe brand colour, plus the three font families.
 - **Dark mode:** follows `data-theme` on `<html>`, not a `.dark` class.
-- **Aliases:** the pre-shadcn `--rd-*` names resolve to the shadcn variables for one release, so existing brand CSS keeps working.
+- **Richdocs extensions:** `--pill` for pill corners, `--cat-N` for a category's palette slot and `--code-*` for syntax colours.
+- **No `--rd-*` names:** they retired with richdocs ADR-036, and md2html refuses a theme that still reads one.
 
 ## Output contract
 

@@ -37,7 +37,7 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `tmp/richdocs/profile/<name>/` | the brandpack a design profile maps to, written on each render (ADR-028) |
 | `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (ADR-034) |
 | `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (ADR-034) |
-| `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables, with `--rd-*` aliases for one release (ADR-034) |
+| `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables; the `--rd-*` names are retired (ADR-034, ADR-036) |
 | `resources/themes/<name>/` | a built-in brand theme: `design-tokens.json` (required) + `theme.css` (optional). Selected with `--theme`; default brand is `osakanights` (ADR-009, ADR-018) |
 | `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (ADR-018) |
 | `scripts/Makefile` | fix/ci contract for this skill |

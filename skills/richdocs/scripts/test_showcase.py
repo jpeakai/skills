@@ -133,14 +133,14 @@ def test_scoped_profile_dark_block_applies_in_dark_mode(tmp_path: Path) -> None:
 
 
 def test_no_asset_uses_the_primary_fill_as_text_colour() -> None:
-    """`--rd-primary` is a FILL with no text-contrast duty (ADR-012).
+    """`--primary` is a FILL with no text-contrast duty (ADR-012).
 
     themecheck never scores it as text, so text set in it is unchecked. A brand
     whose dark fill is deep (a shadcn `primary`) renders that text unreadable.
-    Text takes `--rd-link`; the fill is only for backgrounds, borders and rules.
+    Text takes `--link`; the fill is only for backgrounds, borders and rules.
     Covers the shared assets and every built-in theme's own CSS.
     """
-    text_in_fill = re.compile(r"(?<![\w-])color\s*:\s*var\(--rd-primary(?![\w-])")
+    text_in_fill = re.compile(r"(?<![\w-])color\s*:\s*var\(--primary(?![\w-])")
     skill = Path(__file__).resolve().parent.parent
     sources = [
         p
@@ -295,7 +295,7 @@ def test_every_architecture_node_takes_a_palette_slot() -> None:
     svg = showcase.compose_architecture_svg(arch, stencils)
     for n in arch.nodes:
         slot = showcase.CATEGORIES.index(n.category) + 1
-        assert f"var(--rd-cat-{slot}" in svg
+        assert f"var(--cat-{slot}" in svg
     bad = showcase.Arch(
         arch.title,
         arch.caption,

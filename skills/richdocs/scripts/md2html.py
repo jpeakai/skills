@@ -255,8 +255,11 @@ def load_profile(
         encoding="utf-8",
     )
     css_path = path.with_name("theme.css") if css_path is None else css_path
-    css = (
-        css_path.read_text(encoding="utf-8") if css_path.is_file() else profile_css(doc)
+    css = check_theme_css(
+        css_path,
+        css_path.read_text(encoding="utf-8")
+        if css_path.is_file()
+        else profile_css(doc),
     )
     # The viewer's provider uses data-theme; project CSS uses shadcn's .dark selector.
     css = re.sub(r"(?m)^\.dark\s*\{", ":root[data-theme=dark] {", css)
@@ -319,6 +322,22 @@ LEGACY_THEME_KEYS = {
 }
 LEGACY_FONT_KEYS = {"display": "heading", "body": "sans"}
 
+# CSS variables retired by ADR-036. Nothing defines them any more, so a theme that
+# reads one would silently fall back to the browser default.
+LEGACY_CSS_VAR = re.compile(r"--rd-([\w-]+)")
+
+
+def check_theme_css(source: Path, css: str) -> str:
+    """Return `css`, refusing one that reads the retired `--rd-*` variables."""
+    old = sorted(set(LEGACY_CSS_VAR.findall(css)))
+    if old:
+        raise SystemExit(
+            f"error: {source} reads CSS variables retired by ADR-036.\n"
+            "       Drop the --rd- prefix:\n         "
+            + "\n         ".join(f"--rd-{v} -> --{v}" for v in old)
+        )
+    return css
+
 
 def read_brandpack(path: Path) -> dict[str, Any]:
     """Load a brandpack, refusing one that still uses the pre-ADR-033 key names."""
@@ -372,6 +391,7 @@ def load_theme(name: str, project_dir: Path = PROJECT_THEMES_DIR) -> Theme:
         if tokens_path.is_file():
             css_path = root / name / "theme.css"
             css = css_path.read_text(encoding="utf-8") if css_path.is_file() else ""
+            check_theme_css(css_path, css)
             return Theme(name=name, tokens_path=tokens_path, css=css)
     known = ", ".join(available_themes(project_dir)) or "(none installed)"
     raise SystemExit(

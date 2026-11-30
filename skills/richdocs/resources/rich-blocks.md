@@ -191,7 +191,7 @@ The fill-only opacity of an untagged compound leaves its border and label opaque
 Tinting does not itself guarantee accessible text contrast; validate the resolved foreground and fill.
 
 There are separate background layers.
-The page uses `themes.<mode>.background` through `--rd-background`; diagram panels use `themes.<mode>.card` through `--rd-card`.
+The page uses `themes.<mode>.background` through `--background`; diagram panels use `themes.<mode>.card` through `--card`.
 The Mermaid SVG and Cytoscape canvas are transparent, revealing that panel.
 Category tints nevertheless mix against the **page background**, so their flat fill can differ from the panel underneath.
 Mermaid's edge-label background also uses the page background.
@@ -205,7 +205,7 @@ A design profile supplies baked Mermaid theme variables on the native `base` the
 The default profile comes from prebuilt `themes/osakanights/themes.css` with matching tokens.
 Follow the vendored profile-driven theming guide for authored categories, five-shade families, nested boundaries, entity rows and sequence groups.
 
-Panel corners follow `themes.<mode>.radius` through `--rd-radius`.
+Panel corners follow `themes.<mode>.radius` through `--radius`.
 Profiles supply that value from `dimension.radius`, preserving its unit and zero; older profiles fall back to `12px`.
 Cytoscape node corners independently use `canvas.cytoscape.<mode>.roundness`, with compounds adding 2px.
 The current profile adapter supplies 8px for graph nodes; Mermaid node shapes retain their own geometry.

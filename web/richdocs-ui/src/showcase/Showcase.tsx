@@ -672,7 +672,7 @@ export function Showcase({ sc, renderers }: { sc: ShowcasePayload; renderers: Re
   const tokens = brand.tokens;
   const ctx: Ctx = { tokens, mode, ctxKey: `${brand.name}-${mode}` };
 
-  // Each category's slot as --rd-cat-N, so the draw.io SVGs (plain markup
+  // Each category's slot as --cat-N, so the draw.io SVGs (plain markup
   // composed once in Python) follow the brand and mode without a rebuild.
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -680,8 +680,8 @@ export function Showcase({ sc, renderers }: { sc: ShowcasePayload; renderers: Re
     const series = tokens.canvas.plotly[mode].series;
     sc.categories.forEach((name, i) => {
       const c = categoryColour(series, slots, name);
-      if (c) root.style.setProperty(`--rd-cat-${i + 1}`, c);
-      else root.style.removeProperty(`--rd-cat-${i + 1}`);
+      if (c) root.style.setProperty(`--cat-${i + 1}`, c);
+      else root.style.removeProperty(`--cat-${i + 1}`);
     });
   }, [sc.categories, tokens, mode]);
 

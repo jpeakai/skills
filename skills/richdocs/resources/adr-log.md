@@ -9,6 +9,22 @@ apply to the next related decision.
 This file holds ADR-014 onwards, newest first. The founding records, ADR-001 to
 ADR-013, are in [`adr-log-foundations.md`](adr-log-foundations.md).
 
+### ADR-036: brand CSS reads shadcn variables, and the `--rd-*` names retire
+
+- **Status:** accepted; supersedes ADR-033's CSS variable names and the UI Build's
+  one-release `--rd-*` aliases for them. ADR-033's brandpack keys stay.
+- **Context:** the UI Build writes shadcn variables, and the `--rd-*` aliases only
+  kept the built-in `theme.css` files working. Two names for one role let new CSS
+  pick either, and an alias layer hides which one a theme really depends on.
+- **Decision:** themes read `--background`, `--foreground`, `--card`, `--primary`,
+  `--link`, `--border`, `--radius`, `--pill` and the three `--font-*` families.
+  The richdocs extensions drop the prefix too: `--cat-N` and `--code-*`. The
+  aliases are gone, and `md2html.py` refuses a theme or profile CSS that reads a
+  `--rd-*` variable, printing the rename. Element ids and classes (`#rd-config`,
+  `.rd-canvas`) keep their prefix, since they are not theme roles.
+- **Lens:** retire an alias by making the old name fail loudly, never by leaving
+  it to resolve to nothing.
+
 ### ADR-035: the showcase is built by the UI Build, and the classic helpers retire
 
 - **Status:** accepted; partially supersedes ADR-034 (its clause keeping the classic
@@ -58,6 +74,7 @@ ADR-013, are in [`adr-log-foundations.md`](adr-log-foundations.md).
 - **Status:** accepted; supersedes ADR-012's token names (`accent`, `onAccent`) and
   the brandpack's `bg`, `fg`, `muted`, `surface`, `fonts.display` and `fonts.body`.
   ADR-012's split of the brand colour into three jobs stays. Applies root ADR-0004.
+  Its CSS variable names are superseded by ADR-036.
 - **Context:** two of our words meant something else in shadcn. Our `accent` was
   shadcn's `primary`; shadcn's `accent` is a hover tint. Our `muted` was text; shadcn's
   `muted` is a background. A shadcn reader wrote the wrong role and got no warning.

@@ -876,6 +876,40 @@ def test_read_brandpack_refuses_pre_adr_033_key_names(tmp_path: Path) -> None:
     assert "fonts.display -> heading" in message
 
 
+def test_load_theme_refuses_retired_css_variables(tmp_path: Path) -> None:
+    """A project theme.css still on `--rd-*` names fails with the rename (ADR-036)."""
+    theme = tmp_path / "acme"
+    theme.mkdir()
+    (theme / "design-tokens.json").write_text(
+        md2html.DEFAULT_TOKENS.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    (theme / "theme.css").write_text(
+        "h2 { color: var(--rd-link); border-color: var(--rd-border); }",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as err:
+        md2html.load_theme("acme", tmp_path)
+    message = str(err.value)
+    assert "--rd-link -> --link" in message
+    assert "--rd-border -> --border" in message
+
+
+def test_no_shipped_css_reads_retired_variables() -> None:
+    """Nothing defines `--rd-*` any more, so no built-in theme or asset may read one."""
+    skill = Path(__file__).resolve().parent.parent
+    sources = [
+        p
+        for p in sorted(skill.glob("assets/*.*"))
+        if p.suffix in {".css", ".html", ".js"}
+    ] + sorted(skill.glob("resources/themes/*/theme*.css"))
+    offenders = [
+        str(p.relative_to(skill))
+        for p in sources
+        if md2html.LEGACY_CSS_VAR.search(p.read_text(encoding="utf-8"))
+    ]
+    assert offenders == []
+
+
 def test_every_built_in_brandpack_uses_shadcn_key_names() -> None:
     for name in md2html.available_themes():
         tokens = md2html.read_brandpack(md2html.load_theme(name).tokens_path)

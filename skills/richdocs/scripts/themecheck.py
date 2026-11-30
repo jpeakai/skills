@@ -71,7 +71,7 @@ CHECKS: list[tuple[str, str, str, float, str]] = [
         "link",
         "background",
         AA_TEXT,
-        "h2, main a { color: --rd-link }",
+        "h2, main a { color: --link }",
     ),
     ("link on card", "link", "card", AA_TEXT, "links inside a card"),
     (

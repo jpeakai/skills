@@ -137,6 +137,9 @@ def brandpack_from_profile(doc: dict[str, Any]) -> dict[str, object]:
         radius_css = (
             f"{radius['value']:g}{radius['unit']}" if radius is not None else "12px"
         )
+        # Profiles built before dimension.radius.pill keep fully round pills.
+        pill = flat.get("dimension.radius.pill")
+        pill_css = f"{pill['value']:g}{pill['unit']}" if pill is not None else "999px"
 
         def ramp(name: str, src: dict[str, Any] = pl) -> list[Any]:
             return profile_resolver.series(src, name)
@@ -151,7 +154,7 @@ def brandpack_from_profile(doc: dict[str, Any]) -> dict[str, object]:
             "primaryForeground": css["primary-foreground"],
             "link": css["link"],
             "radius": radius_css,
-            "pill": "999px",
+            "pill": pill_css,
         }
         cyto[mode] = {
             "nodeFill": cy["node.background-color"],

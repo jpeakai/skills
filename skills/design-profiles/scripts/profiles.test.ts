@@ -408,6 +408,53 @@ test("radius units, mode overrides and stated edits survive rebuilds", async () 
 		rmSync(store, { recursive: true });
 	}
 });
+test("pill radius defaults to fully round and a seed may square it", () => {
+	const pill = (seed: Record<string, unknown>) =>
+		r.read_tokens(p.build_tokens(new p.Curator(seed).run(), "x"), "dark")[
+			"dimension.radius.pill"
+		];
+	expect(pill({ "brand.hue": 200 })).toEqual({ value: 999, unit: "px" });
+	expect(pill({ "brand.hue": 200, "radius.pill": "0" })).toEqual({
+		value: 0,
+		unit: "px",
+	});
+	expect(
+		() => new p.Curator({ "brand.hue": 200, "radius.pill": "round" }),
+	).toThrow("Unsupported radius");
+});
+test("seed roles are stated values that feed derived roles and win over the IR", async () => {
+	const roles = {
+		"color.surface": { light: "#ffffff" },
+		"color.link": { light: "#1a1818", dark: "#ebebeb" },
+	};
+	const ir = new p.Curator({ "brand.hue": 84, roles }).run();
+	expect(ir["color.surface"].light).toBe("#ffffff");
+	expect(ir["color.surface"].$extensions[p.EXT].origin).toEqual({
+		light: "stated",
+		dark: "imputed",
+	});
+	expect(ir["surface.css.background"].light).toBe("#ffffff");
+	expect(ir["color.link"].dark).toBe("#ebebeb");
+	expect(Object.keys(ir.$extensions[p.EXT].params)).not.toContain("roles");
+	// A changed seed role replaces the value an older IR holds as stated.
+	const older = { "color.link": { light: "#000000" } };
+	expect(
+		new p.Curator({ "brand.hue": 84, roles }, older).run()["color.link"].light,
+	).toBe("#1a1818");
+	expect(() =>
+		new p.Curator({
+			"brand.hue": 84,
+			roles: { "color.nope": { light: "#000000" } },
+		}).run(),
+	).toThrow("seed roles name no curated role: color.nope");
+	expect(
+		() =>
+			new p.Curator({
+				"brand.hue": 84,
+				roles: { "color.link": { dim: "#000000" } },
+			}),
+	).toThrow("must state light and/or dark values");
+});
 for (const hue of [0, 60, 120, 180, 240, 300])
 	test(`hue-only curation has no default contrast defects: ${hue}`, () => {
 		const result = p.generate({ "brand.hue": hue }, { name: "live" });

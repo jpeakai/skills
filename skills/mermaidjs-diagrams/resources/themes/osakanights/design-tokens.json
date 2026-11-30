@@ -2022,7 +2022,7 @@
                   "$value": "{color.text.inverse}"
                 },
                 "radius": {
-                  "$value": "{dimension.radius}",
+                  "$value": "{dimension.radius.default}",
                   "$type": "dimension"
                 },
                 "ring": {
@@ -2103,9 +2103,17 @@
             "dimension": {
               "$type": "dimension",
               "radius": {
-                "$value": {
-                  "value": 12,
-                  "unit": "px"
+                "default": {
+                  "$value": {
+                    "value": 12,
+                    "unit": "px"
+                  }
+                },
+                "pill": {
+                  "$value": {
+                    "value": 999,
+                    "unit": "px"
+                  }
                 }
               }
             }
@@ -4128,7 +4136,7 @@
                   "$value": "{color.text.inverse}"
                 },
                 "radius": {
-                  "$value": "{dimension.radius}",
+                  "$value": "{dimension.radius.default}",
                   "$type": "dimension"
                 },
                 "ring": {
@@ -4209,9 +4217,17 @@
             "dimension": {
               "$type": "dimension",
               "radius": {
-                "$value": {
-                  "value": 12,
-                  "unit": "px"
+                "default": {
+                  "$value": {
+                    "value": 12,
+                    "unit": "px"
+                  }
+                },
+                "pill": {
+                  "$value": {
+                    "value": 999,
+                    "unit": "px"
+                  }
                 }
               }
             }

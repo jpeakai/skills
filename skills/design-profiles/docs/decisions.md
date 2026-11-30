@@ -291,3 +291,13 @@ CSS exports each role once; `surface.shadcn` supplies the shared roles and only 
 Keep the Atlassian-style core tokens (`color.surface.raised`, `color.text.subtle`) as the source vocabulary.
 Migrate older `surface.css` keys on curation, keeping stated edits under the new names.
 `init --primary HEX` seeds the brand fill; `--accent` stays as a deprecated alias.
+
+## DT-SEED-1: a seed may state role values, not only parameters
+
+A brand whose neutrals, text or link do not follow DT-REF-1 and the accent rules could only match by hand-editing `ir.json`, which a shipped seed cannot carry.
+A seed's optional `roles` object states values per role and mode, for example `"color.link": {"light": "#1a1818"}`.
+Curation treats each one as stated (DT-PROV-1): it is kept, recorded with its derived value, and feeds every role derived after it.
+A seed role wins over a stated value held in an older `ir.json`, so editing the seed always changes it.
+A role curation does not produce, or a mode other than `light` and `dark`, fails curation.
+A stated role that misses a contrast target is the author's choice (DT-CONTRAST-1).
+`radius.pill` (default `999px`) is curated as `dimension.radius.pill`, so a square brand keeps square pills.

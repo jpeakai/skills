@@ -63,7 +63,8 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 The seeds state each richdocs brand's exact light and dark accents
 (`exact_oklch`), its default mode, fonts and web-font stylesheet. When a richdocs
 brand changes its accent, regenerate its seed with `init <brand> --accent` and copy
-the font and radius keys across. The repo-root test asserts every seed round-trips to its
+the font, radius and `roles` keys across. A seed states under `roles` the colours its
+theme chose by hand rather than by rule (DT-SEED-1). The repo-root test asserts every seed round-trips to its
 brand's accent hex.
 
 ## Known gotchas

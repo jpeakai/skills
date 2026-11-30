@@ -99,6 +99,7 @@ export const SHADCN_VARIABLES = {
 export const DEFAULTS = {
 	radius: ["12px", "DT-RADIUS-1"],
 	"radius.dark": [null, "DT-RADIUS-1 (defaults to radius)"],
+	"radius.pill": ["999px", "DT-RADIUS-1 (fully round; zero squares pills)"],
 	"brand.hue": [null, "DT-ACCENT-1 (required)"],
 	"brand.chroma": [
 		"cusp",
@@ -340,6 +341,7 @@ export function resolve_params(seed, defaults = DEFAULTS) {
 		throw new Error("error: a seed must state brand.hue");
 	parse_radius(seed.radius ?? defaults.radius[0]);
 	if (seed["radius.dark"] != null) parse_radius(seed["radius.dark"]);
+	parse_radius(seed["radius.pill"] ?? defaults["radius.pill"][0]);
 	if (!MODES.includes(seed["mode.default"] ?? "light"))
 		throw new Error(`error: mode.default must be one of ${MODES}`);
 	return Object.fromEntries(
@@ -369,8 +371,20 @@ const nearest = (anchor, step) =>
 export class Curator {
 	/** @param {Dict} seed @param {Dict} [stated] @param {typeof DEFAULTS} [defaults] */
 	constructor(seed, stated = {}, defaults = DEFAULTS) {
-		this.p = resolve_params(seed, defaults);
-		this.stated = stated;
+		// A seed may state role values directly (DT-SEED-1). They win over an older
+		// IR's stated value, so editing the seed is always the way to change one.
+		const { roles = {}, ...params } = seed;
+		this.p = resolve_params(params, defaults);
+		this.seed_roles = Object.keys(roles);
+		this.stated = { ...stated };
+		for (const [role, values] of Object.entries(roles)) {
+			const modes = Object.keys(values ?? {});
+			if (!modes.length || modes.some((m) => !MODES.includes(m)))
+				throw new Error(
+					`error: seed roles.${role} must state light and/or dark values`,
+				);
+			this.stated[role] = { ...this.stated[role], ...values };
+		}
 		/** @type {Dict} */ this.ir = {};
 		/** @type {Dict} */ this.resolved = {};
 		/** @type {Dict} */ this.accent = {};
@@ -1173,6 +1187,12 @@ export class Curator {
 			"the seed's corner radius",
 			this.cite("radius", "radius.dark"),
 		);
+		this.put(
+			"dimension.radius.pill",
+			both(() => parse_radius(this.v("radius.pill"))),
+			"the seed's pill radius",
+			this.cite("radius.pill"),
+		);
 	}
 	/** @returns {Dict} */
 	run() {
@@ -1186,6 +1206,11 @@ export class Curator {
 		this.dimensions();
 		this.fonts();
 		this.surfaces();
+		const unknown = this.seed_roles.filter((r) => !(r in this.ir));
+		if (unknown.length)
+			throw new Error(
+				`error: seed roles name no curated role: ${unknown.sort().join(", ")}`,
+			);
 		const params = Object.fromEntries(
 			Object.entries(this.p).map(([k, [value, source]]) => [
 				k,

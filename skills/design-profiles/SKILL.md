@@ -93,6 +93,11 @@ Hue and accent seeds require only `brand.hue`. Everything else has a default wit
 `init --radius VALUE [--radius-dark VALUE]` writes these inputs to the seed.
 All shipped examples state their theme's radius explicitly.
 The resolved `dimension.radius` token and CSS `--radius` preserve the value and unit.
+`radius.pill` (default `999px`) sets `dimension.radius.pill`; `0` squares pills too.
+
+`roles` states exact values for curated roles when a brand departs from the derived ones (DT-SEED-1).
+Each stated value is kept and feeds the roles derived from it; an unknown role fails curation.
+`"roles": {"color.link": {"light": "#1a1818", "dark": "#ebebeb"}}`
 
 ```json
 {

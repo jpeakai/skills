@@ -125,3 +125,27 @@ def test_example_seeds_state_each_brands_exact_primary(seed: Path) -> None:
             json.dumps(lch),
         )
         assert actual == brand["themes"][mode]["primary"].lower()
+
+
+THEME_ROLES = ["background", "foreground", "card", "mutedForeground", "primary",
+               "primaryForeground", "link", "border"]
+
+
+def test_v2ai_example_profile_matches_its_theme(tmp_path: Path) -> None:
+    """The v2ai seed states the roles its theme chose by hand (DT-SEED-1), so richdocs
+    renders the profile and the theme alike, square pills included."""
+    import md2html
+
+    folder = tmp_path / "v2ai"
+    folder.mkdir()
+    shutil.copy(CANONICAL.parent / "resources/examples/v2ai/seed.json", folder / "seed.json")
+    subprocess.run(
+        ["node", str(CANONICAL / "profiles.mjs"), "all", "v2ai", "--store", str(tmp_path)],
+        capture_output=True, text=True, check=True,
+    )
+    profile = md2html.brandpack_from_profile(json.loads((folder / "design-tokens.json").read_text()))
+    theme = md2html.read_brandpack(md2html.load_theme("v2ai").tokens_path)
+    for mode in ("light", "dark"):
+        mine, want = profile["themes"][mode], theme["themes"][mode]
+        assert {k: mine[k].lower() for k in THEME_ROLES} == {k: want[k].lower() for k in THEME_ROLES}
+        assert (mine["radius"], mine["pill"]) == ("0px", "0px")

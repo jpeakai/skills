@@ -223,12 +223,16 @@ export function seed_of_css(seed) {
 	return out;
 }
 
+/** Parameters a consumer also reads at runtime, so they stay variables in theme.css. */
+const PASS_THROUGH = new Set(["default-mode", "pill"]);
+
 /** Variables that are neither roles nor parameters: layout, passed through.
  * @param {Decls} decls */
 const presentation = (decls) =>
 	Object.entries(decls).filter(
 		([name]) =>
-			!(name in SEED_ROLES) && !(name in SEED_PARAMS) && name !== "primary",
+			PASS_THROUGH.has(name) ||
+			(!(name in SEED_ROLES) && !(name in SEED_PARAMS) && name !== "primary"),
 	);
 
 /** Restate authored values in one built block, then append its presentation parameters.
@@ -264,12 +268,10 @@ export function theme_css(text) {
 			),
 		);
 	let css = build_css(ir);
-	css = restate(
-		css,
-		":root",
-		authored("light"),
-		Object.fromEntries(presentation(seed.root)),
-	);
+	css = restate(css, ":root", authored("light"), {
+		pill: `${ir["dimension.radius.pill"].light.value}${ir["dimension.radius.pill"].light.unit}`,
+		...Object.fromEntries(presentation(seed.root)),
+	});
 	css = restate(
 		css,
 		".dark",

@@ -52,6 +52,7 @@ def _args(doc: Path, out: Path, **overrides: object) -> Namespace:
         "theme": None,
         "profile": None,
         "lint_config": False,
+        "theme_css": None,
     }
     base.update(overrides)
     return Namespace(**base)
@@ -917,3 +918,41 @@ def test_every_built_in_brandpack_uses_shadcn_key_names() -> None:
             assert {"background", "foreground", "primary", "card"} <= set(
                 tokens["themes"][mode]
             ), name
+
+
+# ── --theme-css prototype (design-profiles DT-SEED-2) ──────────────────────
+THEME_CSS = ":root {\n  --background: #ffffff;\n  --default-mode: dark;\n}\n.dark {\n  --background: #000000;\n}\n"
+
+
+@pytest.mark.parametrize("inline", [False, True])
+def test_theme_css_alone_themes_the_page_and_canvases_read_it(
+    doc: Path, tmp_path: Path, inline: bool, capsys: pytest.CaptureFixture[str]
+) -> None:
+    css = tmp_path / "theme.css"
+    css.write_text(THEME_CSS, encoding="utf-8")
+    out_dir = tmp_path / "out"
+    md2html.main(_args(doc, out_dir, inline=inline, theme_css=str(css)))
+    html = (out_dir / "mydoc.html").read_text(encoding="utf-8")
+    assert '"themeSource": "css"' in html
+    assert ":root[data-theme=dark] {\n  --background: #000000;" in html
+    assert 't = "dark"; }' in html
+    assert not list(out_dir.glob("*.tokens.json"))
+    assert (out_dir / "mydoc.md").is_file() is not inline
+    assert "canvases read its variables" in capsys.readouterr().out
+
+
+def test_theme_css_missing_file_exits_1(doc: Path, tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        md2html.main(_args(doc, tmp_path, theme_css=str(tmp_path / "nope.css")))
+    assert excinfo.value.code == 1
+
+
+def test_theme_css_without_default_mode_leaves_the_fallback(
+    doc: Path, tmp_path: Path
+) -> None:
+    css = tmp_path / "theme.css"
+    css.write_text(":root { --background: #fff; }\n", encoding="utf-8")
+    md2html.main(_args(doc, tmp_path / "out", theme_css=str(css)))
+    assert '"themeSource": "css"' in (tmp_path / "out" / "mydoc.html").read_text(
+        encoding="utf-8"
+    )

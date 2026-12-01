@@ -68,7 +68,9 @@ test("authored relations and layout come back verbatim", () => {
 		"/* presentation rules from seed.css */\nh1, h2, h3, h4 {",
 	);
 	const osaka = s.theme_css(example("osakanights", "seed.css")).css;
-	expect(osaka).toContain("/* presentation parameters */\n  --measure: 54rem;");
+	expect(osaka).toContain(
+		"/* presentation parameters */\n  --pill: 999px;\n  --default-mode: dark;\n  --measure: 54rem;",
+	);
 	expect(osaka).toContain("/* A blockquote is a kind aside, not a scold. */");
 });
 

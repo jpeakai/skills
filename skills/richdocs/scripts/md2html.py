@@ -492,6 +492,7 @@ def build_config(
     source: str,
     tokens_source: str = "design-tokens.json",
     title: str = "",
+    theme_source: str = "tokens",
 ) -> dict[str, object]:
     """Everything the viewer bundle needs from generation time.
 
@@ -503,6 +504,7 @@ def build_config(
         "source": source,
         "title": title,
         "tokensSource": tokens_source,
+        "themeSource": theme_source,
         "cdn": {
             "highlight": CDN["highlight"],
             "cytoscape": CDN["cytoscape"],
@@ -527,6 +529,7 @@ def _base_html(
     default_theme: str = "",
     theme_css: str = "",
     tokens_source: str = "design-tokens.json",
+    theme_source: str = "tokens",
 ) -> str:
     """Assemble the viewer.html shell, the generated bundle and the helpers into one page.
 
@@ -548,6 +551,7 @@ def _base_html(
                 source=source,
                 tokens_source=tokens_source,
                 title=title,
+                theme_source=theme_source,
             )
         ),
         "{{CDN_MARKED}}": CDN["marked"],
@@ -667,6 +671,50 @@ def write_inline(
     return html_path
 
 
+CSS_DEFAULT_MODE = re.compile(r"--default-mode:\s*(light|dark)\s*;")
+
+
+def load_theme_css(path: Path) -> str:
+    """A theme.css used alone (prototype, design-profiles DT-SEED-2): no brandpack."""
+    if not path.is_file():
+        print(f"error: theme CSS not found: {path}", file=sys.stderr)
+        raise SystemExit(1)
+    css = check_theme_css(path, path.read_text(encoding="utf-8"))
+    # The viewer's provider uses data-theme; shadcn CSS uses the .dark selector.
+    return re.sub(r"(?m)^\.dark\s*\{", ":root[data-theme=dark] {", css)
+
+
+def write_css_theme(
+    doc: Path, out_dir: Path, css: str, *, inline: bool, title: str, build_id: str
+) -> Path:
+    """Write <out>/<stem>.html themed only by CSS; canvases read its variables."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    stem = doc.stem
+    mode = CSS_DEFAULT_MODE.search(css)
+    md_copy = out_dir / f"{stem}.md"
+    if not inline and doc.resolve() != md_copy.resolve():
+        shutil.copyfile(doc, md_copy)
+    bootstrap = (
+        f"<script>\nwindow.__DOC_MD__ = {_embed_json(doc.read_text(encoding='utf-8'))};\n</script>"
+        if inline
+        else ""
+    )
+    html_path = out_dir / f"{stem}.html"
+    html_path.write_text(
+        _base_html(
+            build_id=build_id,
+            title=title,
+            source=doc.name if inline else f"{stem}.md",
+            bootstrap=bootstrap,
+            default_theme=mode.group(1) if mode else "",
+            theme_css=css,
+            theme_source="css",
+        ),
+        encoding="utf-8",
+    )
+    return html_path
+
+
 # ── Output reporting (worktree-aware) ──────────────────────────────────────
 def git_context(target: Path) -> tuple[str | None, str | None]:
     """Return (worktree_root, branch) for the git worktree containing `target`.
@@ -778,6 +826,14 @@ def build_parser() -> argparse.ArgumentParser:
             "three, .design-profiles/.default-profile applies when it exists."
         ),
     )
+    parser.add_argument(
+        "--theme-css",
+        help=(
+            "Prototype: a shadcn theme.css (such as design-profiles seed_css.mjs output) "
+            "as the only theme input. No brandpack; canvases read its CSS variables. "
+            "Wins over --profile, --theme and --tokens."
+        ),
+    )
     parser.add_argument("--title", help="Page title (default: doc stem)")
     parser.add_argument(
         "--lint-config",
@@ -796,11 +852,38 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def render_css_theme(doc: Path, args: argparse.Namespace) -> None:
+    """--theme-css: render with a theme.css as the only theme input, and report it."""
+    css_path = Path(args.theme_css)
+    html_path = write_css_theme(
+        doc,
+        Path(args.out),
+        load_theme_css(css_path),
+        inline=args.inline,
+        title=args.title or doc.stem,
+        build_id=make_build_id(),
+    )
+    print(
+        output_report(
+            source=doc,
+            html_path=html_path,
+            extras=[] if args.inline else [Path(args.out) / f"{doc.stem}.md"],
+            slug=doc.stem,
+            mode_note="themed by CSS alone; no brandpack",
+        )
+    )
+    print(f"theme css: {css_path} (canvases read its variables)")
+
+
 def main(args: argparse.Namespace) -> None:
     doc = Path(args.doc)
     if not doc.is_file():
         print(f"error: markdown file not found: {doc}", file=sys.stderr)
         raise SystemExit(1)
+
+    if args.theme_css:
+        render_css_theme(doc, args)
+        return
 
     # A design profile is looked up first. Without one, a named theme brings its own
     # brandpack + CSS, and with neither --theme nor --tokens this defaults to

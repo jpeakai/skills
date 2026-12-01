@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "preset": "node shadcn.mjs",
-    "test": "bun test profiles.test.ts profile_resolver.test.ts shadcn_profile.test.ts shadcn.test.ts"
+    "test": "bun test profiles.test.ts profile_resolver.test.ts shadcn_profile.test.ts shadcn.test.ts seed_css.test.ts"
   },
   "dependencies": {
     "shadcn": "4.23.0"

@@ -1,4 +1,4 @@
-/* Gandalf: seed.css (hypothetical draft beside seed.json; the pipeline still reads seed.json).
+/* Gandalf: seed.css, built by scripts/seed_css.mjs (DT-SEED-2); seed.json feeds the JSON pipeline.
  * Inter throughout, violet fill, a wide measure and ruled section headings.
  * See osakanights/seed.css for the format notes.
  */
@@ -7,23 +7,33 @@
 :root {
   --default-mode: light;
 
-  --primary: light-dark(oklch(0.514 0.271 294.364), oklch(0.724 0.147 297.511));
+  --primary: oklch(0.514 0.271 294.364);
 
   --font-heading: Inter, system-ui, sans-serif;
-  --font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 8px;
 
   /* Warm paper by day; an aubergine night. */
-  --background: light-dark(#ffffff, #15111d);
-  --card: light-dark(#f3f3ef, #251c34);
-  --foreground: light-dark(#000000, #f3f3ef);
-  --muted-foreground: light-dark(#666666, #cfc8d8);
-  --link: light-dark(#6213be, #d9daff);
-  --border: light-dark(#aaaaa7, #756a85);
+  --background: #ffffff;
+  --card: #f3f3ef;
+  --foreground: #000000;
+  --muted-foreground: #666666;
+  --link: #6213be;
+  --border: #aaaaa7;
 
   --measure: 78rem;
   --leading: 1.6;
+}
+
+.dark {
+  --primary: oklch(0.724 0.147 297.511);
+  --background: #15111d;
+  --card: #251c34;
+  --foreground: #f3f3ef;
+  --muted-foreground: #cfc8d8;
+  --link: #d9daff;
+  --border: #756a85;
 }
 
 h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.025em; }

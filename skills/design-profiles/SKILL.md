@@ -113,6 +113,15 @@ Each stated value is kept and feeds the roles derived from it; an unknown role f
 Scrape heuristics: `background|bg|surface|canvas` → ground;
 `accent|brand|primary|cta|highlight` → brand primary colour (use `init --primary`).
 
+## seed.css (parallel pipeline, scaffold)
+
+`node scripts/seed_css.mjs build SEED.css [--out THEME.css]` curates a `seed.css` straight to a shadcn `theme.css` and writes nothing else (DT-SEED-2).
+Each example has a `seed.css` beside its `seed.json`; both build the same colours.
+`:root` states light and mode-free values in shadcn names; `.dark` states only what differs at night.
+`--primary` in `:root` alone lets curation solve the dark fill.
+`var(--background)` states one role as another, and the relation survives into theme.css.
+Other custom properties and flat element rules are presentation parameters, passed through verbatim.
+
 ## Rules
 
 - **A stated value is final.** Curation never pushes it to pass contrast. A miss

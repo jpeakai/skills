@@ -301,3 +301,17 @@ A seed role wins over a stated value held in an older `ir.json`, so editing the 
 A role curation does not produce, or a mode other than `light` and `dark`, fails curation.
 A stated role that misses a contrast target is the author's choice (DT-CONTRAST-1).
 `radius.pill` (default `999px`) is curated as `dimension.radius.pill`, so a square brand keeps square pills.
+
+## DT-SEED-2: a seed.css pipeline runs beside the JSON one (scaffold)
+
+A seed is a minimal statement of presentation, and CSS states it more expressively than JSON: `var()` keeps a relation (text on the fill is the page colour) where JSON can only copy a hex value.
+`scripts/seed_css.mjs` reads `seed.css` and writes `theme.css`, with no `seed.json`, `ir.json` or `design-tokens.json` on disk.
+It shares curation: the seed is translated in memory to the JSON seed shape, curated by `Curator`, and serialised by the same shadcn writer, so a theme.css stays a valid shadcn theme.
+The format uses shadcn variable names in a `:root` block (light and mode-free values) and a `.dark` block (only what differs at night), not `light-dark()` pairs.
+`--primary` is the fill; stated only in `:root` it is the light accent and curation solves the dark one.
+Every other stated variable follows the cascade, so a `:root`-only role pins both modes.
+The seed roles of DT-SEED-1 are `--background`, `--card`, `--foreground`, `--muted-foreground`, `--primary-foreground`, `--link` and `--border`; any other shadcn variable is curated and fails if stated.
+`--default-mode`, `--font-heading`, `--font-sans`, `--font-mono`, `--radius` and `--pill` set parameters, and `@import` sets the web-font stylesheets.
+Any other custom property, and every flat element rule, is a presentation parameter: it passes through to theme.css verbatim, so layout such as type scale, measure and heading rules lives in the profile, not the consumer.
+Stated colours come back verbatim, `var()` included.
+The JSON pipeline stays authoritative until the CSS pipeline replaces it; a parity test holds both to the same resolved theme.css for every example.

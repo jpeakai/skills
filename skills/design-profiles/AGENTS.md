@@ -19,7 +19,9 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | `scripts/shadcn.mjs` | optional network adapter using public `shadcn/preset` and `shadcn/registry` APIs |
 | `scripts/shadcn_profile.mjs` | offline preset curation, ten-by-five chart expansion, and CSS serialisation |
 | `scripts/schemas/2025.10/resolver.json` | the DTCG resolver schema, a self-contained bundle, vendored for the build's validation test |
+| `scripts/seed_css.mjs` | the parallel CSS-only pipeline (DT-SEED-2): `seed.css` → `theme.css` in memory, sharing curation |
 | `resources/examples/<brand>/seed.json` | richdocs' built-in brands as exact-accent seeds, with their fonts |
+| `resources/examples/<brand>/seed.css` | the same brands as CSS seeds, with their layout; `seed_css.test.ts` holds them to colour parity |
 
 ## Invariants
 

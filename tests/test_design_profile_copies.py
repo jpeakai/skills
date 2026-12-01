@@ -131,21 +131,30 @@ THEME_ROLES = ["background", "foreground", "card", "mutedForeground", "primary",
                "primaryForeground", "link", "border"]
 
 
-def test_v2ai_example_profile_matches_its_theme(tmp_path: Path) -> None:
-    """The v2ai seed states the roles its theme chose by hand (DT-SEED-1), so richdocs
-    renders the profile and the theme alike, square pills included."""
+def _css_length(value: str) -> str:
+    """`0` and `0px` are one length; compare them alike."""
+    return "0px" if value in ("0", "0px") else value
+
+
+@pytest.mark.parametrize("seed", sorted((CANONICAL.parent / "resources/examples").glob("*/seed.json")),
+                         ids=lambda p: p.parent.name)
+def test_example_profile_matches_its_theme(seed: Path, tmp_path: Path) -> None:
+    """Each seed states the roles its theme chose by hand (DT-SEED-1), so richdocs
+    renders the profile and the theme alike, corners and pills included."""
     import md2html
 
-    folder = tmp_path / "v2ai"
+    name = seed.parent.name
+    folder = tmp_path / name
     folder.mkdir()
-    shutil.copy(CANONICAL.parent / "resources/examples/v2ai/seed.json", folder / "seed.json")
+    shutil.copy(seed, folder / "seed.json")
     subprocess.run(
-        ["node", str(CANONICAL / "profiles.mjs"), "all", "v2ai", "--store", str(tmp_path)],
+        ["node", str(CANONICAL / "profiles.mjs"), "all", name, "--store", str(tmp_path)],
         capture_output=True, text=True, check=True,
     )
     profile = md2html.brandpack_from_profile(json.loads((folder / "design-tokens.json").read_text()))
-    theme = md2html.read_brandpack(md2html.load_theme("v2ai").tokens_path)
+    theme = md2html.read_brandpack(md2html.load_theme(name).tokens_path)
     for mode in ("light", "dark"):
         mine, want = profile["themes"][mode], theme["themes"][mode]
         assert {k: mine[k].lower() for k in THEME_ROLES} == {k: want[k].lower() for k in THEME_ROLES}
-        assert (mine["radius"], mine["pill"]) == ("0px", "0px")
+        for k in ("radius", "pill"):
+            assert _css_length(mine[k]) == _css_length(want.get(k, "999px")), k

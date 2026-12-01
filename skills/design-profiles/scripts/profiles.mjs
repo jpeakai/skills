@@ -1733,7 +1733,7 @@ export async function main(argv = process.argv.slice(2)) {
 		if (values.radius !== undefined) seed.radius = values.radius;
 		if (values["radius-dark"] !== undefined)
 			seed["radius.dark"] = values["radius-dark"];
-		resolve_params(seed);
+		new Curator(seed); // validates parameters and the shape of any seed roles
 		mkdirSync(folder, { recursive: true });
 		write_json(path, seed);
 		return;

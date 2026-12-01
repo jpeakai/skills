@@ -10,11 +10,29 @@
   "radius": "0",
   "radius.pill": "0",
   "roles": {
-    "color.surface": { "light": "#ffffff", "dark": "#000000" },
-    "color.surface.raised": { "light": "#ebebeb", "dark": "#1a1818" },
-    "color.text": { "light": "#1a1818", "dark": "#ebebeb" },
-    "color.text.subtle": { "light": "#666666", "dark": "#bfbfbf" },
-    "color.link": { "light": "#1a1818", "dark": "#ebebeb" },
-    "color.border": { "light": "#c9c9c9", "dark": "#4d4d4d" }
+    "color.surface": {
+      "light": "#ffffff",
+      "dark": "#000000"
+    },
+    "color.surface.raised": {
+      "light": "#ebebeb",
+      "dark": "#1a1818"
+    },
+    "color.text": {
+      "light": "#1a1818",
+      "dark": "#ebebeb"
+    },
+    "color.text.subtle": {
+      "light": "#666666",
+      "dark": "#bfbfbf"
+    },
+    "color.link": {
+      "light": "#1a1818",
+      "dark": "#ebebeb"
+    },
+    "color.border": {
+      "light": "#c9c9c9",
+      "dark": "#4d4d4d"
+    }
   }
 }

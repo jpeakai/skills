@@ -10,5 +10,34 @@
   "font.body": "'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   "font.mono": "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace",
   "font.stylesheet": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap",
-  "radius": "8px"
+  "radius": "8px",
+  "roles": {
+    "color.surface": {
+      "light": "#ffffff",
+      "dark": "#242c30"
+    },
+    "color.surface.raised": {
+      "light": "#f7f7f8",
+      "dark": "#2d373d"
+    },
+    "color.text": {
+      "light": "#3a474e",
+      "dark": "#e3e6e7"
+    },
+    "color.text.subtle": {
+      "light": "#616c71",
+      "dark": "#9aa4a8"
+    },
+    "color.text.inverse": {
+      "light": "#3a474e",
+      "dark": "#242c30"
+    },
+    "color.link": {
+      "light": "#5d7702"
+    },
+    "color.border": {
+      "light": "#e4e7ec",
+      "dark": "#4b5c65"
+    }
+  }
 }

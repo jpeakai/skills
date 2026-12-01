@@ -65,13 +65,15 @@ test("authored relations and layout come back verbatim", () => {
 	expect(css).toContain("  --primary-foreground: var(--foreground);");
 	expect(css).toContain("  --link: var(--primary);");
 	expect(css).toContain(
-		"/* presentation rules from seed.css */\nh1, h2, h3, h4 {",
+		"/* Layout, verbatim from the richdocs locomotif theme.css. */\nh1, h2, h3, h4 {",
 	);
 	const osaka = s.theme_css(example("osakanights", "seed.css")).css;
 	expect(osaka).toContain(
-		"/* presentation parameters */\n  --pill: 999px;\n  --default-mode: dark;\n  --measure: 54rem;",
+		"/* presentation parameters */\n  --pill: 999px;\n  --default-mode: dark;\n",
 	);
-	expect(osaka).toContain("/* A blockquote is a kind aside, not a scold. */");
+	expect(osaka).toContain(
+		"main h2 {\n  font-size: 1.75rem;\n  color: var(--link);",
+	);
 });
 
 test("a .dark-only role pins dark; a :root relation pins both modes", () => {
@@ -136,4 +138,25 @@ test("the CLI writes theme.css beside a seed, or where --out says", () => {
 	expect(logs.some((l) => l.startsWith("choice "))).toBe(true);
 	expect(process.exitCode).toBe(2);
 	process.exitCode = 0;
+});
+
+test("canvas surfaces export as variables, both modes, as the profile curates them", () => {
+	const { css } = s.theme_css(example("osakanights", "seed.css"));
+	const ir = normalise_chart_roles(
+		new p.Curator(JSON.parse(example("osakanights", "seed.json"))).run(),
+	);
+	for (const [selector, mode] of [
+		[":root", "light"],
+		[".dark", "dark"],
+	] as const) {
+		const vars = s.canvas_variables(ir, mode);
+		expect(Object.keys(vars).length).toBeGreaterThan(100);
+		const start = css.indexOf(`${selector} {\n`),
+			block = css.slice(start, css.indexOf("\n}", start));
+		for (const [name, value] of Object.entries(vars))
+			expect(block).toContain(`  --${name}: ${value};`);
+	}
+	expect(css).toContain("--mermaid-primaryColor:");
+	expect(css).toMatch(/--deckgl-ink: rgb\(\d+ \d+ \d+ \/ 1\);/);
+	expect(css).toContain("--status-warning:");
 });

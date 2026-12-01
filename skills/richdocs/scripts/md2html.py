@@ -110,9 +110,10 @@ class Theme(NamedTuple):
     """
 
     name: str
-    tokens_path: Path
+    tokens_path: Path | None
     css: str
-    # "theme" for a built-in or project theme, "profile" for a design profile.
+    # "theme" for a built-in or project theme, "profile" for a design profile,
+    # "css" for a theme.css used alone (no brandpack; tokens_path is None).
     kind: str = "theme"
 
 
@@ -890,7 +891,10 @@ def main(args: argparse.Namespace) -> None:
     # DEFAULT_THEME (ADR-018).
     profile = resolve_profile_theme(args.profile, args.theme, args.tokens)
     theme = profile or resolve_brand(args.theme, args.tokens)
-    tokens_path = theme.tokens_path if theme else Path(args.tokens)
+    # Only showcase.py builds a CSS-only Theme; md2html takes that route via --theme-css.
+    tokens_path = (
+        theme.tokens_path if theme and theme.tokens_path else Path(args.tokens)
+    )
     theme_css = theme.css if theme else ""
     if not tokens_path.is_file():
         print(f"error: design tokens file not found: {tokens_path}", file=sys.stderr)

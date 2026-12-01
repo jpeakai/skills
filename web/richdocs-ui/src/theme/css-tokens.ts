@@ -63,57 +63,125 @@ export function tokensFromCss(root: Element = document.documentElement): Tokens 
     radius: raw("radius") || "8px",
     pill: raw("pill") || "999px",
   };
-  // Ten categorical slots when the profile expanded them, else shadcn's five.
-  const slots = Array.from({ length: 10 }, (_, i) => raw(`categorical-${String(i + 1).padStart(2, "0")}`));
-  const series = slots.every(Boolean)
-    ? slots.map(hexOf)
-    : Array.from({ length: 5 }, (_, i) => colour(`chart-${i + 1}`));
-  const selected = colour("secondary", muted);
-  const plotly = { paper: background, plot: card, font: foreground, grid: border, series };
-  const cytoscape = {
-    nodeFill: selected,
-    nodeBorder: primary,
-    nodeLabel: foreground,
-    edge: mutedForeground,
-    edgeLabel: mutedForeground,
-    edgeLabelBg: background,
-    compoundBg: muted,
-    compoundBorder: border,
-    selected: colour("ring", primary),
-  };
-  // Mermaid's base theme, keyed off the same roles as the chrome.
-  const mermaid = {
-    background: card,
-    primaryColor: selected,
-    primaryTextColor: foreground,
-    primaryBorderColor: primary,
-    secondaryColor: muted,
-    secondaryTextColor: foreground,
-    secondaryBorderColor: border,
-    tertiaryColor: card,
-    tertiaryTextColor: foreground,
-    tertiaryBorderColor: border,
-    lineColor: mutedForeground,
-    textColor: foreground,
-    mainBkg: selected,
-    nodeBorder: primary,
-    clusterBkg: muted,
-    clusterBorder: border,
-    edgeLabelBackground: card,
-    titleColor: foreground,
-  };
   const fonts = {
     sans: raw("font-sans") || "system-ui, sans-serif",
     mono: raw("font-mono") || "ui-monospace, monospace",
     heading: raw("font-heading") || undefined,
   };
+  const canvas = raw("plotly-paper_bgcolor") ? profileCanvas(root, colour) : shadcnCanvas(theme, colour);
+  const warning = raw("status-warning");
   return {
     fonts: { sans: fonts.sans, mono: fonts.mono, ...(fonts.heading ? { heading: fonts.heading } : {}) },
     themes: { light: theme, dark: theme },
     canvas: {
-      plotly: { light: plotly, dark: plotly },
-      cytoscape: { light: cytoscape, dark: cytoscape },
-      mermaid: { light: mermaid, dark: mermaid },
+      plotly: { light: canvas.plotly, dark: canvas.plotly },
+      cytoscape: { light: canvas.cytoscape, dark: canvas.cytoscape },
+      mermaid: { light: canvas.mermaid, dark: canvas.mermaid },
+      ...(canvas.deckgl ? { deckgl: { light: canvas.deckgl, dark: canvas.deckgl } } : {}),
+    },
+    ...(warning ? { status: { light: { colours: { warning: hexOf(warning) } }, dark: { colours: { warning: hexOf(warning) } } } } : {}),
+  };
+}
+
+type Colour = (name: string, fallback?: string) => string;
+
+/** A numbered ramp: --plotly-colorway-1, -2, ... until one is missing. */
+function ramp(root: Element, prefix: string): string[] {
+  const style = getComputedStyle(root);
+  const out: string[] = [];
+  for (let i = 1; ; i++) {
+    const value = style.getPropertyValue(`--${prefix}-${i}`).trim();
+    if (!value) return out;
+    out.push(hexOf(value));
+  }
+}
+
+/** Every --mermaid-* variable, as Mermaid's themeVariables. */
+function mermaidVariables(root: Element): Record<string, string> {
+  const style = getComputedStyle(root);
+  const out: Record<string, string> = {};
+  for (const name of Array.from(style)) {
+    if (name.startsWith("--mermaid-")) out[name.slice("--mermaid-".length)] = hexOf(style.getPropertyValue(name).trim());
+  }
+  if (!Object.keys(out).length) throw new Error("richdocs: theme.css has --plotly-* surfaces but no --mermaid-* ones");
+  return out;
+}
+
+/** A design profile's curated canvas surfaces, exported to CSS by seed_css.mjs:
+ *  the same keys md2html's brandpack_from_profile maps from design-tokens.json. */
+function profileCanvas(root: Element, colour: Colour) {
+  const diverging = (good: string, label: string) => ({
+    good: ramp(root, `plotly-diverging-${good}`),
+    zero: colour("plotly-diverging-zero"),
+    bad: ramp(root, "plotly-diverging-negative"),
+    label,
+  });
+  return {
+    plotly: {
+      paper: colour("plotly-paper_bgcolor"),
+      plot: colour("plotly-plot_bgcolor"),
+      font: colour("plotly-font_color"),
+      grid: colour("plotly-gridcolor"),
+      series: ramp(root, "plotly-colorway"),
+      muted: ramp(root, "plotly-muted"),
+      sequential: ramp(root, "plotly-sequential"),
+      diverging: diverging("positive", "brand ↔ danger"),
+      divergingAlt: diverging("alt-positive", "success ↔ danger"),
+    },
+    cytoscape: {
+      nodeFill: colour("cytoscape-node-background-color"),
+      nodeBorder: colour("cytoscape-node-border-color"),
+      nodeLabel: colour("cytoscape-node-color"),
+      nodeFillAlt: colour("cytoscape-node-alt-background-color"),
+      edge: colour("cytoscape-edge-line-color"),
+      edgeLabel: colour("cytoscape-edge-color"),
+      edgeLabelBg: colour("cytoscape-edge-text-background-color"),
+      compoundBg: colour("cytoscape-compound-background-color"),
+      compoundBorder: colour("cytoscape-compound-border-color"),
+      selected: colour("cytoscape-selected-border-color"),
+      shape: "round-rectangle" as const,
+      roundness: 8,
+    },
+    deckgl: {
+      background: colour("deckgl-background"),
+      ink: colour("deckgl-ink"),
+      text: colour("deckgl-text"),
+      warn: colour("deckgl-warn"),
+    },
+    mermaid: mermaidVariables(root),
+  };
+}
+
+/** Any other shadcn theme: canvases take the nearest chrome roles. */
+function shadcnCanvas(theme: ModeTokens, colour: Colour) {
+  const slots = Array.from({ length: 5 }, (_, i) => colour(`chart-${i + 1}`));
+  const selected = colour("secondary", theme.muted);
+  return {
+    plotly: { paper: theme.background, plot: theme.card, font: theme.foreground, grid: theme.border, series: slots },
+    cytoscape: {
+      nodeFill: selected,
+      nodeBorder: theme.primary,
+      nodeLabel: theme.foreground,
+      edge: theme.mutedForeground,
+      edgeLabel: theme.mutedForeground,
+      edgeLabelBg: theme.background,
+      compoundBg: theme.muted ?? theme.card,
+      compoundBorder: theme.border,
+      selected: colour("ring", theme.primary),
+    },
+    deckgl: undefined,
+    mermaid: {
+      background: theme.card,
+      primaryColor: selected,
+      primaryTextColor: theme.foreground,
+      primaryBorderColor: theme.primary,
+      lineColor: theme.mutedForeground,
+      textColor: theme.foreground,
+      mainBkg: selected,
+      nodeBorder: theme.primary,
+      clusterBkg: theme.muted ?? theme.card,
+      clusterBorder: theme.border,
+      edgeLabelBackground: theme.card,
     },
   };
 }

@@ -22,7 +22,9 @@ const sc = readPayload();
 // never waits on a stylesheet.
 const style = document.createElement("style");
 style.id = "sc-token-css";
-style.textContent = sc.brands.map((b) => tokenCss(b.tokens, `:root[data-brand="${b.name}"]`)).join("\n");
+style.textContent = sc.brands
+  .flatMap((b) => (b.tokens ? [tokenCss(b.tokens, `:root[data-brand="${b.name}"]`)] : []))
+  .join("\n");
 document.head.appendChild(style);
 
 initStore(sc.brands, sc.defaultBrand);

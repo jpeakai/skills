@@ -21,9 +21,6 @@
   --muted-foreground: #666666;
   --link: #6213be;
   --border: #aaaaa7;
-
-  --measure: 78rem;
-  --leading: 1.6;
 }
 
 .dark {
@@ -36,5 +33,16 @@
   --border: #756a85;
 }
 
-h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.025em; }
-h2 { border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+/* Layout, verbatim from the richdocs gandalf theme.css. */
+body { font-family: Inter, system-ui, sans-serif; }
+main h1, main h2, main h3, main h4 {
+  font-family: Inter, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+main h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.35rem;
+}
+main { max-width: 78rem; }
+main p, main li { line-height: 1.6; }

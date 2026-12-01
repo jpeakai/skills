@@ -668,8 +668,7 @@ function Architectures({ architectures }: { architectures: Architecture[] }) {
 // ── page ────────────────────────────────────────────────────────────────────
 
 export function Showcase({ sc, renderers }: { sc: ShowcasePayload; renderers: Renderers }) {
-  const { brand, mode } = useShowcase();
-  const tokens = brand.tokens;
+  const { brand, mode, tokens } = useShowcase();
   const ctx: Ctx = { tokens, mode, ctxKey: `${brand.name}-${mode}` };
 
   // Each category's slot as --cat-N, so the draw.io SVGs (plain markup

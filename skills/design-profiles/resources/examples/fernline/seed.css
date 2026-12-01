@@ -33,8 +33,27 @@
   --border: #637b70;
 }
 
-/* Chrome speaks in the display face; the document reads in the serif. */
-header, nav { font-family: var(--font-heading); }
-h1 { font-weight: 700; letter-spacing: 0.015em; border-left: 6px solid #00e862; padding-left: 0.8rem; }
-h2, h3, h4 { font-family: var(--font-sans); font-weight: 700; }
-blockquote { border-left: 4px solid var(--primary); }
+/* Layout, verbatim from the richdocs fernline theme.css. */
+header.rd-header,
+#rd-toc {
+  font-family: var(--font-heading);
+}
+
+article h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  border-left: 6px solid #00e862;
+  padding-left: 0.8rem;
+}
+
+article h2,
+article h3,
+article h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+article blockquote {
+  border-left: 4px solid var(--primary);
+}

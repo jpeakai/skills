@@ -25,10 +25,6 @@
   --foreground: #1c1a20;
   --muted-foreground: #57525e;
   --border: #d6ccd2;
-
-  /* Readability is the product: generous measure, generous leading. */
-  --measure: 54rem;
-  --leading: 1.7;
 }
 
 /* Night only: the light card and text-on-fill are what curation derives anyway. */
@@ -42,16 +38,44 @@
   --primary-foreground: var(--background);
 }
 
-h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.01em; }
-h1 { font-size: 2.4rem; line-height: 1.1; }
-h2 { font-size: 1.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.3rem; margin-top: 2.5rem; }
-h3 { font-size: 1.3rem; margin-top: 1.75rem; }
+/* Layout, verbatim from the richdocs osakanights theme.css. */
+/* The family arrives via --font-heading (from fonts.heading). Weight and
+   tracking are layout, so they live here. Fraunces earns its personality through
+   detail (SOFT/WONK axes), not roundness — roundness costs legibility, and
+   legibility is the point. */
+main h1, main h2, main h3, main h4 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+main h1 { font-size: 2.4rem; line-height: 1.1; }
+main h2 {
+  font-size: 1.75rem;
+  color: var(--link);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3rem;
+  margin-top: 2.5rem;
+}
+main h3 { font-size: 1.3rem; margin-top: 1.75rem; }
 
-/* A blockquote is a kind aside, not a scold. */
-blockquote { border-left: 3px solid var(--primary); border-radius: 0 8px 8px 0; }
+/* Readability is the product: generous measure, generous leading. */
+main { max-width: 54rem; }
+main p, main li { line-height: 1.7; }
 
-/* Pills, not boxes: the one place OsakaNights allows curvature. */
-[data-slot="button"] { border-radius: var(--pill); padding: 0.3rem 0.9rem; }
+/* Callouts inherit the Signals tier: a blockquote is a kind aside, not a scold. */
+main blockquote {
+  border-left: 3px solid var(--primary);
+  border-radius: 0 8px 8px 0;
+}
 
-th { font-family: var(--font-sans); font-weight: 600; letter-spacing: 0.01em; }
-code, pre { border-radius: 8px; }
+/* Pills, not boxes. The one place OsakaNights allows curvature. */
+header.rd-header button {
+  border-radius: 9999px;
+  padding: 0.3rem 0.9rem;
+}
+
+main th {
+  font-family: 'Fira Sans', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+main code, main pre { border-radius: 8px; }

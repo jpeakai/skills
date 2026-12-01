@@ -37,5 +37,7 @@
   --link: var(--primary);
 }
 
-h1, h2, h3, h4 { letter-spacing: -0.005em; }
+/* Layout, verbatim from the richdocs freshgreens theme.css. */
+h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.005em; }
 h1 { font-weight: 700; }
+h2 { color: var(--link); }

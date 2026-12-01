@@ -29,10 +29,11 @@ export interface Architecture {
 }
 
 export interface Brand {
-  /** A design profile's name ends in " profile", apart from its namesake theme. */
+  /** A design profile ends in " profile" and a CSS-only brand in " seed.css", apart from its namesake theme. */
   name: string;
-  kind: "theme" | "profile";
-  tokens: Tokens;
+  kind: "theme" | "profile" | "css";
+  /** Absent for a CSS brand: its scoped theme.css is the only theme input. */
+  tokens: Tokens | null;
 }
 
 export interface ShowcaseCdn {

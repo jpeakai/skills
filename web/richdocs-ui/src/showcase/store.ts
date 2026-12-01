@@ -8,12 +8,15 @@
 import { useSyncExternalStore } from "react";
 
 import { canvasTheme, type Tokens } from "@/theme/canvas";
+import { tokensFromCss } from "@/theme/css-tokens";
 import type { Mode } from "@/theme/tokens";
 import type { Brand } from "./payload";
 
 export interface ShowcaseState {
   brand: Brand;
   mode: Mode;
+  /** The brand's tokens: its brandpack, or for a CSS brand, read back from the page. */
+  tokens: Tokens;
 }
 
 let brands: Brand[] = [];
@@ -25,12 +28,22 @@ function current(): ShowcaseState {
   return state;
 }
 
-function commit(next: ShowcaseState): void {
+function commit(next: { brand: Brand; mode: Mode }): void {
   const root = document.documentElement;
   root.setAttribute("data-brand", next.brand.name);
   root.setAttribute("data-theme", next.mode);
-  state = next;
+  // Once per switch, after the attributes, so a CSS brand reads its new variables.
+  const tokens = next.brand.tokens ?? tokensFromCss();
+  state = { ...next, tokens };
   for (const listener of listeners) listener();
+}
+
+/** A CSS brand's opening mode is its theme.css --default-mode. */
+function defaultMode(brand: Brand): Mode | undefined {
+  if (brand.tokens) return brand.tokens.defaultTheme;
+  document.documentElement.setAttribute("data-brand", brand.name);
+  const mode = getComputedStyle(document.documentElement).getPropertyValue("--default-mode").trim();
+  return mode === "light" || mode === "dark" ? mode : undefined;
 }
 
 function find(name: string): Brand {
@@ -48,7 +61,7 @@ export function initStore(all: Brand[], opening: string): void {
   brands = all;
   const brand = find(opening);
   const fallback = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-  commit({ brand, mode: brand.tokens.defaultTheme ?? fallback });
+  commit({ brand, mode: defaultMode(brand) ?? fallback });
 }
 
 export function setBrand(name: string): void {
@@ -60,13 +73,13 @@ export function setMode(mode: Mode): void {
 }
 
 export function tokens(): Tokens {
-  return current().brand.tokens;
+  return current().tokens;
 }
 
 /** The rich-canvas theme for the current brand and mode. */
 export function currentCanvasTheme() {
-  const { brand, mode } = current();
-  return canvasTheme(brand.tokens, mode);
+  const { tokens, mode } = current();
+  return canvasTheme(tokens, mode);
 }
 
 function subscribe(listener: () => void): () => void {

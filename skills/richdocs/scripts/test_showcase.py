@@ -28,9 +28,14 @@ def _args(
     *,
     profile: list[str] | None = None,
     all: bool = False,
+    seed_css: list[str] | None = None,
 ) -> Namespace:
     return Namespace(
-        out=str(out), theme=[theme] if theme else [], profile=profile or [], all=all
+        out=str(out),
+        theme=[theme] if theme else [],
+        profile=profile or [],
+        all=all,
+        seed_css=seed_css or [],
     )
 
 
@@ -420,3 +425,65 @@ if __name__ == "__main__":  # pragma: no cover
     script_dir = str(Path(__file__).parent.resolve())
     base_args = [__file__, "-v", "--rootdir", script_dir, "-o", "addopts="]
     sys.exit(pytest.main(base_args + sys.argv[1:]))
+
+
+SEED_THEME_CSS = (
+    ":root {\n  --background: #ffffff;\n  --default-mode: light;\n}\n"
+    ".dark {\n  --background: #000000;\n}\n"
+    "main h2 { color: var(--link); }\n"
+)
+
+
+def test_seed_css_brands_sit_after_their_theme_and_profile(
+    profile_store: Path, tmp_path: Path
+) -> None:
+    """theme, then seed.json profile, then seed.css: one brand's three sources together."""
+    store = profile_store / ".design-profiles"
+    (store / "osakanights").mkdir()
+    (store / "osakanights" / "design-tokens.json").write_text(
+        PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    css = tmp_path / "theme.css"
+    css.write_text(SEED_THEME_CSS, encoding="utf-8")
+    args = _args(
+        tmp_path,
+        profile=["osakanights"],
+        all=True,
+        seed_css=[f"osakanights={css}", f"solo={css}"],
+    )
+    names = [t.name for t in showcase.select_brands(args)]
+    at = names.index("osakanights")
+    assert names[at : at + 3] == [
+        "osakanights",
+        "osakanights profile",
+        "osakanights seed.css",
+    ]
+    assert names[-1] == "solo seed.css"
+
+    showcase.main(args)
+    html = (tmp_path / "showcase-compare.html").read_text(encoding="utf-8")
+    assert '"name": "osakanights seed.css", "kind": "css", "tokens": null' in html
+    # .dark became the provider's data-theme, then the brand scope merged into it.
+    assert ':root[data-brand="osakanights seed.css"][data-theme=dark]' in html
+    assert ':root[data-brand="osakanights seed.css"] main h2' in html
+
+
+def test_a_seed_css_brand_alone_opens_in_its_default_mode(tmp_path: Path) -> None:
+    css = tmp_path / "theme.css"
+    css.write_text(SEED_THEME_CSS, encoding="utf-8")
+    showcase.main(_args(tmp_path, seed_css=[f"acme={css}"]))
+    html = (tmp_path / "showcase-acme-seed.css.html").read_text(encoding="utf-8")
+    assert "<title>acme seed.css showcase</title>" in html
+    assert 'data-theme="light"' in html
+
+
+def test_seed_css_without_a_default_mode_opens_dark(tmp_path: Path) -> None:
+    css = tmp_path / "theme.css"
+    css.write_text(":root { --background: #fff; }\n", encoding="utf-8")
+    theme = showcase.load_seed_css(f"acme={css}")
+    assert showcase.opening_mode(theme) == "dark"
+
+
+def test_seed_css_spec_needs_a_name_and_a_path() -> None:
+    with pytest.raises(SystemExit):
+        showcase.load_seed_css("no-equals-sign")

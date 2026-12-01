@@ -236,8 +236,8 @@ const presentation = (decls) =>
 	);
 
 /** Restate authored values in one built block, then append its presentation parameters.
- * @param {string} css @param {string} selector @param {Decls} stated @param {Decls} extra */
-function restate(css, selector, stated, extra) {
+ * @param {string} css @param {string} selector @param {Decls} stated @param {Decls} extra @param {Decls} [canvas] */
+function restate(css, selector, stated, extra, canvas = {}) {
 	const start = css.indexOf(`${selector} {\n`),
 		end = css.indexOf("\n}", start);
 	let block = css.slice(start, end);
@@ -245,10 +245,42 @@ function restate(css, selector, stated, extra) {
 		const line = new RegExp(`^  --${name}: .*;$`, "m");
 		if (line.test(block)) block = block.replace(line, `  --${name}: ${value};`);
 	}
-	const added = Object.entries(extra).map(([k, v]) => `  --${k}: ${v};`);
-	if (added.length)
-		block += `\n  /* presentation parameters */\n${added.join("\n")}`;
+	const lines = (/** @type {Decls} */ d) =>
+		Object.entries(d)
+			.map(([k, v]) => `  --${k}: ${v};`)
+			.join("\n");
+	if (Object.keys(extra).length)
+		block += `\n  /* presentation parameters */\n${lines(extra)}`;
+	if (Object.keys(canvas).length)
+		block += `\n  /* canvas surfaces: what charts, graphs and diagrams draw with */\n${lines(canvas)}`;
 	return css.slice(0, start) + block + css.slice(end);
+}
+
+/** Curated surfaces a canvas reads, which shadcn has no variable for. */
+const CANVAS_SURFACES = /^surface\.(cytoscape|plotly|deckgl|mermaid)\.(.+)$/;
+const STATUS = {
+	"color.text.success": "status-good",
+	"color.text.warning": "status-warning",
+	"color.text.danger": "status-danger",
+};
+
+/** One mode's canvas surfaces and status colours as CSS variables.
+ * Canvas libraries cannot read CSS, so the viewer reads these back at render.
+ * @param {p.Dict} ir @param {string} mode @returns {Decls} */
+export function canvas_variables(ir, mode) {
+	/** @type {Decls} */ const out = {};
+	const value = (/** @type {any} */ v) =>
+		Array.isArray(v)
+			? `rgb(${v[0]} ${v[1]} ${v[2]} / ${p.round(v[3] / 255, 3)})`
+			: String(v);
+	for (const [role, node] of Object.entries(ir)) {
+		const m = CANVAS_SURFACES.exec(role);
+		if (m && node[mode] !== undefined)
+			out[`${m[1]}-${m[2].replace(/\./g, "-")}`] = value(node[mode]);
+	}
+	for (const [role, name] of Object.entries(STATUS))
+		if (ir[role]) out[name] = value(ir[role][mode]);
+	return out;
 }
 
 /** Curate a seed.css into a shadcn-compliant theme.css, all in memory.
@@ -268,15 +300,22 @@ export function theme_css(text) {
 			),
 		);
 	let css = build_css(ir);
-	css = restate(css, ":root", authored("light"), {
-		pill: `${ir["dimension.radius.pill"].light.value}${ir["dimension.radius.pill"].light.unit}`,
-		...Object.fromEntries(presentation(seed.root)),
-	});
+	css = restate(
+		css,
+		":root",
+		authored("light"),
+		{
+			pill: `${ir["dimension.radius.pill"].light.value}${ir["dimension.radius.pill"].light.unit}`,
+			...Object.fromEntries(presentation(seed.root)),
+		},
+		canvas_variables(ir, "light"),
+	);
 	css = restate(
 		css,
 		".dark",
 		authored("dark"),
 		Object.fromEntries(presentation(seed.dark)),
+		canvas_variables(ir, "dark"),
 	);
 	if (seed.rules.length)
 		css = `${css.trimEnd()}\n\n/* presentation rules from seed.css */\n${seed.rules.join("\n").trim()}\n`;

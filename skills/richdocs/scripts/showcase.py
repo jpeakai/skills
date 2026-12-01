@@ -37,12 +37,14 @@ from xml.sax.saxutils import quoteattr
 
 from md2html import (
     CDN,
+    CSS_DEFAULT_MODE,
     DEFAULT_THEME,
     THEMES_DIR,
     Theme,
     _script_safe,
     available_themes,
     load_theme,
+    load_theme_css,
     make_build_id,
     read_brandpack,
     resolve_profile_theme,
@@ -538,7 +540,8 @@ def build_payload(
             {
                 "name": t.name,
                 "kind": t.kind,
-                "tokens": read_brandpack(t.tokens_path),
+                # A CSS brand has no brandpack: the bundle reads its scoped variables.
+                "tokens": read_brandpack(t.tokens_path) if t.tokens_path else None,
             }
             for t in themes
         ],
@@ -557,6 +560,14 @@ def _embed_json(value: object) -> str:
     return json.dumps(value).replace("</", "<\\/")
 
 
+def opening_mode(theme: Theme) -> str:
+    """The mode a brand opens in: its brandpack's, or a CSS brand's --default-mode."""
+    if theme.tokens_path is None:
+        found = CSS_DEFAULT_MODE.search(theme.css)
+        return found.group(1) if found else "dark"
+    return str(read_brandpack(theme.tokens_path).get("defaultTheme", "dark"))
+
+
 def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
     imports: list[str] = []
     scoped: list[str] = []
@@ -571,10 +582,10 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
 
     payload = build_payload(themes, build_id=build_id, single=single)
     opening = next(t for t in themes if t.name == payload["defaultBrand"])
-    default_theme = read_brandpack(opening.tokens_path).get("defaultTheme", "dark")
+    default_theme = opening_mode(opening)
     subs = {
         "{{TITLE}}": (
-            f"{themes[0].name} {'' if themes[0].kind == 'profile' else 'theme '}showcase"
+            f"{themes[0].name} {'theme ' if themes[0].kind == 'theme' else ''}showcase"
             if single
             else "Theme showcase: all brands"
         ),
@@ -626,6 +637,17 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
+        "--seed-css",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help=(
+            "Prototype: show a theme.css used alone (such as design-profiles "
+            "seed_css.mjs output) as the brand '<NAME> seed.css'. Repeatable. "
+            "Charts and diagrams read its CSS variables; no brandpack."
+        ),
+    )
+    parser.add_argument(
         "--all",
         action="store_true",
         help=(
@@ -648,16 +670,41 @@ def load_showcase_profile(name: str) -> Theme:
     return theme._replace(name=f"{name} profile")
 
 
+def load_seed_css(spec: str) -> Theme:
+    """`NAME=PATH`: a theme.css used alone, as the brand '<NAME> seed.css'."""
+    name, sep, path = spec.partition("=")
+    if not sep or not name or not path:
+        print(f"error: --seed-css wants NAME=PATH, got {spec!r}", file=sys.stderr)
+        raise SystemExit(1)
+    return Theme(
+        name=f"{name} seed.css",
+        tokens_path=None,
+        css=load_theme_css(Path(path)),
+        kind="css",
+    )
+
+
+def place_after_namesake(themes: list[Theme], extra: Theme, suffix: str) -> None:
+    """Insert a variant after its namesake and any variants already placed there."""
+    base = extra.name.removesuffix(suffix)
+    at = len(themes)
+    for i, t in enumerate(themes):
+        if t.name == base or t.name.startswith(base + " "):
+            at = i + 1
+    themes.insert(at, extra)
+
+
 def select_brands(args: argparse.Namespace) -> list[Theme]:
-    """The brands to show, each profile placed right after its namesake theme."""
+    """The brands to show, each profile and seed.css placed after its namesake theme."""
+    seeds = getattr(args, "seed_css", [])
     names = list(args.theme)
-    if args.all or not (args.theme or args.profile):
+    if args.all or not (args.theme or args.profile or seeds):
         names += [n for n in available_themes() if n not in names]
     themes = [load_theme(n) for n in gallery_order(names)]
     for profile in map(load_showcase_profile, args.profile):
-        base = profile.name.removesuffix(" profile")
-        at = next((i + 1 for i, t in enumerate(themes) if t.name == base), len(themes))
-        themes.insert(at, profile)
+        place_after_namesake(themes, profile, " profile")
+    for seed in map(load_seed_css, seeds):
+        place_after_namesake(themes, seed, " seed.css")
     if not themes:
         print(f"error: no themes installed under {THEMES_DIR}", file=sys.stderr)
         raise SystemExit(1)
@@ -666,8 +713,15 @@ def select_brands(args: argparse.Namespace) -> list[Theme]:
 
 def output_stem(themes: list[Theme], args: argparse.Namespace) -> str:
     """`showcase` or `showcase-profiles` for a gallery, else the brands shown."""
-    if args.all or not (args.theme or args.profile):
-        return "showcase-profiles" if args.profile else "showcase"
+    seeds = getattr(args, "seed_css", [])
+    if args.all or not (args.theme or args.profile or seeds):
+        return (
+            "showcase-compare"
+            if seeds
+            else "showcase-profiles"
+            if args.profile
+            else "showcase"
+        )
     return "showcase-" + "-".join(t.name.replace(" ", "-") for t in themes)
 
 

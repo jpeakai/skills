@@ -35,7 +35,7 @@ main h3 {
 }
 
 /* "Airy authority": large Light weights carry the lead paragraph. */
-main > p:first-of-type {
+main article > p:first-of-type {
   font-weight: 300;
   font-size: 1.35rem;
   line-height: 1.35;
@@ -90,26 +90,24 @@ main code, main pre code, main td:has(code) { font-family: 'JetBrains Mono', mon
 /* "The yellow block IS the primary CTA." Yellow fill, black text (12.79:1),
    2px black border so the control is discernible on a white bed (yellow-on-white
    is 1.64:1 — the fill alone cannot define an edge). */
-.sc-btn, .sc-seg button[aria-pressed="true"] {
+[data-slot="button"], [data-slot="toggle-group-item"][data-state="on"] {
   text-transform: uppercase;
   letter-spacing: .04em;
   font-weight: 700;
   border: 2px solid var(--primary-foreground);
 }
-.sc-btn.ghost {
+[data-slot="button"][data-variant="outline"] { border: 2px solid currentColor; }
+[data-slot="button"]:hover, [data-slot="toggle-group-item"]:hover { opacity: .75; }  /* never a colour swap */
+
+.sc-eyebrow, [data-slot="badge"], [data-slot="toggle-group-item"] {
   text-transform: uppercase;
   letter-spacing: .04em;
-  font-weight: 700;
-  border: 2px solid currentColor;
 }
-.sc-btn:hover, .sc-mini:hover, .sc-seg button:hover { opacity: .75; }  /* never a colour swap */
-
-.sc-eyebrow, .sc-tag, .sc-mini { text-transform: uppercase; letter-spacing: .04em; }
-.sc-tag { border-radius: 0; }
+[data-slot="badge"] { border-radius: 0; }
 
 /* Links: ink text with a YELLOW RULE under it. Yellow is a surface, never a
    glyph — this is how the brand gets its colour into text without breaking it. */
-main a, .sc-archwrap a {
+main a {
   color: var(--foreground);
   text-decoration: none;
   border-bottom: 2px solid var(--primary);

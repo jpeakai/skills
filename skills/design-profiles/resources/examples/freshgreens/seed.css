@@ -1,0 +1,30 @@
+/* FreshGreens: seed.css (hypothetical draft beside seed.json; the pipeline still reads seed.json).
+ * Lime fill on clean neutrals with slate ink; rounded and bright.
+ * See osakanights/seed.css for the format notes.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap");
+
+:root {
+  --default-mode: light;
+
+  --primary: light-dark(oklch(0.783 0.155 123.43), oklch(0.74 0.13 123.251));
+
+  --font-heading: "Poppins", system-ui, sans-serif;
+  --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 8px;
+
+  /* Slate neutrals, a cool counterpoint to the lime. */
+  --background: light-dark(#ffffff, #242c30);
+  --card: light-dark(#f7f7f8, #2d373d);
+  --foreground: light-dark(#3a474e, #e3e6e7);
+  --muted-foreground: light-dark(#616c71, #9aa4a8);
+  --border: light-dark(#e4e7ec, #4b5c65);
+  /* Slate ink on the fill by day; the night page colour by night. */
+  --primary-foreground: light-dark(var(--foreground), var(--background));
+  /* The dark link is the fill itself. */
+  --link: light-dark(#5d7702, var(--primary));
+}
+
+h1, h2, h3, h4 { letter-spacing: -0.005em; }
+h1 { font-weight: 700; }

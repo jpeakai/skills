@@ -1,0 +1,30 @@
+/* Fernline: seed.css (hypothetical draft beside seed.json; the pipeline still reads seed.json).
+ * Montserrat display over Source Serif text, on a deep-green night.
+ * See osakanights/seed.css for the format notes.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap");
+
+:root {
+  --default-mode: light;
+
+  --primary: light-dark(oklch(0.5468 0.1278 156.8111), oklch(0.812 0.233 148.405));
+
+  --font-heading: "Montserrat", Arial, sans-serif;
+  --font-sans: "Source Serif 4", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 4px;
+
+  --background: light-dark(#fefefe, #102c22);
+  --card: light-dark(#ebf0f1, #1b3b30);
+  --foreground: light-dark(#2c2f2f, #fefefe);
+  --muted-foreground: light-dark(#616363, #bfd0c8);
+  --primary-foreground: var(--background);   /* text on the fill is the page colour */
+  --link: light-dark(#097245, #65f6a2);
+  --border: light-dark(#cacbcb, #637b70);
+}
+
+/* Chrome speaks in the display face; the document reads in the serif. */
+header, nav { font-family: var(--font-heading); }
+h1 { font-weight: 700; letter-spacing: 0.015em; border-left: 6px solid #00e862; padding-left: 0.8rem; }
+h2, h3, h4 { font-family: var(--font-sans); font-weight: 700; }
+blockquote { border-left: 4px solid var(--primary); }

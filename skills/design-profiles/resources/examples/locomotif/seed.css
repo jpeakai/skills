@@ -1,0 +1,28 @@
+/* LocoMotif: seed.css (hypothetical draft beside seed.json; the pipeline still reads seed.json).
+ * Warm-industrial orange against cool neutrals; sturdy geometric type.
+ * See osakanights/seed.css for the format notes.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap");
+
+:root {
+  --default-mode: light;
+
+  --primary: light-dark(oklch(0.706 0.195 43.11), oklch(0.741 0.131 43.289));
+
+  --font-heading: "Montserrat", system-ui, sans-serif;
+  --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 16px;
+
+  /* Cool steel neutrals against the warm fill. */
+  --background: light-dark(#ffffff, #1a1b1e);
+  --card: light-dark(#f6f7fb, #252528);
+  --foreground: light-dark(#26262a, #e7e7ea);
+  --muted-foreground: light-dark(#65666a, #9a9ba2);
+  --border: light-dark(#dcddde, #3a3b40);
+  --primary-foreground: light-dark(var(--foreground), var(--background));
+  --link: light-dark(#ae542b, var(--primary));
+}
+
+h1, h2, h3, h4 { letter-spacing: -0.01em; }
+h1 { font-weight: 800; }

@@ -1,0 +1,57 @@
+/* V2 AI: seed.css (hypothetical draft beside seed.json; the pipeline still reads seed.json).
+ *
+ * Stoic enterprise consultancy: Outfit everywhere, square, no ornament. Yellow is a
+ * SURFACE, never a text colour (1.64:1 on white); black on yellow is the rule.
+ * See osakanights/seed.css for the format notes.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap");
+
+:root {
+  --default-mode: light;
+
+  /* One yellow in both modes. */
+  --primary: oklch(0.842 0.173 84.575);
+
+  --font-heading: "Outfit", system-ui, sans-serif;
+  --font-sans: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 0;
+  --pill: 0;
+
+  /* Black, white and two greys; each mode's card is the other mode's ink. */
+  --background: light-dark(#ffffff, #000000);
+  --foreground: light-dark(#1a1818, #ebebeb);
+  --card: light-dark(#ebebeb, #1a1818);
+  --muted-foreground: light-dark(#666666, #bfbfbf);
+  --border: light-dark(#c9c9c9, #4d4d4d);
+  /* Links are ink, carried by a yellow rule (below), never yellow glyphs. */
+  --link: var(--foreground);
+
+  --easing: cubic-bezier(0.2, 0.8, 0.2, 1);   /* no motion but fades */
+}
+
+/* Display sits at 100% line-height: tight and assertive. */
+h1, h2, h3, h4 { line-height: 1; letter-spacing: -0.01em; }
+h1 { font-size: 3rem; font-weight: 700; }
+h2 { font-size: 2rem; font-weight: 500; line-height: 1.1; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-top: 3rem; }
+h3 { font-size: 1.15rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2rem; }
+
+/* "Airy authority": a light lead paragraph. */
+article > p:first-of-type { font-size: 1.35rem; font-weight: 300; line-height: 1.35; }
+p, li { font-size: 1.05rem; line-height: 1.55; }
+
+blockquote { border-left: 4px solid var(--primary); background: var(--card); font-size: 1.15rem; font-weight: 300; }
+a { color: var(--link); text-decoration: none; border-bottom: 2px solid var(--primary); }
+th { font-size: 0.8rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* Outfit fails the glyph gate (bare l, unslashed 0), so transcribable text routes to mono. */
+code, td:has(code) { font-family: var(--font-mono); }
+
+/* Square, outlined, UPPERCASE; hover is opacity, never a colour swap. */
+[data-slot="button"], [data-slot="toggle-group-item"][data-state="on"] {
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  border: 2px solid var(--primary-foreground);
+}
+[data-slot="button"][data-variant="outline"] { border-color: currentColor; }
+[data-slot="button"]:hover { opacity: 0.75; }
+[data-slot="badge"] { text-transform: uppercase; letter-spacing: 0.04em; }

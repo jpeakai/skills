@@ -342,7 +342,10 @@ def test_available_themes_are_the_prebuilt_theme_css_files() -> None:
     )
     for name in themes:
         folder = md2html.THEMES_DIR / name
-        assert [p.name for p in folder.iterdir()] == ["theme.css"], name
+        # theme.css, and the seed.css it was built from for the showcase (RD-024).
+        assert sorted(p.name for p in folder.iterdir()) == ["seed.css", "theme.css"], (
+            name
+        )
 
 
 def test_every_built_in_theme_carries_what_the_viewer_reads() -> None:

@@ -29,6 +29,7 @@ import argparse
 import html
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -67,10 +68,10 @@ SHOWCASE_BUNDLE_JS = ASSETS_DIR / "showcase.bundle.js"
 # umap-learn; needs network + a model download), never during `make ci`.
 EMB_LOCAL = ASSETS_DIR / "embeddings_umap_local.json"
 EMB_GLOBAL = ASSETS_DIR / "embeddings_umap_global.json"
-# Generated File from web/richdocs-ui: each design-profiles example seed.css built
-# by the producer, per mode, with the lineage of every variable. Only the theme
-# construction Sankey reads it; every other section reads the brand's theme.css.
-CONSTRUCTION = ASSETS_DIR / "showcase.construction.json"
+# The design-profiles skill installed beside this one (RD-024): the theme construction
+# Sankey is built at generation time from each brand's seed.css, found beside its theme.css.
+PRODUCER = SCRIPT_DIR.parent.parent / "design-profiles/scripts/profiles.ts"
+SEED_FILE = "seed.css"
 
 DEFAULT_OUT = Path("tmp/richdocs")
 
@@ -677,9 +678,37 @@ def _load_embeddings(path: Path) -> dict[str, Any]:
     return data
 
 
-def seed_of(brand: str) -> str:
-    """The example seed a brand was built from: its name less a variant suffix."""
-    return re.sub(r" (profile|seed\.css)$", "", brand)
+def seed_path(theme: Theme) -> Path:
+    """The seed.css a brand's theme.css was built from: the file beside it."""
+    assert theme.path is not None  # every loader records where its theme.css lives
+    seed = theme.path.parent / SEED_FILE
+    if not seed.is_file():
+        raise SystemExit(
+            f"error: brand {theme.name!r} has no {SEED_FILE} at {seed}; the theme "
+            f"construction is built from the seed.css beside {theme.path}"
+        )
+    return seed
+
+
+def build_construction(seed: Path) -> dict[str, Any]:
+    """One seed's construction, per mode, from the design-profiles skill (RD-024)."""
+    if not PRODUCER.is_file():
+        raise SystemExit(
+            f"error: the theme construction needs the design-profiles skill installed "
+            f"beside richdocs; {PRODUCER} does not exist"
+        )
+    run = subprocess.run(
+        ["bun", str(PRODUCER), "construction", str(seed)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if run.returncode:
+        raise SystemExit(
+            f"error: design-profiles could not build {seed}:\n{run.stderr.strip()}"
+        )
+    built: dict[str, Any] = json.loads(run.stdout)
+    return built
 
 
 def brand_values(theme: Theme) -> dict[str, dict[str, str]]:
@@ -694,11 +723,33 @@ def brand_values(theme: Theme) -> dict[str, dict[str, str]]:
     }
 
 
+def brand_construction(theme: Theme) -> dict[str, Any]:
+    """A brand's construction, rebuilt from its seed.css and held to its theme.css.
+
+    Every colour the rebuild writes must equal the brand's theme.css colour in
+    both modes; anything else means theme.css was not built from this seed.
+    """
+    seed = seed_path(theme)
+    built = build_construction(seed)
+    shipped = brand_values(theme)
+    for mode, data in built.items():
+        stale = sorted(
+            role
+            for role, hex_ in data["values"].items()
+            if shipped[mode].get(role) != css_hex(hex_)
+        )
+        if stale:
+            raise SystemExit(
+                f"error: {theme.path} is stale for its seed.css ({seed}); rebuild "
+                f"with design-profiles. {mode} differs at: {', '.join(stale[:8])}"
+                + (f" and {len(stale) - 8} more" if len(stale) > 8 else "")
+            )
+    return built
+
+
 def brand_constructions(themes: list[Theme]) -> dict[str, Any]:
-    """The construction of each shown brand's seed, and nothing for other brands."""
-    built = json.loads(CONSTRUCTION.read_text(encoding="utf-8"))
-    seeds = {seed_of(t.name) for t in themes}
-    return {name: built[name] for name in sorted(seeds) if name in built}
+    """Each shown brand's construction, by brand name; a brand without one fails."""
+    return {t.name: brand_construction(t) for t in themes}
 
 
 def build_payload(
@@ -838,7 +889,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="NAME=PATH",
         help=(
             "Show a theme.css by path (such as a design-profiles build) as the "
-            "brand '<NAME> seed.css'. Repeatable."
+            "brand '<NAME> seed.css'. Its seed.css must sit beside it. Repeatable."
         ),
     )
     parser.add_argument(

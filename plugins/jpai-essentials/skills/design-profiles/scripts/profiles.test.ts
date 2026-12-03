@@ -10,7 +10,6 @@ import {
 import { join, resolve } from "node:path";
 import {
 	best_text,
-	build_lineage,
 	composite,
 	contrast,
 	Curator,
@@ -412,31 +411,6 @@ describe("contrast verdicts (DT-008)", () => {
 	});
 });
 
-describe("lineage", () => {
-	test("links the seed and defaults to theme variables, and variables to surfaces", () => {
-		const { sankeys } = build_lineage(
-			curate(":root { --primary: #3366cc; --foreground: #111111; }"),
-		);
-		const [seed, surfaces] = sankeys;
-		expect(seed.links).toContainEqual({
-			source: "param:reference.light",
-			target: "background",
-		});
-		expect(seed.links).toContainEqual({
-			source: "foreground",
-			target: "card-foreground",
-		});
-		expect(seed.nodes.find((n) => n.id === "foreground")?.group).toBe("stated");
-		expect(seed.nodes.find((n) => n.id === "muted")?.group).toBe("derived");
-		expect(JSON.stringify(sankeys)).not.toContain("IR");
-		expect(surfaces.links).toContainEqual({
-			source: "categorical-01",
-			target: "mermaid",
-		});
-		expect(surfaces.nodes.map((n) => n.id)).toContain("drawio");
-	});
-});
-
 describe("CLI", () => {
 	test("prints help", async () => {
 		const out = capture();
@@ -444,7 +418,7 @@ describe("CLI", () => {
 		expect(await main(["--help"], out)).toBe(0);
 		expect(out.lines.join("\n")).toContain("init NAME --primary");
 	});
-	test("init, build, status, set-default and lineage on a store", async () => {
+	test("init, build, status, set-default and construction on a store", async () => {
 		const store = scratch();
 		const out = capture();
 		expect(
@@ -491,15 +465,27 @@ describe("CLI", () => {
 			"hue seed.css, theme.css; contrast: 0 defect, 0 choice (seed.css is newer: rebuild)",
 		);
 		expect(status).toContain("profile  empty (empty)");
+		const printed = capture();
 		expect(
-			await main(["lineage", "brand", "--store", store], {
-				...out,
-				lineageDir: join(store, "lineage"),
-			}),
+			await main(["construction", "brand", "--store", store], printed),
 		).toBe(0);
-		expect(existsSync(join(store, "lineage", "brand", "lineage.json"))).toBe(
-			true,
+		expect(Object.keys(JSON.parse(printed.lines[0] as string))).toEqual([
+			"light",
+			"dark",
+		]);
+		const file = join(store, "out", "brand.json");
+		expect(
+			await main(
+				["construction", "brand", "--store", store, "--out", file],
+				out,
+			),
+		).toBe(0);
+		expect(JSON.parse(readFileSync(file, "utf8")).light.values.primary).toBe(
+			"#3366cc",
 		);
+		await expect(
+			main(["construction", "brand", "hue", "--store", store], out),
+		).rejects.toThrow("exactly one profile");
 	});
 	test("init from a preset uses the injected resolver, then builds offline", async () => {
 		const store = scratch();
@@ -535,12 +521,11 @@ describe("CLI", () => {
 			0,
 		);
 		expect(out.lines.some((l) => l.startsWith("built    other"))).toBe(true);
+		const printed = capture();
+		expect(await main(["construction", other], printed)).toBe(0);
 		expect(
-			await main(["lineage", other], {
-				...out,
-				lineageDir: join(dir, "lineage"),
-			}),
-		).toBe(0);
+			JSON.parse(printed.lines[0] as string).light.nodes.length,
+		).toBeGreaterThan(0);
 	});
 	test("rejects bad invocations", async () => {
 		const store = scratch();

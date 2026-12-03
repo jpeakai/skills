@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Accepted, 2026-12-03 |
 | **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-038 |
-| **Relates to** | RD-022 (gallery or single brand), RD-016 (the brands it checks); applies design-profiles DT-017 and DT-019 |
+| **Relates to** | RD-022 (gallery or single brand), RD-016 (the brands it checks), RD-024 (every brand's construction Sankey); applies design-profiles DT-017 and DT-019 |
 | **Enforced in** | `scripts/showcase.py`, `web/richdocs-ui/src/showcase/` |
 
 ## Decision

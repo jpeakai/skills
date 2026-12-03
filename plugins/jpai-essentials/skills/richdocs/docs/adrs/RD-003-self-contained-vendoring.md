@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-12-03 |
+| **Status** | Accepted, 2026-12-03; superseded in part |
 | **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-007 (a user adjudication) and ADR-020, with the published-package exception from retired ADR-025 |
-| **Relates to** | RD-004 (the same posture for the stencil zip), RD-017 (the gate is a published package) |
+| **Relates to** | RD-004 (the same posture for the stencil zip), RD-017 (the gate is a published package); superseded in part by RD-024 (the showcase calls the installed design-profiles skill for the theme construction) |
 | **Enforced in** | `SKILL.md`, `vendor/mermaidjs-diagrams/` |
 
 ## Decision

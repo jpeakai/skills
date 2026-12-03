@@ -14,7 +14,8 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | File | Role |
 |------|------|
 | `SKILL.md` | agent operating manual: route by intent, commands, the seed, rules |
-| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018), contrast and colour-vision reports, lineage, and the CLI |
+| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018), contrast and colour-vision reports, and the CLI |
+| `scripts/construction.ts` | the seed → theme construction from a build's lineage (each Value's `inputs`): per-mode built colours and the grouped Sankey. richdocs vendors it with the other runtime modules; keep its JSON shape stable |
 | `scripts/seed_css.ts` | seed.css parser and theme.css writer (DT-002, DT-003); `build_theme` runs one build in memory |
 | `scripts/profile_resolver.ts` | the five-tier lookup, `.default-profile`, and `read_theme`, the theme.css reader consumers port (DT-001) |
 | `scripts/shadcn.ts` | the network adapter for `init --preset`; the only module that imports a package (DT-006, DT-020) |
@@ -40,6 +41,11 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 1. Edit `scripts/profile_resolver.ts` here and run the gate.
 2. Port the change to each consumer's reader (richdocs and mermaidjs-diagrams), then re-vendor mermaidjs-diagrams into richdocs per its own decision record.
 3. Run `make ci` at the repo root.
+
+## richdocs runs the construction command
+
+richdocs' showcase runs `profiles.ts construction SEED.css` from this skill, installed beside it, to build each brand's Theme Construction (richdocs RD-024).
+Keep the command's JSON shape stable, or change the showcase in the same change.
 
 ## Changing the examples
 

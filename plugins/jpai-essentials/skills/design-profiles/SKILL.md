@@ -1,7 +1,7 @@
 ---
 name: design-profiles
 description: "Generate a shared design profile from one brand colour, a bare hue, a shipped example or a shadcn/ui preset code. A profile is two files: an authored seed.css and a built theme.css, a shadcn/ui superset with light and dark modes, a ten-root categorical palette with five shades each, and canvas variables for Plotly, Cytoscape, deck.gl, Mermaid 12 and draw.io. Use to create, tune, rebuild or select design profiles for richdocs and mermaidjs-diagrams. Runs as TypeScript under Node 22.18+ or Bun with no install; only a preset import needs the shadcn package and the network."
-argument-hint: "init NAME --primary COLOUR | --brand-hue DEG | --example BRAND | --preset CODE [--force] | build [NAME... | SEED.css [--out THEME.css]] | status | set-default NAME | lineage NAME"
+argument-hint: "init NAME --primary COLOUR | --brand-hue DEG | --example BRAND | --preset CODE [--force] | build [NAME... | SEED.css [--out THEME.css]] | status | set-default NAME | construction NAME|SEED.css [--out FILE]"
 user-invocable: true
 ---
 
@@ -30,7 +30,7 @@ They say which they used.
 | To build one file outside the store | `build path/to/seed.css [--out path/to/theme.css]` |
 | Every consumer to use a profile by default | `set-default <name>` |
 | To see what exists and whether it is healthy | `status` |
-| The seed → theme provenance as Sankey data | `lineage <name>` |
+| The seed → theme construction (built colours and Sankey) as JSON | `construction <name>` |
 
 Every command runs from the project root.
 `{SKILLS_ROOT}` is the absolute directory containing this installed skill's `design-profiles/` directory, under whichever harness installed it.
@@ -63,7 +63,7 @@ node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts set-default acme
 | `build SEED.css [--out THEME.css]` | builds one file; the output defaults to `theme.css` beside it |
 | `status [name ...]` | the store, the default profile, and each profile's files, contrast verdicts and staleness |
 | `set-default <name>` | writes `.design-profiles/.default-profile`; the profile must have a theme.css |
-| `lineage <name>` | writes `tmp/design-profiles/<name>/lineage.json`: seed → theme and theme → surfaces |
+| `construction <name>` or `construction SEED.css [--out FILE]` | prints, or writes to `--out`, the seed → theme construction as JSON: per mode, every built colour and the Sankey of which stated values and defaults feed each variable, surfaces and numbered families grouped. Writes nothing beside theme.css |
 
 `init` refuses to replace a seed.css unless `--force` is given.
 `build` exits non-zero on a contrast defect (DT-008): a miss no stated value drives is a defect in this skill's defaults, not in the user's profile, so report it.

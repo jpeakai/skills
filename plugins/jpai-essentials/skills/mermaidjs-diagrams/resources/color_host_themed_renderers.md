@@ -1,6 +1,6 @@
 # Host-themed diagram rendering
 
-Use the active design profile or the prebuilt `resources/themes/osakanights/themes.css` fallback.
+Use the active design profile or the compiled `resources/themes/osakanights/theme.css` fallback.
 Follow [profile-driven theming](color_theming.md) for category and shade assignments.
 
 ## Host styles can override source styles
@@ -23,10 +23,12 @@ For deep nesting, use explicit opaque tints or transparent structural groups so 
 
 ## Configure the available audit
 
-Slopstopper 0.1.2 audits modeled Mermaid text contrast in both themes.
+Slopstopper audits modeled Mermaid text and connector contrast in both themes.
 Its native remark plugin accepts `options.canvas: {light, dark}` for custom canvas colors.
+For MkDocs Material it accepts `options.viewer: "mkdocs-material"` with measured `host.light` and `host.dark` colours.
+
 It does not expose the retired `--profile mkdocs-material`, `--canvas-light` or `--canvas-dark` flags.
-Canvas configuration does not model a host stylesheet that forces another foreground.
+Canvas configuration does not model any other host stylesheet that forces another foreground.
 Do not claim a plain Mermaid audit certifies such host overrides or border contrast.
 
 Use [the native CLI configuration](contrast_tooling.md) and inspect the final host rendering in both modes.

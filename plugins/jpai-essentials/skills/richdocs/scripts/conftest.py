@@ -17,7 +17,6 @@ import profile_resolver
 import serve
 import showcase
 import stencil
-import themecheck
 
 
 @pytest.fixture(autouse=True, scope="session")
@@ -32,4 +31,3 @@ def _reload_for_coverage() -> None:
     importlib.reload(profile_resolver)
     importlib.reload(md2html)
     importlib.reload(showcase)
-    importlib.reload(themecheck)

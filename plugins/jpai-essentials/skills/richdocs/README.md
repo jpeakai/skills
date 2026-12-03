@@ -4,15 +4,14 @@ Generate rich, interactive HTML companions to markdown discovery documents —
 and serve them reliably on localhost. The markdown stays the committed source
 of truth; the companion adds theme-aware mermaid, data-driven cytoscape
 graphs and plotly charts, tinted cloud-provider icons from a vendored stencil
-library, and an injectable design-tokens brandpack.
+library, and one design-profiles `theme.css` per brand.
 
 ![richdocs showcase: OsakaNights typography, charts, diagrams, maps and cloud architecture](assets/richdocs-showcase.gif)
 
 The showcase exercises the full visual surface in one animated tour.
 
-Shared design profiles can supply separate body and heading fonts through their font stylesheet URLs.
-The renderer imports every listed stylesheet when loading a profile.
-Without a selected profile, it uses prebuilt `resources/themes/osakanights/themes.css` and matching baked tokens.
+Every theme is one `theme.css` built by design-profiles: colours, fonts and their `@import`, layout, and the chart and diagram palettes, in light and dark.
+Without a selected profile, the page uses the prebuilt `resources/themes/osakanights/theme.css`.
 Slopstopper provides the source Markdown, prose and Mermaid audit through one CLI.
 
 ## Architecture
@@ -40,7 +39,7 @@ flowchart LR
     subgraph inputs["Inputs"]
         MD["DOC.md<br/>(committed)"]
         DATA["data/*.json<br/>(generated)"]
-        TOK["design-tokens.json<br/>(brandpack)"]
+        TOK["theme.css<br/>(design profile)"]
     end
     subgraph scripts["scripts/"]
         CHECK["structure.py"]
@@ -50,7 +49,7 @@ flowchart LR
     end
     ZIP["assets/stencils.json.zip<br/>draw.io icon packs"]
     subgraph out["tmp/richdocs/"]
-        HTML["DOC.html + DOC.md<br/>+ design-tokens.json"]
+        HTML["DOC.html + DOC.md"]
         SVG["tinted *.svg icons"]
     end
     BROWSER["Browser<br/>http://127.0.0.1:8642"]
@@ -137,9 +136,9 @@ Conversion-only requests preserve the supplied source and report structure failu
 
 Theme curation belongs to design-profiles when available.
 The viewer resolves a selected or project-default profile, otherwise loads
-prebuilt `resources/themes/osakanights/themes.css` and matching tokens.
-Explicit brand-theme and token selections remain available.
-Mermaid, Cytoscape and Plotly receive the selected mode's baked values again on theme changes.
+the prebuilt `resources/themes/osakanights/theme.css`.
+`--theme NAME` picks another built-in brand and `--theme-css PATH` any theme.css.
+Mermaid, Cytoscape and Plotly read the theme.css variables again on every theme change.
 
 | Piece | What it does |
 |-------|--------------|
@@ -148,9 +147,7 @@ Mermaid, Cytoscape and Plotly receive the selected mode's baked values again on 
 | `scripts/serve.py` | `127.0.0.1` server with `Cache-Control: no-store`; fixes `file://` fetch blocking |
 | `scripts/stencil.py` | Query/extract tinted SVG icons from the vendored draw.io packs |
 | `assets/stencils.json.zip` | AWS/GCP/Azure/K8s icon library (`assets/NOTICE` for provenance) |
-| `resources/themes/osakanights/themes.css` | Compiled fallback CSS, including fonts, corner radius and expanded chart palettes |
-| `resources/themes/osakanights/profile/design-tokens.json` | Matching compiled fallback profile |
-| `assets/design-tokens.json` | Neutral brandpack example |
+| `resources/themes/<name>/theme.css` | Built-in brands: osakanights (default), v2ai, freshgreens, locomotif, fernline; each the design-profiles build of its example seed |
 | `resources/*.md` | Deep dives: discovery, existing-document upgrades, serving, stencils, rich blocks |
 
 A document with three or more headings gets a contents sidebar, built from its

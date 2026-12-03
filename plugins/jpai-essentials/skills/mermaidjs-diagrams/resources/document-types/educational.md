@@ -271,15 +271,16 @@ Structural — verify by reading:
 - [ ] The compact rule decides something; it is not a recap.
 - [ ] References state status where a source is a draft or may change.
 
-Mechanical — verify by running, from the skill directory:
+Mechanical: verify by running
 
 ```bash
-bunx @jpeakai/remark-lint-slopstopper            path/to/document.md   # every fence parses, within budget, WCAG AA
-bash scripts/render_mermaid.sh         path/to/document.md   # both themes, syntax + layout
+bunx @jpeakai/remark-lint-slopstopper path/to/document.md   # every fence parses, within budget, WCAG AA
 ```
 
-All three must exit 0. A `DIAGRAM_SYNTAX` render failure is the only class that
-means edit the diagram — see `SKILL.md` → *When a render fails* for the others.
+It must exit 0. When the guide also ships rendered images, render both themes
+(`resources/pattern_render_markdown.md`); a `DIAGRAM_SYNTAX` render failure is
+the only class that means edit the diagram. See `SKILL.md`, *When a render
+fails*, for the others.
 
 ## 9. Authoring prompt
 
@@ -300,14 +301,11 @@ Use verbatim when commissioning one:
 > nouns. ASCII labels, `<br/>` for breaks. `bunx @jpeakai/remark-lint-slopstopper` must
 > exit 0.
 
-## 10. Reference implementation
+## 10. What a conforming guide shows
 
-[`../examples/educational_braze_content_cards.md`](../examples/educational_braze_content_cards.md)
-is a complete guide written to this contract. Study in it:
-
-- Beat 0 naming the misconception before anything else — the reader expects an
-  API that returns shelves, and there isn't one. Every later beat follows from
-  that boundary.
+- Beat 0 naming the misconception before anything else, such as a reader who
+  expects an API that returns a ready-made view when there is none. Every later
+  beat follows from that boundary.
 - Nine single-density beats, each ≤12 nodes, with no `<details>` at all.
 - One `classDef` role set repeated byte-identically across every fence.
 - Headings that state claims, so the skim path carries the argument.

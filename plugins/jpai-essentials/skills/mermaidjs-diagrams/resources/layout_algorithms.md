@@ -12,8 +12,8 @@ Mermaid registers four layout engines out of the box:
 
 | Engine | Strengths | Weaknesses | When to pick it |
 |--------|-----------|-----------|-----------------|
-| **dagre** *(default)* | Ships with every Mermaid build; fast; predictable for small graphs | Edge crossings multiply quickly past ~20 nodes; hierarchical-only; limited long-edge routing | Simple flowcharts, quick docs, anything that renders well without tuning |
-| **elk** (Eclipse Layout Kernel) | Cleaner routing on dense graphs; orthogonal edges; configurable node placement; handles nested subgraphs gracefully | Not bundled in every Mermaid build; slightly slower; some looks render differently | Architecture overviews, stateful graphs with many crossings, nested subgraph-heavy diagrams |
+| **dagre** | Ships with every Mermaid build; fast; predictable for small graphs; the default before Mermaid 12 | Edge crossings multiply quickly past ~20 nodes; hierarchical-only; limited long-edge routing | Simple flowcharts, quick docs, anything that renders well without tuning |
+| **elk** (Eclipse Layout Kernel) *(default since Mermaid 12)* | Cleaner routing on dense graphs; orthogonal edges; configurable node placement; handles nested subgraphs gracefully | Bundled only from Mermaid 12; slightly slower; some looks render differently | Architecture overviews, stateful graphs with many crossings, nested subgraph-heavy diagrams |
 | **tidy-tree** | Hierarchical, non-overlapping tree with auto-adjusted spacing | Only useful when the graph really is a tree | Mindmaps and strict parent-child hierarchies |
 | **cose-bilkent** | Force-directed (CoSE) simulation; as an algorithm it handles cycles and graphs with no natural root | Non-deterministic across runs; less predictable for docs; **Mermaid only wires it to `mindmap`** (see below) | A `mindmap` whose branches you want fanned out organically instead of in tidy-tree's columns |
 
@@ -25,7 +25,7 @@ layout data without a `rootNode` field, only the mindmap renderer supplies
 one, and the layout never uses it. So a `flowchart` with
 `layout: cose-bilkent` fails at render time with `Error: Root node is required`
 (Mermaid 11.17 via `mmdc` 11.16) even though CoSE itself would lay that graph
-out happily. See `examples/layout_cosebilkent_mindmap.mmd`.
+out happily.
 
 ### Diagram-type compatibility matrix
 
@@ -35,17 +35,21 @@ ignores `layout`.
 
 | Diagram type | Honors `layout`? | Default engine | Notes |
 |--------------|------------------|----------------|-------|
-| `flowchart` | Yes | dagre | Full `dagre`/`elk` support |
-| `stateDiagram-v2` | Yes | dagre | Full `dagre`/`elk` support |
+| `flowchart` | Yes | elk | Full `dagre`/`elk` support |
+| `stateDiagram-v2` | Yes | elk | Full `dagre`/`elk` support |
+| `classDiagram` | Yes | elk | ELK by default since Mermaid 12 |
+| `erDiagram` | Yes | elk | ELK by default since Mermaid 12 |
+| `requirementDiagram` | Yes | elk | ELK by default since Mermaid 12 |
+| use case diagram | Yes | elk | ELK by default since Mermaid 12 |
 | `mindmap` | Yes | tidy-tree | `tidy-tree` or `cose-bilkent`; the only type that accepts `cose-bilkent` |
-| `classDiagram` | No | built-in | none |
 | `sequenceDiagram` | No | built-in | Positions are time-ordered, not layout-driven |
-| `erDiagram` | No | built-in | none |
 | `gantt` | No | built-in | none |
 | `architecture-beta` | No | built-in | Uses its own group/service placer |
 
-**Takeaway.** If you are authoring a flowchart or state diagram, `config.layout`
-is your lever. For anything else, style/theme tweaks are what's available.
+**Takeaway.** For flowchart, state, class, ER, requirement and use case
+diagrams, `config.layout` is your lever, and Mermaid 12 already picks ELK.
+Set `layout: dagre` to get the Mermaid 11 layout back. For anything else,
+style/theme tweaks are what's available.
 
 ## Configuration surface
 
@@ -53,8 +57,12 @@ Mermaid reads these top-level keys from the diagram's YAML frontmatter:
 
 | Key | Values | Meaning |
 |-----|--------|---------|
-| `layout` | `dagre` *(default)*, `elk`, `tidy-tree`, `cose-bilkent` | Which engine runs the layout pass |
-| `look` | `classic` *(default)*, `handDrawn`, `neo` | Rendering style for nodes and edges |
+| `layout` | `elk` *(default)*, `dagre`, `tidy-tree`, `cose-bilkent` | Which engine runs the layout pass |
+| `look` | `classic`, `handDrawn`, `neo` | Rendering style for nodes and edges; `neo` is Mermaid 12's default for flowchart, sequence, class, state, ER, requirement, use case and venn diagrams, `classic` elsewhere |
+| `theme` | `default`, `base`, `dark`, `forest`, `neutral`, `redux-color`, and others | `redux-color` is Mermaid 12's default for the same families; only `base` takes every `themeVariables` key |
+
+Mermaid 12 also accepts `theme`, `look` and `layout` inside a diagram type's
+own section, such as `flowchart: { look: classic }`. Theme colours must be hex.
 | `handDrawnSeed` | integer *(default `0` = random)* | Seed for the `handDrawn` sketch jitter; pin it for reproducible renders / visual-regression tests |
 
 > **Spelling gotcha.** The Mermaid intro / marketing page uses the hyphenated
@@ -143,9 +151,8 @@ Any non-zero integer works; pick one per diagram and keep it stable.
 
 ## Dagre configuration
 
-Dagre is the default; specifying it explicitly is only useful when you want to
-pin against a future default change, or when you want `look: classic` documented
-in the file:
+ELK is the default since Mermaid 12, so set `layout: dagre` explicitly when you
+want Dagre's layout, and `look: classic` when you want the flat look:
 
 ```yaml
 ---
@@ -200,12 +207,12 @@ flowchart LR
 
 ## Caveats
 
-- **ELK availability in `mmdc`.** The bundled `@mermaid-js/mermaid-cli` ships
-  with ELK registered in recent versions (>= 10.9). If `mmdc` reports
-  `Unknown layout elk`, upgrade the CLI (`npx -p @mermaid-js/mermaid-cli@latest
-  mmdc ...`) or fall back to `layout: dagre`. The `render_mermaid.sh` wrapper
-  uses `npx -p @mermaid-js/mermaid-cli`, which resolves the latest published
-  version on first run.
+- **ELK availability in `mmdc`.** Mermaid 12 bundles ELK, and
+  `@mermaid-js/mermaid-cli` 12 ships Mermaid 12. If `mmdc` reports
+  `Unknown layout elk`, it is an older CLI: upgrade it
+  (`npx -p @mermaid-js/mermaid-cli@latest mmdc ...`). The recipes in
+  `pattern_render_markdown.md` use `npx -p @mermaid-js/mermaid-cli`, which
+  resolves the latest published version on first run.
 - **`look` value must be camelCase.** The intro docs show `look: hand-drawn`
   but the schema enum is `handDrawn`. Hyphenated spelling silently falls back
   to `classic`; if the sketch look is missing, this is almost always the
@@ -217,9 +224,8 @@ flowchart LR
   still biases ELK toward left-to-right, but nested subgraph direction
   (`direction TB` inside a subgraph) may be overridden. Verify visually.
 - **No `%%{init: ...}%%` directive equivalent.** Layout selection is YAML-only.
-  The older `%%{init: {"flowchart": {"defaultRenderer": "elk"}} }%%` directive
-  is superseded; prefer the `config.layout` frontmatter for forward
-  compatibility.
+  Mermaid 12 removed the older `flowchart.defaultRenderer` key; use the
+  `config.layout` frontmatter.
 - **Theme and look compose, not conflict.** `theme` (dark/default/forest/etc.)
   chooses colors; `look` chooses stroke style. Both can be set together.
 - **Complexity analysis is layout-independent.** The complexity rules of
@@ -254,5 +260,5 @@ Reasons:
    result across a wide range of graph shapes.
 
 For overview / simplified diagrams that are already well under the complexity
-threshold, **dagre is fine**; keep configuration minimal and let the default
-run.
+threshold, keep configuration minimal and let Mermaid 12's default (ELK) run;
+set `layout: dagre` only when its layout reads better.

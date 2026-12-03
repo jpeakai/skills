@@ -1,0 +1,44 @@
+/* Fernline: a scraped brand (DT-019). It states its colour, fonts and layout;
+ * the reasonable defaults derive everything else, so this seed tests them.
+ * Montserrat display over Source Serif text, on a green fill.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap");
+
+:root {
+  --default-mode: light;
+  --primary: oklch(0.5468 0.1278 156.8111);
+  --font-heading: "Montserrat", Arial, sans-serif;
+  --font-sans: "Source Serif 4", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 4px;
+}
+
+/* The brand's own night fill. */
+.dark {
+  --primary: oklch(0.812 0.233 148.405);
+}
+
+/* Layout, passed through to theme.css (DT-003); verbatim from the richdocs fernline theme.css. */
+header.rd-header,
+#rd-toc {
+  font-family: var(--font-heading);
+}
+
+article h1 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  border-left: 6px solid #00e862;
+  padding-left: 0.8rem;
+}
+
+article h2,
+article h3,
+article h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+article blockquote {
+  border-left: 4px solid var(--primary);
+}

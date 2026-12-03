@@ -19,7 +19,8 @@ a Cytoscape graph, Mermaid, and architecture diagrams composed from the vendored
 draw.io stencils — emitted as **editable SVG** (drawio round-trips them via the
 `content` attribute, so a reader can open one and keep editing).
 
-This module is a *generator*. The page lives in `assets/showcase.*` (ADR-008).
+This module is a *generator*. The page is the UI Build's showcase entry
+(`web/richdocs-ui/src/showcase/`), built into `assets/showcase.*` (RD-007).
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ import html
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import quoteattr
@@ -39,10 +40,17 @@ from md2html import (
     DEFAULT_THEME,
     THEMES_DIR,
     Theme,
+    _script_safe,
     available_themes,
+    css_hex,
+    default_mode,
+    is_colour,
+    load_profile,
     load_theme,
     make_build_id,
-    read_brandpack,
+    page_css,
+    read_css_file,
+    theme_vars,
 )
 from stencil import DEFAULT_ZIP, load_stencils
 
@@ -50,20 +58,19 @@ from stencil import DEFAULT_ZIP, load_stencils
 SCRIPT_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = SCRIPT_DIR.parent / "assets"
 
+# Generated Files from web/richdocs-ui: the shell, and the bundle it inlines.
 SHOWCASE_HTML = ASSETS_DIR / "showcase.html"
-SHOWCASE_CSS = ASSETS_DIR / "showcase.css"
-SHOWCASE_JS = ASSETS_DIR / "showcase.js"
-VIEWER_CYTOSCAPE_JS = ASSETS_DIR / "viewer-cytoscape.js"
-VIEWER_DECKGL_JS = ASSETS_DIR / "viewer-deckgl.js"
-VIEWER_TOC_JS = ASSETS_DIR / "viewer-toc.js"
-VIEWER_TOC_CSS = ASSETS_DIR / "viewer-toc.css"
-VIEWER_ZOOM_JS = ASSETS_DIR / "viewer-zoom.js"
-VIEWER_ZOOM_CSS = ASSETS_DIR / "viewer-zoom.css"
+SHOWCASE_BUNDLE_CSS = ASSETS_DIR / "showcase.bundle.css"
+SHOWCASE_BUNDLE_JS = ASSETS_DIR / "showcase.bundle.js"
 # Committed, precomputed 3D embeddings so the showcase is self-contained and its build
 # stays OFFLINE. These are regenerated out-of-band by a Tier-A helper (model2vec +
 # umap-learn; needs network + a model download), never during `make ci`.
 EMB_LOCAL = ASSETS_DIR / "embeddings_umap_local.json"
 EMB_GLOBAL = ASSETS_DIR / "embeddings_umap_global.json"
+# Generated File from web/richdocs-ui: each design-profiles example seed.css built
+# by the producer, per mode, with the lineage of every variable. Only the theme
+# construction Sankey reads it; every other section reads the brand's theme.css.
+CONSTRUCTION = ASSETS_DIR / "showcase.construction.json"
 
 DEFAULT_OUT = Path("tmp/richdocs")
 
@@ -73,7 +80,7 @@ class Node:
     """One box. `icon` is a vendored stencil id; `x`/`y` are grid cells, not pixels.
 
     `category` is one of CATEGORIES. Its icon wears that category's slot of the
-    brand's categorical palette (ADR-023).
+    brand's categorical palette (RD-015).
     """
 
     id: str
@@ -85,22 +92,44 @@ class Node:
 
 
 @dataclass(frozen=True)
+class Group:
+    """A compound node: a container around a block of grid cells.
+
+    `cells` is `(x0, y0, x1, y1)`, inclusive. A group with a `category` wears a
+    wash of that category's slot; one without is a neutral boundary, such as a
+    cloud project or region. `parent` nests it inside another group, and every
+    node takes the innermost group whose cells hold it.
+    """
+
+    id: str
+    label: str
+    cells: tuple[int, int, int, int]
+    category: str | None = None
+    parent: str | None = None
+
+
+@dataclass(frozen=True)
 class Arch:
     title: str
     caption: str
     nodes: list[Node]
     edges: list[tuple[str, str, str]]  # (source, target, label)
+    groups: list[Group] = field(default_factory=list)
 
 
 # The gallery's brand switcher order. Brands not listed (a new built-in, or a
 # project-only theme) follow alphabetically, so nothing installed is ever hidden.
 GALLERY_ORDER: list[str] = [
     "osakanights",
-    "gandalf",
     "v2ai",
     "freshgreens",
     "locomotif",
+    "fernline",
 ]
+
+# theme.css canvas surfaces (design-profiles DT-017). The canvases read them from
+# the page; the payload's per-brand values leave them out, as the construction does.
+SURFACES = ("plotly", "cytoscape", "deckgl", "drawio", "mermaid")
 
 
 def gallery_order(names: list[str]) -> list[str]:
@@ -109,7 +138,7 @@ def gallery_order(names: list[str]) -> list[str]:
     return listed + sorted(n for n in names if n not in GALLERY_ORDER)
 
 
-# The page-wide category order (ADR-023). A category is the next slot of the
+# The page-wide category order (RD-015). A category is the next slot of the
 # brand's categorical palette, the SAME list its charts use, so "Security" is one
 # colour in the Cytoscape.js graph, the Mermaid subgraphs and the draw.io icons.
 # Eight names for eight slots: a ninth would have no colour of its own.
@@ -133,7 +162,7 @@ ARCHITECTURES: list[Arch] = [
         caption=(
             "A multi-container Cloud Run service: FastAPI ingress, an ADK agent on "
             "Vertex AI Gemini, and a dbt sidecar, fronted by IAP, over Firestore / "
-            "BigQuery / GCS — provisioned keylessly through Workload Identity."
+            "BigQuery / GCS, provisioned keylessly through Workload Identity."
         ),
         nodes=[
             Node("sa", "Runtime SA", "mxgraph.gcp2/Cloud IAM", 1, 0, "Security"),
@@ -199,6 +228,13 @@ ARCHITECTURES: list[Arch] = [
             ("build", "ar", "push"),
             ("ar", "backend", "image"),
         ],
+        groups=[
+            Group("project", "Google Cloud project", (1, 0, 4, 3)),
+            Group("identity", "Identity", (1, 0, 1, 2), "Security", "project"),
+            Group("run", "Cloud Run service", (2, 1, 2, 3), "Compute", "project"),
+            Group("datatier", "Data tier", (3, 1, 3, 3), "Database", "project"),
+            Group("cicd", "Delivery", (4, 1, 4, 3), "Operations", "project"),
+        ],
     ),
     Arch(
         title="Scale-to-zero web app · AWS edge to compute",
@@ -251,6 +287,13 @@ ARCHITECTURES: list[Arch] = [
             ("ctl", "ecs", "desiredCount"),
             ("iam", "ecs", "task role"),
             ("vpc", "ecs", "runs in"),
+        ],
+        groups=[
+            Group("global", "Global edge", (1, 0, 1, 3), "Networking"),
+            Group("region", "AWS Region · ap-southeast-2", (2, 0, 4, 3)),
+            Group("vpcbox", "VPC · private subnets", (2, 1, 2, 2), "Compute", "region"),
+            Group("control", "Control plane", (3, 0, 4, 2), "Operations", "region"),
+            Group("events", "Event plane", (2, 3, 4, 3), "Integration", "region"),
         ],
     ),
 ]
@@ -339,9 +382,114 @@ def _scope_selector(selector: str, prefix: str) -> str:
 
 
 # ── Stencil architecture → editable SVG ────────────────────────────────────
+# Both renderings share one pixel frame: the SVG's, padded by PAD.
+PAD = 34
+# A group sits this far inside its cells, plus one step per nesting level, so a
+# nested group's border and title clear its parent's.
+GROUP_INSET, GROUP_STEP_SIDE, GROUP_STEP_TOP = 4, 12, 24
+
+
+def _parent_of(group: Group, by_id: dict[str, Group]) -> Group:
+    """A group's parent, which must exist and hold every cell of the group."""
+    parent = by_id.get(group.parent or "")
+    if parent is None:
+        raise SystemExit(
+            f"error: unknown parent group {group.parent!r} on {group.id!r}"
+        )
+    px0, py0, px1, py1 = parent.cells
+    x0, y0, x1, y1 = group.cells
+    if not (px0 <= x0 <= x1 <= px1 and py0 <= y0 <= y1 <= py1):
+        raise SystemExit(f"error: group {group.id!r} spills out of {parent.id!r}")
+    return parent
+
+
+def _group_depths(arch: Arch) -> dict[str, int]:
+    """Each group's nesting depth. An unknown parent, category or a group that
+    spills out of its parent fails the build."""
+    by_id = {g.id: g for g in arch.groups}
+    depths: dict[str, int] = {}
+    for g in arch.groups:
+        if g.category is not None and g.category not in CATEGORIES:
+            raise SystemExit(
+                f"error: unknown category {g.category!r} on group {g.id!r}"
+            )
+        depth, cur = 0, g
+        while cur.parent is not None:
+            depth, cur = depth + 1, _parent_of(cur, by_id)
+            if depth > len(arch.groups):
+                raise SystemExit(f"error: group {g.id!r} nests inside itself")
+        depths[g.id] = depth
+    return depths
+
+
+def _group_rect(g: Group, depth: int) -> tuple[float, float, float, float]:
+    """A group's `(x, y, w, h)` in the shared pixel frame."""
+    x0, y0, x1, y1 = g.cells
+    side = GROUP_INSET + GROUP_STEP_SIDE * depth
+    top = GROUP_INSET + GROUP_STEP_TOP * depth
+    return (
+        x0 * CELL_W + PAD + side,
+        y0 * CELL_H + PAD + top,
+        (x1 - x0 + 1) * CELL_W - 2 * side,
+        (y1 - y0 + 1) * CELL_H - top - side,
+    )
+
+
+def _node_groups(arch: Arch, depths: dict[str, int]) -> dict[str, str]:
+    """Node id to the innermost group whose cells hold it."""
+    owner: dict[str, str] = {}
+    for n in arch.nodes:
+        holding = [
+            g
+            for g in arch.groups
+            if g.cells[0] <= n.x <= g.cells[2] and g.cells[1] <= n.y <= g.cells[3]
+        ]
+        if holding:
+            owner[n.id] = max(holding, key=lambda g: depths[g.id]).id
+    return owner
+
+
+def _centre(n: Node) -> tuple[float, float]:
+    return (n.x * CELL_W + CELL_W / 2 + PAD, n.y * CELL_H + CELL_H / 2 + PAD)
+
+
+def _group_style(g: Group) -> str:
+    """A drawio container. Colours are `rd:` references, resolved to the current
+    brand's hex by the showcase when the file is downloaded."""
+    if g.category is None:
+        colours = "fillColor=none;strokeColor=rd:edge;dashed=1;"
+    else:
+        slot = CATEGORIES.index(g.category) + 1
+        colours = f"fillColor=rd:cat-{slot}-wash;strokeColor=rd:cat-{slot};"
+    return (
+        "rounded=1;arcSize=4;absoluteArcSize=1;html=1;whiteSpace=wrap;container=1;"
+        "collapsible=0;recursiveResize=0;verticalAlign=top;align=left;spacingLeft=10;"
+        f"fontStyle=1;fontSize=11;fontColor=rd:foreground;{colours}"
+    )
+
+
 def _drawio_xml(arch: Arch) -> str:
-    """The mxfile source drawio needs to re-open the diagram as editable shapes."""
+    """The mxfile source drawio needs to re-open the diagram as editable shapes.
+
+    Each group is a real drawio container cell, emitted parents first; a node's
+    geometry is relative to the innermost group holding it, so the containers
+    move, resize and select as groups in diagrams.net.
+    """
+    depths = _group_depths(arch)
+    owner = _node_groups(arch, depths)
+    origin: dict[str, tuple[float, float]] = {"1": (0.0, 0.0)}
     cells: list[str] = []
+    for g in sorted(arch.groups, key=lambda g: depths[g.id]):
+        x, y, w, h = _group_rect(g, depths[g.id])
+        parent = g.parent or "1"
+        ox, oy = origin[parent]
+        origin[g.id] = (x, y)
+        cells.append(
+            f'<mxCell id="g-{g.id}" value={quoteattr(g.label)} style="{_group_style(g)}" '
+            f'vertex="1" parent="{"g-" + parent if g.parent else "1"}">'
+            f'<mxGeometry x="{x - ox:.0f}" y="{y - oy:.0f}" width="{w:.0f}" '
+            f'height="{h:.0f}" as="geometry"/></mxCell>'
+        )
     for n in arch.nodes:
         dotted = n.icon.replace("/", ".")
         # Provider-aware round-trip: AWS stencils are the `resourceIcon` shape with a
@@ -359,10 +507,13 @@ def _drawio_xml(arch: Arch) -> str:
                 "sketch=0;outlineConnect=0;html=1;fontSize=12;verticalLabelPosition=bottom;"
                 f"verticalAlign=top;align=center;aspect=fixed;strokeColor=none;shape={dotted};"
             )
+        group = owner.get(n.id)
+        ox, oy = origin[group] if group else (0.0, 0.0)
+        cx, cy = _centre(n)
         cells.append(
             f'<mxCell id="{n.id}" value={quoteattr(n.label)} style="{style}" '
-            'vertex="1" parent="1">'
-            f'<mxGeometry x="{n.x * CELL_W + 40}" y="{n.y * CELL_H + 40}" '
+            f'vertex="1" parent="{"g-" + group if group else "1"}">'
+            f'<mxGeometry x="{cx - ICON / 2 - ox:.0f}" y="{cy - ICON / 2 - oy:.0f}" '
             f'width="{ICON}" height="{ICON}" as="geometry"/></mxCell>'
         )
     for i, (src, dst, label) in enumerate(arch.edges):
@@ -376,28 +527,45 @@ def _drawio_xml(arch: Arch) -> str:
         '<mxfile host="app.diagrams.net">'
         f'<diagram name={quoteattr(arch.title)} id="d1">'
         '<mxGraphModel dx="800" dy="600" grid="1" gridSize="10" page="1" '
-        'pageWidth="850" pageHeight="1100" math="0" shadow="0">'
+        'pageWidth="1169" pageHeight="827" math="0" shadow="0">'
         f'<root><mxCell id="0"/><mxCell id="1" parent="0"/>{"".join(cells)}</root>'
         "</mxGraphModel></diagram></mxfile>"
+    )
+
+
+def _group_svg(g: Group, depth: int) -> str:
+    """A group as a rounded container with its title inside the top-left corner."""
+    x, y, w, h = _group_rect(g, depth)
+    if g.category is None:
+        paint = 'fill="none" stroke="var(--sc-edge)" stroke-dasharray="6 4"'
+    else:
+        slot = CATEGORIES.index(g.category) + 1
+        cat = f"var(--cat-{slot}, var(--sc-icon))"
+        # The 16% wash every categorical container wears, over the page surface.
+        paint = f'fill="{cat}" fill-opacity="0.16" stroke="{cat}"'
+    return (
+        f'<g class="sc-group" data-group="{g.id}">'
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" '
+        f'{paint} stroke-width="1.5"/>'
+        f'<text x="{x + 10:.1f}" y="{y + 15:.1f}" font-size="10.5" font-weight="700" '
+        'letter-spacing="0.04em" fill="var(--sc-foreground)" font-family="var(--font-sans)">'
+        f"{html.escape(g.label)}</text></g>"
     )
 
 
 def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) -> str:
     """Render one architecture as an SVG that drawio can re-open and edit.
 
-    Icons are the real vendored stencils. Everything else (labels, connectors,
-    arrowheads) is painted with CSS custom properties, so ONE SVG serves every
-    brand and both modes — no re-generation on theme switch.
+    Icons are the real vendored stencils. Everything else (groups, labels,
+    connectors, arrowheads) is painted with CSS custom properties, so ONE SVG
+    serves every brand and both modes, with no re-generation on theme switch.
     """
     nodes = {n.id: n for n in arch.nodes}
+    depths = _group_depths(arch)
     cols = max(n.x for n in arch.nodes) + 1
     rows = max(n.y for n in arch.nodes) + 1
-    pad = 34
-    w, h = cols * CELL_W + 2 * pad, rows * CELL_H + 2 * pad
+    w, h = cols * CELL_W + 2 * PAD, rows * CELL_H + 2 * PAD
     r = ICON / 2
-
-    def centre(n: Node) -> tuple[float, float]:
-        return (n.x * CELL_W + CELL_W / 2 + pad, n.y * CELL_H + CELL_H / 2 + pad)
 
     def port(
         a: tuple[float, float], b: tuple[float, float]
@@ -413,14 +581,18 @@ def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) ->
         s = 1.0 if dy > 0 else -1.0
         return ax, ay + (r + 7) * s, 0.0, s
 
-    parts: list[str] = []
+    # Groups first, outermost first: every container sits under its contents.
+    parts: list[str] = [
+        _group_svg(g, depths[g.id])
+        for g in sorted(arch.groups, key=lambda g: depths[g.id])
+    ]
     labels: list[tuple[float, float, str]] = []
 
-    # Edges first (they sit UNDER the halos + icons), as smooth curves that depart
+    # Edges next (they sit UNDER the halos + icons), as smooth curves that depart
     # and arrive along the correct side. A halo behind every icon means the rare
     # edge that passes behind one reads cleanly instead of tangling with it.
     for src, dst, label in arch.edges:
-        c1, c2 = centre(nodes[src]), centre(nodes[dst])
+        c1, c2 = _centre(nodes[src]), _centre(nodes[dst])
         sx, sy, sdx, sdy = port(c1, c2)
         tx, ty, tdx, tdy = port(c2, c1)
         k = 52.0
@@ -442,16 +614,16 @@ def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) ->
         plate_w = len(label) * 5.6 + 10
         parts.append(
             f'<rect x="{lx - plate_w / 2:.1f}" y="{ly - 8:.1f}" width="{plate_w:.1f}" '
-            'height="14" rx="3" fill="var(--rd-card)" opacity="0.9"/>'
+            'height="14" rx="3" fill="var(--card)" opacity="0.9"/>'
         )
         parts.append(
             f'<text x="{lx:.1f}" y="{ly + 2.5:.1f}" text-anchor="middle" font-size="9.5" '
-            'fill="var(--sc-muted-foreground)" font-family="var(--rd-font-mono)">'
+            'fill="var(--sc-muted-foreground)" font-family="var(--font-mono)">'
             f"{html.escape(label)}</text>"
         )
 
     for n in arch.nodes:
-        cx, cy = centre(n)
+        cx, cy = _centre(n)
         entry = stencils.get(n.icon)
         if entry is None:  # a typo must fail the BUILD, not render an empty box
             raise SystemExit(f"error: stencil not found: {n.icon!r}")
@@ -461,16 +633,16 @@ def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) ->
         ew, eh = float(entry["w"]), float(entry["h"])
         scale = ICON / max(ew, eh)
         parts.append(
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 8:.1f}" fill="var(--rd-card)"/>'
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 8:.1f}" fill="var(--card)"/>'
         )
         parts.append(
             f'<g transform="translate({cx - ew * scale / 2:.1f},{cy - eh * scale / 2:.1f}) '
-            f'scale({scale:.4f})" color="var(--rd-cat-{slot}, var(--sc-icon))">'
+            f'scale({scale:.4f})" color="var(--cat-{slot}, var(--sc-icon))">'
             f"{entry['svg']}</g>"
         )
         parts.append(
             f'<text x="{cx}" y="{cy + ICON / 2 + 16}" text-anchor="middle" font-size="11.5" '
-            'font-weight="600" fill="var(--sc-foreground)" font-family="var(--rd-font-sans)">'
+            'font-weight="600" fill="var(--sc-foreground)" font-family="var(--font-sans)">'
             f"{html.escape(n.label)}</text>"
         )
 
@@ -489,7 +661,7 @@ def _load_embeddings(path: Path) -> dict[str, Any]:
     """Load a precomputed 3D embedding and attach a tooltip label per point.
 
     The fixture's baked RGB colours are dropped: topics and clusters are
-    categories, so the page colours them from the brand's palette (ADR-023).
+    categories, so the page colours them from the brand's palette (RD-015).
     """
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     data.pop("clusterColors", None)
@@ -505,12 +677,39 @@ def _load_embeddings(path: Path) -> dict[str, Any]:
     return data
 
 
-def build_payload(themes: list[Theme], *, build_id: str) -> dict[str, object]:
-    """Everything showcase.js needs, as one JSON block (ADR-008)."""
+def seed_of(brand: str) -> str:
+    """The example seed a brand was built from: its name less a variant suffix."""
+    return re.sub(r" (profile|seed\.css)$", "", brand)
+
+
+def brand_values(theme: Theme) -> dict[str, dict[str, str]]:
+    """Every theme.css colour as hex, per mode, canvas surfaces aside."""
+    return {
+        mode: {
+            key: css_hex(value)
+            for key, value in values.items()
+            if is_colour(value) and not key.startswith(tuple(f"{s}-" for s in SURFACES))
+        }
+        for mode, values in theme_vars(theme).items()
+    }
+
+
+def brand_constructions(themes: list[Theme]) -> dict[str, Any]:
+    """The construction of each shown brand's seed, and nothing for other brands."""
+    built = json.loads(CONSTRUCTION.read_text(encoding="utf-8"))
+    seeds = {seed_of(t.name) for t in themes}
+    return {name: built[name] for name in sorted(seeds) if name in built}
+
+
+def build_payload(
+    themes: list[Theme], *, build_id: str, single: bool
+) -> dict[str, object]:
+    """Everything the showcase bundle needs, as one JSON block (RD-007)."""
     stencils = load_stencils(DEFAULT_ZIP)
     return {
         "buildId": build_id,
-        # The gallery opens on the skill's default brand (ADR-018), whose own
+        "single": single,
+        # The gallery opens on the skill's default brand (RD-011), whose own
         # defaultTheme then picks the mode. A gallery without it opens on the first.
         "defaultBrand": (
             DEFAULT_THEME
@@ -518,6 +717,7 @@ def build_payload(themes: list[Theme], *, build_id: str) -> dict[str, object]:
             else themes[0].name
         ),
         "cdn": {
+            "mermaid": CDN["mermaid"],
             "cytoscape": CDN["cytoscape"],
             "dagre": CDN["dagre"],
             "cytoscapeDagre": CDN["cytoscape-dagre"],
@@ -535,10 +735,14 @@ def build_payload(themes: list[Theme], *, build_id: str) -> dict[str, object]:
         "brands": [
             {
                 "name": t.name,
-                "tokens": read_brandpack(t.tokens_path),
+                "kind": t.kind,
+                # The canvases read the scoped theme.css on the page; the audit
+                # sections need both modes at once, so they read these.
+                "values": brand_values(t),
             }
             for t in themes
         ],
+        "construction": brand_constructions(themes),
         "architectures": [
             {
                 "title": a.title,
@@ -554,11 +758,16 @@ def _embed_json(value: object) -> str:
     return json.dumps(value).replace("</", "<\\/")
 
 
+def opening_mode(theme: Theme) -> str:
+    """The mode a brand opens in: its theme.css --default-mode, else dark."""
+    return default_mode(theme) or "dark"
+
+
 def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
     imports: list[str] = []
     scoped: list[str] = []
     for t in themes:
-        imp, rest = split_imports(t.css)
+        imp, rest = split_imports(page_css(t.css))
         if imp:
             imports.append(imp)
         # A single-brand artifact still gets scoped CSS: the scope simply always
@@ -566,26 +775,26 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
         # in everything but which brands are present.
         scoped.append(scope_css(rest, t.name))
 
+    payload = build_payload(themes, build_id=build_id, single=single)
+    opening = next(t for t in themes if t.name == payload["defaultBrand"])
+    default_theme = opening_mode(opening)
     subs = {
-        "{{BUILD_ID}}": build_id,
         "{{TITLE}}": (
-            f"{themes[0].name} — theme showcase"
+            f"{themes[0].name} {'theme ' if themes[0].kind == 'theme' else ''}showcase"
             if single
-            else "Theme showcase — all brands"
+            else "Theme showcase: all brands"
         ),
+        "{{DEFAULT_BRAND}}": html.escape(str(payload["defaultBrand"]), quote=True),
+        # The bundle sets the mode again from the same theme.css; this only
+        # keeps the first paint from flashing the other mode.
+        "{{DEFAULT_THEME}}": "light" if default_theme == "light" else "dark",
         "{{THEME_IMPORTS}}": "\n".join(imports),
         "{{THEME_CSS}}": "\n".join(scoped),
-        "{{SHOWCASE_CSS}}": SHOWCASE_CSS.read_text(encoding="utf-8"),
-        "{{VIEWER_TOC_CSS}}": VIEWER_TOC_CSS.read_text(encoding="utf-8"),
-        "{{VIEWER_TOC_JS}}": VIEWER_TOC_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_ZOOM_CSS}}": VIEWER_ZOOM_CSS.read_text(encoding="utf-8"),
-        "{{VIEWER_ZOOM_JS}}": VIEWER_ZOOM_JS.read_text(encoding="utf-8"),
-        "{{SHOWCASE_JS}}": SHOWCASE_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_CYTOSCAPE_JS}}": VIEWER_CYTOSCAPE_JS.read_text(encoding="utf-8"),
-        "{{VIEWER_DECKGL_JS}}": VIEWER_DECKGL_JS.read_text(encoding="utf-8"),
-        "{{SINGLE}}": "true" if single else "false",
-        "{{PAYLOAD}}": _embed_json(build_payload(themes, build_id=build_id)),
-        "{{CDN_MERMAID}}": CDN["mermaid"],
+        "{{SHOWCASE_BUNDLE_CSS}}": SHOWCASE_BUNDLE_CSS.read_text(encoding="utf-8"),
+        "{{SHOWCASE_BUNDLE_JS}}": _script_safe(
+            SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")
+        ),
+        "{{PAYLOAD}}": _embed_json(payload),
     }
     out = SHOWCASE_HTML.read_text(encoding="utf-8")
     for k, v in subs.items():
@@ -597,14 +806,47 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="showcase.py",
-        description="Generate a theme showcase — every brand, or one brand alone.",
+        description=(
+            "Generate a theme showcase: every brand, the brands you name, or one "
+            "brand alone."
+        ),
     )
     parser.add_argument(
         "--theme",
+        action="append",
+        default=[],
         help=(
-            "Show ONE brand, alone — no switcher, nothing from any other brand in "
-            f"the artifact. Omit for a gallery of all installed brands "
+            "Show this theme. Repeatable. One brand alone gets no switcher and "
+            "nothing from any other brand. With no --theme or --profile, the page "
+            "is a gallery of all installed themes "
             f"(available: {', '.join(available_themes()) or 'none installed'})."
+        ),
+    )
+    parser.add_argument(
+        "--profile",
+        action="append",
+        default=[],
+        help=(
+            "Show this design profile, as the brand '<name> profile'. Repeatable. "
+            "Resolved like md2html.py --profile; a name that resolves nowhere fails."
+        ),
+    )
+    parser.add_argument(
+        "--seed-css",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help=(
+            "Show a theme.css by path (such as a design-profiles build) as the "
+            "brand '<NAME> seed.css'. Repeatable."
+        ),
+    )
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help=(
+            "Add every installed theme, so each profile sits beside the theme of "
+            "the same name."
         ),
     )
     parser.add_argument(
@@ -615,28 +857,76 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(args: argparse.Namespace) -> None:
-    if args.theme:
-        themes = [load_theme(args.theme)]
-        stem = f"showcase-{args.theme}"
-    else:
-        names = gallery_order(available_themes())
-        if not names:
-            print(f"error: no themes installed under {THEMES_DIR}", file=sys.stderr)
-            raise SystemExit(1)
-        themes = [load_theme(n) for n in names]
-        stem = "showcase"
+def load_showcase_profile(name: str) -> Theme:
+    """A design profile as a showcase brand, named apart from the theme it may mirror."""
+    theme = load_profile(name)
+    assert theme is not None  # an explicit name either resolves or raises
+    return theme._replace(name=f"{name} profile")
 
+
+def load_seed_css(spec: str) -> Theme:
+    """`NAME=PATH`: a theme.css used alone, as the brand '<NAME> seed.css'."""
+    name, sep, path = spec.partition("=")
+    if not sep or not name or not path:
+        print(f"error: --seed-css wants NAME=PATH, got {spec!r}", file=sys.stderr)
+        raise SystemExit(1)
+    return read_css_file(Path(path), name=f"{name} seed.css", kind="css")
+
+
+def place_after_namesake(themes: list[Theme], extra: Theme, suffix: str) -> None:
+    """Insert a variant after its namesake and any variants already placed there."""
+    base = extra.name.removesuffix(suffix)
+    at = len(themes)
+    for i, t in enumerate(themes):
+        if t.name == base or t.name.startswith(base + " "):
+            at = i + 1
+    themes.insert(at, extra)
+
+
+def select_brands(args: argparse.Namespace) -> list[Theme]:
+    """The brands to show, each profile and seed.css placed after its namesake theme."""
+    seeds = getattr(args, "seed_css", [])
+    names = list(args.theme)
+    if args.all or not (args.theme or args.profile or seeds):
+        names += [n for n in available_themes() if n not in names]
+    themes = [load_theme(n) for n in gallery_order(names)]
+    for profile in map(load_showcase_profile, args.profile):
+        place_after_namesake(themes, profile, " profile")
+    for seed in map(load_seed_css, seeds):
+        place_after_namesake(themes, seed, " seed.css")
+    if not themes:
+        print(f"error: no themes installed under {THEMES_DIR}", file=sys.stderr)
+        raise SystemExit(1)
+    return themes
+
+
+def output_stem(themes: list[Theme], args: argparse.Namespace) -> str:
+    """`showcase` or `showcase-profiles` for a gallery, else the brands shown."""
+    seeds = getattr(args, "seed_css", [])
+    if args.all or not (args.theme or args.profile or seeds):
+        return (
+            "showcase-compare"
+            if seeds
+            else "showcase-profiles"
+            if args.profile
+            else "showcase"
+        )
+    return "showcase-" + "-".join(t.name.replace(" ", "-") for t in themes)
+
+
+def main(args: argparse.Namespace) -> None:
+    themes = select_brands(args)
+    single = len(themes) == 1
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{stem}.html"
+    path = out_dir / f"{output_stem(themes, args)}.html"
     path.write_text(
-        build_html(themes, build_id=make_build_id(), single=bool(args.theme)),
+        build_html(themes, build_id=make_build_id(), single=single),
         encoding="utf-8",
     )
     which = (
         themes[0].name
-        if args.theme
+        if single
         else f"{len(themes)} brands: " + ", ".join(t.name for t in themes)
     )
     print(f"wrote {path} ({which})")

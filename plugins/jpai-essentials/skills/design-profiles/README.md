@@ -1,32 +1,33 @@
 # Design profiles
 
-Generate shared theme CSS and DTCG design tokens from one shadcn preset string.
-The profile includes light and dark modes, font loading, rendering surfaces, and ten five-shade chart palettes.
-Hue and primary-colour seeds remain available for offline authoring.
-All scripts run under Node.js or Bun; saved profiles rebuild without Python or installed packages.
-Example seeds explicitly set `radius`, including `0` for square corners; `radius.dark` can override dark mode.
-Every CSS export includes the shadcn theme-variable contract, plus fonts, expanded palettes, and profile chrome variables.
+Generate one shared theme from a brand's colour.
+A profile is two files: an authored `seed.css` and a built `theme.css`.
+The theme is a shadcn/ui superset in light and dark modes.
+It adds a ten-root categorical palette with five shades per root.
+It also paints every canvas library a document draws with.
+
+One colour is enough; a seed may state any value the theme writes, and the defaults derive the rest.
+The scripts are TypeScript, run by Node 22.18+ or Bun with no install step.
 
 ## Overview
 
-A preset resolves its theme and fonts before curation produces reusable profile outputs.
+A seed in, a theme out, with curation's model held in memory between them.
 
 ```mermaid
 flowchart LR
-    P["Preset string"]:::input --> R["Resolve theme and fonts"]:::process
-    R --> C["Curate profile and chart palettes"]:::process
-    H["Hue or primary seed"]:::input --> C
-    C --> CSS["theme.css"]:::output
-    C --> T["design-tokens.json"]:::output
+    S["seed.css"]:::input --> C["Curate in memory"]:::process
+    P["shadcn preset code"]:::input --> I["init --preset"]:::process
+    I --> S
+    C --> T["theme.css"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef output fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
 ```
 
 <details>
-<summary>Preset resolution, curation and export</summary>
+<summary>Curation stages and what theme.css carries</summary>
 
-The stored seed supports offline curation, with rendering surfaces and chart palettes baked into the IR.
+Each stage reads only what earlier stages set; a stated value replaces a stage's rule and feeds every later stage.
 
 ```mermaid
 ---
@@ -36,19 +37,15 @@ config:
     edgeLabelBackground: '#ffffff'
 ---
 flowchart TD
-    P["Preset string"]:::input --> D["shadcn/preset decoder"]:::process
-    D --> R["Theme and font registry"]:::process
-    R --> S["Stored seed snapshot"]:::artifact
-    H["Hue or primary seed"]:::input --> C["Curation"]:::process
-    S --> C
-    E["Stated IR edits"]:::input --> C
-    C -->|Preset profiles| W["10 hue roots and 50 shades"]:::process
-    C --> V["Rendering surfaces and font roles"]:::process
-    W --> IR["Complete ir.json"]:::artifact
-    V --> IR
-    IR --> B["Build selected outputs"]:::process
-    B --> CSS["theme.css with font loading"]:::output
-    B --> T["DTCG design-tokens.json"]:::output
+    S["seed.css"]:::input --> N["Neutrals and borders"]:::process
+    N --> B["Brand fill, link and ring"]:::process
+    B --> ST["Status colours"]:::process
+    ST --> W["Golden Walk and shades"]:::process
+    W --> SF["Canvas surfaces"]:::process
+    SF --> T["theme.css"]:::output
+    T --> SH["shadcn variables"]:::artifact
+    T --> CA["Categorical palette"]:::artifact
+    T --> CV["Plotly, Cytoscape, deck.gl, Mermaid, draw.io"]:::artifact
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef artifact fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
@@ -59,32 +56,39 @@ flowchart TD
 
 ## Generate a profile
 
-From the repository root, install the adapter dependencies and provide a preset code:
+From the repository root:
+
+```bash
+node skills/design-profiles/scripts/profiles.ts init demo --primary '#2266aa'
+node skills/design-profiles/scripts/profiles.ts build demo
+```
+
+The commands write `.design-profiles/demo/seed.css` and `.design-profiles/demo/theme.css`.
+Edit the seed to state any value under its theme.css name, then build again.
+A seed can also start from:
+
+- `--brand-hue`, a bare hue
+- `--example`, a shipped brand
+- `--preset`, a shadcn/ui preset code
+
+A preset import needs the shadcn package and registry access once:
 
 ```bash
 bun install --cwd skills/design-profiles/scripts --frozen-lockfile
-bun skills/design-profiles/scripts/shadcn.mjs b5cR4pgAc --name demo
+node skills/design-profiles/scripts/profiles.ts init demo --preset b5cR4pgAc --force
 ```
 
-The command writes `.design-profiles/demo/theme.css` and `.design-profiles/demo/design-tokens.json`.
-Its saved seed and IR support offline rebuilds.
-Use `--format css` or `--format tokens` to select one output.
-Omitting `--name` uses `preset-CODE`.
-
-The first import requires registry access.
-Generated CSS loads fonts from CDN stylesheets.
-The [preset reference](resources/shadcn-presets.md) explains output tokens, chart formulas, and rebuilding.
-The [runtime instructions](SKILL.md) also cover hue, primary-colour and shipped example seeds.
+The [runtime instructions](SKILL.md) cover every command and the seed format.
+The [preset reference](resources/shadcn-presets.md) explains how a preset becomes a seed.
 
 ## Maintain the skill
 
-Read [AGENTS.md](AGENTS.md) and the [decision log](docs/decisions.md) before changing curation rules.
-Run the complete producer gate:
+Read [AGENTS.md](AGENTS.md) and the [decision records](docs/adrs/README.md) before changing a rule.
+Run the producer gate:
 
 ```bash
 make -C skills/design-profiles/scripts ci
 ```
 
-The JavaScript integration tests resolve the real registry and require network access.
-Bun fixture tests exercise offline curation, source preservation, chart expansion, and exports.
-CLI tests run under both Node.js and Bun with no Python or uv available on PATH.
+It formats, lints, type checks, runs the CLI under Node and runs the Bun tests with coverage.
+The adapter's live test resolves the real registry and needs network access; every other test is offline.

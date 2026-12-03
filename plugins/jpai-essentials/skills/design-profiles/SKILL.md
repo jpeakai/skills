@@ -1,166 +1,124 @@
 ---
 name: design-profiles
-description: "Generate a shared design profile from one shadcn preset code, a brand hue, or an accent color. Export theme.css with font loading and/or DTCG design-tokens.json, including light and dark modes, ten-by-five chart palettes, and baked rendering surfaces for richdocs and mermaidjs-diagrams. Use to create, tune, rebuild or select design profiles and design tokens. Preset imports require Bun or Node and network access; saved profiles rebuild offline under Node.js or Bun without Python."
-argument-hint: "[preset CODE --name NAME --format css|tokens|both] | [init NAME --hue H | --primary HEX | --example BRAND] | [curate|build|all|status|set-default] [NAME]"
+description: "Generate a shared design profile from one brand colour, a bare hue, a shipped example or a shadcn/ui preset code. A profile is two files: an authored seed.css and a built theme.css, a shadcn/ui superset with light and dark modes, a ten-root categorical palette with five shades each, and canvas variables for Plotly, Cytoscape, deck.gl, Mermaid 12 and draw.io. Use to create, tune, rebuild or select design profiles for richdocs and mermaidjs-diagrams. Runs as TypeScript under Node 22.18+ or Bun with no install; only a preset import needs the shadcn package and the network."
+argument-hint: "init NAME --primary COLOUR | --brand-hue DEG | --example BRAND | --preset CODE [--force] | build [NAME... | SEED.css [--out THEME.css]] | status | set-default NAME | lineage NAME"
 user-invocable: true
 ---
 
 # design-profiles: one brand, every surface
 
-A profile keeps editable inputs and generated outputs in one shared store.
+A profile is two files in one shared store (DT-001, DT-002):
 
 ```text
 .design-profiles/<name>/
-  seed.json            optional: a few parameters and one brand hue
-  ir.json              every role and every surface, light and dark (hand-editable)
-  design-tokens.json   one DTCG 2025.10 resolver document (hand-editable, never regenerates anything)
-  theme.css            portable CSS, including font loading for preset profiles
+  seed.css    authored: what the brand states
+  theme.css   built: every variable, both modes, every surface; never edit it
 ```
 
-`richdocs` and `mermaidjs-diagrams` look for a profile first and fall back to their
-own built-in themes when there is none. They say which they used.
+`richdocs` and `mermaidjs-diagrams` look for a profile first and fall back to their own compiled theme.
+They say which they used.
 
 ## Route by intent
 
 | The user wants | Run |
 |---|---|
-| A profile from a shadcn preset code | `bun <skill>/scripts/shadcn.mjs CODE`; see [preset imports](resources/shadcn-presets.md) |
-| A profile from one brand hue | `init <name> --hue 295`, then `all <name>` |
-| A profile from a brand's primary colour (scraped or given) | `init <name> --primary '#5c4295'`, then `all <name>` |
-| One of the shipped brands as a starting point | `init <name> --example osakanights`, then `all <name>` |
-| To tune a value | edit `ir.json`, then `all <name>` (the edit is held) |
-| To change a parameter | edit `seed.json`, then `all <name>` |
+| A profile from a brand's colour (scraped or given) | `init <name> --primary '#5c4295'`, then `build <name>` |
+| A profile from a bare hue | `init <name> --brand-hue 295`, then `build <name>` |
+| A shipped brand as a starting point | `init <name> --example osakanights`, then `build <name>` |
+| A profile from a shadcn/ui preset code | `init <name> --preset b5cR4pgAc`, then `build <name>`; see [preset imports](resources/shadcn-presets.md) |
+| To change any value | state it in `seed.css` under its theme.css name, then `build <name>` |
+| To build one file outside the store | `build path/to/seed.css [--out path/to/theme.css]` |
 | Every consumer to use a profile by default | `set-default <name>` |
 | To see what exists and whether it is healthy | `status` |
-| The provenance of every value as two Sankeys | `lineage <name>` |
+| The seed → theme provenance as Sankey data | `lineage <name>` |
 
-Every command runs from the project root:
-
-```bash
-node .claude/skills/design-profiles/scripts/profiles.mjs <command> [name ...] [--store DIR | --user]
-```
-
-Example, a profile from one hue, made the default for every consumer:
+Every command runs from the project root.
+`{SKILLS_ROOT}` is the absolute directory containing this installed skill's `design-profiles/` directory, under whichever harness installed it.
+Determine it from the skill location the active harness supplies or the resolved path of this `SKILL.md`, verify `{SKILLS_ROOT}/design-profiles/SKILL.md` exists, and substitute it before running a command; never pass the placeholder literally to a shell.
 
 ```bash
-node .claude/skills/design-profiles/scripts/profiles.mjs init acme --hue 200 --radius 8px
-node .claude/skills/design-profiles/scripts/profiles.mjs all acme
-node .claude/skills/design-profiles/scripts/profiles.mjs set-default acme
+node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts <command> [name ...] [--store DIR | --user]
 ```
 
+Bun runs the same file: `bun {SKILLS_ROOT}/design-profiles/scripts/profiles.ts ...`.
 `--store` defaults to `./.design-profiles`; `--user` uses `~/.design-profiles`.
+
+Example, a profile from one colour, made the default for every consumer:
+
+```bash
+node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts init acme --primary '#2266aa'
+node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts build acme
+node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts set-default acme
+```
 
 ## Commands
 
 | Command | Does |
 |---|---|
-| `init <name> --hue H` | writes `seed.json` stating only the brand hue (OKLCH degrees) |
-| `init <name> --primary HEX` | states the hex's exact OKLCH lightness, chroma and hue; `--accent` is a deprecated alias |
-| `init <name> --example BRAND` | copies a shipped seed: `fernline`, `freshgreens`, `gandalf`, `locomotif`, `osakanights`, `v2ai` |
-| `curate [name ...]` | `seed.json` → `ir.json`: imputes what is absent, keeps what is stated, scores contrast |
-| `build [name ...]` | `ir.json` → `design-tokens.json` and `theme.css`, a pure transform |
-| `all [name ...]` | `curate` then `build` |
+| `init <name> --primary COLOUR` | writes a seed.css stating only `--primary` (hex, `oklch()` or `rgb()`) |
+| `init <name> --brand-hue DEG` | writes a seed.css stating only `--brand-hue` (OKLCH degrees) |
+| `init <name> --example BRAND` | copies a shipped seed: `fernline`, `freshgreens`, `locomotif`, `osakanights`, `v2ai` |
+| `init <name> --preset CODE` | resolves a shadcn/ui preset once and writes its values as a seed.css |
+| `build [name ...]` | builds each store profile's seed.css into theme.css |
+| `build SEED.css [--out THEME.css]` | builds one file; the output defaults to `theme.css` beside it |
 | `status [name ...]` | the store, the default profile, and each profile's files, contrast verdicts and staleness |
-| `set-default <name>` | writes `.design-profiles/.default-profile` |
-| `lineage [name ...]` | writes `tmp/design-profiles/<name>/lineage.json` (seed → IR, IR → surfaces) |
+| `set-default <name>` | writes `.design-profiles/.default-profile`; the profile must have a theme.css |
+| `lineage <name>` | writes `tmp/design-profiles/<name>/lineage.json`: seed → theme and theme → surfaces |
 
-`curate` exits non-zero when a default caused a text pairing below AA. That is a
-defect in this skill, not in the user's profile: report it.
+`init` refuses to replace a seed.css unless `--force` is given.
+`build` exits non-zero on a contrast defect (DT-008): a miss no stated value drives is a defect in this skill's defaults, not in the user's profile, so report it.
+A miss a stated value drives prints as `choice`, and colour-vision separation prints as `cvd`; both are information.
 
-## One preset string
+## The seed (DT-003, DT-004, DT-005)
 
-Install the adapter's dependencies once, then generate both output formats:
+One colour is a complete seed:
 
-```bash
-bun install --cwd .claude/skills/design-profiles/scripts --frozen-lockfile
-bun .claude/skills/design-profiles/scripts/shadcn.mjs b5cR4pgAc --name demo
-```
-
-The default name is `preset-CODE` when `--name` is omitted.
-Use `--format css`, `--format tokens`, or the default `--format both`.
-The adapter uses `shadcn/preset` (singular) to decode and `shadcn/registry` to resolve CSS values and font metadata.
-It installs no application components.
-The saved seed includes the resolved snapshot, so later `curate`, `build`, and `all` commands need no network.
-Read [preset imports](resources/shadcn-presets.md) for chart formulas, font loading, and output tokens.
-
-## The seed
-
-Hue and accent seeds require only `brand.hue`. Everything else has a default with a cited source
-(`DEFAULTS` in `scripts/profiles.mjs`). Scraped inputs usually state brand accents, fonts, and radius.
-
-`radius` states a nonnegative CSS corner radius in `px` or `rem`; `0` preserves square corners.
-`radius.dark` optionally overrides the dark mode value.
-`init --radius VALUE [--radius-dark VALUE]` writes these inputs to the seed.
-All shipped examples state their theme's radius explicitly.
-The resolved `dimension.radius` token and CSS `--radius` preserve the value and unit.
-
-```json
-{
-  "brand.hue": 295.044, "brand.chroma": 0.131, "brand.lightness": 0.45,
-  "brand.dark.hue": 295.159, "brand.dark.chroma": 0.109, "brand.dark.lightness": 0.801,
-  "mode.default": "dark",
-  "radius": "12px",
-  "font.body": "'Fira Sans', sans-serif",
-  "font.stylesheet": "https://fonts.googleapis.com/css2?family=Fira+Sans"
+```css
+:root {
+  --primary: #5c4295;
 }
 ```
 
-Scrape heuristics: `background|bg|surface|canvas` → ground;
-`accent|brand|primary|cta|highlight` → brand primary colour (use `init --primary`).
+- **`:root` holds light and mode-free values; `.dark` holds only what differs at night.** No `light-dark()` pairs.
+- **`--primary` is the brand fill.** Stated only in `:root`, it is the light fill and curation solves the dark one.
+- **Any variable theme.css writes may be stated, under the same name.** It is kept verbatim, and every value derived after it derives from it.
+  Examples: `--background`, `--muted-foreground`, `--link`, `--categorical-03`, `--palette-02-4`, `--mermaid-lineColor`.
+- **`var(--name)` states one value as another**, and the relation survives into theme.css.
+- **Parameters:** `--default-mode` (light), `--font-heading` and `--font-sans` (a system stack), `--font-mono`, `--radius` (12px, with an optional `.dark` value), `--pill` (999px), `--brand-hue` in place of `--primary`, and `@import url(...)` for web fonts.
+- **Everything else passes through verbatim:** other custom properties and flat element rules, so layout lives in the profile.
+
+Scrape heuristics: `accent|brand|primary|cta|highlight` → `--primary`; fonts → `--font-*`; corner radius → `--radius`.
+State a scraped neutral or chart colour only when the brand clearly hand-picked it.
+
+## theme.css (DT-007, DT-016, DT-017, DT-018)
+
+- **Every shadcn/ui variable in both modes,** so it drops into any shadcn project. `--accent` is shadcn's hover tint; the brand fill is `--primary`.
+- **Extensions in shadcn grammar:** `--link`, `--faint-foreground`, `--primary-subtle`, `--primary-border`, `--border-strong`, `--selected`, `--status-warning`, `--status-good`.
+- **A categorical palette:** `--categorical-01` to `-10`, each with shades `--palette-NN-1` to `-5`. `data-chart-palette="NN"` points `--chart-1` to `-5` at root NN.
+- **Canvas variables per mode,** named `--<surface>-<key>`: `--plotly-*`, `--cytoscape-*`, `--deckgl-*` (rgb()), `--drawio-*` and `--mermaid-*`.
+  Every Mermaid 12 `base` theme variable is set; `--mermaid-theme`, `--mermaid-look` and `--mermaid-layout` pin `base`, `neo` and `elk`.
+  A hyphen in a Mermaid key marks nesting: `--mermaid-xyChart-plotColorPalette` is `themeVariables.xyChart.plotColorPalette`.
 
 ## Rules
 
-- **A stated value is final.** Curation never pushes it to pass contrast. A miss
-  that a stated value causes is reported as a `choice`, never a failure.
-- **Hand edits are held.** A value in `ir.json` that differs from what the rule
-  derived is marked `stated`, kept, and fed into everything derived after it. Delete
-  the value (or its `origin`) to release it.
-- **Categorical classes take sequential slots.** Storage, Compute, Input and every
-  other class take `color.chart.categorical.<N>` in order, for separation only.
-  Never ask what colour a class should be.
-- **Never compute a colour at load.** Consumers read `design-tokens.json` as is.
-- **`themecheck.py` never runs on a profile.** It gates richdocs' built-in themes.
+- **A stated value is final.** Curation never pushes it to meet contrast; a miss it causes is a `choice`.
+- **Categories take the palette in order** (DT-016). Any set of categories on any surface takes `--categorical-01`, `-02` and onward. Never ask what colour a category should be. Status is a separate channel.
+- **Consumers never compute a colour.** They read theme.css and pass canvas variables to the library.
+- **Never edit theme.css.** Change the seed and rebuild.
+- **This skill is the only contrast gate.** Consumers run none of their own; they trust the build's verdicts.
 
-## Role vocabulary
+## Finding a profile (DT-001)
 
-The core tokens below use an Atlassian-style vocabulary and stay the source of truth.
-Every surface a consumer reads speaks shadcn instead (DT-NAMES-1, root ADR-0004).
-
-```text
-color.surface.sunken            color.text                  color.border
-color.surface                   color.text.subtle           color.border.bold
-color.surface.raised            color.text.subtlest         color.border.brand
-                                color.text.inverse
-color.background.brand.bold     color.link                  color.chart.categorical.01…10
-color.background.brand.subtlest color.border.selected       color.border.focused
-color.background.selected       color.text.selected
-color.text.danger / .warning / .success
-font.family.display / .body / .mono
-color.chart.palettes.01.1…10.5
-```
-
-Surfaces, each baked by curation so no consumer computes one:
-`surface.css`, `surface.shadcn`, `surface.cytoscape`, `surface.plotly`, `surface.mermaid`
-(`themeVariables`), `surface.deckgl`, `surface.drawio`.
-
-`surface.shadcn` maps every profile onto shadcn's background/foreground, action, chart, sidebar, font and radius variables.
-Imported preset values win over fallback mappings.
-`surface.css` uses shadcn names wherever shadcn has the role (DT-NAMES-1).
-Its extensions, which shadcn lacks, export under their own names: `--link`, `--faint-foreground`, `--primary-subtle`, `--border-strong` and `--selected`.
-The IR records every projection as an alias or derived value, including typed font and radius aliases for DTCG and lineage.
-
-## Finding a profile
-
-A consumer resolves a name through five tiers, first hit wins:
+A consumer resolves a name through five tiers, first hit wins; a profile is recognised by its `theme.css`:
 
 ```text
 1  <project>/.design-profiles/<name>/
 2  ~/.design-profiles/<name>/
 3  <project>/.{codex,claude}/skills/<skill>/resources/profile/<name>/
 4  ~/.{codex,claude}/skills/<skill>/resources/profile/<name>/
-5  the consumer's own built-in fallback
+5  the consumer's own compiled fallback
 ```
 
-With no name, `.default-profile` names one and it resolves the same way. A name
-that resolves nowhere fails loudly. The resolver and reader are
-`scripts/profile_resolver.mjs`; each consumer carries a compatible reader, checked against the canonical module.
+With no name, `.default-profile` names one and it resolves the same way.
+A name that resolves nowhere fails loudly.
+`scripts/profile_resolver.ts` holds the lookup and `read_theme`, which parses theme.css into per-mode maps.

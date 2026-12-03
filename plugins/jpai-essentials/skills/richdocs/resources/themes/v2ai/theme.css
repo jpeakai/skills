@@ -1,18 +1,1152 @@
-/* V2 AI — theme.css
- *
- * Stoic enterprise consultancy. Outfit everywhere, square corners, no shadows,
- * no gradients, no glass. Affect comes from typography and colour, never from
- * ornament. Loaded after the viewer bundle CSS, so it may override anything.
- *
- * Anchor palette: yellow #FFC000 / black / white. Yellow is a SURFACE, never a
- * text colour — it measures 1.64:1 on white, which fails even the large-text
- * floor. Black on yellow (12.79:1) is the rule; white on yellow is banned.
- */
+/* theme.css, built by design-profiles from seed.css (DT-002). Edit the seed and rebuild; never edit this file. */
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100;300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap");
 
-/* The family arrives via --rd-font-heading (fonts.heading = Outfit).
-   Display sits at 100% line-height — tight and assertive. Do not loosen it. */
+:root {
+  /* shadcn/ui variables (DT-007) */
+  --background: #ffffff;
+  --foreground: #1a1818;
+  --card: #ebebeb;
+  --card-foreground: #1a1818;
+  --popover: #ebebeb;
+  --popover-foreground: #1a1818;
+  --primary: oklch(0.842 0.173 84.575);
+  --primary-foreground: #000000;
+  --secondary: oklch(0.9259999934735462 0.07681199999999999 84.575);
+  --secondary-foreground: #1a1818;
+  --muted: oklch(0.9649999934735461 3.7273995535192846e-8 89.87556309590244);
+  --muted-foreground: #666666;
+  --accent: oklch(0.8779999934735462 0.07681199999999999 84.575);
+  --accent-foreground: #1a1818;
+  --destructive: oklch(0.5449999999999999 0.18 25);
+  --destructive-foreground: #ffffff;
+  --border: #c9c9c9;
+  --input: oklch(0.6249999934735462 3.7273995535192846e-8 89.87556309590244);
+  --ring: oklch(0.627 0.12865234613418586 84.575);
+  --chart-1: #ffc000;
+  --chart-2: #c39500;
+  --chart-3: #9b7800;
+  --chart-4: #7b6100;
+  --chart-5: #614e00;
+  --sidebar: oklch(0.9649999934735461 3.7273995535192846e-8 89.87556309590244);
+  --sidebar-foreground: #1a1818;
+  --sidebar-primary: oklch(0.842 0.173 84.575);
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: oklch(0.9259999934735462 0.07681199999999999 84.575);
+  --sidebar-accent-foreground: #1a1818;
+  --sidebar-border: #c9c9c9;
+  --sidebar-ring: oklch(0.627 0.12865234613418586 84.575);
+  /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
+  --link: var(--foreground);
+  --faint-foreground: oklch(0.5249999934735461 3.7273995535192846e-8 89.87556309590244);
+  --primary-subtle: #fff5d6;
+  --primary-border: oklch(0.627 0.12865234613418586 84.575);
+  --border-strong: oklch(0.6249999934735462 3.7273995535192846e-8 89.87556309590244);
+  --selected: oklch(0.9259999934735462 0.07681199999999999 84.575);
+  /* status colours (DT-013) */
+  --status-warning: oklch(0.53 0.11191685795783998 75);
+  --status-good: oklch(0.505 0.1462860345840454 148);
+  /* categorical palette and shades (DT-014 to DT-016) */
+  --categorical-01: #ffc000;
+  --palette-01-1: #ffc000;
+  --palette-01-2: #c39500;
+  --palette-01-3: #9b7800;
+  --palette-01-4: #7b6100;
+  --palette-01-5: #614e00;
+  --categorical-02: #70dcff;
+  --palette-02-1: #70dcff;
+  --palette-02-2: #39abcf;
+  --palette-02-3: #3189a8;
+  --palette-02-4: #2c6d86;
+  --palette-02-5: #26576b;
+  --categorical-03: #ffb2c9;
+  --palette-03-1: #ffb2c9;
+  --palette-03-2: #ce8399;
+  --palette-03-3: #a66979;
+  --palette-03-4: #84545f;
+  --palette-03-5: #69444b;
+  --categorical-04: #92e56f;
+  --palette-04-1: #92e56f;
+  --palette-04-2: #5eb53f;
+  --palette-04-3: #459238;
+  --palette-04-4: #357531;
+  --palette-04-5: #295e2b;
+  --categorical-05: #bbc8ff;
+  --palette-05-1: #bbc8ff;
+  --palette-05-2: #8e99ce;
+  --palette-05-3: #747aa5;
+  --palette-05-4: #5d6183;
+  --palette-05-5: #4b4d68;
+  --categorical-06: #ffb98f;
+  --palette-06-1: #ffb98f;
+  --palette-06-2: #cd8b5f;
+  --palette-06-3: #a4704b;
+  --palette-06-4: #825a3c;
+  --palette-06-5: #674830;
+  --categorical-07: #00e9e0;
+  --palette-07-1: #00e9e0;
+  --palette-07-2: #00b3ae;
+  --palette-07-3: #00908f;
+  --palette-07-4: #007374;
+  --palette-07-5: #005c5e;
+  --categorical-08: #ffa7fe;
+  --palette-08-1: #ffa7fe;
+  --palette-08-2: #cf77cb;
+  --palette-08-3: #a85fa1;
+  --palette-08-4: #874c7e;
+  --palette-08-5: #6c3d63;
+  --categorical-09: #ddd01f;
+  --palette-09-1: #ddd01f;
+  --palette-09-2: #a9a100;
+  --palette-09-3: #858200;
+  --palette-09-4: #686900;
+  --palette-09-5: #525400;
+  --categorical-10: #99d3ff;
+  --palette-10-1: #99d3ff;
+  --palette-10-2: #6ba3cf;
+  --palette-10-3: #5882a7;
+  --palette-10-4: #486885;
+  --palette-10-5: #3b526a;
+  /* layout parameters (DT-003, DT-004) */
+  --radius: 0px;
+  --pill: 0;
+  --font-heading: "Outfit", system-ui, sans-serif;
+  --font-sans: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --default-mode: light;
+  /* plotly canvas (DT-017) */
+  --plotly-paper_bgcolor: #ebebeb;
+  --plotly-plot_bgcolor: #ffffff;
+  --plotly-font_color: #1a1818;
+  --plotly-gridcolor: #c9c9c9;
+  --plotly-zerolinecolor: #878787;
+  --plotly-linecolor: #878787;
+  --plotly-tickcolor: #878787;
+  --plotly-hoverlabel-bgcolor: #ebebeb;
+  --plotly-hoverlabel-bordercolor: #878787;
+  --plotly-hoverlabel-font_color: #1a1818;
+  --plotly-legend-bgcolor: #ebebeb;
+  --plotly-diverging-zero: #f3f3f3;
+  --plotly-colorway-01: #ffc000;
+  --plotly-colorway-02: #70dcff;
+  --plotly-colorway-03: #ffb2c9;
+  --plotly-colorway-04: #92e56f;
+  --plotly-colorway-05: #bbc8ff;
+  --plotly-colorway-06: #ffb98f;
+  --plotly-colorway-07: #00e9e0;
+  --plotly-colorway-08: #ffa7fe;
+  --plotly-colorway-09: #ddd01f;
+  --plotly-colorway-10: #99d3ff;
+  --plotly-sequential-1: #ffc000;
+  --plotly-sequential-2: #c39500;
+  --plotly-sequential-3: #9b7800;
+  --plotly-sequential-4: #7b6100;
+  --plotly-sequential-5: #614e00;
+  --plotly-muted-1: #8f8f8f;
+  --plotly-muted-2: #717171;
+  --plotly-muted-3: #555555;
+  --plotly-muted-4: #3a3a3a;
+  --plotly-diverging-positive-1: #ffd06d;
+  --plotly-diverging-positive-2: #b58700;
+  --plotly-diverging-positive-3: #634800;
+  --plotly-diverging-negative-1: #ffc8c3;
+  --plotly-diverging-negative-2: #e85854;
+  --plotly-diverging-negative-3: #940014;
+  --plotly-diverging-alt-positive-1: #79f791;
+  --plotly-diverging-alt-positive-2: #1bab49;
+  --plotly-diverging-alt-positive-3: #005e22;
+  /* cytoscape canvas (DT-017) */
+  --cytoscape-node-background-color: #fff5d6;
+  --cytoscape-node-border-color: #ac8000;
+  --cytoscape-node-color: #1a1818;
+  --cytoscape-node-alt-background-color: #ffe3ac;
+  --cytoscape-edge-line-color: #878787;
+  --cytoscape-edge-target-arrow-color: #878787;
+  --cytoscape-edge-color: #666666;
+  --cytoscape-edge-text-background-color: #ffffff;
+  --cytoscape-compound-background-color: #f3f3f3;
+  --cytoscape-compound-border-color: #c9c9c9;
+  --cytoscape-compound-color: #1a1818;
+  --cytoscape-selected-border-color: #ac8000;
+  --cytoscape-selected-background-color: #ffe3ac;
+  /* deckgl canvas (DT-017) */
+  --deckgl-background: rgb(255 255 255 / 1);
+  --deckgl-ink: rgb(102 102 102 / 1);
+  --deckgl-text: rgb(26 24 24 / 1);
+  --deckgl-warn: rgb(145 97 0 / 1);
+  --deckgl-categorical-01: rgb(255 192 0 / 1);
+  --deckgl-categorical-02: rgb(112 220 255 / 1);
+  --deckgl-categorical-03: rgb(255 178 201 / 1);
+  --deckgl-categorical-04: rgb(146 229 111 / 1);
+  --deckgl-categorical-05: rgb(187 200 255 / 1);
+  --deckgl-categorical-06: rgb(255 185 143 / 1);
+  --deckgl-categorical-07: rgb(0 233 224 / 1);
+  --deckgl-categorical-08: rgb(255 167 254 / 1);
+  --deckgl-categorical-09: rgb(221 208 31 / 1);
+  --deckgl-categorical-10: rgb(153 211 255 / 1);
+  /* drawio canvas (DT-017) */
+  --drawio-page-background: #ffffff;
+  --drawio-vertex-fillColor: #ebebeb;
+  --drawio-vertex-strokeColor: #878787;
+  --drawio-vertex-fontColor: #1a1818;
+  --drawio-container-fillColor: #f3f3f3;
+  --drawio-container-strokeColor: #c9c9c9;
+  --drawio-container-fontColor: #1a1818;
+  --drawio-edge-strokeColor: #878787;
+  --drawio-edge-fontColor: #666666;
+  --drawio-edge-labelBackgroundColor: #ffffff;
+  --drawio-stencil-01-fillColor: #ffc000;
+  --drawio-stencil-01-strokeColor: #878787;
+  --drawio-stencil-01-fontColor: #000000;
+  --drawio-stencil-02-fillColor: #70dcff;
+  --drawio-stencil-02-strokeColor: #878787;
+  --drawio-stencil-02-fontColor: #000000;
+  --drawio-stencil-03-fillColor: #ffb2c9;
+  --drawio-stencil-03-strokeColor: #878787;
+  --drawio-stencil-03-fontColor: #000000;
+  --drawio-stencil-04-fillColor: #92e56f;
+  --drawio-stencil-04-strokeColor: #878787;
+  --drawio-stencil-04-fontColor: #000000;
+  --drawio-stencil-05-fillColor: #bbc8ff;
+  --drawio-stencil-05-strokeColor: #878787;
+  --drawio-stencil-05-fontColor: #000000;
+  --drawio-stencil-06-fillColor: #ffb98f;
+  --drawio-stencil-06-strokeColor: #878787;
+  --drawio-stencil-06-fontColor: #000000;
+  --drawio-stencil-07-fillColor: #00e9e0;
+  --drawio-stencil-07-strokeColor: #878787;
+  --drawio-stencil-07-fontColor: #000000;
+  --drawio-stencil-08-fillColor: #ffa7fe;
+  --drawio-stencil-08-strokeColor: #878787;
+  --drawio-stencil-08-fontColor: #000000;
+  --drawio-stencil-09-fillColor: #ddd01f;
+  --drawio-stencil-09-strokeColor: #878787;
+  --drawio-stencil-09-fontColor: #000000;
+  --drawio-stencil-10-fillColor: #99d3ff;
+  --drawio-stencil-10-strokeColor: #878787;
+  --drawio-stencil-10-fontColor: #000000;
+  /* mermaid canvas (DT-017, DT-018) */
+  --mermaid-background: #ffffff;
+  --mermaid-primaryColor: #fff5d6;
+  --mermaid-mainBkg: #fff5d6;
+  --mermaid-nodeBkg: #fff5d6;
+  --mermaid-actorBkg: #fff5d6;
+  --mermaid-labelBoxBkgColor: #fff5d6;
+  --mermaid-personBkg: #fff5d6;
+  --mermaid-stateBkg: #fff5d6;
+  --mermaid-labelBackgroundColor: #fff5d6;
+  --mermaid-compositeTitleBackground: #fff5d6;
+  --mermaid-requirementBackground: #fff5d6;
+  --mermaid-tagLabelBackground: #fff5d6;
+  --mermaid-quadrant1Fill: #fff5d6;
+  --mermaid-activeTaskBkgColor: #fff5d6;
+  --mermaid-usecaseBkg: #fff5d6;
+  --mermaid-secondaryColor: #ffe3ac;
+  --mermaid-activationBkgColor: #ffe3ac;
+  --mermaid-commitLabelBackground: #ffe3ac;
+  --mermaid-quadrant2Fill: #ffe3ac;
+  --mermaid-tertiaryColor: #f3f3f3;
+  --mermaid-clusterBkg: #f3f3f3;
+  --mermaid-altBackground: #f3f3f3;
+  --mermaid-rectBkgColor: #f3f3f3;
+  --mermaid-excludeBkgColor: #f3f3f3;
+  --mermaid-doneTaskBkgColor: #f3f3f3;
+  --mermaid-quadrant3Fill: #f3f3f3;
+  --mermaid-rowEven: #f3f3f3;
+  --mermaid-attributeBackgroundColorEven: #f3f3f3;
+  --mermaid-emSwimlaneBackgroundOdd: #f3f3f3;
+  --mermaid-usecaseBoundaryBkg: #f3f3f3;
+  --mermaid-noteBkgColor: #ebebeb;
+  --mermaid-errorBkgColor: #ebebeb;
+  --mermaid-quadrant4Fill: #ebebeb;
+  --mermaid-compositeBackground: #ffffff;
+  --mermaid-edgeLabelBackground: #ffffff;
+  --mermaid-relationLabelBackground: #ffffff;
+  --mermaid-erEdgeLabelBackground: #ffffff;
+  --mermaid-requirementEdgeLabelBackground: #ffffff;
+  --mermaid-altSectionBkgColor: #ffffff;
+  --mermaid-rowOdd: #ffffff;
+  --mermaid-attributeBackgroundColorOdd: #ffffff;
+  --mermaid-emUiFill: #ffffff;
+  --mermaid-primaryTextColor: #1a1818;
+  --mermaid-secondaryTextColor: #1a1818;
+  --mermaid-tertiaryTextColor: #1a1818;
+  --mermaid-textColor: #1a1818;
+  --mermaid-titleColor: #1a1818;
+  --mermaid-nodeTextColor: #1a1818;
+  --mermaid-noteTextColor: #1a1818;
+  --mermaid-actorTextColor: #1a1818;
+  --mermaid-signalColor: #1a1818;
+  --mermaid-signalTextColor: #1a1818;
+  --mermaid-labelTextColor: #1a1818;
+  --mermaid-loopTextColor: #1a1818;
+  --mermaid-transitionLabelColor: #1a1818;
+  --mermaid-stateLabelColor: #1a1818;
+  --mermaid-classText: #1a1818;
+  --mermaid-taskTextOutsideColor: #1a1818;
+  --mermaid-taskTextDarkColor: #1a1818;
+  --mermaid-pieTitleTextColor: #1a1818;
+  --mermaid-pieLegendTextColor: #1a1818;
+  --mermaid-vennTitleTextColor: #1a1818;
+  --mermaid-vennSetTextColor: #1a1818;
+  --mermaid-quadrant1TextFill: #1a1818;
+  --mermaid-quadrant2TextFill: #1a1818;
+  --mermaid-quadrant3TextFill: #1a1818;
+  --mermaid-quadrant4TextFill: #1a1818;
+  --mermaid-quadrantPointTextFill: #1a1818;
+  --mermaid-quadrantXAxisTextFill: #1a1818;
+  --mermaid-quadrantYAxisTextFill: #1a1818;
+  --mermaid-quadrantTitleFill: #1a1818;
+  --mermaid-requirementTextColor: #1a1818;
+  --mermaid-relationLabelColor: #1a1818;
+  --mermaid-tagLabelColor: #1a1818;
+  --mermaid-commitLabelColor: #1a1818;
+  --mermaid-scaleLabelColor: #1a1818;
+  --mermaid-branchLabelColor: #1a1818;
+  --mermaid-primaryBorderColor: #ac8000;
+  --mermaid-nodeBorder: #ac8000;
+  --mermaid-stateBorder: #ac8000;
+  --mermaid-actorBorder: #ac8000;
+  --mermaid-labelBoxBorderColor: #ac8000;
+  --mermaid-personBorder: #ac8000;
+  --mermaid-compositeBorder: #ac8000;
+  --mermaid-innerEndBackground: #ac8000;
+  --mermaid-requirementBorderColor: #ac8000;
+  --mermaid-tagLabelBorder: #ac8000;
+  --mermaid-quadrantInternalBorderStrokeFill: #ac8000;
+  --mermaid-quadrantExternalBorderStrokeFill: #ac8000;
+  --mermaid-taskBorderColor: #ac8000;
+  --mermaid-activeTaskBorderColor: #ac8000;
+  --mermaid-gradientStart: #ac8000;
+  --mermaid-secondaryBorderColor: #ac8000;
+  --mermaid-activationBorderColor: #ac8000;
+  --mermaid-gradientStop: #ac8000;
+  --mermaid-tertiaryBorderColor: #878787;
+  --mermaid-border2: #878787;
+  --mermaid-clusterBorder: #878787;
+  --mermaid-flowContainerStroke: #878787;
+  --mermaid-noteBorderColor: #878787;
+  --mermaid-lineColor: #878787;
+  --mermaid-arrowheadColor: #878787;
+  --mermaid-defaultLinkColor: #878787;
+  --mermaid-actorLineColor: #878787;
+  --mermaid-transitionColor: #878787;
+  --mermaid-specialStateColor: #878787;
+  --mermaid-relationColor: #878787;
+  --mermaid-archEdgeColor: #878787;
+  --mermaid-archEdgeArrowColor: #878787;
+  --mermaid-archGroupBorderColor: #878787;
+  --mermaid-emArrowhead: #878787;
+  --mermaid-emRelationStroke: #878787;
+  --mermaid-emUiStroke: #878787;
+  --mermaid-commitLineColor: #878787;
+  --mermaid-doneTaskBorderColor: #878787;
+  --mermaid-vertLineColor: #878787;
+  --mermaid-pieOuterStrokeColor: #878787;
+  --mermaid-usecaseBoundaryBorder: #878787;
+  --mermaid-gridColor: #c9c9c9;
+  --mermaid-emSwimlaneBackgroundStroke: #c9c9c9;
+  --mermaid-taskBkgColor: #ffc000;
+  --mermaid-quadrantPointFill: #ffc000;
+  --mermaid-taskTextColor: #000000;
+  --mermaid-taskTextLightColor: #000000;
+  --mermaid-critBkgColor: #c33435;
+  --mermaid-critBorderColor: #c33435;
+  --mermaid-todayLineColor: #c33435;
+  --mermaid-errorTextColor: #c33435;
+  --mermaid-taskTextClickableColor: #1a1818;
+  --mermaid-sequenceNumberColor: #ffffff;
+  --mermaid-pieStrokeColor: #ffffff;
+  --mermaid-sectionBkgColor: #ffc000;
+  --mermaid-sectionBkgColor2: #70dcff;
+  --mermaid-wardleyEvolutionColor: #1a1818;
+  --mermaid-cScale0: #ffc000;
+  --mermaid-cScale1: #70dcff;
+  --mermaid-cScale2: #ffb2c9;
+  --mermaid-cScale3: #92e56f;
+  --mermaid-cScale4: #bbc8ff;
+  --mermaid-cScale5: #ffb98f;
+  --mermaid-cScale6: #00e9e0;
+  --mermaid-cScale7: #ffa7fe;
+  --mermaid-cScale8: #ddd01f;
+  --mermaid-cScale9: #99d3ff;
+  --mermaid-cScale10: #ffc000;
+  --mermaid-cScale11: #70dcff;
+  --mermaid-cScalePeer0: #c39500;
+  --mermaid-cScalePeer1: #39abcf;
+  --mermaid-cScalePeer2: #ce8399;
+  --mermaid-cScalePeer3: #5eb53f;
+  --mermaid-cScalePeer4: #8e99ce;
+  --mermaid-cScalePeer5: #cd8b5f;
+  --mermaid-cScalePeer6: #00b3ae;
+  --mermaid-cScalePeer7: #cf77cb;
+  --mermaid-cScalePeer8: #a9a100;
+  --mermaid-cScalePeer9: #6ba3cf;
+  --mermaid-cScalePeer10: #c39500;
+  --mermaid-cScalePeer11: #39abcf;
+  --mermaid-cScaleInv0: #000000;
+  --mermaid-cScaleInv1: #000000;
+  --mermaid-cScaleInv2: #000000;
+  --mermaid-cScaleInv3: #000000;
+  --mermaid-cScaleInv4: #000000;
+  --mermaid-cScaleInv5: #000000;
+  --mermaid-cScaleInv6: #000000;
+  --mermaid-cScaleInv7: #000000;
+  --mermaid-cScaleInv8: #000000;
+  --mermaid-cScaleInv9: #000000;
+  --mermaid-cScaleInv10: #000000;
+  --mermaid-cScaleInv11: #000000;
+  --mermaid-cScaleLabel0: #000000;
+  --mermaid-cScaleLabel1: #000000;
+  --mermaid-cScaleLabel2: #000000;
+  --mermaid-cScaleLabel3: #000000;
+  --mermaid-cScaleLabel4: #000000;
+  --mermaid-cScaleLabel5: #000000;
+  --mermaid-cScaleLabel6: #000000;
+  --mermaid-cScaleLabel7: #000000;
+  --mermaid-cScaleLabel8: #000000;
+  --mermaid-cScaleLabel9: #000000;
+  --mermaid-cScaleLabel10: #000000;
+  --mermaid-cScaleLabel11: #000000;
+  --mermaid-surface0: #f6f6f6;
+  --mermaid-surface1: #efefef;
+  --mermaid-surface2: #e8e7e7;
+  --mermaid-surface3: #e1e1e1;
+  --mermaid-surface4: #dadada;
+  --mermaid-surfacePeer0: #efefef;
+  --mermaid-surfacePeer1: #e8e7e7;
+  --mermaid-surfacePeer2: #e1e1e1;
+  --mermaid-surfacePeer3: #dadada;
+  --mermaid-surfacePeer4: #d4d4d4;
+  --mermaid-fillType0: #fff5d6;
+  --mermaid-fillType1: #e8f9ff;
+  --mermaid-fillType2: #fff3f6;
+  --mermaid-fillType3: #edfbe8;
+  --mermaid-fillType4: #f4f6ff;
+  --mermaid-fillType5: #fff4ed;
+  --mermaid-fillType6: #d6fbfa;
+  --mermaid-fillType7: #fff1ff;
+  --mermaid-pie1: #ffc000;
+  --mermaid-pie2: #70dcff;
+  --mermaid-pie3: #ffb2c9;
+  --mermaid-pie4: #92e56f;
+  --mermaid-pie5: #bbc8ff;
+  --mermaid-pie6: #ffb98f;
+  --mermaid-pie7: #00e9e0;
+  --mermaid-pie8: #ffa7fe;
+  --mermaid-pie9: #ddd01f;
+  --mermaid-pie10: #99d3ff;
+  --mermaid-pie11: #ffc000;
+  --mermaid-pie12: #70dcff;
+  --mermaid-venn1: #ffc000;
+  --mermaid-venn2: #70dcff;
+  --mermaid-venn3: #ffb2c9;
+  --mermaid-venn4: #92e56f;
+  --mermaid-venn5: #bbc8ff;
+  --mermaid-venn6: #ffb98f;
+  --mermaid-venn7: #00e9e0;
+  --mermaid-venn8: #ffa7fe;
+  --mermaid-git0: #ffc000;
+  --mermaid-git1: #70dcff;
+  --mermaid-git2: #ffb2c9;
+  --mermaid-git3: #92e56f;
+  --mermaid-git4: #bbc8ff;
+  --mermaid-git5: #ffb98f;
+  --mermaid-git6: #00e9e0;
+  --mermaid-git7: #ffa7fe;
+  --mermaid-gitInv0: #000000;
+  --mermaid-gitInv1: #000000;
+  --mermaid-gitInv2: #000000;
+  --mermaid-gitInv3: #000000;
+  --mermaid-gitInv4: #000000;
+  --mermaid-gitInv5: #000000;
+  --mermaid-gitInv6: #000000;
+  --mermaid-gitInv7: #000000;
+  --mermaid-gitBranchLabel0: #000000;
+  --mermaid-gitBranchLabel1: #000000;
+  --mermaid-gitBranchLabel2: #000000;
+  --mermaid-gitBranchLabel3: #000000;
+  --mermaid-gitBranchLabel4: #000000;
+  --mermaid-gitBranchLabel5: #000000;
+  --mermaid-gitBranchLabel6: #000000;
+  --mermaid-gitBranchLabel7: #000000;
+  --mermaid-pieSectionTextColor: #000000;
+  --mermaid-emCommandFill: #fff5d6;
+  --mermaid-emCommandStroke: #ffc000;
+  --mermaid-emEventFill: #e8f9ff;
+  --mermaid-emEventStroke: #70dcff;
+  --mermaid-emReadModelFill: #fff3f6;
+  --mermaid-emReadModelStroke: #ffb2c9;
+  --mermaid-emProcessorFill: #edfbe8;
+  --mermaid-emProcessorStroke: #92e56f;
+  --mermaid-usecaseActorBkg: #fff5d6;
+  --mermaid-usecaseActorBorder: #ffc000;
+  --mermaid-usecaseBorder: #70dcff;
+  --mermaid-usecaseIncludeLine: #ffb2c9;
+  --mermaid-usecaseExtendLine: #92e56f;
+  --mermaid-cynefin-boundaryColor: #878787;
+  --mermaid-cynefin-arrowColor: #878787;
+  --mermaid-cynefin-cliffColor: #c33435;
+  --mermaid-cynefin-complexBg: #fff5d6;
+  --mermaid-cynefin-complicatedBg: #e8f9ff;
+  --mermaid-cynefin-chaoticBg: #fff3f6;
+  --mermaid-cynefin-clearBg: #edfbe8;
+  --mermaid-cynefin-confusionBg: #f4f6ff;
+  --mermaid-cynefin-textColor: #1a1818;
+  --mermaid-cynefin-labelColor: #1a1818;
+  --mermaid-radar-axisColor: #878787;
+  --mermaid-radar-graticuleColor: #c9c9c9;
+  --mermaid-wardley-backgroundColor: #ffffff;
+  --mermaid-wardley-axisColor: #878787;
+  --mermaid-wardley-axisTextColor: #1a1818;
+  --mermaid-wardley-gridColor: #c9c9c9;
+  --mermaid-wardley-componentFill: #ffffff;
+  --mermaid-wardley-componentStroke: #878787;
+  --mermaid-wardley-componentLabelColor: #1a1818;
+  --mermaid-wardley-linkStroke: #878787;
+  --mermaid-wardley-evolutionStroke: #1a1818;
+  --mermaid-wardley-annotationStroke: #878787;
+  --mermaid-wardley-annotationTextColor: #1a1818;
+  --mermaid-wardley-annotationFill: #ebebeb;
+  --mermaid-xyChart-backgroundColor: #ffffff;
+  --mermaid-xyChart-titleColor: #1a1818;
+  --mermaid-xyChart-dataLabelColor: #1a1818;
+  --mermaid-xyChart-legendTextColor: #1a1818;
+  --mermaid-xyChart-xAxisTitleColor: #1a1818;
+  --mermaid-xyChart-xAxisLabelColor: #1a1818;
+  --mermaid-xyChart-yAxisTitleColor: #1a1818;
+  --mermaid-xyChart-yAxisLabelColor: #1a1818;
+  --mermaid-xyChart-xAxisTickColor: #878787;
+  --mermaid-xyChart-xAxisLineColor: #878787;
+  --mermaid-xyChart-yAxisTickColor: #878787;
+  --mermaid-xyChart-yAxisLineColor: #878787;
+  --mermaid-xyChart-plotColorPalette: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff;
+  --mermaid-borderColorArray: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff,#ffc000,#70dcff;
+  --mermaid-bkgColorArray: #fff5d6,#e8f9ff,#fff3f6,#edfbe8,#f4f6ff,#fff4ed,#d6fbfa,#fff1ff,#faf7db,#eff8ff,#fff5d6,#e8f9ff;
+  --mermaid-theme: base;
+  --mermaid-look: neo;
+  --mermaid-layout: elk;
+  --mermaid-darkMode: false;
+  --mermaid-useGradient: false;
+  --mermaid-fontFamily: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.dark {
+  /* shadcn/ui variables (DT-007) */
+  --background: #000000;
+  --foreground: #ebebeb;
+  --card: #1a1818;
+  --card-foreground: #ebebeb;
+  --popover: #1a1818;
+  --popover-foreground: #ebebeb;
+  --primary: oklch(0.842 0.17270910739898684 84.575);
+  --primary-foreground: #000000;
+  --secondary: oklch(0.193 0.040366715192794805 84.575);
+  --secondary-foreground: #ebebeb;
+  --muted: oklch(0.246 0 0);
+  --muted-foreground: #bfbfbf;
+  --accent: oklch(0.252 0.052137899398803714 84.575);
+  --accent-foreground: #ebebeb;
+  --destructive: oklch(0.65 0.18 25);
+  --destructive-foreground: #000000;
+  --border: #4d4d4d;
+  --input: oklch(0.53 0 0);
+  --ring: oklch(0.842 0.17270910739898684 84.575);
+  --chart-1: #ffc000;
+  --chart-2: #c39500;
+  --chart-3: #9b7800;
+  --chart-4: #7b6100;
+  --chart-5: #614e00;
+  --sidebar: oklch(0.246 0 0);
+  --sidebar-foreground: #ebebeb;
+  --sidebar-primary: oklch(0.842 0.17270910739898684 84.575);
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: oklch(0.193 0.040366715192794805 84.575);
+  --sidebar-accent-foreground: #ebebeb;
+  --sidebar-border: #4d4d4d;
+  --sidebar-ring: oklch(0.842 0.17270910739898684 84.575);
+  /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
+  --link: var(--foreground);
+  --faint-foreground: oklch(0.63 0 0);
+  --primary-subtle: #291f00;
+  --primary-border: oklch(0.842 0.17270910739898684 84.575);
+  --border-strong: oklch(0.53 0 0);
+  --selected: oklch(0.193 0.040366715192794805 84.575);
+  /* status colours (DT-013) */
+  --status-warning: oklch(0.635 0.1340351104736328 75);
+  --status-good: oklch(0.61 0.17663853764534 148);
+  /* categorical palette and shades (DT-014 to DT-016) */
+  --categorical-01: #ffc000;
+  --palette-01-1: #ffc000;
+  --palette-01-2: #c39500;
+  --palette-01-3: #9b7800;
+  --palette-01-4: #7b6100;
+  --palette-01-5: #614e00;
+  --categorical-02: #70dcff;
+  --palette-02-1: #70dcff;
+  --palette-02-2: #39abcf;
+  --palette-02-3: #3189a8;
+  --palette-02-4: #2c6d86;
+  --palette-02-5: #26576b;
+  --categorical-03: #ffb2c9;
+  --palette-03-1: #ffb2c9;
+  --palette-03-2: #ce8399;
+  --palette-03-3: #a66979;
+  --palette-03-4: #84545f;
+  --palette-03-5: #69444b;
+  --categorical-04: #92e56f;
+  --palette-04-1: #92e56f;
+  --palette-04-2: #5eb53f;
+  --palette-04-3: #459238;
+  --palette-04-4: #357531;
+  --palette-04-5: #295e2b;
+  --categorical-05: #bbc8ff;
+  --palette-05-1: #bbc8ff;
+  --palette-05-2: #8e99ce;
+  --palette-05-3: #747aa5;
+  --palette-05-4: #5d6183;
+  --palette-05-5: #4b4d68;
+  --categorical-06: #ffb98f;
+  --palette-06-1: #ffb98f;
+  --palette-06-2: #cd8b5f;
+  --palette-06-3: #a4704b;
+  --palette-06-4: #825a3c;
+  --palette-06-5: #674830;
+  --categorical-07: #00e9e0;
+  --palette-07-1: #00e9e0;
+  --palette-07-2: #00b3ae;
+  --palette-07-3: #00908f;
+  --palette-07-4: #007374;
+  --palette-07-5: #005c5e;
+  --categorical-08: #ffa7fe;
+  --palette-08-1: #ffa7fe;
+  --palette-08-2: #cf77cb;
+  --palette-08-3: #a85fa1;
+  --palette-08-4: #874c7e;
+  --palette-08-5: #6c3d63;
+  --categorical-09: #ddd01f;
+  --palette-09-1: #ddd01f;
+  --palette-09-2: #a9a100;
+  --palette-09-3: #858200;
+  --palette-09-4: #686900;
+  --palette-09-5: #525400;
+  --categorical-10: #99d3ff;
+  --palette-10-1: #99d3ff;
+  --palette-10-2: #6ba3cf;
+  --palette-10-3: #5882a7;
+  --palette-10-4: #486885;
+  --palette-10-5: #3b526a;
+  /* layout parameters (DT-003, DT-004) */
+  --radius: 0px;
+  --pill: 0;
+  --font-heading: "Outfit", system-ui, sans-serif;
+  --font-sans: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* plotly canvas (DT-017) */
+  --plotly-paper_bgcolor: #1a1818;
+  --plotly-plot_bgcolor: #000000;
+  --plotly-font_color: #ebebeb;
+  --plotly-gridcolor: #4d4d4d;
+  --plotly-zerolinecolor: #6c6c6c;
+  --plotly-linecolor: #6c6c6c;
+  --plotly-tickcolor: #6c6c6c;
+  --plotly-hoverlabel-bgcolor: #1a1818;
+  --plotly-hoverlabel-bordercolor: #6c6c6c;
+  --plotly-hoverlabel-font_color: #ebebeb;
+  --plotly-legend-bgcolor: #1a1818;
+  --plotly-diverging-zero: #212121;
+  --plotly-colorway-01: #ffc000;
+  --plotly-colorway-02: #70dcff;
+  --plotly-colorway-03: #ffb2c9;
+  --plotly-colorway-04: #92e56f;
+  --plotly-colorway-05: #bbc8ff;
+  --plotly-colorway-06: #ffb98f;
+  --plotly-colorway-07: #00e9e0;
+  --plotly-colorway-08: #ffa7fe;
+  --plotly-colorway-09: #ddd01f;
+  --plotly-colorway-10: #99d3ff;
+  --plotly-sequential-1: #ffc000;
+  --plotly-sequential-2: #c39500;
+  --plotly-sequential-3: #9b7800;
+  --plotly-sequential-4: #7b6100;
+  --plotly-sequential-5: #614e00;
+  --plotly-muted-1: #3a3a3a;
+  --plotly-muted-2: #555555;
+  --plotly-muted-3: #717171;
+  --plotly-muted-4: #8f8f8f;
+  --plotly-diverging-positive-1: #3c2b00;
+  --plotly-diverging-positive-2: #946e00;
+  --plotly-diverging-positive-3: #f6b900;
+  --plotly-diverging-negative-1: #5d0009;
+  --plotly-diverging-negative-2: #c8393a;
+  --plotly-diverging-negative-3: #ffaba3;
+  --plotly-diverging-alt-positive-1: #003911;
+  --plotly-diverging-alt-positive-2: #008d36;
+  --plotly-diverging-alt-positive-3: #64e37e;
+  /* cytoscape canvas (DT-017) */
+  --cytoscape-node-background-color: #291f00;
+  --cytoscape-node-border-color: #ffc000;
+  --cytoscape-node-color: #ebebeb;
+  --cytoscape-node-alt-background-color: #1d1300;
+  --cytoscape-edge-line-color: #6c6c6c;
+  --cytoscape-edge-target-arrow-color: #6c6c6c;
+  --cytoscape-edge-color: #bfbfbf;
+  --cytoscape-edge-text-background-color: #000000;
+  --cytoscape-compound-background-color: #212121;
+  --cytoscape-compound-border-color: #4d4d4d;
+  --cytoscape-compound-color: #ebebeb;
+  --cytoscape-selected-border-color: #ffc000;
+  --cytoscape-selected-background-color: #1d1300;
+  /* deckgl canvas (DT-017) */
+  --deckgl-background: rgb(0 0 0 / 1);
+  --deckgl-ink: rgb(191 191 191 / 1);
+  --deckgl-text: rgb(235 235 235 / 1);
+  --deckgl-warn: rgb(185 125 0 / 1);
+  --deckgl-categorical-01: rgb(255 192 0 / 1);
+  --deckgl-categorical-02: rgb(112 220 255 / 1);
+  --deckgl-categorical-03: rgb(255 178 201 / 1);
+  --deckgl-categorical-04: rgb(146 229 111 / 1);
+  --deckgl-categorical-05: rgb(187 200 255 / 1);
+  --deckgl-categorical-06: rgb(255 185 143 / 1);
+  --deckgl-categorical-07: rgb(0 233 224 / 1);
+  --deckgl-categorical-08: rgb(255 167 254 / 1);
+  --deckgl-categorical-09: rgb(221 208 31 / 1);
+  --deckgl-categorical-10: rgb(153 211 255 / 1);
+  /* drawio canvas (DT-017) */
+  --drawio-page-background: #000000;
+  --drawio-vertex-fillColor: #1a1818;
+  --drawio-vertex-strokeColor: #6c6c6c;
+  --drawio-vertex-fontColor: #ebebeb;
+  --drawio-container-fillColor: #212121;
+  --drawio-container-strokeColor: #4d4d4d;
+  --drawio-container-fontColor: #ebebeb;
+  --drawio-edge-strokeColor: #6c6c6c;
+  --drawio-edge-fontColor: #bfbfbf;
+  --drawio-edge-labelBackgroundColor: #000000;
+  --drawio-stencil-01-fillColor: #ffc000;
+  --drawio-stencil-01-strokeColor: #6c6c6c;
+  --drawio-stencil-01-fontColor: #000000;
+  --drawio-stencil-02-fillColor: #70dcff;
+  --drawio-stencil-02-strokeColor: #6c6c6c;
+  --drawio-stencil-02-fontColor: #000000;
+  --drawio-stencil-03-fillColor: #ffb2c9;
+  --drawio-stencil-03-strokeColor: #6c6c6c;
+  --drawio-stencil-03-fontColor: #000000;
+  --drawio-stencil-04-fillColor: #92e56f;
+  --drawio-stencil-04-strokeColor: #6c6c6c;
+  --drawio-stencil-04-fontColor: #000000;
+  --drawio-stencil-05-fillColor: #bbc8ff;
+  --drawio-stencil-05-strokeColor: #6c6c6c;
+  --drawio-stencil-05-fontColor: #000000;
+  --drawio-stencil-06-fillColor: #ffb98f;
+  --drawio-stencil-06-strokeColor: #6c6c6c;
+  --drawio-stencil-06-fontColor: #000000;
+  --drawio-stencil-07-fillColor: #00e9e0;
+  --drawio-stencil-07-strokeColor: #6c6c6c;
+  --drawio-stencil-07-fontColor: #000000;
+  --drawio-stencil-08-fillColor: #ffa7fe;
+  --drawio-stencil-08-strokeColor: #6c6c6c;
+  --drawio-stencil-08-fontColor: #000000;
+  --drawio-stencil-09-fillColor: #ddd01f;
+  --drawio-stencil-09-strokeColor: #6c6c6c;
+  --drawio-stencil-09-fontColor: #000000;
+  --drawio-stencil-10-fillColor: #99d3ff;
+  --drawio-stencil-10-strokeColor: #6c6c6c;
+  --drawio-stencil-10-fontColor: #000000;
+  /* mermaid canvas (DT-017, DT-018) */
+  --mermaid-background: #000000;
+  --mermaid-primaryColor: #291f00;
+  --mermaid-mainBkg: #291f00;
+  --mermaid-nodeBkg: #291f00;
+  --mermaid-actorBkg: #291f00;
+  --mermaid-labelBoxBkgColor: #291f00;
+  --mermaid-personBkg: #291f00;
+  --mermaid-stateBkg: #291f00;
+  --mermaid-labelBackgroundColor: #291f00;
+  --mermaid-compositeTitleBackground: #291f00;
+  --mermaid-requirementBackground: #291f00;
+  --mermaid-tagLabelBackground: #291f00;
+  --mermaid-quadrant1Fill: #291f00;
+  --mermaid-activeTaskBkgColor: #291f00;
+  --mermaid-usecaseBkg: #291f00;
+  --mermaid-secondaryColor: #1d1300;
+  --mermaid-activationBkgColor: #1d1300;
+  --mermaid-commitLabelBackground: #1d1300;
+  --mermaid-quadrant2Fill: #1d1300;
+  --mermaid-tertiaryColor: #212121;
+  --mermaid-clusterBkg: #212121;
+  --mermaid-altBackground: #212121;
+  --mermaid-rectBkgColor: #212121;
+  --mermaid-excludeBkgColor: #212121;
+  --mermaid-doneTaskBkgColor: #212121;
+  --mermaid-quadrant3Fill: #212121;
+  --mermaid-rowEven: #212121;
+  --mermaid-attributeBackgroundColorEven: #212121;
+  --mermaid-emSwimlaneBackgroundOdd: #212121;
+  --mermaid-usecaseBoundaryBkg: #212121;
+  --mermaid-noteBkgColor: #1a1818;
+  --mermaid-errorBkgColor: #1a1818;
+  --mermaid-quadrant4Fill: #1a1818;
+  --mermaid-compositeBackground: #000000;
+  --mermaid-edgeLabelBackground: #000000;
+  --mermaid-relationLabelBackground: #000000;
+  --mermaid-erEdgeLabelBackground: #000000;
+  --mermaid-requirementEdgeLabelBackground: #000000;
+  --mermaid-altSectionBkgColor: #000000;
+  --mermaid-rowOdd: #000000;
+  --mermaid-attributeBackgroundColorOdd: #000000;
+  --mermaid-emUiFill: #000000;
+  --mermaid-primaryTextColor: #ebebeb;
+  --mermaid-secondaryTextColor: #ebebeb;
+  --mermaid-tertiaryTextColor: #ebebeb;
+  --mermaid-textColor: #ebebeb;
+  --mermaid-titleColor: #ebebeb;
+  --mermaid-nodeTextColor: #ebebeb;
+  --mermaid-noteTextColor: #ebebeb;
+  --mermaid-actorTextColor: #ebebeb;
+  --mermaid-signalColor: #ebebeb;
+  --mermaid-signalTextColor: #ebebeb;
+  --mermaid-labelTextColor: #ebebeb;
+  --mermaid-loopTextColor: #ebebeb;
+  --mermaid-transitionLabelColor: #ebebeb;
+  --mermaid-stateLabelColor: #ebebeb;
+  --mermaid-classText: #ebebeb;
+  --mermaid-taskTextOutsideColor: #ebebeb;
+  --mermaid-taskTextDarkColor: #ebebeb;
+  --mermaid-pieTitleTextColor: #ebebeb;
+  --mermaid-pieLegendTextColor: #ebebeb;
+  --mermaid-vennTitleTextColor: #ebebeb;
+  --mermaid-vennSetTextColor: #ebebeb;
+  --mermaid-quadrant1TextFill: #ebebeb;
+  --mermaid-quadrant2TextFill: #ebebeb;
+  --mermaid-quadrant3TextFill: #ebebeb;
+  --mermaid-quadrant4TextFill: #ebebeb;
+  --mermaid-quadrantPointTextFill: #ebebeb;
+  --mermaid-quadrantXAxisTextFill: #ebebeb;
+  --mermaid-quadrantYAxisTextFill: #ebebeb;
+  --mermaid-quadrantTitleFill: #ebebeb;
+  --mermaid-requirementTextColor: #ebebeb;
+  --mermaid-relationLabelColor: #ebebeb;
+  --mermaid-tagLabelColor: #ebebeb;
+  --mermaid-commitLabelColor: #ebebeb;
+  --mermaid-scaleLabelColor: #ebebeb;
+  --mermaid-branchLabelColor: #ebebeb;
+  --mermaid-primaryBorderColor: #ffc000;
+  --mermaid-nodeBorder: #ffc000;
+  --mermaid-stateBorder: #ffc000;
+  --mermaid-actorBorder: #ffc000;
+  --mermaid-labelBoxBorderColor: #ffc000;
+  --mermaid-personBorder: #ffc000;
+  --mermaid-compositeBorder: #ffc000;
+  --mermaid-innerEndBackground: #ffc000;
+  --mermaid-requirementBorderColor: #ffc000;
+  --mermaid-tagLabelBorder: #ffc000;
+  --mermaid-quadrantInternalBorderStrokeFill: #ffc000;
+  --mermaid-quadrantExternalBorderStrokeFill: #ffc000;
+  --mermaid-taskBorderColor: #ffc000;
+  --mermaid-activeTaskBorderColor: #ffc000;
+  --mermaid-gradientStart: #ffc000;
+  --mermaid-secondaryBorderColor: #ffc000;
+  --mermaid-activationBorderColor: #ffc000;
+  --mermaid-gradientStop: #ffc000;
+  --mermaid-tertiaryBorderColor: #6c6c6c;
+  --mermaid-border2: #6c6c6c;
+  --mermaid-clusterBorder: #6c6c6c;
+  --mermaid-flowContainerStroke: #6c6c6c;
+  --mermaid-noteBorderColor: #6c6c6c;
+  --mermaid-lineColor: #6c6c6c;
+  --mermaid-arrowheadColor: #6c6c6c;
+  --mermaid-defaultLinkColor: #6c6c6c;
+  --mermaid-actorLineColor: #6c6c6c;
+  --mermaid-transitionColor: #6c6c6c;
+  --mermaid-specialStateColor: #6c6c6c;
+  --mermaid-relationColor: #6c6c6c;
+  --mermaid-archEdgeColor: #6c6c6c;
+  --mermaid-archEdgeArrowColor: #6c6c6c;
+  --mermaid-archGroupBorderColor: #6c6c6c;
+  --mermaid-emArrowhead: #6c6c6c;
+  --mermaid-emRelationStroke: #6c6c6c;
+  --mermaid-emUiStroke: #6c6c6c;
+  --mermaid-commitLineColor: #6c6c6c;
+  --mermaid-doneTaskBorderColor: #6c6c6c;
+  --mermaid-vertLineColor: #6c6c6c;
+  --mermaid-pieOuterStrokeColor: #6c6c6c;
+  --mermaid-usecaseBoundaryBorder: #6c6c6c;
+  --mermaid-gridColor: #4d4d4d;
+  --mermaid-emSwimlaneBackgroundStroke: #4d4d4d;
+  --mermaid-taskBkgColor: #ffc000;
+  --mermaid-quadrantPointFill: #ffc000;
+  --mermaid-taskTextColor: #000000;
+  --mermaid-taskTextLightColor: #000000;
+  --mermaid-critBkgColor: #e85854;
+  --mermaid-critBorderColor: #e85854;
+  --mermaid-todayLineColor: #e85854;
+  --mermaid-errorTextColor: #e85854;
+  --mermaid-taskTextClickableColor: #ebebeb;
+  --mermaid-sequenceNumberColor: #000000;
+  --mermaid-pieStrokeColor: #000000;
+  --mermaid-sectionBkgColor: #ffc000;
+  --mermaid-sectionBkgColor2: #70dcff;
+  --mermaid-wardleyEvolutionColor: #ebebeb;
+  --mermaid-cScale0: #ffc000;
+  --mermaid-cScale1: #70dcff;
+  --mermaid-cScale2: #ffb2c9;
+  --mermaid-cScale3: #92e56f;
+  --mermaid-cScale4: #bbc8ff;
+  --mermaid-cScale5: #ffb98f;
+  --mermaid-cScale6: #00e9e0;
+  --mermaid-cScale7: #ffa7fe;
+  --mermaid-cScale8: #ddd01f;
+  --mermaid-cScale9: #99d3ff;
+  --mermaid-cScale10: #ffc000;
+  --mermaid-cScale11: #70dcff;
+  --mermaid-cScalePeer0: #c39500;
+  --mermaid-cScalePeer1: #39abcf;
+  --mermaid-cScalePeer2: #ce8399;
+  --mermaid-cScalePeer3: #5eb53f;
+  --mermaid-cScalePeer4: #8e99ce;
+  --mermaid-cScalePeer5: #cd8b5f;
+  --mermaid-cScalePeer6: #00b3ae;
+  --mermaid-cScalePeer7: #cf77cb;
+  --mermaid-cScalePeer8: #a9a100;
+  --mermaid-cScalePeer9: #6ba3cf;
+  --mermaid-cScalePeer10: #c39500;
+  --mermaid-cScalePeer11: #39abcf;
+  --mermaid-cScaleInv0: #000000;
+  --mermaid-cScaleInv1: #000000;
+  --mermaid-cScaleInv2: #000000;
+  --mermaid-cScaleInv3: #000000;
+  --mermaid-cScaleInv4: #000000;
+  --mermaid-cScaleInv5: #000000;
+  --mermaid-cScaleInv6: #000000;
+  --mermaid-cScaleInv7: #000000;
+  --mermaid-cScaleInv8: #000000;
+  --mermaid-cScaleInv9: #000000;
+  --mermaid-cScaleInv10: #000000;
+  --mermaid-cScaleInv11: #000000;
+  --mermaid-cScaleLabel0: #000000;
+  --mermaid-cScaleLabel1: #000000;
+  --mermaid-cScaleLabel2: #000000;
+  --mermaid-cScaleLabel3: #000000;
+  --mermaid-cScaleLabel4: #000000;
+  --mermaid-cScaleLabel5: #000000;
+  --mermaid-cScaleLabel6: #000000;
+  --mermaid-cScaleLabel7: #000000;
+  --mermaid-cScaleLabel8: #000000;
+  --mermaid-cScaleLabel9: #000000;
+  --mermaid-cScaleLabel10: #000000;
+  --mermaid-cScaleLabel11: #000000;
+  --mermaid-surface0: #090909;
+  --mermaid-surface1: #111111;
+  --mermaid-surface2: #181818;
+  --mermaid-surface3: #1e1e1e;
+  --mermaid-surface4: #262626;
+  --mermaid-surfacePeer0: #111111;
+  --mermaid-surfacePeer1: #181818;
+  --mermaid-surfacePeer2: #1e1e1e;
+  --mermaid-surfacePeer3: #262626;
+  --mermaid-surfacePeer4: #2c2c2c;
+  --mermaid-fillType0: #291f00;
+  --mermaid-fillType1: #122329;
+  --mermaid-fillType2: #291d20;
+  --mermaid-fillType3: #172512;
+  --mermaid-fillType4: #1e2029;
+  --mermaid-fillType5: #291e17;
+  --mermaid-fillType6: #002524;
+  --mermaid-fillType7: #291b29;
+  --mermaid-pie1: #ffc000;
+  --mermaid-pie2: #70dcff;
+  --mermaid-pie3: #ffb2c9;
+  --mermaid-pie4: #92e56f;
+  --mermaid-pie5: #bbc8ff;
+  --mermaid-pie6: #ffb98f;
+  --mermaid-pie7: #00e9e0;
+  --mermaid-pie8: #ffa7fe;
+  --mermaid-pie9: #ddd01f;
+  --mermaid-pie10: #99d3ff;
+  --mermaid-pie11: #ffc000;
+  --mermaid-pie12: #70dcff;
+  --mermaid-venn1: #ffc000;
+  --mermaid-venn2: #70dcff;
+  --mermaid-venn3: #ffb2c9;
+  --mermaid-venn4: #92e56f;
+  --mermaid-venn5: #bbc8ff;
+  --mermaid-venn6: #ffb98f;
+  --mermaid-venn7: #00e9e0;
+  --mermaid-venn8: #ffa7fe;
+  --mermaid-git0: #ffc000;
+  --mermaid-git1: #70dcff;
+  --mermaid-git2: #ffb2c9;
+  --mermaid-git3: #92e56f;
+  --mermaid-git4: #bbc8ff;
+  --mermaid-git5: #ffb98f;
+  --mermaid-git6: #00e9e0;
+  --mermaid-git7: #ffa7fe;
+  --mermaid-gitInv0: #000000;
+  --mermaid-gitInv1: #000000;
+  --mermaid-gitInv2: #000000;
+  --mermaid-gitInv3: #000000;
+  --mermaid-gitInv4: #000000;
+  --mermaid-gitInv5: #000000;
+  --mermaid-gitInv6: #000000;
+  --mermaid-gitInv7: #000000;
+  --mermaid-gitBranchLabel0: #000000;
+  --mermaid-gitBranchLabel1: #000000;
+  --mermaid-gitBranchLabel2: #000000;
+  --mermaid-gitBranchLabel3: #000000;
+  --mermaid-gitBranchLabel4: #000000;
+  --mermaid-gitBranchLabel5: #000000;
+  --mermaid-gitBranchLabel6: #000000;
+  --mermaid-gitBranchLabel7: #000000;
+  --mermaid-pieSectionTextColor: #000000;
+  --mermaid-emCommandFill: #291f00;
+  --mermaid-emCommandStroke: #ffc000;
+  --mermaid-emEventFill: #122329;
+  --mermaid-emEventStroke: #70dcff;
+  --mermaid-emReadModelFill: #291d20;
+  --mermaid-emReadModelStroke: #ffb2c9;
+  --mermaid-emProcessorFill: #172512;
+  --mermaid-emProcessorStroke: #92e56f;
+  --mermaid-usecaseActorBkg: #291f00;
+  --mermaid-usecaseActorBorder: #ffc000;
+  --mermaid-usecaseBorder: #70dcff;
+  --mermaid-usecaseIncludeLine: #ffb2c9;
+  --mermaid-usecaseExtendLine: #92e56f;
+  --mermaid-cynefin-boundaryColor: #6c6c6c;
+  --mermaid-cynefin-arrowColor: #6c6c6c;
+  --mermaid-cynefin-cliffColor: #e85854;
+  --mermaid-cynefin-complexBg: #291f00;
+  --mermaid-cynefin-complicatedBg: #122329;
+  --mermaid-cynefin-chaoticBg: #291d20;
+  --mermaid-cynefin-clearBg: #172512;
+  --mermaid-cynefin-confusionBg: #1e2029;
+  --mermaid-cynefin-textColor: #ebebeb;
+  --mermaid-cynefin-labelColor: #ebebeb;
+  --mermaid-radar-axisColor: #6c6c6c;
+  --mermaid-radar-graticuleColor: #4d4d4d;
+  --mermaid-wardley-backgroundColor: #000000;
+  --mermaid-wardley-axisColor: #6c6c6c;
+  --mermaid-wardley-axisTextColor: #ebebeb;
+  --mermaid-wardley-gridColor: #4d4d4d;
+  --mermaid-wardley-componentFill: #000000;
+  --mermaid-wardley-componentStroke: #6c6c6c;
+  --mermaid-wardley-componentLabelColor: #ebebeb;
+  --mermaid-wardley-linkStroke: #6c6c6c;
+  --mermaid-wardley-evolutionStroke: #ebebeb;
+  --mermaid-wardley-annotationStroke: #6c6c6c;
+  --mermaid-wardley-annotationTextColor: #ebebeb;
+  --mermaid-wardley-annotationFill: #1a1818;
+  --mermaid-xyChart-backgroundColor: #000000;
+  --mermaid-xyChart-titleColor: #ebebeb;
+  --mermaid-xyChart-dataLabelColor: #ebebeb;
+  --mermaid-xyChart-legendTextColor: #ebebeb;
+  --mermaid-xyChart-xAxisTitleColor: #ebebeb;
+  --mermaid-xyChart-xAxisLabelColor: #ebebeb;
+  --mermaid-xyChart-yAxisTitleColor: #ebebeb;
+  --mermaid-xyChart-yAxisLabelColor: #ebebeb;
+  --mermaid-xyChart-xAxisTickColor: #6c6c6c;
+  --mermaid-xyChart-xAxisLineColor: #6c6c6c;
+  --mermaid-xyChart-yAxisTickColor: #6c6c6c;
+  --mermaid-xyChart-yAxisLineColor: #6c6c6c;
+  --mermaid-xyChart-plotColorPalette: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff;
+  --mermaid-borderColorArray: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff,#ffc000,#70dcff;
+  --mermaid-bkgColorArray: #291f00,#122329,#291d20,#172512,#1e2029,#291e17,#002524,#291b29,#242105,#192229,#291f00,#122329;
+  --mermaid-theme: base;
+  --mermaid-look: neo;
+  --mermaid-layout: elk;
+  --mermaid-darkMode: true;
+  --mermaid-useGradient: false;
+  --mermaid-fontFamily: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-chart-palette="01"] {
+  --chart-1: var(--palette-01-1);
+  --chart-2: var(--palette-01-2);
+  --chart-3: var(--palette-01-3);
+  --chart-4: var(--palette-01-4);
+  --chart-5: var(--palette-01-5);
+}
+
+[data-chart-palette="02"] {
+  --chart-1: var(--palette-02-1);
+  --chart-2: var(--palette-02-2);
+  --chart-3: var(--palette-02-3);
+  --chart-4: var(--palette-02-4);
+  --chart-5: var(--palette-02-5);
+}
+
+[data-chart-palette="03"] {
+  --chart-1: var(--palette-03-1);
+  --chart-2: var(--palette-03-2);
+  --chart-3: var(--palette-03-3);
+  --chart-4: var(--palette-03-4);
+  --chart-5: var(--palette-03-5);
+}
+
+[data-chart-palette="04"] {
+  --chart-1: var(--palette-04-1);
+  --chart-2: var(--palette-04-2);
+  --chart-3: var(--palette-04-3);
+  --chart-4: var(--palette-04-4);
+  --chart-5: var(--palette-04-5);
+}
+
+[data-chart-palette="05"] {
+  --chart-1: var(--palette-05-1);
+  --chart-2: var(--palette-05-2);
+  --chart-3: var(--palette-05-3);
+  --chart-4: var(--palette-05-4);
+  --chart-5: var(--palette-05-5);
+}
+
+[data-chart-palette="06"] {
+  --chart-1: var(--palette-06-1);
+  --chart-2: var(--palette-06-2);
+  --chart-3: var(--palette-06-3);
+  --chart-4: var(--palette-06-4);
+  --chart-5: var(--palette-06-5);
+}
+
+[data-chart-palette="07"] {
+  --chart-1: var(--palette-07-1);
+  --chart-2: var(--palette-07-2);
+  --chart-3: var(--palette-07-3);
+  --chart-4: var(--palette-07-4);
+  --chart-5: var(--palette-07-5);
+}
+
+[data-chart-palette="08"] {
+  --chart-1: var(--palette-08-1);
+  --chart-2: var(--palette-08-2);
+  --chart-3: var(--palette-08-3);
+  --chart-4: var(--palette-08-4);
+  --chart-5: var(--palette-08-5);
+}
+
+[data-chart-palette="09"] {
+  --chart-1: var(--palette-09-1);
+  --chart-2: var(--palette-09-2);
+  --chart-3: var(--palette-09-3);
+  --chart-4: var(--palette-09-4);
+  --chart-5: var(--palette-09-5);
+}
+
+[data-chart-palette="10"] {
+  --chart-1: var(--palette-10-1);
+  --chart-2: var(--palette-10-2);
+  --chart-3: var(--palette-10-3);
+  --chart-4: var(--palette-10-4);
+  --chart-5: var(--palette-10-5);
+}
+
+body { font-family: var(--font-sans); }
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); }
+
+/* layout rules passed through from seed.css (DT-003) */
+/* Layout, passed through to theme.css (DT-003); verbatim from the richdocs v2ai theme.css. */
+/* The family arrives via --font-heading (fonts.heading = Outfit).
+   Display sits at 100% line-height: tight and assertive. Do not loosen it. */
 main h1, main h2, main h3, main h4 {
   line-height: 1.0;
   letter-spacing: -0.01em;
@@ -21,7 +1155,7 @@ main h1 { font-size: 3rem; font-weight: 700; }
 main h2 {
   font-size: 2rem;
   font-weight: 500;
-  border-bottom: 1px solid var(--rd-border);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 0.5rem;
   margin-top: 3rem;
   line-height: 1.1;
@@ -33,30 +1167,26 @@ main h3 {
   letter-spacing: 0.04em;   /* the brand's second optical signature */
   margin-top: 2rem;
 }
-
 /* "Airy authority": large Light weights carry the lead paragraph. */
-main > p:first-of-type {
+main article > p:first-of-type {
   font-weight: 300;
   font-size: 1.35rem;
   line-height: 1.35;
-  color: var(--rd-foreground);
+  color: var(--foreground);
 }
 main p, main li { font-size: 1.05rem; line-height: 1.55; }
-
 /* SQUARE. The only rounded value in the entire brand is a 10px service card,
    and a document is not a service card. */
 main code, main pre, .rd-canvas, header.rd-header button, main blockquote {
   border-radius: 0;
 }
-
-/* The yellow block IS the primary emphasis on light beds — no pill, no shadow. */
+/* The yellow block IS the primary emphasis on light beds: no pill, no shadow. */
 main blockquote {
-  border-left: 4px solid var(--rd-primary);
-  background: var(--rd-card);
+  border-left: 4px solid var(--primary);
+  background: var(--card);
   font-weight: 300;
   font-size: 1.15rem;
 }
-
 header.rd-header button {
   text-transform: uppercase;
   font-weight: 500;
@@ -64,7 +1194,8 @@ header.rd-header button {
   letter-spacing: 0.04em;
   border-width: 2px;
 }
-header.rd-header button:hover { opacity: 0.75; }   /* hover = opacity, never a colour swap */
+header.rd-header button:hover { opacity: 0.75; }
+   /* hover = opacity, never a colour swap */
 
 main th {
   text-transform: uppercase;
@@ -72,16 +1203,12 @@ main th {
   font-weight: 500;
   letter-spacing: 0.04em;
 }
-
 /* Every transcribable string wears the mono face. Outfit fails the glyph
-   disambiguation gate (bare `l`, unslashed `0`), and the brand is fixed — so the
+   disambiguation gate (bare `l`, unslashed `0`), and the brand is fixed, so the
    gate is enforced by ROUTING rather than by changing the typeface. */
 main code, main pre code, main td:has(code) { font-family: 'JetBrains Mono', monospace; }
-
 /* No motion but fades. The brand is stoic. */
 * { transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-
-
 /* ── Showcase / viewer chrome, in V2's actual geometry ────────────────────
    Square. Outlined. UPPERCASE. The brand's ONLY rounded value is a 10px service
    card, and a document is not a service card. Radius comes from the pack
@@ -89,28 +1216,26 @@ main code, main pre code, main td:has(code) { font-family: 'JetBrains Mono', mon
 
 /* "The yellow block IS the primary CTA." Yellow fill, black text (12.79:1),
    2px black border so the control is discernible on a white bed (yellow-on-white
-   is 1.64:1 — the fill alone cannot define an edge). */
-.sc-btn, .sc-seg button[aria-pressed="true"] {
+   is 1.64:1; the fill alone cannot define an edge). */
+[data-slot="button"], [data-slot="toggle-group-item"][data-state="on"] {
   text-transform: uppercase;
   letter-spacing: .04em;
   font-weight: 700;
-  border: 2px solid var(--rd-primary-foreground);
+  border: 2px solid var(--primary-foreground);
 }
-.sc-btn.ghost {
+[data-slot="button"][data-variant="outline"] { border: 2px solid currentColor; }
+[data-slot="button"]:hover, [data-slot="toggle-group-item"]:hover { opacity: .75; }
+  /* never a colour swap */
+
+.sc-eyebrow, [data-slot="badge"], [data-slot="toggle-group-item"] {
   text-transform: uppercase;
   letter-spacing: .04em;
-  font-weight: 700;
-  border: 2px solid currentColor;
 }
-.sc-btn:hover, .sc-mini:hover, .sc-seg button:hover { opacity: .75; }  /* never a colour swap */
-
-.sc-eyebrow, .sc-tag, .sc-mini { text-transform: uppercase; letter-spacing: .04em; }
-.sc-tag { border-radius: 0; }
-
+[data-slot="badge"] { border-radius: 0; }
 /* Links: ink text with a YELLOW RULE under it. Yellow is a surface, never a
-   glyph — this is how the brand gets its colour into text without breaking it. */
-main a, .sc-archwrap a {
-  color: var(--rd-foreground);
+   glyph. This is how the brand gets its colour into text without breaking it. */
+main a {
+  color: var(--foreground);
   text-decoration: none;
-  border-bottom: 2px solid var(--rd-primary);
+  border-bottom: 2px solid var(--primary);
 }

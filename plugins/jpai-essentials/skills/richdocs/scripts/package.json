@@ -3,10 +3,6 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@happy-dom/global-registrator": "^20.9.0",
-    "@jpeakai/remark-lint-slopstopper": "0.1.2",
-    "@types/bun": "latest",
-    "happy-dom": "^20.9.0",
-    "typescript": "^5"
+    "@jpeakai/remark-lint-slopstopper": "latest"
   }
 }

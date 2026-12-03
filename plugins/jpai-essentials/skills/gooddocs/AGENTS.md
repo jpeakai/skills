@@ -10,7 +10,7 @@ The prose gate is the external [`@jpeakai/prose-gates`](https://www.npmjs.com/pa
 Doc gates before handoff, run from repo root:
 
 ```sh
-bunx @jpeakai/mermaidjs-lint .claude/skills/gooddocs/README.md
+bunx @jpeakai/remark-lint-slopstopper --mermaid-only .claude/skills/gooddocs/README.md
 uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4 .claude/skills/gooddocs/README.md
 ```
 

@@ -7,7 +7,7 @@ written.
 ## Where this applies (and where it must not)
 
 richdocs renders markdown to an HTML companion. The `.md` stays the source of
-truth (ADR-001), so **faithfully-rendered user content is never rewritten** to
+truth (RD-001), so **faithfully-rendered user content is never rewritten** to
 satisfy a style rule. Apply this standard only to prose **richdocs itself
 authors**:
 
@@ -23,7 +23,7 @@ keep. Render it as written; do not silently correct it.
 
 ## Run the unified source audit
 
-Run `bunx @jpeakai/remark-lint-slopstopper@0.1.2 SOURCE.md` before rendering authored documents.
+Run `bunx @jpeakai/remark-lint-slopstopper SOURCE.md` before rendering authored documents.
 It enables recommended Markdown rules and custom prose and Mermaid policies.
 Use `--prose-only` to isolate prose while retaining Markdown structure checks.
 `--fix` applies verified prose edits; review them and resolve remaining findings.
@@ -133,7 +133,7 @@ This table grows as new terms surface.
 
 Choose one term per concept, define it once, and reuse it. Synonym variety reads
 as a new concept to a translator. This skill already fixes its own vocabulary
-(companion, brandpack, canvas palette, stencil, fenced rich block); use those
+(companion, theme, canvas palette, stencil, fenced rich block); use those
 exact words, not near-synonyms.
 
 **Disambiguate with determiners where a word could confuse.** richdocs prose

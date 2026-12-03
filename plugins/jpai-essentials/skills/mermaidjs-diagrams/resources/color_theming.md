@@ -64,7 +64,9 @@ Use a solid 2px border in a readable same-family shade and the theme foreground 
 The categorical root itself may lack enough border contrast; select another shade when needed.
 Keep leaf nodes visually distinct from their container.
 
-Emit an explicit `style groupId ...` statement for every named Mermaid subgraph with a known category.
+Under a design profile's `mmdc` config, the redux colour theme gives each group the next categorical root in declaration order.
+Declare groups in category order so that cycle matches the shared mapping.
+Emit an explicit `style groupId ...` statement when a group's category differs from its declaration slot, and in any fence a host renders without the profile's config.
 For Cytoscape, a compound has children referencing its ID through `data.parent`; `data.category` selects category styling.
 Apply the same tint recipe to tagged compounds at full background opacity.
 Keep titles top-aligned with space above child nodes.
@@ -84,7 +86,7 @@ Use the compound recipe for headers and even rows; use the canvas for odd rows.
 Choose a same-family border and a foreground that contrasts with both fills in both modes.
 
 Set explicit `rowOdd` and `rowEven` when the selected theme leaves row colors unresolved.
-Use Mermaid's native `base` theme when another theme flattens row alternation.
+The redux colour themes flatten row alternation on an entity given an explicit `style`; colour entities through the theme's cycle instead.
 Verify the emitted SVG's precedence between entity fills and row variables.
 Use native theme variables and class styles rather than unauditable CSS overrides.
 

@@ -59,7 +59,7 @@ Mermaid reads these top-level keys from the diagram's YAML frontmatter:
 |-----|--------|---------|
 | `layout` | `elk` *(default)*, `dagre`, `tidy-tree`, `cose-bilkent` | Which engine runs the layout pass |
 | `look` | `classic`, `handDrawn`, `neo` | Rendering style for nodes and edges; `neo` is Mermaid 12's default for flowchart, sequence, class, state, ER, requirement, use case and venn diagrams, `classic` elsewhere |
-| `theme` | `default`, `base`, `dark`, `forest`, `neutral`, `redux-color`, and others | `redux-color` is Mermaid 12's default for the same families; only `base` takes every `themeVariables` key |
+| `theme` | `default`, `base`, `dark`, `forest`, `neutral`, `redux-color`, `redux-dark-color`, and others | `redux-color` is Mermaid 12's default for the same families; only `redux-color` and `redux-dark-color` cycle `borderColorArray` across groups, and a design profile pins them |
 
 Mermaid 12 also accepts `theme`, `look` and `layout` inside a diagram type's
 own section, such as `flowchart: { look: classic }`. Theme colours must be hex.

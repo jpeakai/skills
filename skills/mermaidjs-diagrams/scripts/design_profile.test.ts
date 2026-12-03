@@ -276,7 +276,8 @@ describe("cli", () => {
   });
 
   test("the compiled fallback supplies the default theme and palette", () => {
-    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("base");
+    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("redux-dark-color");
+    expect(JSON.parse(main(["mermaid-config", "--mode", "light"], roots())).theme).toBe("redux-color");
     const colors = JSON.parse(main(["palette", "--mode", "light"], roots()));
     expect(colors.categorical.length).toBe(10);
     expect(Object.keys(colors.shades).length).toBe(10);

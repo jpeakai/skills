@@ -139,7 +139,8 @@ numbered image artefact beside the output copy.
 A **design profile** is read first: `--design-profile NAME` names one, else
 `.design-profiles/.default-profile` does, else the bundled OsakaNights applies.
 The skill also bundles v2ai, so `--design-profile v2ai` works without a store.
-`design_profile.ts mermaid-config` writes one `mmdc` config per mode on the profile's own theme (normally `base`); pass it with `-c` instead of `-t`.
+`design_profile.ts mermaid-config` writes one `mmdc` config per mode on the profile's own theme (`redux-color` in light, `redux-dark-color` in dark); pass it with `-c` instead of `-t`.
+Those themes give subgraphs, classes, composite states, entities and actors the profile's categorical roots in declaration order; never override the theme to `base`, which drops that cycle.
 A profile that was asked for and resolves nowhere stops the reader before any browser starts.
 Use the same selected profile for rendering and native lint configuration:
 

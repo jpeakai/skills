@@ -96,7 +96,7 @@ State a scraped neutral or chart colour only when the brand clearly hand-picked 
 - **Extensions in shadcn grammar:** `--link`, `--faint-foreground`, `--primary-subtle`, `--primary-border`, `--border-strong`, `--selected`, `--status-warning`, `--status-good`.
 - **A categorical palette:** `--categorical-01` to `-10`, each with shades `--palette-NN-1` to `-5`. `data-chart-palette="NN"` points `--chart-1` to `-5` at root NN.
 - **Canvas variables per mode,** named `--<surface>-<key>`: `--plotly-*`, `--cytoscape-*`, `--deckgl-*` (rgb()), `--drawio-*` and `--mermaid-*`.
-  Every Mermaid 12 `base` theme variable is set; `--mermaid-theme`, `--mermaid-look` and `--mermaid-layout` pin `base`, `neo` and `elk`.
+  Every colour variable of Mermaid 12's `redux-color` and `redux-dark-color` themes is set; `--mermaid-theme` pins `redux-color` in light and `redux-dark-color` in dark, so groups cycle the ten categorical roots, and `--mermaid-look` and `--mermaid-layout` pin `neo` and `elk`.
   A hyphen in a Mermaid key marks nesting: `--mermaid-xyChart-plotColorPalette` is `themeVariables.xyChart.plotColorPalette`.
 
 ## Rules

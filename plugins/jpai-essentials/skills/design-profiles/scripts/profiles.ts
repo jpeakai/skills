@@ -82,7 +82,8 @@ export const DEFAULTS = {
 	"font-sans": [SYSTEM_SANS, "DT-004"],
 	"font-mono": [SYSTEM_MONO, "DT-004"],
 	"default-mode": ["light", "DT-004"],
-	"mermaid-theme": ["base", "DT-018"],
+	"mermaid-theme": ["redux-color", "DT-022"],
+	"mermaid-theme-dark": ["redux-dark-color", "DT-022"],
 	"mermaid-look": ["neo", "DT-018 (Mermaid 12's default look)"],
 	"mermaid-layout": ["elk", "DT-018 (Mermaid 12's default layout)"],
 } as const satisfies Record<string, readonly [number | string, string]>;
@@ -155,7 +156,7 @@ export const LAYOUT = [
 export const SURFACES = ["plotly", "cytoscape", "deckgl", "drawio", "mermaid"];
 /** Canvas variables that are not colours: Mermaid's config keys and settings. */
 const NON_COLOUR =
-	/^(?:radius|pill|font-.+|default-mode|mermaid-(?:theme|look|layout|fontFamily|useGradient|darkMode|borderColorArray|bkgColorArray|xyChart-plotColorPalette))$/;
+	/^(?:radius|pill|font-.+|default-mode|mermaid-(?:theme|look|layout|fontFamily|useGradient|darkMode|dropShadow|nodeShadow|borderColorArray|bkgColorArray|xyChart-plotColorPalette))$/;
 export const is_colour_role = (name: string) => !NON_COLOUR.test(name);
 export const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -1199,7 +1200,7 @@ export class Curator {
 		this.mermaid();
 	}
 
-	/** Mermaid 12's base theme, every variable set from the profile (DT-018). */
+	/** Mermaid 12's redux colour themes, every variable set from the profile (DT-017, DT-022). */
 	mermaid(): void {
 		const r = (name: string) => (m: Mode) => this.flat(name, m);
 		const over = (name: string, ground: string) => (m: Mode) =>
@@ -1253,9 +1254,11 @@ export class Curator {
 				"activationBkgColor",
 				"commitLabelBackground",
 				"quadrant2Fill",
+				"secondBkg",
 			]),
 			...same(r("muted"), [
 				"tertiaryColor",
+				"labelBackground",
 				"clusterBkg",
 				"altBackground",
 				"rectBkgColor",
@@ -1271,6 +1274,7 @@ export class Curator {
 			...same(r("background"), [
 				"compositeBackground",
 				"edgeLabelBackground",
+				"stateEdgeLabelBackground",
 				"relationLabelBackground",
 				"erEdgeLabelBackground",
 				"requirementEdgeLabelBackground",
@@ -1315,6 +1319,12 @@ export class Curator {
 				"commitLabelColor",
 				"scaleLabelColor",
 				"branchLabelColor",
+				// Redux-only keys; Mermaid 12.4 derives them unless set (DT-022).
+				"mainContrastColor",
+				"darkTextColor",
+				"rootLabelColor",
+				// The redux drop-shadow ink; read by gitGraph's filter (DT-022).
+				"filterColor",
 			]),
 			...same(r("primary-border"), [
 				"primaryBorderColor",
@@ -1331,6 +1341,7 @@ export class Curator {
 				"quadrantExternalBorderStrokeFill",
 				"taskBorderColor",
 				"activeTaskBorderColor",
+				"border1",
 				"gradientStart",
 			]),
 			...same(r("ring"), [
@@ -1460,23 +1471,35 @@ export class Curator {
 		];
 		this.canvas("mermaid", entries);
 		// Lists Mermaid reads as comma-separated arrays: the palette in the cycle's place.
+		// Exactly the ten roots: the redux themes cycle groups by array length, and Mermaid
+		// merges arrays as a set, so a repeated entry would silently shorten the cycle (DT-022).
 		this.canvas(
 			"mermaid",
 			[
 				["xyChart-plotColorPalette", list(cat, ROOTS)],
-				["borderColorArray", list(cat, 12)],
-				["bkgColorArray", list(wash, 12)],
+				["borderColorArray", list(cat, ROOTS)],
+				["bkgColorArray", list(wash, ROOTS)],
 			],
 			"oklch",
 		);
 		this.canvas(
 			"mermaid",
 			[
-				["theme", () => String(DEFAULTS["mermaid-theme"][0])],
+				// Per mode: Mermaid still picks some shadow inks by theme name (DT-022).
+				[
+					"theme",
+					(m) =>
+						String(
+							DEFAULTS[m === "dark" ? "mermaid-theme-dark" : "mermaid-theme"][0],
+						),
+				],
 				["look", () => String(DEFAULTS["mermaid-look"][0])],
 				["layout", () => String(DEFAULTS["mermaid-layout"][0])],
 				["darkMode", (m) => String(m === "dark")],
 				["useGradient", () => "false"],
+				// Shadows off: their ink is hardcoded per theme (base #b9b9b9, redux #000/#fff) (DT-022).
+				["dropShadow", () => "none"],
+				["nodeShadow", () => "false"],
 				["fontFamily", (m) => this.get("font-sans", m).css],
 			],
 			"oklch",

@@ -138,15 +138,15 @@ main { max-width: var(--measure); }`;
 	});
 });
 
-describe("Mermaid 12 (DT-018)", () => {
+describe("Mermaid 12 (DT-018, DT-022)", () => {
 	const keys: string[] = JSON.parse(
 		readFileSync(
-			join(SCRIPTS_DIR, "testdata/mermaid-12.4.1-base-keys.json"),
+			join(SCRIPTS_DIR, "testdata/mermaid-12.4-colour-keys.json"),
 			"utf8",
 		),
 	).keys;
 	const theme = read_theme(build_theme(":root { --primary: #3366cc; }").css);
-	test("sets every colour variable of the base theme, as hex", () => {
+	test("sets every colour variable of the redux colour and base themes, as hex", () => {
 		for (const mode of ["light", "dark"] as const)
 			for (const key of keys) {
 				const value = theme[mode][`mermaid-${key}`];
@@ -156,7 +156,10 @@ describe("Mermaid 12 (DT-018)", () => {
 			}
 	});
 	test("pins theme, look and layout, and carries the palette in the cycle's place", () => {
-		expect(theme.light["mermaid-theme"]).toBe("base");
+		expect(theme.light["mermaid-theme"]).toBe("redux-color");
+		expect(theme.dark["mermaid-theme"]).toBe("redux-dark-color");
+		expect(theme.light["mermaid-dropShadow"]).toBe("none");
+		expect(theme.dark["mermaid-nodeShadow"]).toBe("false");
 		expect(theme.light["mermaid-look"]).toBe("neo");
 		expect(theme.dark["mermaid-layout"]).toBe("elk");
 		expect(theme.dark["mermaid-darkMode"]).toBe("true");
@@ -170,7 +173,16 @@ describe("Mermaid 12 (DT-018)", () => {
 				theme.light[`mermaid-cScale${i}`],
 			);
 		}
-		expect(theme.light["mermaid-borderColorArray"].split(",")).toHaveLength(12);
+		for (const mode of ["light", "dark"] as const)
+			for (const key of ["borderColorArray", "bkgColorArray"]) {
+				const list = theme[mode][`mermaid-${key}`].split(",");
+				// Ten distinct entries: Mermaid set-merges arrays and cycles groups by length.
+				expect(list, key).toHaveLength(10);
+				expect(new Set(list).size, key).toBe(10);
+			}
+		expect(theme.light["mermaid-borderColorArray"].split(",")[2]).toBe(
+			theme.light["mermaid-cScale2"],
+		);
 		expect(theme.light["mermaid-xyChart-plotColorPalette"].split(",")[1]).toBe(
 			theme.light["mermaid-cScale1"],
 		);

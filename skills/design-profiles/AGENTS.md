@@ -14,7 +14,7 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | File | Role |
 |------|------|
 | `SKILL.md` | agent operating manual: route by intent, commands, the seed, rules |
-| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018), contrast and colour-vision reports, and the CLI |
+| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018 and DT-022), contrast and colour-vision reports, and the CLI |
 | `scripts/construction.ts` | the seed → theme construction from a build's lineage (each Value's `inputs`): per-mode built colours and the grouped Sankey. richdocs vendors it with the other runtime modules; keep its JSON shape stable |
 | `scripts/seed_css.ts` | seed.css parser and theme.css writer (DT-002, DT-003); `build_theme` runs one build in memory |
 | `scripts/profile_resolver.ts` | the five-tier lookup, `.default-profile`, and `read_theme`, the theme.css reader consumers port (DT-001) |
@@ -22,7 +22,7 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | `scripts/shadcn_profile.ts` | a resolved preset snapshot written as a seed.css of stated values, offline (DT-006) |
 | `scripts/testdata/shadcn-preset.json` | a resolved preset snapshot, so preset tests run offline |
 | `scripts/testdata/exact-brands.json` | osakanights and v2ai colours per variable per mode, which a build must reproduce (DT-019) |
-| `scripts/testdata/mermaid-12.4.1-base-keys.json` | every colour variable of Mermaid 12.4.1's `base` theme, read from its source (DT-018) |
+| `scripts/testdata/mermaid-12.4-colour-keys.json` | every colour variable of Mermaid 12.4's `redux-color`, `redux-dark-color` and `base` themes, read from its source (DT-018, DT-022) |
 | `resources/examples/<brand>/seed.css` | the five shipped brands; osakanights and v2ai exact, the other three test the defaults (DT-019, DT-021) |
 
 ## Invariants
@@ -56,6 +56,7 @@ fernline, freshgreens and locomotif state only their colour, fonts, radius and l
 ## Known gotchas
 
 - **Symptom: a profile's dark surfaces are all `#000000`.** A base lightness was carried over from HSL. Bases do not transfer between spaces; increments do (DT-010).
-- **Symptom: a Mermaid diagram shows an off-brand colour.** A theme variable was left out, and Mermaid derived it from `primaryColor`. Check the key against `testdata/mermaid-12.4.1-base-keys.json`.
-- **Symptom: Mermaid ignores `--mermaid-borderColorArray`.** Mermaid 12 stamps per-item colour slots only under its `redux-color` themes; on `base` the arrays are inert, and `cScale`, `pie`, `venn`, `git` and `fillType` carry the palette.
+- **Symptom: a Mermaid diagram shows an off-brand colour.** A theme variable was left out, and Mermaid derived it from `primaryColor`. Check the key against `testdata/mermaid-12.4-colour-keys.json`.
+- **Symptom: Mermaid ignores `--mermaid-borderColorArray`.** Mermaid 12 stamps per-group colour slots only when the theme is `redux-color` or `redux-dark-color`; on `base` the arrays are inert. Check the renderer passes `--mermaid-theme` for the mode (DT-022).
+- **Symptom: groups repeat colours before the tenth.** Mermaid merges theme arrays as a set and cycles by length; keep `borderColorArray` and `bkgColorArray` at ten distinct entries (DT-022).
 - **Symptom: `var(--x) names a variable that is neither derived before it nor stated`.** A stated value refers to a role curation derives later. State that role too, or refer to an earlier one.

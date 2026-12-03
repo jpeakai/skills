@@ -1,7 +1,11 @@
 {
- "mermaid": "12.4.1",
- "theme": "base",
- "source": "src/themes/theme-base.js, plus redux-only keys diagrams read",
+ "mermaid": "12.4.0",
+ "themes": [
+  "redux-color",
+  "redux-dark-color",
+  "base"
+ ],
+ "source": "src/themes/theme-base.js, theme-redux-color.js and theme-redux-dark-color.js: every colour key their constructor or updateColors derives, plus keys only diagrams read",
  "keys": [
   "background",
   "primaryColor",
@@ -297,6 +301,14 @@
   "usecaseExtendLine",
   "requirementEdgeLabelBackground",
   "erEdgeLabelBackground",
-  "commitLineColor"
+  "commitLineColor",
+  "secondBkg",
+  "labelBackground",
+  "stateEdgeLabelBackground",
+  "mainContrastColor",
+  "darkTextColor",
+  "rootLabelColor",
+  "filterColor",
+  "border1"
  ]
 }

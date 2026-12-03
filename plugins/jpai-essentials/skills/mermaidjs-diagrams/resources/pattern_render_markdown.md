@@ -121,7 +121,7 @@ none of them are the diagram's fault. See `render_troubleshooting.md`.
 
 Stock `dark` and `default` themes ignore the design profile.
 To render in the profile's colours, write one Mermaid config per mode and pass it with `-c`.
-`theme` in each config is the profile's (normally `base`), so drop `-t`:
+`theme` in each config is the profile's (`redux-color` in light, `redux-dark-color` in dark), so drop `-t`:
 
 ```bash
 mkdir -p tmp/diagrams

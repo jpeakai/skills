@@ -114,7 +114,35 @@ Check participant labels, group titles, messages, lifelines, activations, notes 
 Use wrapping and participant-width settings when labels overflow their boxes.
 Demonstrate renderer limitations rather than declaring semantic coloring complete after a parse-only check.
 
-## 8. Validate the source and both rendered modes
+## 8. Color Sankey ribbons for both canvases
+
+Mermaid blends each Sankey ribbon with `multiply` at half opacity.
+Multiply only darkens, so on a dark canvas every ribbon nearly vanishes into the page.
+The linter measures labels, not ribbon visibility; a passing native Sankey can still lose its flows in dark mode.
+
+Give every node an opaque categorical root through `sankey.nodeColors`.
+Set `sankey.labelStyle` to `outlined`, `textColor` to the light foreground and `mainBkg` to the light canvas.
+The light halo keeps dark labels readable on both canvases.
+When the diagram must show flows on a dark canvas, add exactly this `themeCSS`:
+
+```text
+.link { mix-blend-mode: normal !important; stroke-opacity: 0.16; }
+```
+
+This is the only Sankey `themeCSS` the linter audits; any other opacity or declaration is reported as unauditable.
+Keep the flow rows unchanged; the recipe changes paint, not the diagram family or its values.
+
+The recipe trades light-canvas ribbon strength for dark-canvas visibility.
+Broad ribbons read clearly on dark canvases and only faintly on light ones.
+Let node bars, labels and their values carry the meaning; never rely on ribbon tint alone.
+Mermaid draws ribbons after labels, so a ribbon tints the glyphs and halo it crosses; the linter models this.
+
+Inspect thin branches separately from broad ribbons.
+A flow under about one percent of the diagram total draws a ribbon only a few pixels wide, barely visible on a light canvas.
+Check that each small destination keeps a visible node bar and a readable label with its value.
+Group tiny flows or split the view when a thin branch carries a point the reader must see.
+
+## 9. Validate the source and both rendered modes
 
 ```bash
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md

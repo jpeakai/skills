@@ -27,3 +27,27 @@ tmp/
 
 .DS_Store
 .design-profiles/
+
+# APM-installed skills symlinked in from ../.agents/skills/ so Claude Code
+# discovers them. No trailing slash: git sees a symlink as a file, not a dir.
+
+# compound-engineering-plugin (EveryInc)
+/skills/ce-code-review
+/skills/ce-simplify-code
+
+# pstack (cursor/plugins)
+/skills/create-formal-verification-skill
+/skills/create-verification-skill
+/skills/maintain-formal-verification-skill
+/skills/maintain-verification-skill
+
+# next.js (vercel)
+/skills/next-bundle-optimizer
+/skills/next-cache-components-adoption
+/skills/next-cache-components-optimizer
+/skills/next-dev-loop
+/skills/next-partial-prefetching-adoption
+/skills/next-partial-prefetching-optimizer
+
+# shadcn/ui (shadcn-ui)
+/skills/shadcn

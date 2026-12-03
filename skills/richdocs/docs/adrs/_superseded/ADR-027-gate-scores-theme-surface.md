@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-10-16; superseded in part |
+| **Status** | Superseded, 2026-12-03 |
 | **Provenance** | ADR-027 in the richdocs ADR log (resources/adr-log.md), 2026-10-16 |
-| **Relates to** | refines ADR-026; superseded in part by ADR-030 (the canvas-flag mechanism) |
+| **Relates to** | refines ADR-026; superseded by ADR-030 (Slopstopper scores the actual diagram canvases through `--lint-config`) |
 | **Enforced in** | `scripts/md2html.py`, `SKILL.md` |
 
 ## Decision

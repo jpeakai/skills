@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Accepted, 2026-12-03 |
 | **Provenance** | Maintainer direction after `@jpeakai/remark-lint-slopstopper` 0.3.0 shipped with Mermaid 12 support, 2026-12-03 |
-| **Relates to** | supersedes in part ADR-026 (one exact `@jpeakai/mermaidjs-lint` version as the gate) and ADR-030 (the pinned Slopstopper version) |
+| **Relates to** | supersedes ADR-026 (with ADR-027); supersedes in part ADR-030 (the pinned Slopstopper version) |
 | **Enforced in** | `SKILL.md`, `resources/change-documents.md`, `scripts/package.json`, `scripts/md2html.py`, `scripts/test_md2html.py` |
 
 ## Decision

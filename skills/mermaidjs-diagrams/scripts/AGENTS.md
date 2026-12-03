@@ -270,7 +270,7 @@ differently.*
 
 ### ADR-004 — The diagram gates run from the published @jpeakai/mermaidjs-lint package
 
-**Status:** accepted (2026-10). Supersedes the implementations behind ADR-001 and ADR-003.
+**Status:** accepted (2026-10); superseded by ADR-009 (the gate package) and ADR-011 (`render_mermaid.sh`). Supersedes the implementations behind ADR-001 and ADR-003.
 
 **Context.** `mermaid_complexity.ts` and `mermaid_contrast.ts` were extracted into
 `@jpeakai/mermaidjs-lint`, a published npm package with its own tests, rules
@@ -327,7 +327,7 @@ moves to the package, and what it cannot yet do stays local and named.*
 
 ### ADR-006 — Sequence-diagram contrast moves to the package
 
-**Status:** accepted (2026-10). Supersedes ADR-005. Its custom host page
+**Status:** accepted (2026-10); superseded by ADR-009. Supersedes ADR-005. Its custom host page
 workaround is superseded by ADR-007.
 
 **Context.** `@jpeakai/mermaidjs-lint` 0.5.0 scores `sequenceDiagram` contrast
@@ -364,7 +364,7 @@ package still does differently so the gap is a known one.*
 
 ### ADR-007 — A host page is scored by the package's canvas flags
 
-**Status:** accepted (2026-10). Supersedes the custom host page clause of ADR-006.
+**Status:** accepted (2026-10); superseded by ADR-009. Supersedes the custom host page clause of ADR-006.
 
 **Context.** ADR-006 left one known gap: the package scored page-backed colours
 on GitHub's page only, while the retired script took `--background-light` and
@@ -416,7 +416,7 @@ the meaning of every existing flag; add a command rather than overload one.*
 
 ### ADR-009: one source audit uses Slopstopper
 
-**Status:** accepted; supersedes the package and flag choices in ADR-004, ADR-006 and ADR-007.
+**Status:** accepted; supersedes ADR-004 (with ADR-011), ADR-006 and ADR-007.
 
 **Decision.** Use `bunx @jpeakai/remark-lint-slopstopper` for authored Markdown, prose and Mermaid policies.
 Its standalone CLI loads both custom policy groups; the package root is only the recommended remark preset.

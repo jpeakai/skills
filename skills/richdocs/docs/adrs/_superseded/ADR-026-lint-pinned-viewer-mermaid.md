@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-10-16; superseded in part |
+| **Status** | Superseded, 2026-12-03 |
 | **Provenance** | ADR-026 in the richdocs ADR log (resources/adr-log.md), 2026-10-16 |
-| **Relates to** | refines ADR-025; superseded in part by ADR-027 (the color_contrast.ts workaround) and ADR-044 (the exact lint version); relates to design-profiles DT-033 (stock means Mermaid v12+) |
+| **Relates to** | refines ADR-025; superseded by ADR-027 (the color_contrast.ts workaround) and ADR-044 (the lint pin and the viewer's Mermaid pin); relates to design-profiles DT-033 (stock means Mermaid v12+) |
 | **Enforced in** | `scripts/package.json`, `scripts/md2html.py`, `SKILL.md` |
 
 ## Decision

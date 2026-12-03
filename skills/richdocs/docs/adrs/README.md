@@ -33,8 +33,8 @@ Record numbers are unchanged from the original logs, so existing ADR-NNN citatio
 | [ADR-023](ADR-023-one-categorical-palette-slots.md) | one categorical palette; a category is a slot | Accepted, 2026-09-29 |
 | [ADR-024](ADR-024-diagrams-open-full-screen.md) | every diagram opens full screen and zooms deep | Accepted, 2026-09-29 |
 | [ADR-025](_superseded/ADR-025-mermaid-gate-published-package.md) | the mermaid gate is a published package, not a vendored script | Superseded, 2026-10-15 |
-| [ADR-026](ADR-026-lint-pinned-viewer-mermaid.md) | the lint is pinned, and the viewer loads the lint's Mermaid | Accepted, 2026-10-16; superseded in part |
-| [ADR-027](ADR-027-gate-scores-theme-surface.md) | the gate scores a diagram on the theme's surface | Accepted, 2026-10-16; superseded in part |
+| [ADR-026](_superseded/ADR-026-lint-pinned-viewer-mermaid.md) | the lint is pinned, and the viewer loads the lint's Mermaid | Superseded, 2026-12-03 |
+| [ADR-027](_superseded/ADR-027-gate-scores-theme-surface.md) | the gate scores a diagram on the theme's surface | Superseded, 2026-12-03 |
 | [ADR-028](ADR-028-design-profile-read-first.md) | a design profile is read first; the built-in themes are the fallback | Accepted, 2026-10-17; superseded in part |
 | [ADR-029](ADR-029-readers-preserve-runtime-behaviour.md) | consumer readers preserve behaviour across runtimes | Accepted, 2026-11-02; superseded in part |
 | [ADR-030](ADR-030-one-native-lint-cli.md) | one native source lint CLI | Accepted, 2026-11-02; superseded in part |

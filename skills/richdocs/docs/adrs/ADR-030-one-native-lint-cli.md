@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Accepted, 2026-11-02; superseded in part |
 | **Provenance** | ADR-030 in the richdocs ADR log (resources/adr-log.md), 2026-11-02 |
-| **Relates to** | supersedes ADR-025; supersedes in part ADR-027; superseded in part by ADR-044 (the pinned version) |
+| **Relates to** | supersedes ADR-025 and ADR-027; superseded in part by ADR-044 (the pinned version) |
 | **Enforced in** | `SKILL.md`, `scripts/package.json` |
 
 ## Decision

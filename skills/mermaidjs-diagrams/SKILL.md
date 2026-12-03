@@ -39,7 +39,7 @@ across them. Skip when the task is one diagram, a render, or an audit.
 
 Verify the selected host supports the chosen Mermaid family and syntax.
 If it does not, choose a supported representation that preserves the model or report the remaining limitation.
-Publish native Mermaid fences and keep verification images local; see `resources/gfm_beta_diagrams.md`.
+Publish native Mermaid fences and keep verification images local; see `resources/host_support.md`.
 
 ---
 
@@ -176,12 +176,47 @@ independent inputs can break, and only one of them is the diagram:
 |------------------|-------|-----------|
 | `EPERM` / `EACCES` / `_cacache` | `NPM_CACHE_PERMISSION` | Task-local `NPM_CONFIG_CACHE`, then retry once |
 | `Could not find Chrome`, `chrome-headless-shell` | `BROWSER_MISSING` | Point at an installed Chromium, or let Puppeteer download one — never both wrong at once |
-| `MachPortRendezvous`, `Permission denied (1100)` | `SANDBOX_DENIED` | Stop retrying; re-run **only** the render in a browser-capable execution class |
+| `MachPortRendezvous`, `mach-register`, `SIGTRAP` at launch, `Permission denied (1100)` | `SANDBOX_DENIED` | Take the next route in "Render inside a restricted sandbox" below |
 | `ENOTFOUND` / `ETIMEDOUT` | `NETWORK_UNREACHABLE` | Ship the fences unrendered — GitHub/GitLab render them natively |
 | `Parse error`, `UnknownDiagramError` | `DIAGRAM_SYNTAX` | **The only class that means edit the diagram** |
 
 Apply each mechanical remedy at most once, and when a render genuinely cannot
 proceed, report the class, the evidence line from stderr and the remedy.
+
+## Render inside a restricted sandbox
+
+Agent harnesses often sandbox commands, and a macOS sandbox commonly denies what multi-process Chromium needs.
+Detect the restriction before launching anything, then take the first route that works, trying each once:
+
+1. **Launch headless Chromium directly**, with the renderer the project or this skill provides.
+2. **Relaunch the headless shell with `--single-process`.**
+   Signs are `CODEX_SANDBOX=seatbelt` or a similar sandbox variable, a Chromium abort or `SIGTRAP` at startup, or a `mach-register` denial.
+   Multi-process Chromium registers a Mach rendezvous service so its child processes can exchange ports; one process needs none.
+   A full Chrome application still aborts, because it also needs macOS launch services.
+   Point the renderer at Playwright's `chrome-headless-shell` (under its browser cache, for example `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`) and pass `--single-process` in the launch arguments.
+   For `mmdc`, pass a Puppeteer config file with `-p` whose `args` include `--single-process` and whose `executablePath` is the headless shell.
+3. **Use the harness's own browser tool**, if it provides one.
+4. **Request to run only the render outside the sandbox**, where the harness offers approval, with a one-line justification.
+5. **Run every check that needs no browser** when no route renders, and report the renders as unverified, naming each route tried and its evidence line.
+
+Report which route verified the renders.
+Never claim a render from a route that did not produce decodable artifacts.
+
+## Verification layers
+
+Each layer proves one thing; never let one stand in for another:
+
+| Layer | Proves | Does not prove |
+|---|---|---|
+| Parse | Mermaid accepts the source | That it renders, or reads well |
+| Lint findings | Modeled text contrast and complexity are within budget | Unmodeled surfaces, host stylesheets or layout |
+| Render | Each fence produced a decodable image in each mode | That the image is right |
+| Inspection | You looked at both modes: clipping, routing, row alternation, category grouping, stubs | Facts survived the repair |
+| Fidelity | Every original node, label, relationship, row and value is recoverable from the views together | Anything about readability |
+
+Probe the installed tools and the actual configuration before declaring a layer unavailable; read the tool's own help or version, not a remembered support list.
+Classify a failure as invocation, dependency, authentication, browser or document before acting; only a document failure means edit the diagram.
+Report each layer's result separately, and keep unresolved findings visible: no suppression comments, no relaxed budgets, no claim that lint covers a surface it does not model.
 
 Never respond to an environmental failure by simplifying, restyling, or
 deleting a diagram that passed the gates — and never report a render as done
@@ -255,6 +290,20 @@ Every split ships these views, whatever the diagram family:
 
 When the linter offers a Split Plan, start from its overview and details, then apply the semantic grouping and palette.
 Check the result against the original: every node, label, relationship and value must be recoverable from the views together.
+
+## Repair contract
+
+A repair keeps the diagram the caller supplied; it changes how the diagram reads, never what it says.
+
+- **Keep the diagram type.** Never translate a diagram into another Mermaid family to pass lint, cut complexity or dodge a renderer limit.
+  Splitting keeps the type in every view.
+  Change the type only when the caller explicitly authorizes it.
+- **When the native type cannot pass, keep it.** Report the remaining finding and the demonstrated limitation instead of claiming the repair is complete.
+- **Inventory before editing.** List the original's node identifiers, labels, kinds, descriptions, relationships with their arrow and cardinality semantics, annotations, ordered events, hierarchy roots and numeric values.
+- **Compare after editing.** Check the inventory against the complete output set, all views together.
+  Preserve parent-child relations, chronological sections and the order of events.
+  A missing fact is a defect in the repair, including one inherited from a Split Plan.
+- **Preferences for new diagrams are not repair constraints.** Choose a family freely when authoring; inherit it when repairing.
 
 ---
 
@@ -492,7 +541,7 @@ means the diagram is at fault. See `resources/render_troubleshooting.md`.
 | `resources/document-types/pr-review.md` | PR review companion: a visual diff of a change, section by section |
 | `resources/document-types/plan.md` | Implementation plan: proposed changes, laid out before the code exists |
 | `resources/document-types/educational.md` | Educational / illustrative guide: concept beats, monotonic build, shared palette, one-pager contract |
-| `resources/gfm_beta_diagrams.md` | Why `-beta` types fail on GFM hosts; render-to-PNG/SVG with sibling `.mmd` pattern; non-beta alternatives |
+| `resources/host_support.md` | Destination host capabilities, native fences first, and when an image is warranted |
 | `resources/color_theming.md` | Profile selection, categorical families, five shades, compound boundaries and renderer constraints |
 | `resources/color_palette_recipes.md` | Semantic category assignments using the selected profile |
 | `resources/color_host_themed_renderers.md` | Host-forced text, resolved surfaces and visual verification limits |

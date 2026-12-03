@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { expandFamilies, familyOf, nodeLabel, paletteRoles, seedOf, visibleLinks, type SankeyLink, type SankeyNode } from "./construction";
+import { expandFamilies, nodeLabel, paletteRoles, seedOf, visibleLinks, type SankeyLink, type SankeyNode } from "./construction";
 
 const LINKS: SankeyLink[] = [
   { source: "param:reference.light", target: "background", reads: 1 },
@@ -11,14 +11,6 @@ const LINKS: SankeyLink[] = [
 ];
 
 describe("theme construction", () => {
-  test("numbered families and library surfaces collapse to one node", () => {
-    expect(familyOf("categorical-03")).toBe("categorical-NN");
-    expect(familyOf("palette-04-2")).toBe("palette-NN-J");
-    expect(familyOf("chart-5")).toBe("chart-N");
-    expect(familyOf("plotly-paper", "plotly")).toBe("surface:plotly");
-    expect(familyOf("muted-foreground")).toBe("muted-foreground");
-  });
-
   test("focus keeps the node, its ancestors and its descendants only", () => {
     const shown = visibleLinks(LINKS, "card", false).map((l) => `${l.source}>${l.target}`);
     expect(shown).toEqual(["param:reference.light>background", "background>card", "card>popover"]);

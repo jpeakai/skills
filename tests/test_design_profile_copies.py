@@ -9,7 +9,9 @@ this suite is the one place that reads across skills and holds them together:
 * mermaidjs-diagrams' TypeScript reader hands Mermaid exactly the producer's
   `--mermaid-*` variables, in both modes;
 * every richdocs prebuilt theme is the producer's build of its example seed.css
-  (richdocs RD-010);
+  (richdocs RD-010), and ships that seed.css beside it (richdocs RD-024);
+* richdocs' vendored design-profiles runtime modules are byte-identical to the
+  producer's (richdocs RD-024);
 * richdocs' Python reader returns exactly what the canonical reader returns, for
   every prebuilt theme, in both modes, resolved and raw (richdocs RD-012).
 
@@ -32,6 +34,9 @@ TS_PORT = REPO / "skills/mermaidjs-diagrams/scripts/design_profile.ts"
 PY_PORT = REPO / "skills/richdocs/scripts/profile_resolver.py"
 RICHDOCS_THEMES = REPO / "skills/richdocs/resources/themes"
 PREBUILT = ["osakanights", "v2ai", "freshgreens", "locomotif", "fernline"]
+RICHDOCS_VENDOR = REPO / "skills/richdocs/vendor/design-profiles/scripts"
+VENDORED = ["construction.ts", "profile_resolver.ts", "profiles.ts", "seed_css.ts"]
+EXAMPLES = REPO / "skills/design-profiles/resources/examples"
 MERMAID_THEMES = REPO / "skills/mermaidjs-diagrams/resources/themes"
 MERMAID_PREBUILT = ["osakanights", "v2ai"]
 CONFIG_KEYS = {"theme", "look", "layout"}
@@ -118,6 +123,19 @@ def test_mermaid_ships_exactly_its_bundled_themes() -> None:
 @pytest.mark.parametrize("name", PREBUILT)
 def test_richdocs_prebuilt_theme_matches_producer(name: str, store: Path) -> None:
     assert (RICHDOCS_THEMES / name / "theme.css").read_bytes() == (store / name / "theme.css").read_bytes()
+
+
+@pytest.mark.parametrize("name", PREBUILT)
+def test_richdocs_prebuilt_theme_ships_its_example_seed(name: str) -> None:
+    assert (RICHDOCS_THEMES / name / "seed.css").read_bytes() == (EXAMPLES / name / "seed.css").read_bytes()
+
+
+def test_richdocs_vendors_exactly_the_producer_runtime_modules() -> None:
+    assert sorted(p.name for p in RICHDOCS_VENDOR.iterdir()) == VENDORED
+    for name in VENDORED:
+        assert (RICHDOCS_VENDOR / name).read_bytes() == (CANONICAL / name).read_bytes(), (
+            f"{name} drifted; run `make vendor-design-profiles`"
+        )
 
 
 def test_richdocs_ships_exactly_the_prebuilt_themes() -> None:

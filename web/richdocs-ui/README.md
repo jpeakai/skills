@@ -63,7 +63,8 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 ## Showcase seams
 
 - **showcase.py injects one JSON block**, `#sc-payload`: brands, categories, embeddings, architectures and CDN URLs (`src/showcase/payload.ts`).
-- **Theme Construction is built here, not in Python**: `scripts/construction.ts` runs the design-profiles producer on each example seed.css and writes `skills/richdocs/assets/showcase.construction.json`, which showcase.py embeds per brand.
+- **Theme Construction arrives in the payload**: showcase.py builds it from each brand's seed.css with the vendored design-profiles producer.
+  `src/showcase/construction.ts` mirrors its shape, keyed by brand name.
 - **Every brand's token rule ships at once**, scoped to `:root[data-brand]`, so a brand switch never waits on a stylesheet.
 - **The same Registry Components draw both pages**, and `src/theme/canvas.ts` maps the page's theme.css onto their themes for both.
 - **A section's direct children never change after mount**, because `docs/toc-sidebar` moves them into fold bodies.

@@ -29,18 +29,19 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `scripts/showcase.py` | **theme showcase** generator — gallery of every brand, the brands named by `--theme` and `--profile`, or one brand alone. Composes architecture diagrams from the stencil pack as drawio-editable SVG (RD-022) |
 | `assets/showcase.html` | **generated** showcase shell, the only showcase file carrying `{{...}}`. Source: `web/richdocs-ui/src/showcase/shell.html` (RD-007) |
 | `assets/showcase.bundle.{js,css}` | **generated** showcase IIFE and styles: the React page (shadcn), the same jpeakai/ui `docs` and `viz` Registry Components as the viewer, and per-brand scoped theme.css. Reads everything from `#sc-payload`. Never hand-edit; run `make -C web/richdocs-ui build` (RD-007) |
-| `assets/showcase.construction.json` | **generated** Theme Construction of every design-profiles example, per mode: built colours and each variable's inputs. Only the construction Sankey reads it; the surface specimens and OKLCH view read each brand's theme.css. Never hand-edit; `make -C web/richdocs-ui build` writes it |
 | `scripts/md2html.py` | markdown → HTML companion **generator** (stdlib). Contains no HTML/CSS/JS source — it assembles the `assets/viewer.*` files (RD-007) |
 | `scripts/profile_resolver.py` | Python port of the design-profiles `profile_resolver.ts`: five-tier cascade, `.default-profile`, and the theme.css reader. `tests/test_design_profile_copies.py` holds it to the canonical output (RD-012) |
 | `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (RD-007) |
 | `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (RD-007) |
 | `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables; the `--rd-*` names are retired (RD-007, RD-013) |
+| `resources/themes/<name>/seed.css` | the design-profiles example seed a built-in brand is built from, byte for byte, refreshed by the root `make profile-themes`. The showcase rebuilds the Theme Construction from it (RD-024) |
 | `resources/themes/<name>/theme.css` | a built-in brand: the design-profiles build of its example seed, byte for byte, refreshed by the root `make profile-themes`. Never hand-edit. Selected with `--theme`; default brand is `osakanights`, also the profile fallback (RD-011, RD-010) |
 | `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (RD-011) |
 | `scripts/Makefile` | fix/ci contract for this skill |
 | `assets/stencils.json.zip` | vendored draw.io icon packs (~3.4 MB; see `assets/NOTICE`) |
 | `docs/adrs/` | the **decision records**, one file per decision (`RD-NNN-slug.md`), indexed by its `README.md` |
 | `resources/learned/` | self-curated adjudications/facts (statefulness Pathway 2) — read before re-litigating a past failure |
+| `vendor/design-profiles/scripts/` | the design-profiles runtime modules (`profiles.ts`, `seed_css.ts`, `profile_resolver.ts`, `construction.ts`), byte-identical, no tests. `showcase.py` runs `profiles.ts construction` on each brand's seed.css. Refresh with the root `make vendor-design-profiles`; `tests/test_design_profile_copies.py` holds them identical (RD-024) |
 | `vendor/mermaidjs-diagrams/` | wholesale vendored mermaid references (theming, lint usage, `mmdc` render recipes, design profile reader, colour-pair calculator); the gates themselves run from the published `@jpeakai/remark-lint-slopstopper` (RD-017). Refresh per RD-003, never cherry-pick; its entrypoint is `mermaidjs-diagrams.md`, never a second `SKILL.md` |
 
 ## Invariants
@@ -51,7 +52,9 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
   Python. Missing inputs crash loudly (escalators-not-stairs).
   Exception: `vendor/mermaidjs-diagrams/` is Tier A (bun + frozen lockfile)
   — it is vendored wholesale, not authored here (RD-003). The mermaid gate is
-  Tier A too: `bunx @jpeakai/remark-lint-slopstopper` needs registry access (RD-017). The gate's own
+  Tier A too: `bunx @jpeakai/remark-lint-slopstopper` needs registry access (RD-017).
+  `showcase.py` runs the vendored producer with Bun, offline, to build each
+  brand's Theme Construction (RD-024). The gate's own
   DOM tests also run on Bun (`scripts/package.json`). Native lint configuration
   references the locked local Slopstopper plugin; install those dependencies before linting.
 - Self-contained: no file under this skill instructs the agent to run or
@@ -207,4 +210,5 @@ supersedes it, with links both ways.
 ## Related (maintainer provenance only — never cite from runtime surfaces)
 
 - `../mermaidjs-diagrams/` — upstream source of `vendor/mermaidjs-diagrams/`, re-vendor per RD-003
+- `../design-profiles/scripts/` — upstream source of `vendor/design-profiles/scripts/`, re-vendor with `make vendor-design-profiles` (RD-024)
 - Keep authored prose files within the 500-line invariant.

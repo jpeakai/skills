@@ -4,8 +4,8 @@
 |---|---|
 | **Status** | Accepted, 2026-12-03 |
 | **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-039 and ADR-043 |
-| **Relates to** | RD-010 (each built-in is the producer's build); applies design-profiles DT-019 and DT-021 |
-| **Enforced in** | `resources/themes/`, root `Makefile` `profile-themes`, `assets/showcase.construction.json` |
+| **Relates to** | RD-010 (each built-in is the producer's build), RD-024 (each built-in ships its seed.css); applies design-profiles DT-019 and DT-021 |
+| **Enforced in** | `resources/themes/`, root `Makefile` `profile-themes` |
 
 ## Decision
 

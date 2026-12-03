@@ -1,7 +1,7 @@
 # TypeScript run directly by Node 22.18+ (type stripping) and Bun (DT-020).
 # Bun runs the development gates; the runtime needs no install step.
-SRC = profiles.ts profile_resolver.ts seed_css.ts shadcn_profile.ts shadcn.ts
-TEST_SRC = profiles.test.ts profile_resolver.test.ts seed_css.test.ts shadcn_profile.test.ts shadcn.test.ts
+SRC = profiles.ts profile_resolver.ts seed_css.ts construction.ts shadcn_profile.ts shadcn.ts
+TEST_SRC = profiles.test.ts construction.test.ts profile_resolver.test.ts seed_css.test.ts shadcn_profile.test.ts shadcn.test.ts
 BIOME = bunx --bun @biomejs/biome
 
 .PHONY: all ci fix format format-check lint lint-fix typecheck node-check test test-cov

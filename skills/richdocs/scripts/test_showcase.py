@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 import xml.etree.ElementTree as ET
 from argparse import Namespace
@@ -20,6 +21,26 @@ import showcase
 
 # A design profile is the producer's theme.css; the built-in osakanights is one.
 PROFILE_FIXTURE = md2html.THEMES_DIR / "osakanights" / "theme.css"
+SEED_FIXTURE = PROFILE_FIXTURE.parent / "seed.css"
+
+
+def _install_profile(folder: Path) -> None:
+    """A profile folder as design-profiles leaves it: seed.css and its theme.css."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "theme.css").write_bytes(PROFILE_FIXTURE.read_bytes())
+    (folder / "seed.css").write_bytes(SEED_FIXTURE.read_bytes())
+
+
+def _build_seed(folder: Path, seed: str) -> Path:
+    """Build a seed.css with the vendored producer; returns its theme.css."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "seed.css").write_text(seed, encoding="utf-8")
+    subprocess.run(
+        ["bun", str(showcase.PRODUCER), "build", str(folder / "seed.css")],
+        capture_output=True,
+        check=True,
+    )
+    return folder / "theme.css"
 
 
 def _args(
@@ -43,11 +64,7 @@ def _args(
 def profile_store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     """A project holding one design profile, `acme`, and no user profiles."""
     project = tmp_path / "project"
-    store = project / ".design-profiles" / "acme"
-    store.mkdir(parents=True)
-    (store / "theme.css").write_text(
-        PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
-    )
+    _install_profile(project / ".design-profiles" / "acme")
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.chdir(project)
     return project
@@ -355,10 +372,7 @@ def test_all_places_each_profile_beside_its_namesake_theme(
 ) -> None:
     """A profile compares best next to the theme it mirrors, so it follows that theme."""
     store = profile_store / ".design-profiles"
-    (store / "osakanights").mkdir()
-    (store / "osakanights" / "theme.css").write_text(
-        PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
-    )
+    _install_profile(store / "osakanights")
     args = _args(tmp_path, profile=["osakanights", "acme"], all=True)
     names = [t.name for t in showcase.select_brands(args)]
     themes = showcase.gallery_order(md2html.available_themes())
@@ -506,9 +520,8 @@ if __name__ == "__main__":  # pragma: no cover
     sys.exit(pytest.main(base_args + sys.argv[1:]))
 
 
-SEED_THEME_CSS = (
-    ":root {\n  --background: #ffffff;\n  --default-mode: light;\n}\n"
-    ".dark {\n  --background: #000000;\n}\n"
+SEED_CSS = (
+    ":root {\n  --primary: #3366cc;\n  --default-mode: light;\n}\n"
     "main h2 { color: var(--link); }\n"
 )
 
@@ -518,12 +531,8 @@ def test_seed_css_brands_sit_after_their_theme_and_profile(
 ) -> None:
     """theme, then seed.json profile, then seed.css: one brand's three sources together."""
     store = profile_store / ".design-profiles"
-    (store / "osakanights").mkdir()
-    (store / "osakanights" / "theme.css").write_text(
-        PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
-    )
-    css = tmp_path / "theme.css"
-    css.write_text(SEED_THEME_CSS, encoding="utf-8")
+    _install_profile(store / "osakanights")
+    css = _build_seed(tmp_path / "seed", SEED_CSS)
     args = _args(
         tmp_path,
         profile=["osakanights"],
@@ -541,6 +550,7 @@ def test_seed_css_brands_sit_after_their_theme_and_profile(
 
     showcase.main(args)
     html = (tmp_path / "showcase-compare.html").read_text(encoding="utf-8")
+    assert '"solo seed.css": {"light": {"nodes": [' in html
     assert '"name": "osakanights seed.css", "kind": "css", "values": {' in html
     # .dark became the provider's data-theme, then the brand scope merged into it.
     assert ':root[data-brand="osakanights seed.css"][data-theme=dark]' in html
@@ -548,8 +558,7 @@ def test_seed_css_brands_sit_after_their_theme_and_profile(
 
 
 def test_a_seed_css_brand_alone_opens_in_its_default_mode(tmp_path: Path) -> None:
-    css = tmp_path / "theme.css"
-    css.write_text(SEED_THEME_CSS, encoding="utf-8")
+    css = _build_seed(tmp_path / "seed", SEED_CSS)
     showcase.main(_args(tmp_path, seed_css=[f"acme={css}"]))
     html = (tmp_path / "showcase-acme-seed.css.html").read_text(encoding="utf-8")
     assert "<title>acme seed.css showcase</title>" in html
@@ -569,12 +578,6 @@ def test_seed_css_spec_needs_a_name_and_a_path() -> None:
 
 
 # ── Theme construction ──────────────────────────────────────────────────────
-def test_seed_of_strips_only_a_variant_suffix() -> None:
-    assert showcase.seed_of("osakanights") == "osakanights"
-    assert showcase.seed_of("osakanights profile") == "osakanights"
-    assert showcase.seed_of("osakanights seed.css") == "osakanights"
-
-
 def test_every_gallery_brand_carries_its_seed_construction() -> None:
     themes = [md2html.load_theme(n) for n in md2html.available_themes()]
     built = showcase.brand_constructions(themes)
@@ -607,3 +610,57 @@ def test_construction_carries_only_the_brands_shown() -> None:
     names = md2html.available_themes()
     built = showcase.brand_constructions([md2html.load_theme(names[0])])
     assert list(built) == [names[0]]
+
+
+def test_construction_values_are_the_theme_css_colours() -> None:
+    """The rebuild is held to the shipped theme.css, colour for colour."""
+    theme = md2html.load_theme("v2ai")
+    built = showcase.brand_construction(theme)
+    shipped = showcase.brand_values(theme)
+    for mode in ("light", "dark"):
+        values = built[mode]["values"]
+        assert len(values) >= 100
+        assert {k: md2html.css_hex(v) for k, v in values.items()} == {
+            k: shipped[mode][k] for k in values
+        }
+
+
+def test_profile_construction_is_keyed_by_brand(profile_store: Path) -> None:
+    """A profile mirroring a theme keeps its own construction beside the theme's."""
+    _install_profile(profile_store / ".design-profiles" / "osakanights")
+    themes = [
+        md2html.load_theme("osakanights"),
+        showcase.load_showcase_profile("osakanights"),
+    ]
+    assert list(showcase.brand_constructions(themes)) == [
+        "osakanights",
+        "osakanights profile",
+    ]
+
+
+def test_a_brand_without_its_seed_css_fails_with_the_path(profile_store: Path) -> None:
+    seed = profile_store / ".design-profiles" / "acme" / "seed.css"
+    seed.rename(seed.with_suffix(".bak"))
+    theme = showcase.load_showcase_profile("acme")
+    with pytest.raises(SystemExit, match=re.escape(str(seed))):
+        showcase.brand_constructions([theme])
+
+
+def test_a_seed_edited_after_its_build_fails_as_stale(tmp_path: Path) -> None:
+    css = _build_seed(tmp_path / "acme", SEED_CSS)
+    (tmp_path / "acme" / "seed.css").write_text(
+        SEED_CSS.replace("#3366cc", "#aa3355"), encoding="utf-8"
+    )
+    theme = showcase.load_seed_css(f"acme={css}")
+    with pytest.raises(SystemExit, match="stale for its seed.css"):
+        showcase.brand_constructions([theme])
+
+
+def test_a_seed_the_producer_refuses_fails_loudly(tmp_path: Path) -> None:
+    css = _build_seed(tmp_path / "acme", SEED_CSS)
+    (tmp_path / "acme" / "seed.css").write_text(
+        ":root { --primary: nope; }\n", encoding="utf-8"
+    )
+    theme = showcase.load_seed_css(f"acme={css}")
+    with pytest.raises(SystemExit, match="could not build"):
+        showcase.brand_constructions([theme])

@@ -30,6 +30,7 @@ A fully superseded record leaves the tree: its row stays, reserving the id, name
 | [RD-021](RD-021-diagrams-open-full-screen.md) | every diagram opens full screen and zooms deep; a plain wheel always scrolls the page | Accepted, 2026-12-03 |
 | [RD-022](RD-022-showcase-gallery-or-single-brand.md) | a showcase is a gallery or a single brand, never a mixture; a brand switch keeps the mode | Accepted, 2026-12-03 |
 | [RD-023](RD-023-showcase-visual-test-bench.md) | the showcase is the visual test bench for every theme and profile | Accepted, 2026-12-03 |
+| [RD-024](RD-024-showcase-construction-from-seed.md) | the showcase builds each brand's theme construction from its seed.css with the vendored producer | Accepted, 2026-12-03 |
 
 ## Earlier numbering
 

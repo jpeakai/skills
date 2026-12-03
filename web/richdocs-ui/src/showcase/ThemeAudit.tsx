@@ -4,9 +4,10 @@
 //   Construction  the seed → theme.css Sankey, and the palette in OKLCH
 //
 // The specimens and the palette read the brand's own theme.css (brand.values).
-// Only the Sankey needs the producer's lineage (payload.construction); a brand
-// with no example seed keeps its heading and shows a note instead, so the
-// section's children never change (see furniture.tsx).
+// Only the Sankey needs the producer's lineage (payload.construction), which
+// showcase.py builds from every brand's seed.css or fails. A brand missing from
+// it still keeps its heading and shows a note, so the section's children never
+// change (see furniture.tsx).
 
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -46,14 +47,13 @@ const FLOW: Record<Mode, { stated: string; default: string; surface: string; rul
 };
 
 function useSeed(sc: ShowcasePayload, brand: string) {
-  const seed = seedOf(brand);
-  return { seed, built: sc.construction[seed] };
+  return { seed: seedOf(brand), built: sc.construction[brand] };
 }
 
 function NoSeed({ seed }: { seed: string }) {
   return (
     <Note>
-      No design-profiles example named <code className="sc-code">{seed}</code>, so there is no build to show for this
+      No construction was built for <code className="sc-code">{seed}</code>, so there is no build to show for this
       brand.
     </Note>
   );

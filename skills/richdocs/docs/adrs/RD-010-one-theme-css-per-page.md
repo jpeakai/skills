@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Accepted, 2026-12-03 |
 | **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-042, ADR-041 (the theme.css half), ADR-009 and ADR-004; retires ADR-010 and ADR-013 with the brandpack |
-| **Relates to** | RD-011 (which theme.css a page gets), RD-013 (the role names it carries), RD-016 (the built-in brands); applies design-profiles DT-001, DT-002, DT-007 and DT-017 |
+| **Relates to** | RD-011 (which theme.css a page gets), RD-013 (the role names it carries), RD-016 (the built-in brands), RD-024 (the construction is built from each seed.css, replacing the generated file); applies design-profiles DT-001, DT-002, DT-007 and DT-017 |
 | **Enforced in** | `scripts/md2html.py`, `scripts/showcase.py`, `resources/themes/`, `web/richdocs-ui/src/theme/` |
 
 ## Decision

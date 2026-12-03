@@ -199,7 +199,7 @@ The resulting fix strengthens safeguards against that category of problem.
 
 The record of how one Design Profile build turns a seed.css into theme.css.
 It holds each variable's built colour per mode, and the stated values and default constants it read.
-The UI Build writes it for every design-profiles example as a Generated File.
+design-profiles computes it from a seed.css (`profiles.ts construction`); the richdocs showcase runs a vendored copy on each brand's seed.css when it generates a page.
 The richdocs showcase draws it as a Sankey, surface specimens and an OKLCH palette view.
 
 ## Tool

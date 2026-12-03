@@ -163,7 +163,7 @@ For HTML, rerender from source after a provider change; the page's theme.css car
 
 ## Command reference
 
-### `showcase.py [--theme NAME ...] [--profile NAME ...] [--all] [--out DIR]`
+### `showcase.py [--theme NAME ...] [--profile NAME ...] [--seed-css NAME=PATH ...] [--all] [--out DIR]`
 
 Emits a theme showcase exercising the full brand surface: colour ramps, the glyph
 disambiguation gate, type specimens, components, Plotly charts, a Cytoscape graph,
@@ -178,6 +178,11 @@ Mermaid, and architecture diagrams built from the stencil pack.
 - **`--profile NAME`** resolves like `md2html.py --profile` and shows as the brand
   `NAME profile`, placed right after the theme of the same name. A gallery holding
   profiles is written as `showcase-profiles.html`.
+- **`--seed-css NAME=PATH`** shows the theme.css at PATH as the brand `NAME seed.css`.
+- **Theme Construction:** every brand's seed → theme Sankey is rebuilt from the
+  `seed.css` beside its theme.css, with Bun and the vendored producer. A brand with
+  no seed.css there fails with the expected path; a theme.css whose colours differ
+  from the rebuild fails as stale: rebuild it with design-profiles.
 
 Architecture SVGs carry their `mxfile` source in a `content` attribute, so
 "Download editable SVG" / "Download .drawio" re-open in diagrams.net as real AWS

@@ -1,11 +1,12 @@
-.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adrs adr-ci ui-ci profile-themes codex-setup kiro-setup
+.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adrs adr-ci ui-ci profile-themes vendor-design-profiles codex-setup kiro-setup
 
 # Regenerate everything that is generated. Safe to run at any time.
-fix: profile-themes
+fix: profile-themes vendor-design-profiles
 	uv run --project tools/plugin-ci plugin-ci sync
 	$(MAKE) adrs
 
 # The prebuilt themes: each design-profiles example built by the producer CLI.
+# richdocs also ships each seed.css, so its showcase rebuilds the construction (RD-024).
 # mermaidjs-diagrams ships osakanights (its fallback) and v2ai; richdocs ships them all.
 PREBUILT_STORE := tmp/design-profiles-prebuilt
 RICHDOCS_THEMES := osakanights v2ai freshgreens locomotif fernline
@@ -16,11 +17,22 @@ profile-themes:
 		node skills/design-profiles/scripts/profiles.ts init $$n --example $$n --force --store $(PREBUILT_STORE) >/dev/null && \
 		node skills/design-profiles/scripts/profiles.ts build $$n --store $(PREBUILT_STORE) && \
 		mkdir -p skills/richdocs/resources/themes/$$n && \
-		cp $(PREBUILT_STORE)/$$n/theme.css skills/richdocs/resources/themes/$$n/theme.css || exit 1; \
+		cp $(PREBUILT_STORE)/$$n/theme.css skills/richdocs/resources/themes/$$n/theme.css && \
+		cp skills/design-profiles/resources/examples/$$n/seed.css skills/richdocs/resources/themes/$$n/seed.css || exit 1; \
 	done
 	for n in $(MERMAID_THEMES); do \
 		mkdir -p skills/mermaidjs-diagrams/resources/themes/$$n && \
 		cp $(PREBUILT_STORE)/$$n/theme.css skills/mermaidjs-diagrams/resources/themes/$$n/theme.css || exit 1; \
+	done
+
+# The design-profiles runtime modules richdocs' showcase runs to build a brand's
+# theme construction (richdocs RD-024): byte-identical copies, no tests.
+DESIGN_PROFILES_VENDOR := construction.ts profile_resolver.ts profiles.ts seed_css.ts
+
+vendor-design-profiles:
+	mkdir -p skills/richdocs/vendor/design-profiles/scripts
+	for f in $(DESIGN_PROFILES_VENDOR); do \
+		cp skills/design-profiles/scripts/$$f skills/richdocs/vendor/design-profiles/scripts/$$f || exit 1; \
 	done
 
 adrs:

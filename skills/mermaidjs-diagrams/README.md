@@ -9,10 +9,10 @@ Render and maintain Mermaid.JS diagrams with **visual-clarity enforcement**.
   has to read on a dark host and a light host and one image cannot do both.
   Every artifact is verified as a decodable PNG: a renderer exiting 0 without
   writing an image is a failure, not a pass.
-- **Render triage**: Chromium failures are classified (npm cache,
-  missing browser, sandbox denial, network, diagram syntax, or unknown), the
-  two mechanically remediable classes are retried once, and only one class
-  ever means "edit the diagram."
+- **Render triage**: `resources/render_troubleshooting.md` classifies Chromium
+  failures (npm cache, missing browser, sandbox denial, network, diagram syntax,
+  or unknown), says which two classes to retry once, and which one class means
+  "edit the diagram."
 - **One published lint for every gate:** every
   document uses the active design profile, or the bundled OsakaNights, and passes
   [`@jpeakai/remark-lint-slopstopper`](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md).

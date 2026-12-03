@@ -17,7 +17,7 @@ const ON = "px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foregro
 /** The source each brand variant is built from, in comparison order. */
 const SOURCES: { suffix: string; label: string }[] = [
   { suffix: "", label: "theme" },
-  { suffix: " profile", label: "seed.json" },
+  { suffix: " profile", label: "profile" },
   { suffix: " seed.css", label: "seed.css" },
 ];
 

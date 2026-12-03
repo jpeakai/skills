@@ -1,4 +1,4 @@
-// The page's theme.css read back for the canvases (richdocs ADR-042).
+// The page's theme.css read back for the canvases (richdocs RD-010).
 //
 // A theme.css built by design-profiles is the only theme input. Chrome reads its
 // shadcn variables directly. The canvases cannot, so this reads the page's

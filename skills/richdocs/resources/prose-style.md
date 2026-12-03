@@ -7,7 +7,7 @@ written.
 ## Where this applies (and where it must not)
 
 richdocs renders markdown to an HTML companion. The `.md` stays the source of
-truth (ADR-001), so **faithfully-rendered user content is never rewritten** to
+truth (RD-001), so **faithfully-rendered user content is never rewritten** to
 satisfy a style rule. Apply this standard only to prose **richdocs itself
 authors**:
 

@@ -30,7 +30,7 @@ flushSync(() =>
 
 void viewer.boot(article);
 
-// Any picture in the article opens full screen on click (ADR-024). Plotly and
+// Any picture in the article opens full screen on click (RD-021). Plotly and
 // deck.gl have their own zoom; a graph opens from its own button. Delegated
 // from document, so it survives re-renders.
 initDiagramZoom({

@@ -26,7 +26,7 @@
   flowchart htmlLabels — the mindmap entity trap in
   `mermaid-syntax-gate.md` is mindmap-specific).
 - **Gate note:** the parse gate (`bunx @jpeakai/remark-lint-slopstopper`, which
-  replaced the vendored `mermaid_complexity.ts` under ADR-025) does NOT catch
+  replaced the vendored `mermaid_complexity.ts` under RD-017) does NOT catch
   this. The fence parses fine; only label *rendering* fails. The check belongs
   in the lint, not patched locally: a list-marker label rule would arrive as a
   new Slopstopper rule. Until then this

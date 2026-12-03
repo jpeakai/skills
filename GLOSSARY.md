@@ -104,8 +104,8 @@ An accepted argument remains immutable; a later Decision Record can supersede it
 
 ## Design Profile
 
-A shared set of colors, typography, chart palettes, and rendering surfaces for light and dark modes.
-The design-profiles skill curates its editable inputs and exports CSS and DTCG design tokens.
+A brand's colours, typography, chart palettes and rendering surfaces for light and dark modes.
+The design-profiles skill builds it from one `seed.css` into one `theme.css`, which every consumer reads.
 
 ## Dialect
 
@@ -136,8 +136,8 @@ An installable composition of Canonical Skills and optional hooks, declared in `
 
 ## Prebuilt Theme
 
-A theme compiled from a canonical design-profile seed and shipped with a consumer skill for use without a project profile.
-Its CSS and matching tokens are regenerated together through the design-profiles CLI.
+A `theme.css` built by the design-profiles CLI from a shipped example seed and copied into a consumer skill by `make profile-themes`.
+A consumer uses it when a project has no profile of its own.
 
 ## Power
 
@@ -189,11 +189,6 @@ It cannot read the environment's saved variables, so per-session state belongs t
 
 A versioned string selecting shadcn theme, font, chart, and component-style options.
 The public decoder and registry APIs resolve those choices into a saved Design Profile input.
-
-## Shadcn Surface
-
-The `surface.shadcn` projection of a Design Profile onto shadcn-compatible theme variables.
-It records source-token dependencies for colors, charts, fonts and radius so exports and lineage share the same mappings.
 
 ## Signal
 

@@ -16,7 +16,7 @@ Treat these as already-decided. Do not re-litigate.
   dependency is invisible until it fails. Wholesale vendoring (like the
   stencil zip) keeps the failure surface inside the skill.
 - **How applied:** vendor copy at `vendor/mermaidjs-diagrams/`; all sibling
-  references stripped from SKILL.md and `resources/*.md`; ADR-007 records
-  the reversal and the refresh procedure; ADR-002's lateral-link approach
+  references stripped from SKILL.md and `resources/*.md`; RD-003 records
+  the reversal and the refresh procedure; RD-002's lateral-link approach
   marked partially superseded. Upstream may be named only in CLAUDE.md
   (maintainer provenance for re-vendoring).

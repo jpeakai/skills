@@ -20,7 +20,7 @@ draw.io stencils — emitted as **editable SVG** (drawio round-trips them via th
 `content` attribute, so a reader can open one and keep editing).
 
 This module is a *generator*. The page is the UI Build's showcase entry
-(`web/richdocs-ui/src/showcase/`), built into `assets/showcase.*` (ADR-008).
+(`web/richdocs-ui/src/showcase/`), built into `assets/showcase.*` (RD-007).
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ class Node:
     """One box. `icon` is a vendored stencil id; `x`/`y` are grid cells, not pixels.
 
     `category` is one of CATEGORIES. Its icon wears that category's slot of the
-    brand's categorical palette (ADR-023).
+    brand's categorical palette (RD-015).
     """
 
     id: str
@@ -138,7 +138,7 @@ def gallery_order(names: list[str]) -> list[str]:
     return listed + sorted(n for n in names if n not in GALLERY_ORDER)
 
 
-# The page-wide category order (ADR-023). A category is the next slot of the
+# The page-wide category order (RD-015). A category is the next slot of the
 # brand's categorical palette, the SAME list its charts use, so "Security" is one
 # colour in the Cytoscape.js graph, the Mermaid subgraphs and the draw.io icons.
 # Eight names for eight slots: a ninth would have no colour of its own.
@@ -661,7 +661,7 @@ def _load_embeddings(path: Path) -> dict[str, Any]:
     """Load a precomputed 3D embedding and attach a tooltip label per point.
 
     The fixture's baked RGB colours are dropped: topics and clusters are
-    categories, so the page colours them from the brand's palette (ADR-023).
+    categories, so the page colours them from the brand's palette (RD-015).
     """
     data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     data.pop("clusterColors", None)
@@ -704,12 +704,12 @@ def brand_constructions(themes: list[Theme]) -> dict[str, Any]:
 def build_payload(
     themes: list[Theme], *, build_id: str, single: bool
 ) -> dict[str, object]:
-    """Everything the showcase bundle needs, as one JSON block (ADR-008)."""
+    """Everything the showcase bundle needs, as one JSON block (RD-007)."""
     stencils = load_stencils(DEFAULT_ZIP)
     return {
         "buildId": build_id,
         "single": single,
-        # The gallery opens on the skill's default brand (ADR-018), whose own
+        # The gallery opens on the skill's default brand (RD-011), whose own
         # defaultTheme then picks the mode. A gallery without it opens on the first.
         "defaultBrand": (
             DEFAULT_THEME

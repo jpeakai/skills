@@ -50,5 +50,5 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 - [Design profiles](../skills/design-profiles/docs/adrs/README.md)
 - [Gooddocs skill](../skills/gooddocs/AGENTS.md)
 - [Librarian skill](../skills/librarian/AGENTS.md#adr-log)
-- [Mermaid scripts](../skills/mermaidjs-diagrams/scripts/AGENTS.md)
+- [Mermaid diagrams](../skills/mermaidjs-diagrams/docs/adrs/README.md)
 - [Richdocs](../skills/richdocs/docs/adrs/README.md)

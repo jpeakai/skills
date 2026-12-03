@@ -136,7 +136,7 @@ blank space.
 
 ## The theme: one `theme.css`
 
-Every page is themed by one theme.css built by design-profiles (ADR-041, ADR-042).
+Every page is themed by one theme.css built by design-profiles (RD-010).
 The page inlines it after the viewer CSS; its `.dark` block becomes
 `:root[data-theme=dark]`. It carries, per mode:
 
@@ -201,7 +201,7 @@ Mermaid's edge-label background also uses the page background.
 The showcase has no framework ThemeProvider.
 Its controls set `<html data-brand>` and `<html data-theme>`; scoped CSS variables update the page immediately.
 `render()` then recreates the Cytoscape instance and reinitialises Mermaid with `theme: "base"`, explicit theme variables and regenerated subgraph styles before rendering fresh SVGs.
-The opening brand's `--default-mode` sets the first mode; a later brand change keeps the current mode (ADR-032).
+The opening brand's `--default-mode` sets the first mode; a later brand change keeps the current mode (RD-022).
 The ordinary document viewer persists mode in local storage and rerenders its blocks.
 Every theme supplies its `--mermaid-*` variables on Mermaid's native `base` theme; a theme.css without them keeps Mermaid's default/dark behaviour.
 The default comes from the prebuilt `themes/osakanights/theme.css`.
@@ -240,15 +240,15 @@ See [GitHub's diagram support](https://docs.github.com/en/get-started/writing-on
 
 ### Rules that keep themes sane
 
-- **One categorical palette (ADR-023).** `--plotly-colorway-NN` is the
+- **One categorical palette (RD-015).** `--plotly-colorway-NN` is the
   only categorical palette. It colours chart series *and* diagram categories:
   a Cytoscape.js compound's `data.category`, a Mermaid subgraph, a draw.io icon.
   A category takes the next slot in a fixed order (a block's `categories` list,
   else first appearance), never cycles, and gets no colour past the last slot.
   There is no second category map.
   Status colours stay reserved and are never a slot.
-- **WCAG AA (≥4.5:1)** for the text pairings in both modes; `themecheck.py`
-  checks every installed theme.
+- **WCAG AA (≥4.5:1)** for the text pairings in both modes, checked by
+  design-profiles when it builds the theme (RD-014).
 - **Pre-paint theme bootstrap**: an inline `<head>` script resolves
   `localStorage` → `prefers-color-scheme` → light and stamps `data-theme`
   before first paint. Moving it to the external JS reintroduces the

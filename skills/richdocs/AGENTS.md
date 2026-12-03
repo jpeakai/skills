@@ -21,28 +21,27 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `resources/rich-blocks.md` | fenced block contract, theme.css variables, two-palette theming |
 | `resources/discovery.md` | source-backed systems discovery document type |
 | `resources/upgrade-recipes.md` | per-archetype upgrade recipes, fidelity ladder |
-| `resources/prose-style.md` | global-audience standard for **authored** prose (no em-dash, Australian English, short clauses, inclusive language, standard vocabulary); self-contained copy (ADR-015) |
+| `resources/prose-style.md` | global-audience standard for **authored** prose (no em-dash, Australian English, short clauses, inclusive language, standard vocabulary); self-contained copy (RD-008) |
 | `resources/charts/legends.md` | chart legend placement contract and Plotly validation gate |
 | `scripts/legends.py` | read-only Plotly fence legend placement gate |
 | `scripts/serve.py` | no-store localhost server (stdlib) |
 | `scripts/stencil.py` | stencil query/extract CLI (stdlib, in-memory zip load) |
-| `scripts/themecheck.py` | **theme.css contrast gate**, part of `make ci`. Checks the text pairings the CSS actually renders (ADR-012, ADR-042) |
-| `scripts/showcase.py` | **theme showcase** generator — gallery of every brand, the brands named by `--theme` and `--profile`, or one brand alone. Composes architecture diagrams from the stencil pack as drawio-editable SVG (ADR-011) |
-| `assets/showcase.html` | **generated** showcase shell, the only showcase file carrying `{{...}}`. Source: `web/richdocs-ui/src/showcase/shell.html` (ADR-034) |
-| `assets/showcase.bundle.{js,css}` | **generated** showcase IIFE and styles: the React page (shadcn), the same jpeakai/ui `docs` and `viz` Registry Components as the viewer, and per-brand scoped theme.css. Reads everything from `#sc-payload`. Never hand-edit; run `make -C web/richdocs-ui build` (ADR-034) |
+| `scripts/showcase.py` | **theme showcase** generator — gallery of every brand, the brands named by `--theme` and `--profile`, or one brand alone. Composes architecture diagrams from the stencil pack as drawio-editable SVG (RD-022) |
+| `assets/showcase.html` | **generated** showcase shell, the only showcase file carrying `{{...}}`. Source: `web/richdocs-ui/src/showcase/shell.html` (RD-007) |
+| `assets/showcase.bundle.{js,css}` | **generated** showcase IIFE and styles: the React page (shadcn), the same jpeakai/ui `docs` and `viz` Registry Components as the viewer, and per-brand scoped theme.css. Reads everything from `#sc-payload`. Never hand-edit; run `make -C web/richdocs-ui build` (RD-007) |
 | `assets/showcase.construction.json` | **generated** Theme Construction of every design-profiles example, per mode: built colours and each variable's inputs. Only the construction Sankey reads it; the surface specimens and OKLCH view read each brand's theme.css. Never hand-edit; `make -C web/richdocs-ui build` writes it |
-| `scripts/md2html.py` | markdown → HTML companion **generator** (stdlib). Contains no HTML/CSS/JS source — it assembles the `assets/viewer.*` files (ADR-008) |
-| `scripts/profile_resolver.py` | Python port of the design-profiles `profile_resolver.ts`: five-tier cascade, `.default-profile`, and the theme.css reader. `tests/test_design_profile_copies.py` holds it to the canonical output (ADR-041) |
-| `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (ADR-034) |
-| `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (ADR-034) |
-| `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables; the `--rd-*` names are retired (ADR-034, ADR-036) |
-| `resources/themes/<name>/theme.css` | a built-in brand: the design-profiles build of its example seed, byte for byte, refreshed by the root `make profile-themes`. Never hand-edit. Selected with `--theme`; default brand is `osakanights`, also the profile fallback (ADR-018, ADR-042) |
-| `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (ADR-018) |
+| `scripts/md2html.py` | markdown → HTML companion **generator** (stdlib). Contains no HTML/CSS/JS source — it assembles the `assets/viewer.*` files (RD-007) |
+| `scripts/profile_resolver.py` | Python port of the design-profiles `profile_resolver.ts`: five-tier cascade, `.default-profile`, and the theme.css reader. `tests/test_design_profile_copies.py` holds it to the canonical output (RD-012) |
+| `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (RD-007) |
+| `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (RD-007) |
+| `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables; the `--rd-*` names are retired (RD-007, RD-013) |
+| `resources/themes/<name>/theme.css` | a built-in brand: the design-profiles build of its example seed, byte for byte, refreshed by the root `make profile-themes`. Never hand-edit. Selected with `--theme`; default brand is `osakanights`, also the profile fallback (RD-011, RD-010) |
+| `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (RD-011) |
 | `scripts/Makefile` | fix/ci contract for this skill |
 | `assets/stencils.json.zip` | vendored draw.io icon packs (~3.4 MB; see `assets/NOTICE`) |
-| `docs/adrs/` | the **decision records**, one file per decision (`ADR-NNN-slug.md`), indexed by its `README.md` |
+| `docs/adrs/` | the **decision records**, one file per decision (`RD-NNN-slug.md`), indexed by its `README.md` |
 | `resources/learned/` | self-curated adjudications/facts (statefulness Pathway 2) — read before re-litigating a past failure |
-| `vendor/mermaidjs-diagrams/` | wholesale vendored mermaid references (theming, lint usage, `mmdc` render recipes, design profile reader, colour-pair calculator); the gates themselves run from the published `@jpeakai/remark-lint-slopstopper` (ADR-025). Refresh per ADR-007, never cherry-pick; its entrypoint is `mermaidjs-diagrams.md`, never a second `SKILL.md` |
+| `vendor/mermaidjs-diagrams/` | wholesale vendored mermaid references (theming, lint usage, `mmdc` render recipes, design profile reader, colour-pair calculator); the gates themselves run from the published `@jpeakai/remark-lint-slopstopper` (RD-017). Refresh per RD-003, never cherry-pick; its entrypoint is `mermaidjs-diagrams.md`, never a second `SKILL.md` |
 
 ## Invariants
 
@@ -51,12 +50,12 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
   is only consumed by the *browser* loading pinned CDN libs, never by the
   Python. Missing inputs crash loudly (escalators-not-stairs).
   Exception: `vendor/mermaidjs-diagrams/` is Tier A (bun + frozen lockfile)
-  — it is vendored wholesale, not authored here (ADR-007). The mermaid gate is
-  Tier A too: `bunx @jpeakai/remark-lint-slopstopper` needs registry access (ADR-025). The gate's own
+  — it is vendored wholesale, not authored here (RD-003). The mermaid gate is
+  Tier A too: `bunx @jpeakai/remark-lint-slopstopper` needs registry access (RD-017). The gate's own
   DOM tests also run on Bun (`scripts/package.json`). Native lint configuration
   references the locked local Slopstopper plugin; install those dependencies before linting.
 - Self-contained: no file under this skill instructs the agent to run or
-  read another skill's files (ADR-007).
+  read another skill's files (RD-003).
 - Outputs go to project-local `tmp/richdocs/`, never system `/tmp`.
 - Anything embedded in a `<script>` escapes `</` → `<\/`.
 - Same input → same output modulo `{{BUILD_ID}}`.
@@ -95,15 +94,15 @@ supersedes it, with links both ways.
 - **Symptom: a diagram category is a different colour from the same category
   elsewhere, or a pack carries `categoryColours`** — a second palette crept back.
   There is ONE categorical palette, `--plotly-colorway-NN`; a category is a
-  slot of it, in a declared order (ADR-023).
+  slot of it, in a declared order (RD-015).
 - **Symptom: a wheel over a diagram scrolls the page instead of zooming** — by
-  design (ADR-024). A plain wheel always scrolls; Ctrl or Cmd + wheel, or a pinch,
+  design (RD-021). A plain wheel always scrolls; Ctrl or Cmd + wheel, or a pinch,
   zooms in place, and the full-screen modal zooms on a plain wheel. A graph's
   full-screen copy needs `__rdCyStyle` from the renderer: its category colours are
   functions, so the style cannot be read back from the instance.
 - **Symptom: a theme passes every check but looks nothing like the brand**: one
-  colour was asked to be both a fill and a text colour. Run `themecheck.py`; keep
-  `--primary` / `--primary-foreground` / `--link` apart in the seed (ADR-012).
+  colour was asked to be both a fill and a text colour. Read design-profiles' contrast verdicts
+  (`status`); keep `--primary` / `--primary-foreground` / `--link` apart in the seed (RD-013).
 - **Symptom: a theme names a webfont but the page renders in system fonts**: its
   theme.css lacks the `@import` at the top, or it landed after another rule. The
   page inlines the theme in its own `<style>`, so the `@import` must open the file.
@@ -127,7 +126,7 @@ supersedes it, with links both ways.
   sRGB ceiling, which is *unused headroom*, not clipping. A clipped swatch sits
   **on** the ring, so its headroom is zero. Set `targetChroma` (the requested value);
   clipping is `ceiling < target`, and it cannot be inferred from the hex alone
-  (ADR-014).
+  (RD-018).
 - **Symptom: `deckgl` dots render darker / muddier than the swatch of the same
   hex** — deck.gl's lit layers (`PointCloudLayer`, `ColumnLayer`, …) shade each mark
   as a 3D solid under ambient+directional light, so the fill darkens and no longer
@@ -137,15 +136,15 @@ supersedes it, with links both ways.
 - **Symptom: a `deckgl` map with `basemapStyle` shows arcs but no basemap** —
   MapLibre was not loaded, so the classic `rdRenderDeckGL` fell through to the
   plain-Deck path (which drew no tiles). Load `cdn.maplibre` (+ its CSS) before
-  rendering (ADR-017). The viewer loads it whenever a block sets `basemapStyle`, the showcase always does, and
+  rendering (RD-019). The viewer loads it whenever a block sets `basemapStyle`, the showcase always does, and
   `viz/rich-canvas` fails such a block loudly rather than dropping the basemap.
 - **Symptom: duckdb-wasm dies with a cross-origin worker error** — a CDN worker URL
   cannot go straight to `new Worker`. Wrap it in a same-origin Blob that
   `importScripts` it (`new Blob(['importScripts("'+bundle.mainWorker+'");'])`). Pin
   the **stable** duckdb version — npm `latest` is a `-dev` build. 64-bit aggregates
-  return as **BigInt**; coerce to `Number` before Plotly or `toFixed` (ADR-017).
+  return as **BigInt**; coerce to `Number` before Plotly or `toFixed` (RD-019).
 - **Symptom: dark chrome, light charts after theme toggle** — a template fork
-  dropped the canvas re-feed half of the flip (ADR-004). A `deckgl` block holds a
+  dropped the canvas re-feed half of the flip (RD-010). A `deckgl` block holds a
   **WebGL context**: it must be `finalize()`d and rebuilt on flip, never re-styled.
   The MapLibre-overlay path instead holds a `maplibregl.Map`, `remove()`d on rebuild.
 - **Symptom: stale content despite edits** — something is caching; confirm
@@ -157,8 +156,9 @@ supersedes it, with links both ways.
   SVG is not re-renderable).
 - **Symptom: one mermaid block shows an error/blank in the companion, the
   rest render fine** — invalid mermaid syntax in the source fence (mindmaps
-  reject quoted labels, leading parens, HTML entities). Run the vendored
-  parse gate on the source `.md` (ADR-007); details in
+  reject quoted labels, leading parens, HTML entities). Run
+  `bunx @jpeakai/remark-lint-slopstopper --mermaid-only` on the source `.md`
+  (RD-017); details in
   `resources/learned/mermaid-syntax-gate.md`.
 - **Symptom: a flowchart node shows "Unsupported Markdown: list" instead of its
   label** — the label starts with a list marker (`1. `, `- `, `* `, `+ ` at the
@@ -191,20 +191,20 @@ supersedes it, with links both ways.
       `packs`/`extract`, update NOTICE if provenance changed.
 - [ ] Any `assets/viewer.*` or `assets/showcase.*` change: run all three block types + theme flip in a
       real browser, in **both** `--inline` and multi-file mode. `make ci` cannot
-      see browser behaviour (ADR-006). For the sidebar, also check the current
+      see browser behaviour (RD-006). For the sidebar, also check the current
       entry while scrolling and after a click, since unit tests have no layout
-      (ADR-021). Fold a section holding a diagram, flip the theme, unfold it:
-      the diagram must keep its size (ADR-022). Open each diagram kind full
-      screen and zoom about the cursor; Ctrl + wheel in the page (ADR-024).
+      (RD-020). Fold a section holding a diagram, flip the theme, unfold it:
+      the diagram must keep its size (RD-020). Open each diagram kind full
+      screen and zoom about the cursor; Ctrl + wheel in the page (RD-021).
 - [ ] New generation-time value: add it to `build_config()` → the `#rd-config`
-      block. **Never** add a `{{...}}` placeholder to the bundle (ADR-008) — a
+      block. **Never** add a `{{...}}` placeholder to the bundle (RD-007) — a
       test will fail.
 - [ ] Any authored prose (showcase copy, UI/error strings, this skill's docs, an
-      upgraded discovery doc) follows `resources/prose-style.md` (ADR-015): no
+      upgraded discovery doc) follows `resources/prose-style.md` (RD-008): no
       em-dash, Australian English, inclusive language. User markdown is rendered
       as written, never corrected.
 
 ## Related (maintainer provenance only — never cite from runtime surfaces)
 
-- `../mermaidjs-diagrams/` — upstream source of `vendor/mermaidjs-diagrams/`, re-vendor per ADR-007
+- `../mermaidjs-diagrams/` — upstream source of `vendor/mermaidjs-diagrams/`, re-vendor per RD-003
 - Keep authored prose files within the 500-line invariant.

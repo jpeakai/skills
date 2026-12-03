@@ -9,10 +9,10 @@ Render and maintain Mermaid.JS diagrams with **visual-clarity enforcement**.
   has to read on a dark host and a light host and one image cannot do both.
   Every artifact is verified as a decodable PNG: a renderer exiting 0 without
   writing an image is a failure, not a pass.
-- **Render triage**: Chromium failures are classified (npm cache,
-  missing browser, sandbox denial, network, diagram syntax, or unknown), the
-  two mechanically remediable classes are retried once, and only one class
-  ever means "edit the diagram."
+- **Render triage**: `resources/render_troubleshooting.md` classifies Chromium
+  failures (npm cache, missing browser, sandbox denial, network, diagram syntax,
+  or unknown), says which two classes to retry once, and which one class means
+  "edit the diagram."
 - **One published lint for every gate:** every
   document uses the active design profile, or the bundled OsakaNights, and passes
   [`@jpeakai/remark-lint-slopstopper`](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md).
@@ -132,10 +132,10 @@ bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts palette # pro
 make -C {SKILLS_ROOT}/mermaidjs-diagrams/scripts cli-demo
 ```
 
-`{SKILLS_ROOT}` is the directory holding the installed skill; [`mermaidjs-diagrams.md`](mermaidjs-diagrams.md) explains how to resolve it.
+`{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
 Render image variants with `mmdc` only when the destination needs them; see [rendering](resources/pattern_render_markdown.md).
 
-See [`mermaidjs-diagrams.md`](mermaidjs-diagrams.md) for usage, [`resources/`](resources/) for deep dives,
+See [`SKILL.md`](SKILL.md) for usage, [`resources/`](resources/) for deep dives,
 [render triage](resources/render_troubleshooting.md) when a render fails for
 reasons that aren't the diagram, and [`scripts/AGENTS.md`](scripts/AGENTS.md)
 for the maintenance guide.

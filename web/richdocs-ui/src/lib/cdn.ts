@@ -1,5 +1,5 @@
 // The heavy libraries stay on pinned CDNs and load on first use (richdocs
-// ADR-005), so a page pays only for the blocks it shows. Their globals are
+// RD-005), so a page pays only for the blocks it shows. Their globals are
 // typed here by what the viewer and the showcase use of each.
 
 import type { Core, CytoscapeOptions, Ext } from "cytoscape";

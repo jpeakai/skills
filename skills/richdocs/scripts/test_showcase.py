@@ -160,9 +160,9 @@ def test_scoped_profile_dark_block_applies_in_dark_mode(tmp_path: Path) -> None:
 
 
 def test_no_asset_uses_the_primary_fill_as_text_colour() -> None:
-    """`--primary` is a FILL with no text-contrast duty (ADR-012).
+    """`--primary` is a FILL with no text-contrast duty (RD-013).
 
-    themecheck never scores it as text, so text set in it is unchecked. A brand
+    No contrast check scores it as text, so text set in it is unchecked. A brand
     whose dark fill is deep (a shadcn `primary`) renders that text unreadable.
     Text takes `--link`; the fill is only for backgrounds, borders and rules.
     Covers the shared assets and every built-in theme's own CSS.
@@ -384,7 +384,7 @@ def test_unknown_theme_crashes_loudly(tmp_path: Path) -> None:
 
 
 def test_showcase_bundle_has_no_template_placeholders() -> None:
-    """ADR-008: only the shell carries placeholders, never the generated bundle."""
+    """RD-007: only the shell carries placeholders, never the generated bundle."""
     assert "{{" not in showcase.SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")
     assert "{{" not in showcase.SHOWCASE_BUNDLE_CSS.read_text(encoding="utf-8")
     shell = showcase.SHOWCASE_HTML.read_text(encoding="utf-8")
@@ -420,7 +420,7 @@ def test_gallery_order_puts_the_listed_brands_first() -> None:
 
 
 def test_gallery_opens_on_the_default_brand() -> None:
-    """osakanights (dark-native) first, whatever the alphabetical order (ADR-018)."""
+    """osakanights (dark-native) first, whatever the alphabetical order (RD-011)."""
     themes = [md2html.load_theme(n) for n in md2html.available_themes()]
     assert (
         showcase.build_payload(themes, build_id="B", single=False)["defaultBrand"]

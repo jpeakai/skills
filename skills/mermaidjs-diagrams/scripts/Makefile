@@ -4,7 +4,7 @@
 # ── Source ─────────────────────────────────────────────────────────────────
 
 # Every diagram gate, sequence-diagram contrast included, lives in the
-# published package @jpeakai/remark-lint-slopstopper (ADR-009 in AGENTS.md).
+# published package @jpeakai/remark-lint-slopstopper (MJ-001 in ../docs/adrs/).
 # color_contrast stays because the package has no ad-hoc colour-pair
 # calculator and certifies no border or host-forced label pair.
 # design_profile reads a design profile for Mermaid: a port of the design-profiles

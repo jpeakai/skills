@@ -1,5 +1,5 @@
 // Everything showcase.py injects arrives in the #sc-payload JSON block, so the
-// bundle carries no template placeholders (richdocs ADR-008).
+// bundle carries no template placeholders (richdocs RD-007).
 
 import type { Mode } from "@/theme/tokens";
 import type { Construction } from "./construction";
@@ -34,7 +34,7 @@ export interface Brand {
   name: string;
   kind: "theme" | "profile" | "css";
   /** Every theme.css colour as hex, per mode, canvas surfaces aside: read from the
-   *  same file the page scopes under data-brand (richdocs ADR-042). */
+   *  same file the page scopes under data-brand (richdocs RD-010). */
   values: Record<Mode, Record<string, string>>;
 }
 

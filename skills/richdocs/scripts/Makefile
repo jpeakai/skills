@@ -4,7 +4,7 @@
 # ── Python source ──────────────────────────────────────────────────────────
 
 # Public Python scripts (referenced in SKILL.md)
-PY_SCRIPTS = serve stencil md2html showcase themecheck structure legends
+PY_SCRIPTS = serve stencil md2html showcase structure legends
 
 # Private scripts: maintenance helpers for the skill itself (none yet)
 PRIVATE_PY_SCRIPTS =
@@ -32,7 +32,7 @@ UV = uv run --no-project
 # Isolate pytest from any root pyproject.toml config (addopts, plugins).
 PYTEST_ARGS = -v -c /dev/null --rootdir .
 
-.PHONY: themecheck all debug help clean \
+.PHONY: all debug help clean \
         format format-py \
         format-check format-check-py \
         lint lint-py lint-cognitive \
@@ -106,13 +106,9 @@ $(PY_COV_TARGETS): test-cov-py-%: test_%.py
 # ── CI / Fix / Misc ────────────────────────────────────────────────────────
 
 # Run all checks with coverage enforcement (CI standard).
-ci: format-check lint typecheck test-cov themecheck
+ci: format-check lint typecheck test-cov
 
 # Run all auto-fixers (local development)
-# The theme.css contrast gate: a theme that renders unreadable text must not ship.
-themecheck:
-	$(UV) themecheck.py
-
 fix: format lint-fix
 
 # Clean up cache and temp files

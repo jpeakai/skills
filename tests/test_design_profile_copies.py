@@ -9,9 +9,9 @@ this suite is the one place that reads across skills and holds them together:
 * mermaidjs-diagrams' TypeScript reader hands Mermaid exactly the producer's
   `--mermaid-*` variables, in both modes;
 * every richdocs prebuilt theme is the producer's build of its example seed.css
-  (richdocs ADR-042);
+  (richdocs RD-010);
 * richdocs' Python reader returns exactly what the canonical reader returns, for
-  every prebuilt theme, in both modes, resolved and raw (richdocs ADR-041).
+  every prebuilt theme, in both modes, resolved and raw (richdocs RD-012).
 
     uv run pytest tests/test_design_profile_copies.py
 """

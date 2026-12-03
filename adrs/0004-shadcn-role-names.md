@@ -7,10 +7,9 @@ status: accepted
 accepted_on: 2026-11-03
 provenance: Maintainer review of the osaka-shadcn comparison, after a showcase tag used the brand fill as text and the words accent and muted proved to mean different things in shadcn.
 enforced_in:
-  - skills/design-profiles/scripts/profiles.mjs
-  - skills/design-profiles/scripts/shadcn_profile.mjs
+  - skills/design-profiles/scripts/profiles.ts
+  - skills/design-profiles/scripts/shadcn_profile.ts
   - skills/richdocs/scripts/md2html.py
-  - skills/richdocs/scripts/themecheck.py
   - skills/richdocs/assets/
   - skills/mermaidjs-diagrams/resources/themes/osakanights/
 generated: { by: human:maintainer, at: 2026-11-03T00:00:00Z }

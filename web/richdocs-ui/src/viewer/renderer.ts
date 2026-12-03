@@ -2,14 +2,14 @@
 // assets/viewer.js it replaces.
 //
 // Boot order: markdown -> marked.parse -> fenced-block upgrades. The page's
-// theme.css (richdocs ADR-042) already set every variable before first paint;
+// theme.css (richdocs RD-010) already set every variable before first paint;
 // canvases read it back on each render, so a theme flip re-themes them too.
 //
 // Everything md2html.py injects arrives through the #rd-config JSON block, so
-// this source carries no template placeholders (richdocs ADR-008). The heading
+// this source carries no template placeholders (richdocs RD-007). The heading
 // sidebar is the jpeakai/ui docs/toc-sidebar Registry Component, and the block
 // renderers are viz/rich-canvas and viz/rich-cytoscape. Their libraries load
-// lazily from the pinned CDNs, so a prose doc pays for none (ADR-005).
+// lazily from the pinned CDNs, so a prose doc pays for none (RD-005).
 
 import {
   initTocSidebar,
@@ -244,7 +244,7 @@ export class Viewer {
         table.replaceWith(wrap);
         wrap.appendChild(table);
       }
-      // Before the fence upgrades, so only authored headings are indexed (ADR-021).
+      // Before the fence upgrades, so only authored headings are indexed (RD-020).
       initToc(article);
       await Promise.all([this.upgradeFences(article), this.highlightCode(article)]);
     } catch (err) {

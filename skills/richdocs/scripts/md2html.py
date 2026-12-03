@@ -15,12 +15,12 @@ Two output modes:
 
 The viewer renders markdown client-side (marked), with fenced-block upgrades:
 ```mermaid, ```cytoscape, ```plotly and ```deckgl. Every page is themed by one
-theme.css (design-profiles' build output, ADR-042): chrome reads its shadcn
+theme.css (design-profiles' build output, RD-010): chrome reads its shadcn
 variables, canvases read its `--<surface>-*` variables, and `.dark` is dark mode.
 
 This module is the *generator*. The page it generates lives in `assets/`: the
 viewer.html shell and the viewer.bundle.{js,css} that web/richdocs-ui builds
-(ADR-008). Nothing here should contain HTML, CSS, or JS source.
+(RD-007). Nothing here should contain HTML, CSS, or JS source.
 """
 
 from __future__ import annotations
@@ -45,14 +45,14 @@ ASSETS_DIR = SKILL_DIR / "assets"
 THEMES_DIR = SKILL_DIR / "resources" / "themes"
 THEME_FILE = profile_resolver.THEME_FILE
 
-# The brand a plain `md2html.py doc.md` renders with (ADR-018). Its theme.css is
+# The brand a plain `md2html.py doc.md` renders with (RD-011). Its theme.css is
 # also the compiled fallback for design profiles (tier 5).
 DEFAULT_THEME = "osakanights"
 
 # Optional PROJECT-LOCAL theme overrides, resolved relative to the cwd (run from
 # repo root). A theme dir here supersedes the skill's built-in of the same name and
 # adds project-only themes. When the dir is absent the skill is byte-for-byte the
-# self-contained built-in set (ADR-018 keeps ADR-009 portability intact).
+# self-contained built-in set (RD-011 keeps RD-010 portability intact).
 PROJECT_THEMES_DIR = Path("tmp/richdocs/theme")
 PROFILE_SKILL = "richdocs"
 
@@ -169,7 +169,7 @@ def is_colour(text: str) -> bool:
 
 
 # ── Themes ─────────────────────────────────────────────────────────────────
-# CSS variables retired by ADR-036. Nothing defines them any more, so a theme that
+# CSS variables retired by RD-013. Nothing defines them any more, so a theme that
 # reads one would silently fall back to the browser default.
 LEGACY_CSS_VAR = re.compile(r"--rd-([\w-]+)")
 
@@ -179,7 +179,7 @@ def check_theme_css(source: Path, css: str) -> str:
     old = sorted(set(LEGACY_CSS_VAR.findall(css)))
     if old:
         raise SystemExit(
-            f"error: {source} reads CSS variables retired by ADR-036.\n"
+            f"error: {source} reads CSS variables retired by RD-013.\n"
             "       Drop the --rd- prefix:\n         "
             + "\n         ".join(f"--rd-{v} -> --{v}" for v in old)
         )
@@ -219,7 +219,7 @@ def theme_search_dirs(project_dir: Path = PROJECT_THEMES_DIR) -> list[Path]:
     """Theme roots in precedence order: project overrides first, skill built-ins last.
 
     `project_dir` is included only when it exists on disk, so with no override dir the
-    result is exactly `[THEMES_DIR]` and the skill stays self-contained (ADR-018).
+    result is exactly `[THEMES_DIR]` and the skill stays self-contained (RD-011).
     """
     dirs: list[Path] = []
     if project_dir.is_dir():
@@ -277,7 +277,7 @@ def resolve_theme(
     """The one theme.css a page renders with.
 
     `--theme-css` wins, then an explicit `--profile`, then an explicit `--theme`.
-    With none, `.default-profile` applies, else the default brand (ADR-018).
+    With none, `.default-profile` applies, else the default brand (RD-011).
     A profile or theme that was asked for and cannot be found fails loudly.
     """
     if theme_css:
@@ -345,7 +345,7 @@ def build_config(*, build_id: str, source: str, title: str = "") -> dict[str, ob
     """Everything the viewer bundle needs from generation time.
 
     Delivered as one JSON block (#rd-config) rather than as template placeholders
-    inside the JS, so the bundle stays placeholder-free (ADR-008). The theme is
+    inside the JS, so the bundle stays placeholder-free (RD-007). The theme is
     not here: it is the page's own theme.css.
     """
     return {

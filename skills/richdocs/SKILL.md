@@ -46,7 +46,7 @@ the conversion routes below.
 | "Re-brand the output" | render with another theme: `--profile NAME`, `--theme NAME` or `--theme-css PATH` (a design-profiles build) |
 | "Override a theme for this project" | drop a design-profiles `theme.css` at `tmp/richdocs/theme/<name>/theme.css`; it shadows the built-in of that name |
 | "Add a new brand theme" | build it with design-profiles, then copy its `theme.css` to `resources/themes/<name>/theme.css` |
-| "Is this theme readable?" | `themecheck.py`: contrast gate over every theme's text pairings; part of `make ci` |
+| "Is this theme readable?" | design-profiles owns it: its `build` fails a contrast defect and `status` lists every verdict (RD-014) |
 | "Show off / compare the themes" | `showcase.py` → gallery of all brands; `showcase.py --theme NAME` → that brand alone |
 | "Compare a design profile with the themes" | `showcase.py --all --profile NAME` → the profile beside every theme |
 | "Upgrade an existing doc" | read `resources/upgrade-recipes.md` (per-archetype recipes) |
@@ -191,16 +191,15 @@ uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --all --profile a
 
 ### `md2html.py DOC.md [--out DIR] [--inline] [--profile NAME] [--theme NAME] [--theme-css PATH] [--title T] [--lint-config]`
 
-- **A design profile is looked up first** (ADR-028). A profile is a brand curated once
+- **A design profile is looked up first** (RD-011). A profile is a brand curated once
   by the `design-profiles` skill and shared by every skill that renders. `--profile NAME`
   picks one; with no `--profile`, `--theme` or `--theme-css`, the profile named in
   `.design-profiles/.default-profile` applies. A name resolves from
   `./.design-profiles/<name>/`, then `~/.design-profiles/<name>/`, then this skill's
   `resources/profile/<name>/` under `.claude/` or `.codex/`, project then user. A name
   that resolves nowhere fails loudly. With no profile or explicit theme, prebuilt OsakaNights applies. The report says which was used: `profile: NAME`, `theme: NAME` or `css: NAME`.
-  `themecheck.py` never runs on a profile: curation already scored it.
 
-- **Every theme is one `theme.css`** built by design-profiles (ADR-041, ADR-042): shadcn
+- **Every theme is one `theme.css`** built by design-profiles (RD-010): shadcn
   variables, fonts and their `@import`, layout CSS, and the canvas variables
   (`--plotly-*`, `--cytoscape-*`, `--deckgl-*`, `--mermaid-*`). Its `.dark` block is dark
   mode and `--default-mode` picks the first paint. The page inlines it; chrome and
@@ -221,11 +220,11 @@ uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --all --profile a
 
 - **Heading sidebar**: a document with three or more `h1` to `h4` headings gets a
   collapsible contents sidebar, built from the rendered headings on every load
-  (ADR-021). Each heading gets a stable anchor (`#setup`, then `#setup-1` for a
+  (RD-020). Each heading gets a stable anchor (`#setup`, then `#setup-1` for a
   duplicate), so links like `REVIEW.html#setup` work in both output modes. The
   sidebar collapses to a slim rail, and the choice is remembered. Each branch of
   the contents tree folds, and each section of the article folds in place beside
-  its heading (ADR-022). Following a link unfolds whatever hides its target. On a
+  its heading (RD-020). Following a link unfolds whatever hides its target. On a
   narrow screen the sidebar is a drawer, opened from the header's **contents**
   button. Nothing to author: fewer headings, no sidebar. The theme showcase
   carries the same sidebar and folds.
@@ -234,7 +233,7 @@ uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --all --profile a
   screen; a Cytoscape.js graph has a **Full screen** button. In full screen the
   wheel zooms about the cursor (up to 40 times) and a drag pans. In the page,
   Ctrl or Cmd + wheel, or a pinch, zooms a diagram in place, while a plain wheel
-  always scrolls (ADR-024). The theme showcase behaves the same.
+  always scrolls (RD-021). The theme showcase behaves the same.
 
 - **Multi-file (default, `--out` = `tmp/richdocs`)** — writes `<stem>.html`
   plus a copy of the `.md`. The HTML fetches the

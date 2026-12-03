@@ -1,4 +1,4 @@
-// The canvas half of a theme (richdocs ADR-004): canvases cannot read CSS
+// The canvas half of a theme (richdocs RD-010): canvases cannot read CSS
 // variables, so the viewer and the showcase hand each renderer its colours from
 // the theme.css values css-tokens.ts reads back. Both pages map them here.
 

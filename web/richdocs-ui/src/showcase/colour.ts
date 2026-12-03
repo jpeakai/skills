@@ -15,8 +15,8 @@ export function inkOn(hex: string): "#000000" | "#ffffff" {
 }
 
 /**
- * Deuteranopia through the Machado-2009 matrix, the same maths the themecheck
- * gate uses, so the page shows what the build enforces.
+ * Deuteranopia through the Machado-2009 matrix, the same maths
+ * design-profiles uses for its colour-vision report.
  */
 export function deuteranopia(hex: string): string {
   const lin = (c: number) => {

@@ -86,7 +86,7 @@ def test_make_build_id_format() -> None:
 
 
 def test_viewer_bundle_has_no_template_placeholders() -> None:
-    """ADR-008: only the shell carries `{{...}}`; the generated bundle reads #rd-config."""
+    """RD-007: only the shell carries `{{...}}`; the generated bundle reads #rd-config."""
     js = md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")
     css = md2html.VIEWER_BUNDLE_CSS.read_text(encoding="utf-8")
     assert "{{" not in js
@@ -123,12 +123,12 @@ def test_build_config_carries_everything_the_viewer_needs() -> None:
         "maplibreCss",
         "duckdb",
     }
-    # The theme is the page's own theme.css, never a config value (ADR-042).
+    # The theme is the page's own theme.css, never a config value (RD-010).
     assert set(cfg) == {"buildId", "source", "title", "cdn"}
 
 
 def test_viewer_pins_mermaid_12_exactly() -> None:
-    # The viewer's Mermaid pin stands on its own (ADR-005): an exact release
+    # The viewer's Mermaid pin stands on its own (RD-005): an exact release
     # of the IIFE build, which sets the `mermaid` global the viewer reads.
     assert re.fullmatch(
         r"https://cdn\.jsdelivr\.net/npm/mermaid@12\.\d+\.\d+/dist/mermaid\.min\.js",
@@ -174,7 +174,7 @@ def test_css_hex_refuses_what_is_not_a_theme_css_colour(text: str) -> None:
         md2html.css_hex(text)
 
 
-# ── Lint canvas: page-backed colours are scored on the brand's page (ADR-027) ──
+# ── Lint canvas: page-backed colours are scored on the brand's page (RD-017) ──
 def test_the_viewer_draws_diagrams_on_the_card_variable() -> None:
     # lint_canvas_config scores on `--card` because this is where the viewer
     # draws a diagram. If the canvas background moves, the flags must move too.
@@ -262,7 +262,7 @@ def test_every_output_mode_ships_the_sidebar_shell(
     assert "#rd-header-root{display:contents}" in html
     assert html.index('id="rd-header-root"') < html.index('id="rd-toc"')
     assert html.index('id="rd-toc"') < html.index('id="rd-article"')
-    # The sidebar and fold styles arrive with the bundle CSS (ADR-022).
+    # The sidebar and fold styles arrive with the bundle CSS (RD-020).
     assert ".toc-sidebar-fold-body[hidden]" in html
     assert 'class="rd-layout toc-sidebar-layout"' in html
     assert "{{" not in html.split("<body>", 1)[1].split('id="rd-config"', 1)[0]
@@ -372,7 +372,7 @@ def test_every_built_in_theme_carries_what_the_viewer_reads() -> None:
 
 
 def test_themes_are_real_files_not_symlinks() -> None:
-    """A built-in theme is self-contained (ADR-009): never a link out of the skill."""
+    """A built-in theme is self-contained (RD-010): never a link out of the skill."""
     for name in md2html.available_themes():
         css = md2html.THEMES_DIR / name / "theme.css"
         assert not css.is_symlink(), f"{name} theme.css is a symlink"
@@ -398,7 +398,7 @@ def _write_override_theme(root: Path, name: str, marker: str) -> None:
 
 
 def test_project_override_shadows_the_builtin_of_the_same_name(tmp_path: Path) -> None:
-    """A project theme dir supersedes the skill's built-in of the same name (ADR-018)."""
+    """A project theme dir supersedes the skill's built-in of the same name (RD-011)."""
     _write_override_theme(tmp_path, "osakanights", "OVERRIDDEN")
     theme = md2html.load_theme("osakanights", project_dir=tmp_path)
     assert theme.path == tmp_path / "osakanights" / "theme.css"
@@ -423,7 +423,7 @@ def test_missing_override_dir_leaves_only_builtins(tmp_path: Path) -> None:
 
 
 def test_load_theme_refuses_retired_css_variables(tmp_path: Path) -> None:
-    """A project theme.css still on `--rd-*` names fails with the rename (ADR-036)."""
+    """A project theme.css still on `--rd-*` names fails with the rename (RD-013)."""
     theme = tmp_path / "acme"
     theme.mkdir()
     (theme / "theme.css").write_text(

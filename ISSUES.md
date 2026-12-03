@@ -46,36 +46,36 @@ Each value is kept as built. Each needs a record (new or folded into an existing
 
 ### B1. shadcn `accent` = selected + 0.05 lightness
 
-- **Status:** open
+- **Status:** tracked in jpeakai/skills#63
 
 ### B2. Plotly ramp limits
 
-- **Status:** open
+- **Status:** tracked in jpeakai/skills#63
 
 ### B3. Status-colour search start (lightness 0.6)
 
-- **Status:** open
+- **Status:** tracked in jpeakai/skills#63
 
 ### B4. `--primary-border`
 
-- **Status:** open
+- **Status:** tracked in jpeakai/skills#63
 - **Evidence:** new variable; differs from `ring` in dark mode. Also needs its GLOSSARY entry checked.
 
 ### B5. DT-006 ramp rule trigger
 
-- **Status:** open
+- **Status:** tracked in jpeakai/skills#63
 - **Evidence:** the preset chart ramp rule applies whenever all five `chart-N` are stated, preset or not. Confirm that is intended and say so in DT-006.
 
 ### B6. `--border` is now translucent
 
-- **Status:** open
+- **Status:** tracked in jpeakai/skills#63
 - **Evidence:** DT-011 says translucent; the old build made it opaque. Confirm the visual change on osakanights and v2ai.
 
 ## C. Consumers read theme.css (the build is broken until done)
 
-### C1. richdocs reads theme.css (ADR-041)
+### C1. richdocs reads theme.css (RD-010)
 
-- **Status:** done 2026-12-03. `profile_resolver.py` is a port of `profile_resolver.ts`; md2html inlines one theme.css per page (`.dark` becomes `data-theme=dark`) and the viewer reads chrome and canvases from it; brandpack, `--tokens` and `<stem>.tokens.json` retired (richdocs ADR-042). `themecheck.py` now gates theme.css text pairings only.
+- **Status:** done 2026-12-03. `profile_resolver.py` is a port of `profile_resolver.ts`; md2html inlines one theme.css per page (`.dark` becomes `data-theme=dark`) and the viewer reads chrome and canvases from it; brandpack, `--tokens` and `<stem>.tokens.json` retired (richdocs RD-010). `themecheck.py` now gates theme.css text pairings only.
 - **Scope:** `skills/richdocs/scripts/md2html.py` and `skills/richdocs/scripts/profile_resolver.py` port to `read_theme`; the brandpack mapping for profiles goes.
 
 ### C2. richdocs stops naming `seed_css.mjs`
@@ -99,32 +99,32 @@ Each value is kept as built. Each needs a record (new or folded into an existing
 
 ### C6. Rebuild the prebuilt themes
 
-- **Status:** done 2026-12-03. Old design-tokens.json themes archived to `tmp/_archived/richdocs-dtcg-themes/`; the dropped fourth scraped brand is archived under `tmp/_archived/`; its design-profiles seed followed it (design-profiles DT-021, richdocs ADR-043).
+- **Status:** done 2026-12-03. Old design-tokens.json themes archived to `tmp/_archived/richdocs-dtcg-themes/`; the dropped fourth scraped brand is archived under `tmp/_archived/`; its design-profiles seed followed it (design-profiles DT-021, richdocs RD-016).
 
 ### C7. Refresh the vendored mermaidjs-diagrams copy in richdocs
 
-- **Status:** done 2026-12-03. Re-vendored wholesale per richdocs ADR-007 and ADR-020 after the mermaidjs-diagrams prune; the previous copy is archived in `tmp/_archived/richdocs-vendor-mermaid-previous/`. Its tests pass at 97.9% line coverage.
+- **Status:** done 2026-12-03. Re-vendored wholesale per richdocs RD-003 after the mermaidjs-diagrams prune; the previous copy is archived in `tmp/_archived/richdocs-vendor-mermaid-previous/`. Its tests pass at 97.9% line coverage.
 
 ## D. Documentation and records cleanup
 
 ### D1. richdocs ADR reset
 
-- **Status:** open
+- **Status:** done 2026-12-03. Records are `RD-NNN-slug.md` in `skills/richdocs/docs/adrs/`; the index maps every old ADR id to its RD record or marks it retired. Old files archived in `tmp/_archived/richdocs-adr-reset/`.
 - **Scope:** rewrite as a clean current-design set, renumbered; drop old DT citations; fix ADR-026, 027, 030; fold ADR-041 in.
 
 ### D2. mermaidjs-diagrams decision log cleanup
 
-- **Status:** open
+- **Status:** done 2026-12-03, uncommitted. ADR-001 to ADR-012 consolidated into MJ-001 to MJ-007 in `skills/mermaidjs-diagrams/docs/adrs/`, whose index maps the old ids; richdocs vendor refreshed.
 - **Scope:** `skills/mermaidjs-diagrams/scripts/AGENTS.md`, same treatment as D1.
 
 ### D3. Stale GLOSSARY entries
 
-- **Status:** open
+- **Status:** done 2026-12-03: Design Profile and Prebuilt Theme rewritten for seed.css to theme.css; Shadcn Surface removed (no longer a term in use)
 - **Scope:** Design Profile, Prebuilt Theme, Shadcn Surface.
 
 ### D4. Showcase drops its seed.json column
 
-- **Status:** open, after C2
+- **Status:** done 2026-12-03: no seed.json variants remain; the brand switch labels a profile variant "profile"
 
 ### D5. IDE diagnostics on `profiles.ts` and `seed_css.ts`
 
@@ -140,19 +140,19 @@ Each value is kept as built. Each needs a record (new or folded into an existing
 
 ### E2. CLI ignores `--config` options
 
-- **Status:** open
+- **Status:** filed as jpeakai/remark-lint-slopstopper#88 (reproduced on 0.3.0: the configured plugin runs beside the built-in one)
 - **Evidence:** the bundled plugin copy does not merge config options (contrast `canvas` / `viewer`).
 
 ### E3. Lint rules for what is drawn over categorical colours (from A5)
 
-- **Status:** open
+- **Status:** filed as jpeakai/remark-lint-slopstopper#89
 - **Scope:** text on a solid categorical fill, text on a 16% wash over the page, and arrows over washes, in both modes. Each takes the colours from the profile's `lint-config`.
 
 ## F. Garbage collection (last)
 
 ### F1. Delete `_superseded/` folders and `tmp/_archived/` reset archives
 
-- **Status:** open, after D1 and D2
+- **Status:** `_superseded/` folders done, 2026-12-03 (richdocs ADR-016, 025, 026, 027 removed; index rows keep ids and permalinks). `tmp/_archived/` is untracked, so clear it locally.
 
 ### F2. Commit and push
 
@@ -162,7 +162,7 @@ Each value is kept as built. Each needs a record (new or folded into an existing
 
 ### G1 (was A1). Which Mermaid 12 theme a profile paints on
 
-- **Status:** deferred, 2026-12-02. Provisional: keep `base`.
+- **Status:** deferred, 2026-12-02, tracked in jpeakai/skills#64. Provisional: keep `base`.
 - **Revisit when:** testing the mermaidjs-diagrams skill against slopstopper (`~/jpai/jpai-library/remark-lint-stopslop/examples/diagrams/` and its eval scripts).
 - **Decision to make:** choose which Mermaid 12 theme a profile's `--mermaid-theme` pins. It must carry the ten categorical roots across groups (subgraphs, classes, composite states, lanes), every colour must come from the profile with nothing derived by Mermaid, and colours stay hex.
 - **Why it matters:**

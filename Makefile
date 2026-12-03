@@ -55,7 +55,7 @@ tools-ci:
 # The glob is one level deep on purpose, which puts
 # skills/*/vendor/*/scripts/Makefile out of scope. A vendored copy is read-only
 # and upstream-owned, its gate re-asserts what the upstream skill's own gate
-# already covers, and ADR-007's refresh procedure is where it belongs.
+# already covers, and richdocs RD-003's refresh procedure is where it belongs.
 #
 # An empty discovery is a failure, not a pass: every one of these Makefiles
 # disappearing should be loud rather than quietly green.

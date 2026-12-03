@@ -1,0 +1,45 @@
+# MJ-003: an ad-hoc pair calculator stays for the pairs Slopstopper does not certify
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-03 |
+| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates the calculator clauses of ADR-004, ADR-006, ADR-007 and ADR-009 |
+| **Relates to** | MJ-001 (the gate it supplements), MJ-002 (the surfaces it measures) |
+| **Enforced in** | `scripts/color_contrast.ts`, `SKILL.md`, `resources/contrast_tooling.md` |
+
+## Decision
+
+### The lens
+
+#### Given
+
+Slopstopper certifies modelled text and connector contrast only.
+It does not certify node borders, or a label colour a host stylesheet forces outside its `mkdocs-material` model.
+It reads diagrams, not loose colours, so it cannot score a pair sampled from a screenshot.
+It can also be unreachable, for example with no registry access.
+
+#### We prefer
+
+Keeping `scripts/color_contrast.ts`: WCAG 2.x and APCA for any two CSS colours, with `--over` to composite a translucent fill over its backdrop.
+Agents use it for borders, host-forced labels, sampled pairs, and as a manual check when the lint cannot run.
+It is a calculator, not another diagram linter.
+Over dropping it because the lint exists, or growing it back into a gate.
+
+#### Because
+
+These pairs still decide whether a diagram reads, and nothing else measures them.
+A calculator needs no browser and no registry, so it works where rendering and the lint do not.
+
+#### Unless
+
+Slopstopper gains border, host-override and ad-hoc pair checks; then the calculator retires.
+
+## Consequences
+
+### Pros
+
+- Every pair a reader depends on has a measurement route.
+
+### Cons
+
+- The calculator and the lint can score the same pair; agents must know which is authoritative (the lint, where it models the surface).

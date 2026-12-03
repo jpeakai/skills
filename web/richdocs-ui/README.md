@@ -38,7 +38,7 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 - **Extensions:** `--link` for text-safe brand colour, plus the three font families.
 - **Dark mode:** follows `data-theme` on `<html>`, not a `.dark` class.
 - **Richdocs extensions:** `--pill` for pill corners, `--cat-N` for a category's palette slot and `--code-*` for syntax colours.
-- **No `--rd-*` names:** they retired with richdocs ADR-036, and md2html refuses a theme that still reads one.
+- **No `--rd-*` names:** they retired with richdocs RD-013, and md2html refuses a theme that still reads one.
 
 ## Output contract
 

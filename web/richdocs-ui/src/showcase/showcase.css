@@ -68,7 +68,7 @@ main#sc-main {
   font-size: clamp(1.7rem, 3.5vw, 2.4rem);
   font-weight: 700;
   line-height: 1.15;
-  /* The text-safe accent, never the fill (richdocs ADR-012). */
+  /* The text-safe accent, never the fill (richdocs RD-013). */
   color: var(--link, var(--primary));
 }
 .sc-section h3 {

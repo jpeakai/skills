@@ -1,10 +1,10 @@
-# ADR-NNN: <the decision, as a short assertion>
+# RD-NNN: <the decision, as a short assertion>
 
 | Field | Value |
 |---|---|
 | **Status** | Accepted, YYYY-MM-DD |
 | **Provenance** | <the session, rehearsal, or research that forced it, named in prose> |
-| **Relates to** | <extends / supersedes / superseded by ADR-NNN, or a one-clause relation, or `-`> |
+| **Relates to** | <extends / supersedes / superseded by RD-NNN, or a one-clause relation, or `-`> |
 | **Enforced in** | <runtime surfaces only, comma-separated: `SKILL.md`, `scripts/<file>`> |
 
 ## Decision

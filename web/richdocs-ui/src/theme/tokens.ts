@@ -1,5 +1,5 @@
 // The chrome half of a theme as the canvases see it. The page's theme.css sets
-// the shadcn variables (richdocs ADR-042); css-tokens.ts reads them back into
+// the shadcn variables (richdocs RD-010); css-tokens.ts reads them back into
 // this shape for the canvas mappings in canvas.ts. Nothing writes CSS from it.
 
 export type Mode = "light" | "dark";

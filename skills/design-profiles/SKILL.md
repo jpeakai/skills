@@ -105,7 +105,7 @@ State a scraped neutral or chart colour only when the brand clearly hand-picked 
 - **Categories take the palette in order** (DT-016). Any set of categories on any surface takes `--categorical-01`, `-02` and onward. Never ask what colour a category should be. Status is a separate channel.
 - **Consumers never compute a colour.** They read theme.css and pass canvas variables to the library.
 - **Never edit theme.css.** Change the seed and rebuild.
-- **`themecheck.py` never runs on a profile.** It gates richdocs' built-in themes.
+- **This skill is the only contrast gate.** Consumers run none of their own; they trust the build's verdicts.
 
 ## Finding a profile (DT-001)
 

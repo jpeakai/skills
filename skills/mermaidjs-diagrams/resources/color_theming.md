@@ -96,6 +96,20 @@ Resolve box colors to supported `rgb(...)` or `rgba(...)` values.
 Do not copy flowchart `classDef` or `style` syntax into a sequence diagram without verifying support.
 Use `rect` for execution phases; it does not replace participant-category grouping.
 
+Use typed participants so the symbol carries the role, not just the label:
+
+```text
+actor P as Picker
+participant S@{ "type": "boundary" } as Scanner
+participant C@{ "type": "control" } as Pick service
+participant D@{ "type": "database" } as Stock
+participant Q@{ "type": "queue" } as Events
+```
+
+The types are `actor`, `boundary`, `control`, `entity`, `database`, `collections` and `queue`.
+Choose the arrow by meaning: `->>` call, `-->>` reply, `-)` asynchronous message, `-x` failure or rejection.
+A repair that removes participant or box colors regresses the diagram; keep the categories and fix their contrast.
+
 Check participant labels, group titles, messages, lifelines, activations, notes and alternative-frame text against every surface they occupy.
 Use wrapping and participant-width settings when labels overflow their boxes.
 Demonstrate renderer limitations rather than declaring semantic coloring complete after a parse-only check.

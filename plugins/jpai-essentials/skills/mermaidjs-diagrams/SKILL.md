@@ -58,6 +58,11 @@ Use `design_profile.ts palette --mode light` and again with `--mode dark` to rea
 Resolve CSS variables to supported concrete values before writing Mermaid; GitHub fences cannot evaluate `var(...)`.
 Keep semantic category assignments consistent across views and verify the actual rendered surfaces in both modes.
 
+Encode meaning, not layout, with color.
+Group nodes into labelled semantic subgraphs or boxes (stages, owners, outcomes, systems) before choosing colors.
+Give each group a categorical hue and its members related shades; never color by split view or by position.
+When repairing, keep and improve existing colorization; dropping it is a regression, not a fix.
+
 ## 2. Run Slopstopper before declaring the document done
 
 Use the published standalone CLI for Markdown structure, prose and Mermaid policies:
@@ -234,6 +239,20 @@ Ratings: **ideal** / **acceptable** / **complex** / **critical**
 When a diagram is rated **complex** or **critical**, split it into simplified and
 detailed versions. See `resources/diagram_organization.md` for the dual-density
 approach and naming conventions.
+
+## Split contract
+
+Every split ships these views, whatever the diagram family:
+
+1. **One overview first.** Fold each group to a single node and keep every cross-group relationship.
+   A split with only detail views has lost the overview; it is incomplete.
+2. **One detail per group.** Keep every node, row and relationship inside the group.
+3. **Boundary stubs in every detail.** Draw each relationship that leaves the group to a low-detail stub: the outside node's name only, with no attributes, members or children.
+   Entity-relationship details keep their relationships and cardinalities; attributes alone are not a detail view.
+4. **The same categories everywhere.** A group's hue in the overview colors its detail and its stubs elsewhere.
+
+When the linter offers a Split Plan, start from its overview and details, then apply the semantic grouping and palette.
+Check the result against the original: every node, label, relationship and value must be recoverable from the views together.
 
 ---
 

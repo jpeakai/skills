@@ -257,6 +257,27 @@ README with the same dual-density template. The top-level architecture
 overview shows each subsystem as a single node and links (via anchor) to its
 subsection.
 
+Never drop the overview when splitting; follow the split contract in `SKILL.md`.
+Each detail draws its outgoing relationships to name-only stubs of the nodes outside it:
+
+```text
+erDiagram
+  ORDER ||--|{ ORDER_LINE : "contains"
+  ORDER ||--o{ PAYMENT : "records"
+  ORDER {
+    string order_id PK
+    string customer_id FK
+  }
+  ORDER_LINE {
+    string order_line_id PK
+    string order_id FK
+  }
+  PAYMENT
+```
+
+Here `PAYMENT` is a stub: it names the entity whose attributes live in the payments detail.
+For state diagrams, split along composite states: the overview keeps each composite as one state with its entry and exit transitions, and each detail expands one composite.
+
 ## Placement Guidance
 
 - **Primary home**: the top-level `README.md` of the project, in a

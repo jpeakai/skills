@@ -49,5 +49,5 @@ A consumer must render on a platform below Mermaid 12's floor.
 
 - Consumers' Mermaid pins (the richdocs viewer and the lint) move from 11.17.2 to 12.x.
 - Which theme variables carry the redux cycle on `base` is to be confirmed against Mermaid 12's source before the Mermaid block is rewritten.
-  <!-- DEFERRED: base vs redux-color for per-group colour -> ISSUES.md G1 -->
+  <!-- DEFERRED: base vs redux-color for per-group colour -> jpeakai/skills#64 -->
 

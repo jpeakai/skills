@@ -60,7 +60,7 @@ export interface ShowcasePayload {
   categories: string[];
   embeddings: { local: Embedding; global: Embedding };
   brands: Brand[];
-  /** Each shown brand's example seed built by design-profiles, by seed name: the
+  /** Each shown brand's seed.css built by design-profiles, by brand name: the
    *  producer's lineage for the construction Sankey. */
   construction: Construction;
   architectures: Architecture[];

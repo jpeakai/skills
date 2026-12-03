@@ -1,9 +1,10 @@
 // Theme construction: how a design profile's seed.css becomes its theme.css.
 //
-// scripts/construction.ts builds every design-profiles example with the real
-// producer and records, per mode, each variable's built colour and the lineage
-// the producer kept (which stated values and default constants each variable
-// read). showcase.py embeds the brands' entries in the payload.
+// design-profiles builds it (`profiles.ts construction`): per mode, each
+// variable's built colour and the lineage the producer kept (which stated values
+// and default constants each variable read). showcase.py runs its vendored copy
+// on every shown brand's seed.css and embeds the result in the payload. These
+// types mirror the producer's construction.ts output.
 
 export type ConstructionKind = "stated" | "derived" | "default" | "surface";
 
@@ -35,17 +36,8 @@ export interface ConstructionMode {
   values: Record<string, string>;
 }
 
-/** Each example seed's construction, by seed name. */
+/** Each shown brand's construction, by brand name. */
 export type Construction = Record<string, Record<"light" | "dark", ConstructionMode>>;
-
-/** Collapse numbered families and library surfaces into one node each. */
-export function familyOf(role: string, surface?: string): string {
-  if (surface) return `surface:${surface}`;
-  if (/^categorical-\d+$/.test(role)) return "categorical-NN";
-  if (/^palette-\d+-\d+$/.test(role)) return "palette-NN-J";
-  if (/^chart-\d+$/.test(role)) return "chart-N";
-  return role;
-}
 
 /**
  * The bands to draw: defaults optionally hidden, and with a focus only the
@@ -104,7 +96,7 @@ export function nodeLabel(n: SankeyNode, params: Record<string, string>): string
   return n.members > 1 ? `--${n.id} ×${n.members}` : `--${n.id}`;
 }
 
-/** The seed a showcase brand was built from: its name less a variant suffix. */
+/** A brand's seed name, for labels: its name less a variant suffix. */
 export function seedOf(brand: string): string {
   return brand.replace(/ (profile|seed\.css)$/, "");
 }

@@ -30,7 +30,6 @@ export const SYSTEM_MONO =
 	"ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 export const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 export const EXAMPLES_DIR = resolve(SCRIPTS_DIR, "../resources/examples");
-export const LINEAGE_DIR = "tmp/design-profiles";
 
 /** Shade ratios measured from the reference ramp (DT-015): lightness, chroma, hue offset. */
 export const SHADE_RATIOS: LCH[] = [
@@ -1554,124 +1553,12 @@ export class Curator {
 	}
 }
 
-// ── Lineage: the seed → derived Sankey data ──────────────────────────────
-
-interface LineageNode {
-	id: string;
-	label: string;
-	group: string;
-	colour: Record<Mode, string>;
-}
-export function build_lineage(curator: Curator) {
-	const neutral = { light: "#8a8a8a", dark: "#8a8a8a" };
-	const colour = (role: string) => {
-		const values = MODES.map((m) => curator.values[m].get(role)?.hex);
-		return values.every((v) => v !== undefined)
-			? {
-					light: (values[0] as string).slice(0, 7),
-					dark: (values[1] as string).slice(0, 7),
-				}
-			: neutral;
-	};
-	const surface = (role: string) =>
-		SURFACES.find((s) => role.startsWith(`${s}-`));
-	const roles = curator.roles();
-	const theme = roles.filter((r) => !surface(r));
-	const links: { source: string; target: string }[] = [];
-	const seen = new Set<string>();
-	const stated = new Set<string>();
-	const params = new Set<string>();
-	for (const role of theme) {
-		for (const m of MODES) {
-			const value = curator.values[m].get(role);
-			if (!value) continue;
-			if (value.stated) stated.add(role);
-			for (const input of value.inputs) {
-				const source = input;
-				if (input.startsWith("param:")) params.add(input.slice(6));
-				const key = `${source}>${role}`;
-				if (!seen.has(key) && source !== role) {
-					seen.add(key);
-					links.push({ source, target: role });
-				}
-			}
-		}
-	}
-	const brand = colour("primary");
-	const nodes: LineageNode[] = [
-		...[...params].sort().map((k) => ({
-			id: `param:${k}`,
-			label: `${k} = ${DEFAULTS[k as DefaultKey]?.[0] ?? curator.params.get(k)?.value} (${DEFAULTS[k as DefaultKey]?.[1] ?? "seed"})`,
-			group: "default",
-			colour: neutral,
-		})),
-		...theme.map((r) => ({
-			id: r,
-			label: `--${r}`,
-			group: stated.has(r) ? "stated" : "derived",
-			colour: stated.has(r) ? brand : colour(r),
-		})),
-	];
-	const groups = new Map<string, LineageNode>();
-	const surfaceLinks: { source: string; target: string }[] = [];
-	const surfaceSeen = new Set<string>();
-	for (const role of roles.filter((r) => surface(r))) {
-		const target = surface(role) as string;
-		groups.set(target, {
-			id: target,
-			label: target,
-			group: "surface",
-			colour: neutral,
-		});
-		for (const m of MODES)
-			for (const input of curator.values[m].get(role)?.inputs ?? []) {
-				if (input.startsWith("param:") || surface(input)) continue;
-				const key = `${input}>${target}`;
-				if (!surfaceSeen.has(key)) {
-					surfaceSeen.add(key);
-					surfaceLinks.push({ source: input, target });
-				}
-			}
-	}
-	const sources = [...new Set(surfaceLinks.map((l) => l.source))].sort(
-		(a, b) => roles.indexOf(a) - roles.indexOf(b),
-	);
-	return {
-		sankeys: [
-			{
-				title: "Seed → theme",
-				caption:
-					"On the left, values the seed states (brand colour) and the reasonable defaults (grey). Each band is one input of a theme.css variable; variables that read other variables chain right.",
-				nodes,
-				links,
-			},
-			{
-				title: "Theme → surfaces",
-				caption:
-					"Each theme.css variable on the left feeds the canvas surfaces that read it. One variable often feeds several.",
-				nodes: [
-					...sources.map((r) => ({
-						id: r,
-						label: `--${r}`,
-						group: "derived",
-						colour: colour(r),
-					})),
-					...groups.values(),
-				],
-				links: surfaceLinks,
-			},
-		],
-	};
-}
-
 // ── CLI ──────────────────────────────────────────────────────────────────
 
 export interface CliOptions {
 	/** Resolve a preset code to a snapshot; the network adapter by default (DT-006). */
 	resolvePreset?: (code: string) => Promise<unknown>;
 	log?: (line: string) => void;
-	/** Where lineage writes; tmp/design-profiles under the working directory by default. */
-	lineageDir?: string;
 }
 export const store_dir = (args: { store?: string; user?: boolean }) =>
 	args.store ?? join(args.user ? homedir() : process.cwd(), resolver.STORE);
@@ -1699,7 +1586,8 @@ const HELP = `profiles.ts COMMAND [--store DIR | --user]
   build SEED.css [--out THEME.css] build one file
   status [NAME...]
   set-default NAME
-  lineage NAME | SEED.css         write ${LINEAGE_DIR}/<name>/lineage.json`;
+  construction NAME | SEED.css [--out FILE]
+                                  the seed -> theme construction as JSON (stdout by default)`;
 
 export async function main(
 	argv: string[] = process.argv.slice(2),
@@ -1816,7 +1704,7 @@ export async function main(
 		}
 		return 0;
 	}
-	if (cmd === "build" || cmd === "lineage") {
+	if (cmd === "build" || cmd === "construction") {
 		const targets: { name: string; seed: string; out: string }[] = files.length
 			? files.map((f) => ({
 					// A seed.css is named by its folder; any other file by its own name.
@@ -1839,6 +1727,10 @@ export async function main(
 			throw new Error("error: pass profile names or one seed.css, not both");
 		if (values.out && targets.length !== 1)
 			throw new Error("error: --out needs exactly one seed.css");
+		if (cmd === "construction" && targets.length !== 1)
+			throw new Error(
+				"error: construction needs exactly one profile or seed.css",
+			);
 		if (!targets.length)
 			throw new Error(
 				`error: no profiles under ${store}; create one with init`,
@@ -1848,14 +1740,16 @@ export async function main(
 			if (!resolver.isFile(target.seed))
 				throw new Error(`error: ${target.seed} not found; create it with init`);
 			const built = seedcss.build_theme(readFileSync(target.seed, "utf8"));
-			if (cmd === "lineage") {
-				const folder = join(options.lineageDir ?? LINEAGE_DIR, target.name);
-				mkdirSync(folder, { recursive: true });
-				writeFileSync(
-					join(folder, "lineage.json"),
-					`${JSON.stringify(build_lineage(built.curator), null, 2)}\n`,
-				);
-				log(`lineage  ${target.name} ${join(folder, "lineage.json")}`);
+			if (cmd === "construction") {
+				const { build_construction } = await import("./construction.ts");
+				const json = JSON.stringify(build_construction(built.curator));
+				if (!values.out) {
+					log(json);
+					continue;
+				}
+				mkdirSync(dirname(resolve(values.out)), { recursive: true });
+				writeFileSync(values.out, `${json}\n`);
+				log(`construction ${target.name} ${values.out}`);
 				continue;
 			}
 			mkdirSync(dirname(target.out), { recursive: true });

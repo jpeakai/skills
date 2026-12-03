@@ -1,4 +1,4 @@
-.PHONY: install typecheck test build construction ci dev
+.PHONY: install typecheck test build ci dev
 
 install:
 	bun install --frozen-lockfile
@@ -9,11 +9,7 @@ typecheck: install
 test: install
 	bun test
 
-# The showcase's theme construction data, built by the design-profiles producer.
-construction: install
-	bun scripts/construction.ts
-
-build: install construction
+build: install
 	bunx --bun vite build
 	bunx --bun vite build --mode showcase
 

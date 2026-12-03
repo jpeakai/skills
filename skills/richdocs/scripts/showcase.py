@@ -68,9 +68,9 @@ SHOWCASE_BUNDLE_JS = ASSETS_DIR / "showcase.bundle.js"
 # umap-learn; needs network + a model download), never during `make ci`.
 EMB_LOCAL = ASSETS_DIR / "embeddings_umap_local.json"
 EMB_GLOBAL = ASSETS_DIR / "embeddings_umap_global.json"
-# The design-profiles producer, vendored (RD-024): the theme construction Sankey
-# is built at generation time from each brand's seed.css, found beside its theme.css.
-PRODUCER = SCRIPT_DIR.parent / "vendor/design-profiles/scripts/profiles.ts"
+# The design-profiles skill installed beside this one (RD-024): the theme construction
+# Sankey is built at generation time from each brand's seed.css, found beside its theme.css.
+PRODUCER = SCRIPT_DIR.parent.parent / "design-profiles/scripts/profiles.ts"
 SEED_FILE = "seed.css"
 
 DEFAULT_OUT = Path("tmp/richdocs")
@@ -691,7 +691,12 @@ def seed_path(theme: Theme) -> Path:
 
 
 def build_construction(seed: Path) -> dict[str, Any]:
-    """One seed's construction, per mode, from the vendored producer (RD-024)."""
+    """One seed's construction, per mode, from the design-profiles skill (RD-024)."""
+    if not PRODUCER.is_file():
+        raise SystemExit(
+            f"error: the theme construction needs the design-profiles skill installed "
+            f"beside richdocs; {PRODUCER} does not exist"
+        )
     run = subprocess.run(
         ["bun", str(PRODUCER), "construction", str(seed)],
         capture_output=True,

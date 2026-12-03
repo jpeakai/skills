@@ -41,7 +41,6 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `assets/stencils.json.zip` | vendored draw.io icon packs (~3.4 MB; see `assets/NOTICE`) |
 | `docs/adrs/` | the **decision records**, one file per decision (`RD-NNN-slug.md`), indexed by its `README.md` |
 | `resources/learned/` | self-curated adjudications/facts (statefulness Pathway 2) — read before re-litigating a past failure |
-| `vendor/design-profiles/scripts/` | the design-profiles runtime modules (`profiles.ts`, `seed_css.ts`, `profile_resolver.ts`, `construction.ts`), byte-identical, no tests. `showcase.py` runs `profiles.ts construction` on each brand's seed.css. Refresh with the root `make vendor-design-profiles`; `tests/test_design_profile_copies.py` holds them identical (RD-024) |
 | `vendor/mermaidjs-diagrams/` | wholesale vendored mermaid references (theming, lint usage, `mmdc` render recipes, design profile reader, colour-pair calculator); the gates themselves run from the published `@jpeakai/remark-lint-slopstopper` (RD-017). Refresh per RD-003, never cherry-pick; its entrypoint is `mermaidjs-diagrams.md`, never a second `SKILL.md` |
 
 ## Invariants
@@ -210,5 +209,5 @@ supersedes it, with links both ways.
 ## Related (maintainer provenance only — never cite from runtime surfaces)
 
 - `../mermaidjs-diagrams/` — upstream source of `vendor/mermaidjs-diagrams/`, re-vendor per RD-003
-- `../design-profiles/scripts/` — upstream source of `vendor/design-profiles/scripts/`, re-vendor with `make vendor-design-profiles` (RD-024)
+- `../design-profiles/scripts/profiles.ts` — run by `showcase.py` (`construction SEED.css`) to build each brand's Theme Construction; the one sibling skill richdocs calls (RD-024)
 - Keep authored prose files within the 500-line invariant.

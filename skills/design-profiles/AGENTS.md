@@ -42,10 +42,10 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 2. Port the change to each consumer's reader (richdocs and mermaidjs-diagrams), then re-vendor mermaidjs-diagrams into richdocs per its own decision record.
 3. Run `make ci` at the repo root.
 
-## Changing a vendored module
+## richdocs runs the construction command
 
-richdocs vendors every runtime module except the two shadcn ones, byte for byte, to build each showcase brand's Theme Construction.
-After changing any of them, run the root `make vendor-design-profiles`; `tests/test_design_profile_copies.py` fails until the copies match.
+richdocs' showcase runs `profiles.ts construction SEED.css` from this skill, installed beside it, to build each brand's Theme Construction (richdocs RD-024).
+Keep the command's JSON shape stable, or change the showcase in the same change.
 
 ## Changing the examples
 

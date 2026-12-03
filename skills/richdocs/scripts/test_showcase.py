@@ -32,7 +32,7 @@ def _install_profile(folder: Path) -> None:
 
 
 def _build_seed(folder: Path, seed: str) -> Path:
-    """Build a seed.css with the vendored producer; returns its theme.css."""
+    """Build a seed.css with the design-profiles skill; returns its theme.css."""
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "seed.css").write_text(seed, encoding="utf-8")
     subprocess.run(
@@ -664,3 +664,13 @@ def test_a_seed_the_producer_refuses_fails_loudly(tmp_path: Path) -> None:
     theme = showcase.load_seed_css(f"acme={css}")
     with pytest.raises(SystemExit, match="could not build"):
         showcase.brand_constructions([theme])
+
+
+def test_a_missing_design_profiles_skill_fails_with_its_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The construction is the installed producer's job (RD-024); no producer, no page."""
+    missing = tmp_path / "design-profiles/scripts/profiles.ts"
+    monkeypatch.setattr(showcase, "PRODUCER", missing)
+    with pytest.raises(SystemExit, match=re.escape(str(missing))):
+        showcase.build_construction(tmp_path / "seed.css")

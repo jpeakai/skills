@@ -180,8 +180,9 @@ Mermaid, and architecture diagrams built from the stencil pack.
   profiles is written as `showcase-profiles.html`.
 - **`--seed-css NAME=PATH`** shows the theme.css at PATH as the brand `NAME seed.css`.
 - **Theme Construction:** every brand's seed → theme Sankey is rebuilt from the
-  `seed.css` beside its theme.css, with Bun and the vendored producer. A brand with
-  no seed.css there fails with the expected path; a theme.css whose colours differ
+  `seed.css` beside its theme.css, with Bun and the design-profiles skill installed
+  beside this one (`{SKILLS_ROOT}/design-profiles`, RD-024). A missing design-profiles
+  skill, or a brand with no seed.css there, fails with the expected path; a theme.css whose colours differ
   from the rebuild fails as stale: rebuild it with design-profiles.
 
 Architecture SVGs carry their `mxfile` source in a `content` attribute, so
@@ -362,5 +363,7 @@ Beyond standard markdown + ` ```mermaid `, the HTML companion renders:
 | `resources/learned/` | Prior adjudications and self-taught facts — read before re-litigating |
 
 richdocs is self-contained: every tool and reference it operates with lives
-inside this skill directory. Never point runtime instructions at another
+inside this skill directory, with one exception: the showcase calls the
+design-profiles skill installed beside it to build each brand's Theme
+Construction (RD-024). Never point other runtime instructions at another
 skill's files.

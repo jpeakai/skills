@@ -14,7 +14,15 @@ import {
   MERMAID_CATEGORIES,
   MERMAID_DETAIL,
   MONTHS,
-  REGIONS,
+  JAPAN_LEGS,
+  JAPAN_STOPS,
+  SPEND,
+  SPEND_MONTHS,
+  TRAVEL_MODES,
+  sequenceSource,
+  type Stop,
+  type TravelMode,
+  SERVICE_REQUESTS,
   SERVICES,
 } from "./fixtures";
 import type { Embedding, EmbeddingPoint } from "./payload";
@@ -69,19 +77,25 @@ export function highlightChart(tokens: Tokens, mode: Mode): Json {
   const p = tokens.canvas.plotly[mode];
   const greys = p.muted ?? [];
   const accent = p.series[0]!;
-  const end = (i: number) => 60 + i * -7 + (MONTHS.length - 1) * (i === 0 ? 11 : 2.5);
+  const values = (name: string) => {
+    const v = SERVICE_REQUESTS[name];
+    if (!v || v.length !== MONTHS.length) throw new Error(`showcase: no monthly requests for ${name}`);
+    return v;
+  };
+  const end = (i: number) => values(SERVICES[i]!).at(-1)!;
   const traces = SERVICES.map((name, i) => ({
     type: "scatter",
     mode: i === 0 ? "lines+markers" : "lines",
     name,
     x: MONTHS,
-    y: MONTHS.map((_, j) => 60 + i * -7 + j * (i === 0 ? 11 : 2.5)),
+    y: values(name),
     line: { color: i === 0 ? accent : greys[i % Math.max(greys.length, 1)], width: i === 0 ? 3.5 : 1.5 },
     marker: { size: 6 },
     showlegend: false,
   }));
   return chart(traces, {
-    title: title(tokens, "One accent. Everything else recedes."),
+    title: title(tokens, "Auth breaks out after the April launch. Everything else recedes."),
+    yaxis: { title: { text: "Requests per day (millions)" } },
     xaxis: { range: [-0.3, MONTHS.length + 2] },
     annotations: SERVICES.map((name, i) => ({
       x: MONTHS.length - 0.9,
@@ -278,40 +292,206 @@ export function oklchBlock(tokens: Tokens, mode: Mode): Json {
   };
 }
 
-/** Traffic arcs fanning from the hub over a vector basemap, coloured from the brand. */
-export function mapBlock(tokens: Tokens, mode: Mode): Json {
+/** A label's anchor, baseline and offset for each side of its dot. */
+const LABEL_SIDE: Record<Stop["side"], { anchor: string; baseline: string; offset: (gap: number) => number[] }> = {
+  right: { anchor: "start", baseline: "center", offset: (g) => [g, 0] },
+  left: { anchor: "end", baseline: "center", offset: (g) => [-g, 0] },
+  above: { anchor: "middle", baseline: "bottom", offset: (g) => [0, -g] },
+  below: { anchor: "middle", baseline: "top", offset: (g) => [0, g] },
+};
+
+/** Every stop is the same size; a day trip is drawn as a ring. */
+export const STOP_RADIUS = 7;
+
+/** Time units per leg of the animated journey, the pause before it loops, and the trail behind the head. */
+const LEG_TIME = 10;
+const LOOP_PAUSE = 12;
+const TRAIL = 14;
+
+/** A gently bowed path between two stops (a quadratic curve), with a timestamp per vertex for a TripsLayer. */
+export function legTrip(from: number[], to: number[], start: number, steps = 32): { path: number[][]; timestamps: number[] } {
+  const [x0, y0] = from as [number, number];
+  const [x1, y1] = to as [number, number];
+  const [mx, my] = [(x0 + x1) / 2 - (y1 - y0) * 0.12, (y0 + y1) / 2 + (x1 - x0) * 0.12];
+  const path: number[][] = [];
+  const timestamps: number[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const u = 1 - t;
+    path.push([u * u * x0 + 2 * u * t * mx + t * t * x1, u * u * y0 + 2 * u * t * my + t * t * y1]);
+    timestamps.push(start + t * LEG_TIME);
+  }
+  return { path, timestamps };
+}
+
+/**
+ * The classic Japan tour over a vector basemap. The whole route is drawn faintly,
+ * and a trail travels it leg by leg on a loop (a TripsLayer driven by the block's
+ * `animate` clock), each leg coloured by its travel mode, a category taking the
+ * next palette slot. Each stop is coloured by tour day along the sequential scale.
+ */
+export function japanMapBlock(tokens: Tokens, mode: Mode): Json {
   const p = tokens.canvas.plotly[mode];
   const th = tokens.themes[mode];
-  const hub = REGIONS[0]!.coordinates;
-  const arcs = REGIONS.slice(1).map((r) => ({ from: hub, to: r.coordinates, name: r.name }));
+  const seq = p.sequential?.length ? p.sequential : [th.link ?? th.primary];
+  const lastDay = Math.max(...JAPAN_STOPS.map((s) => s.day));
+  const dayColour = (day: number) => seq[Math.round(((day - 1) / (lastDay - 1)) * (seq.length - 1))]!;
+  const at = new Map(JAPAN_STOPS.map((s) => [s.name, s.coordinates]));
+  // The basemap follows the mode; outlines take the lighter ink, the usual white marker stroke on either basemap.
+  const sum = (hex: string) => hexRgb(hex).reduce((a, v) => a + v, 0);
+  const [lighter] = sum(th.foreground) > sum(th.background) ? [th.foreground, th.background] : [th.background, th.foreground];
+  const halo = lighter;
+  const legs = JAPAN_LEGS.map((l) => {
+    const from = at.get(l.from);
+    const to = at.get(l.to);
+    if (!from || !to) throw new Error(`showcase: leg ${l.from} to ${l.to} names an unknown stop`);
+    return { from, to, mode: l.mode, label: `Day ${l.day} · ${l.from} to ${l.to} · ${l.mode}` };
+  });
+  const trips = legs.map((l, i) => ({ ...l, ...legTrip(l.from, l.to, i * LEG_TIME) }));
+  const modeColour = (m: TravelMode) => rgba(travelModeColour(tokens, mode, m));
+  const stops = JAPAN_STOPS.map((s) => ({
+    ...s,
+    label: `Day ${s.day} · ${s.name} · ${s.nights ? `${s.nights} night${s.nights > 1 ? "s" : ""}` : "day trip"}\n${s.highlights}`,
+    caption: `${s.name} · ${s.nights ? `${s.nights}N` : "day"}`,
+  }));
+  type S = (typeof stops)[number];
+  type L = (typeof trips)[number];
   return {
     view: "map",
-    height: 520,
-    basemapStyle: BASEMAP_STYLE,
-    initialViewState: { longitude: 134, latitude: -28, zoom: 3.4, pitch: 28, bearing: 0 },
+    height: 560,
+    basemapStyle: BASEMAP_STYLE[mode],
+    initialViewState: { longitude: 136.05, latitude: 35.15, zoom: 5.75, pitch: 20, bearing: 0 },
+    animate: { loop: trips.length * LEG_TIME + LOOP_PAUSE, speed: 6 },
     layers: [
       {
-        type: "ArcLayer",
-        data: arcs,
-        getSourcePosition: (d: { from: number[] }) => d.from,
-        getTargetPosition: (d: { to: number[] }) => d.to,
-        getSourceColor: rgba(p.series[0]!),
-        getTargetColor: rgba(p.series[3] ?? p.series[1]!),
-        getWidth: 2.5,
-        getHeight: 0.4,
+        type: "PathLayer",
+        id: "japan-route",
+        data: trips,
+        getPath: (d: L) => d.path,
+        getColor: (d: L) => [...modeColour(d.mode).slice(0, 3), 90],
+        getWidth: 3,
+        widthUnits: "pixels",
+        capRounded: true,
+        jointRounded: true,
+      },
+      {
+        type: "TripsLayer",
+        id: "japan-journey",
+        animated: true,
+        data: trips,
+        getPath: (d: L) => d.path,
+        getTimestamps: (d: L) => d.timestamps,
+        getColor: (d: L) => modeColour(d.mode),
+        getWidth: 6,
+        widthUnits: "pixels",
+        capRounded: true,
+        jointRounded: true,
+        fadeTrail: true,
+        trailLength: TRAIL,
       },
       {
         type: "ScatterplotLayer",
-        data: REGIONS,
-        getPosition: (d: { coordinates: number[] }) => d.coordinates,
-        getFillColor: rgba(th.link ?? th.primary),
-        getRadius: 6,
+        id: "japan-stops",
+        data: stops,
+        getPosition: (d: S) => d.coordinates,
+        getFillColor: (d: S) => rgba(d.nights ? dayColour(d.day) : halo),
+        getRadius: STOP_RADIUS,
         radiusUnits: "pixels",
+        billboard: true,
+        parameters: { depthTest: false },
         stroked: true,
-        getLineColor: [255, 255, 255],
+        getLineColor: (d: S) => rgba(d.nights ? halo : dayColour(d.day)),
         lineWidthUnits: "pixels",
-        getLineWidth: 1.5,
+        getLineWidth: (d: S) => (d.nights ? 1.5 : 3),
+      },
+      {
+        type: "TextLayer",
+        id: "japan-labels",
+        data: stops,
+        pickable: false,
+        getPosition: (d: S) => d.coordinates,
+        getText: (d: S) => d.caption,
+        getSize: 12,
+        getColor: rgba(th.foreground),
+        fontFamily: tokens.fonts.sans,
+        fontWeight: 600,
+        characterSet: "auto",
+        getTextAnchor: (d: S) => LABEL_SIDE[d.side].anchor,
+        getAlignmentBaseline: (d: S) => LABEL_SIDE[d.side].baseline,
+        getPixelOffset: (d: S) => LABEL_SIDE[d.side].offset(STOP_RADIUS + 5),
+        parameters: { depthTest: false },
+        background: true,
+        getBackgroundColor: rgba(th.card, 225),
+        backgroundPadding: [4, 2],
       },
     ],
   };
+}
+
+/** A travel mode's palette slot, in TRAVEL_MODES order. */
+export function travelModeColour(tokens: Tokens, mode: Mode, m: TravelMode): string {
+  const series = tokens.canvas.plotly[mode].series;
+  const c = series[TRAVEL_MODES.indexOf(m)];
+  if (!c) throw new Error(`showcase: the palette has no slot for travel mode ${m}`);
+  return c;
+}
+
+/**
+ * Four families, each a categorical hue, split into three services drawn in
+ * three shades of that hue's `--palette-NN-J` ramp. Dash patterns repeat the
+ * shade order, so a service never relies on lightness alone. The legend groups
+ * each family under its own title, on the right, outside the plot.
+ */
+export function subcategoryChart(tokens: Tokens, ramps: string[][]): Json {
+  const dashes = ["solid", "dash", "dot"];
+  const traces = SPEND.flatMap((f, fi) =>
+    f.services.map((s, si) => {
+      const colour = ramps[fi]?.[si];
+      if (!colour) throw new Error(`showcase: no palette shade ${si + 1} for family ${fi + 1}`);
+      return {
+        type: "scatter",
+        mode: "lines",
+        name: s.name,
+        legendgroup: f.family,
+        legendgrouptitle: { text: f.family },
+        x: SPEND_MONTHS,
+        y: s.values,
+        line: { color: colour, width: si === 0 ? 3 : 2.25, dash: dashes[si] },
+        hovertemplate: `${f.family} · ${s.name}<br>%{x}: A$%{y:.1f}k<extra></extra>`,
+      };
+    }),
+  );
+  return chart(
+    traces,
+    {
+      title: title(tokens, "Monthly cloud spend by family and service (A$ thousands)"),
+      margin: { l: 52, r: 24, t: 40, b: 40 },
+      yaxis: { rangemode: "tozero", ticksuffix: "k" },
+      showlegend: true,
+      legend: {
+        orientation: "v",
+        xref: "paper",
+        x: 1.02,
+        xanchor: "left",
+        y: 1,
+        yanchor: "top",
+        traceorder: "grouped",
+        tracegroupgap: 10,
+        groupclick: "toggleitem",
+      },
+    },
+    460,
+  );
+}
+
+/** The sequence diagram, each subsystem box washed with its category's slot. */
+export function mermaidSequence(tokens: Tokens, mode: Mode, categories: string[]): string {
+  const slots = categorySlots(categories);
+  const series = tokens.canvas.plotly[mode].series;
+  return sequenceSource((category, alpha = 0.16) => {
+    const c = categoryColour(series, slots, category);
+    if (!c) return "transparent";
+    const [r, g, b] = hexRgb(c);
+    return `rgba(${r},${g},${b},${alpha})`;
+  });
 }

@@ -1,8 +1,9 @@
 // Runtime renderer for the paired-markdown viewer, ported from the hand-written
 // assets/viewer.js it replaces.
 //
-// Boot order: tokens -> CSS vars -> markdown -> marked.parse -> fenced-block
-// upgrades. Tokens land first so nothing paints in fallback colours.
+// Boot order: markdown -> marked.parse -> fenced-block upgrades. The page's
+// theme.css (richdocs ADR-042) already set every variable before first paint;
+// canvases read it back on each render, so a theme flip re-themes them too.
 //
 // Everything md2html.py injects arrives through the #rd-config JSON block, so
 // this source carries no template placeholders (richdocs ADR-008). The heading
@@ -27,18 +28,14 @@ import { cytoscapeRenderer, type CytoscapeRenderer, type ZoomableGraph } from "@
 import { loadCss, loadCytoscape, loadScript } from "@/lib/cdn";
 import { canvasTheme, deckPalette, graphPalette, type Tokens } from "@/theme/canvas";
 import { hasSourceNumbers } from "./numbering";
-import { applyTokenCss, type Mode } from "@/theme/tokens";
+import type { Mode } from "@/theme/tokens";
 import { tokensFromCss } from "@/theme/css-tokens";
 
 export interface ViewerConfig {
   buildId: string;
   source: string;
   title?: string;
-  tokensSource?: string;
-  /** "css": theme.css is the only theme input; canvases read its variables (prototype). */
-  themeSource?: "tokens" | "css";
   cdn: Record<string, string>;
-  fallbackTokens: Tokens;
 }
 
 type Pending = { el: HTMLElement; lang: string; payload: unknown };
@@ -93,23 +90,21 @@ export function showError(el: HTMLElement, err: unknown): void {
 
 export class Viewer {
   readonly cfg: ViewerConfig;
-  tokens: Tokens;
   // Re-fed on every theme flip; a deck.gl block is finalized and rebuilt.
   private readonly canvas: RichCanvasHandle;
   private graphs: CytoscapeRenderer | null = null;
 
   constructor(cfg: ViewerConfig) {
     this.cfg = cfg;
-    this.tokens = cfg.fallbackTokens;
     this.canvas = createRichCanvas({
       theme: () => canvasTheme(this.live(), currentTheme()),
       onError: showError,
     });
   }
 
-  /** The tokens canvases draw with: fetched JSON, or the page's CSS read afresh per render. */
+  /** The tokens canvases draw with: the page's theme.css, read afresh per render. */
   private live(): Tokens {
-    return this.cfg.themeSource === "css" ? tokensFromCss() : this.tokens;
+    return tokensFromCss();
   }
 
   /** The graph a container renders, for docs/diagram-zoom. */
@@ -234,18 +229,7 @@ export class Viewer {
     void this.canvas.render();
   }
 
-  // --inline mode pre-seeds window.__DOC_*__; multi-file mode fetches.
-  private async loadTokens(): Promise<Tokens> {
-    if (window.__DOC_TOKENS__ !== undefined) return window.__DOC_TOKENS__;
-    const source = this.cfg.tokensSource ?? "design-tokens.json";
-    try {
-      return (await (await this.fetchNoStore(source)).json()) as Tokens;
-    } catch (err) {
-      console.error(`${source} fetch failed; using baked fallback tokens`, err);
-      return this.cfg.fallbackTokens;
-    }
-  }
-
+  // --inline mode pre-seeds window.__DOC_MD__; multi-file mode fetches.
   private async loadDoc(): Promise<string> {
     if (window.__DOC_MD__ !== undefined) return window.__DOC_MD__;
     return (await this.fetchNoStore(this.cfg.source)).text();
@@ -253,11 +237,6 @@ export class Viewer {
 
   async boot(article: HTMLElement): Promise<void> {
     try {
-      // CSS mode: theme.css already set every variable; writing tokens would mask it.
-      if (this.cfg.themeSource !== "css") {
-        this.tokens = await this.loadTokens();
-        applyTokenCss(this.tokens);
-      }
       article.innerHTML = window.marked.parse(await this.loadDoc());
       for (const table of article.querySelectorAll("table")) {
         const wrap = document.createElement("div");

@@ -1,10 +1,9 @@
-// Prototype (design-profiles DT-SEED-2): the brandpack read back from CSS.
+// The page's theme.css read back for the canvases (richdocs ADR-042).
 //
-// A theme.css built from a seed.css is the only theme input; no
-// design-tokens.json exists. Chrome reads the shadcn variables directly. The
-// canvases cannot, so this reads the page's computed variables for the current
-// mode and assembles the same Tokens shape the JSON path fetches, so every
-// existing canvas mapping (canvas.ts) runs unchanged.
+// A theme.css built by design-profiles is the only theme input. Chrome reads its
+// shadcn variables directly. The canvases cannot, so this reads the page's
+// computed variables for the current mode, its `--<surface>-*` canvas variables
+// included, and assembles the Tokens shape every canvas mapping (canvas.ts) takes.
 
 import type { Tokens } from "./canvas";
 import type { ModeTokens } from "./tokens";
@@ -27,93 +26,122 @@ export function hexOf(colour: string): string {
   return `#${hex(r)}${hex(g)}${hex(b)}${a < 255 ? hex(a) : ""}`;
 }
 
+/** A value CSS can paint: hex, or a colour function. */
+const COLOUR = /^(#[\da-f]{3,8}|(rgba?|hsla?|oklch|oklab|lab|lch|color)\(.*\))$/i;
+
+type Colour = (name: string, fallback?: string) => string;
+
 /** Read the page's variables; a missing required one is a broken theme, so it throws. */
 function reader(root: Element) {
   const style = getComputedStyle(root);
   const raw = (name: string) => style.getPropertyValue(`--${name}`).trim();
-  const colour = (name: string, fallback?: string): string => {
+  const colour: Colour = (name, fallback) => {
     const value = raw(name);
     if (value) return hexOf(value);
     if (fallback !== undefined) return fallback;
     throw new Error(`richdocs: theme.css sets no --${name}`);
   };
-  return { raw, colour };
+  /** A numbered ramp, --x-1 or --x-01 onward, until one is missing. */
+  const ramp = (prefix: string): string[] => {
+    const out: string[] = [];
+    for (let i = 1; ; i++) {
+      const value = raw(`${prefix}-${i}`) || raw(`${prefix}-${String(i).padStart(2, "0")}`);
+      if (!value) return out;
+      out.push(hexOf(value));
+    }
+  };
+  return { style, raw, colour, ramp };
 }
+
+type Reader = ReturnType<typeof reader>;
 
 /** The current mode's tokens, from CSS, under both modes: the page shows one at a time. */
 export function tokensFromCss(root: Element = document.documentElement): Tokens {
-  const { raw, colour } = reader(root);
-  const background = colour("background"),
-    foreground = colour("foreground"),
-    card = colour("card"),
-    muted = colour("muted", card),
-    mutedForeground = colour("muted-foreground"),
-    primary = colour("primary"),
-    border = colour("border");
+  const r = reader(root);
+  const { raw, colour } = r;
+  const card = colour("card");
+  const primary = colour("primary");
   const theme: ModeTokens = {
-    background,
-    foreground,
+    background: colour("background"),
+    foreground: colour("foreground"),
     card,
-    muted,
-    mutedForeground,
+    muted: colour("muted", card),
+    mutedForeground: colour("muted-foreground"),
     primary,
     primaryForeground: colour("primary-foreground"),
     link: colour("link", primary),
-    border,
+    border: colour("border"),
     radius: raw("radius") || "8px",
     pill: raw("pill") || "999px",
   };
-  const fonts = {
-    sans: raw("font-sans") || "system-ui, sans-serif",
-    mono: raw("font-mono") || "ui-monospace, monospace",
-    heading: raw("font-heading") || undefined,
-  };
-  const canvas = raw("plotly-paper_bgcolor") ? profileCanvas(root, colour) : shadcnCanvas(theme, colour);
-  const warning = raw("status-warning");
+  const heading = raw("font-heading");
+  const canvas = raw("plotly-paper_bgcolor") ? profileCanvas(r) : shadcnCanvas(theme, colour);
+  const both = <T,>(value: T) => ({ light: value, dark: value });
   return {
-    fonts: { sans: fonts.sans, mono: fonts.mono, ...(fonts.heading ? { heading: fonts.heading } : {}) },
-    themes: { light: theme, dark: theme },
-    canvas: {
-      plotly: { light: canvas.plotly, dark: canvas.plotly },
-      cytoscape: { light: canvas.cytoscape, dark: canvas.cytoscape },
-      mermaid: { light: canvas.mermaid, dark: canvas.mermaid },
-      ...(canvas.deckgl ? { deckgl: { light: canvas.deckgl, dark: canvas.deckgl } } : {}),
+    fonts: {
+      sans: raw("font-sans") || "system-ui, sans-serif",
+      mono: raw("font-mono") || "ui-monospace, monospace",
+      ...(heading ? { heading } : {}),
     },
-    ...(warning ? { status: { light: { colours: { warning: hexOf(warning) } }, dark: { colours: { warning: hexOf(warning) } } } } : {}),
+    themes: both(theme),
+    canvas: {
+      plotly: both(canvas.plotly),
+      cytoscape: both(canvas.cytoscape),
+      mermaid: both(canvas.mermaid),
+      ...(canvas.deckgl ? { deckgl: both(canvas.deckgl) } : {}),
+    },
+    status: both(status(r)),
   };
 }
 
-type Colour = (name: string, fallback?: string) => string;
-
-/** A numbered ramp: --plotly-colorway-1, -2, ... until one is missing. */
-function ramp(root: Element, prefix: string): string[] {
-  const style = getComputedStyle(root);
-  const out: string[] = [];
-  for (let i = 1; ; i++) {
-    const value = style.getPropertyValue(`--${prefix}-${i}`).trim();
-    if (!value) return out;
-    out.push(hexOf(value));
-  }
+/** Status text colours (design-profiles DT-013); the glyph tells serious from critical. */
+function status({ raw, colour }: Reader) {
+  if (!raw("status-warning")) return {};
+  const danger = colour("destructive");
+  return {
+    colours: { good: colour("status-good"), warning: colour("status-warning"), serious: danger, critical: danger },
+    labels: { good: "Good", warning: "Warning", serious: "Serious", critical: "Critical" },
+  };
 }
 
-/** Every --mermaid-* variable, as Mermaid's themeVariables. */
-function mermaidVariables(root: Element): Record<string, string> {
-  const style = getComputedStyle(root);
-  const out: Record<string, string> = {};
+/** Mermaid keys that are configuration, not themeVariables. */
+const MERMAID_CONFIG = new Set(["theme", "look", "layout"]);
+
+/**
+ * Every `--mermaid-*` variable as Mermaid's themeVariables, reshaped as the
+ * mermaidjs-diagrams reader does: a hyphen marks nesting, `true`/`false` are
+ * booleans, an `...Array` key is a list, and colours become hex (Mermaid takes
+ * hex only).
+ */
+function mermaidVariables({ style }: Reader): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const typed = (key: string, value: string): unknown => {
+    if (value === "true" || value === "false") return value === "true";
+    if (key.endsWith("Array")) return value.split(",").map((s) => (COLOUR.test(s.trim()) ? hexOf(s.trim()) : s.trim()));
+    if (key.endsWith("Palette") && value.includes(",")) return value.split(",").map((s) => hexOf(s.trim())).join(",");
+    return COLOUR.test(value) ? hexOf(value) : value;
+  };
   for (const name of Array.from(style)) {
-    if (name.startsWith("--mermaid-")) out[name.slice("--mermaid-".length)] = hexOf(style.getPropertyValue(name).trim());
+    if (!name.startsWith("--mermaid-")) continue;
+    const key = name.slice("--mermaid-".length);
+    if (MERMAID_CONFIG.has(key)) continue;
+    const path = key.split("-");
+    const leaf = path.pop() ?? key;
+    let node = out;
+    for (const part of path) node = (node[part] ??= {}) as Record<string, unknown>;
+    node[leaf] = typed(key, style.getPropertyValue(name).trim());
   }
   if (!Object.keys(out).length) throw new Error("richdocs: theme.css has --plotly-* surfaces but no --mermaid-* ones");
   return out;
 }
 
-/** A design profile's curated canvas surfaces, exported to CSS by seed_css.mjs:
- *  the same keys md2html's brandpack_from_profile maps from design-tokens.json. */
-function profileCanvas(root: Element, colour: Colour) {
+/** A design profile's canvas surfaces (design-profiles DT-017), as theme.css writes them. */
+function profileCanvas(r: Reader) {
+  const { colour, ramp } = r;
   const diverging = (good: string, label: string) => ({
-    good: ramp(root, `plotly-diverging-${good}`),
+    good: ramp(`plotly-diverging-${good}`),
     zero: colour("plotly-diverging-zero"),
-    bad: ramp(root, "plotly-diverging-negative"),
+    bad: ramp("plotly-diverging-negative"),
     label,
   });
   return {
@@ -122,9 +150,9 @@ function profileCanvas(root: Element, colour: Colour) {
       plot: colour("plotly-plot_bgcolor"),
       font: colour("plotly-font_color"),
       grid: colour("plotly-gridcolor"),
-      series: ramp(root, "plotly-colorway"),
-      muted: ramp(root, "plotly-muted"),
-      sequential: ramp(root, "plotly-sequential"),
+      series: ramp("plotly-colorway"),
+      muted: ramp("plotly-muted"),
+      sequential: ramp("plotly-sequential"),
       diverging: diverging("positive", "brand ↔ danger"),
       divergingAlt: diverging("alt-positive", "success ↔ danger"),
     },
@@ -148,7 +176,7 @@ function profileCanvas(root: Element, colour: Colour) {
       text: colour("deckgl-text"),
       warn: colour("deckgl-warn"),
     },
-    mermaid: mermaidVariables(root),
+    mermaid: mermaidVariables(r),
   };
 }
 
@@ -182,6 +210,6 @@ function shadcnCanvas(theme: ModeTokens, colour: Colour) {
       clusterBkg: theme.muted ?? theme.card,
       clusterBorder: theme.border,
       edgeLabelBackground: theme.card,
-    },
+    } as Record<string, unknown>,
   };
 }

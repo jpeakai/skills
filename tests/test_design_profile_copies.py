@@ -1,160 +1,191 @@
-"""The design-profiles resolver and its consumer copies stay in step.
+"""The design-profiles theme.css reader and its consumer copies stay in step.
 
-DT-TOOL-1 has every consumer carry its own copy of the profile resolver and DTCG
-reader, never an import of another skill's code. Copies drift, so this suite is
-the one place that reads across skills and holds them together:
+Each consumer carries its own copy of the profile resolver and theme.css reader,
+never an import of another skill's code (design-profiles DT-001). Copies drift, so
+this suite is the one place that reads across skills and holds them together:
 
-* richdocs' Python compatibility reader agrees with the canonical JavaScript reader;
-* mermaidjs-diagrams' TypeScript reader agrees with both;
-* legacy fixture profiles still read consistently across runtimes;
-* the example seeds still state each richdocs brand's exact primary (brand fill) colours.
+* mermaidjs-diagrams' bundled themes (osakanights, its fallback, and v2ai) are
+  the producer's builds of those examples;
+* mermaidjs-diagrams' TypeScript reader hands Mermaid exactly the producer's
+  `--mermaid-*` variables, in both modes;
+* every richdocs prebuilt theme is the producer's build of its example seed.css
+  (richdocs ADR-042);
+* richdocs' Python reader returns exactly what the canonical reader returns, for
+  every prebuilt theme, in both modes, resolved and raw (richdocs ADR-041).
 
     uv run pytest tests/test_design_profile_copies.py
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
-import shutil
 import subprocess
-import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 CANONICAL = REPO / "skills/design-profiles/scripts"
-sys.path.insert(0, str(REPO / "skills/richdocs/scripts"))
-
-import profile_resolver  # noqa: E402
-
-FIXTURES = [
-    REPO / "skills/richdocs/scripts/testdata/osakanights/design-tokens.json",
-    REPO / "skills/mermaidjs-diagrams/scripts/testdata/osakanights/design-tokens.json",
-    REPO / "skills/richdocs/vendor/mermaidjs-diagrams/scripts/testdata/osakanights/design-tokens.json",
-]
 TS_PORT = REPO / "skills/mermaidjs-diagrams/scripts/design_profile.ts"
+PY_PORT = REPO / "skills/richdocs/scripts/profile_resolver.py"
+RICHDOCS_THEMES = REPO / "skills/richdocs/resources/themes"
+PREBUILT = ["osakanights", "v2ai", "freshgreens", "locomotif", "fernline"]
+MERMAID_THEMES = REPO / "skills/mermaidjs-diagrams/resources/themes"
+MERMAID_PREBUILT = ["osakanights", "v2ai"]
+CONFIG_KEYS = {"theme", "look", "layout"}
 
 
-def node_json(source: str, *args: str) -> object:
+@pytest.fixture(scope="module")
+def store(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The producer's build of every prebuilt example, as the root Makefile makes it."""
+    root = tmp_path_factory.mktemp("store")
+    for name in PREBUILT:
+        for args in (["init", name, "--example", name], ["build", name]):
+            subprocess.run(
+                ["node", str(CANONICAL / "profiles.ts"), *args, "--store", str(root)],
+                capture_output=True, text=True, check=True,
+            )
+    return root
+
+
+@pytest.fixture(scope="module")
+def built(store: Path) -> Path:
+    return store / "osakanights/theme.css"
+
+
+@pytest.fixture(scope="module")
+def py_port() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("richdocs_profile_resolver", PY_PORT)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def canonical_theme(theme: Path, resolve: bool) -> dict[str, dict[str, str]]:
     run = subprocess.run(
-        ["node", "--input-type=module", "-e", source, *args],
+        ["node", "--input-type=module", "-e",
+         'import {readFileSync} from "node:fs"; '
+         'import {read_theme} from "./profile_resolver.ts"; '
+         'const t = read_theme(readFileSync(process.argv[1], "utf8"), {resolve: process.argv[2] === "1"}); '
+         'console.log(JSON.stringify(t));',
+         str(theme), "1" if resolve else "0"],
         cwd=CANONICAL, capture_output=True, text=True, check=True,
     )
     return json.loads(run.stdout)
 
 
-@pytest.mark.parametrize("mode", ["light", "dark"])
-def test_python_compatibility_reader_matches_javascript(mode: str, built: Path) -> None:
-    expected = node_json(
-        'import {readFileSync} from "node:fs"; '
-        'import {read_tokens} from "./profile_resolver.mjs"; '
-        'console.log(JSON.stringify(read_tokens(JSON.parse(readFileSync(process.argv[1])), process.argv[2])));',
-        str(built), mode,
+def canonical_surface(theme: Path, mode: str) -> dict[str, str]:
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e",
+         'import {readFileSync} from "node:fs"; '
+         'import {read_theme, surface} from "./profile_resolver.ts"; '
+         'const t = read_theme(readFileSync(process.argv[1], "utf8")); '
+         'console.log(JSON.stringify(surface(t[process.argv[2]], "mermaid")));',
+         str(theme), mode],
+        cwd=CANONICAL, capture_output=True, text=True, check=True,
     )
-    assert profile_resolver.read_tokens(json.loads(built.read_text()), mode) == expected
+    return json.loads(run.stdout)
 
 
-@pytest.fixture(scope="module")
-def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    folder = tmp_path_factory.mktemp("store") / "osakanights"
-    folder.mkdir()
-    shutil.copy(CANONICAL.parent / "resources/examples/osakanights/seed.json", folder / "seed.json")
-    subprocess.run(
-        ["node", str(CANONICAL / "profiles.mjs"), "all", "osakanights", "--store", str(folder.parent)],
-        capture_output=True, text=True, check=True,
-    )
-    return folder / "design-tokens.json"
+def flatten(node: dict[str, object], prefix: str = "") -> dict[str, str]:
+    """themeVariables back to `--mermaid-*` names and theme.css text."""
+    out: dict[str, str] = {}
+    for key, value in node.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out |= flatten(value, f"{name}-")
+        elif isinstance(value, bool):
+            out[name] = "true" if value else "false"
+        elif isinstance(value, list):
+            out[name] = ",".join(value)
+        else:
+            out[name] = str(value)
+    return out
 
 
-@pytest.mark.parametrize("consumer", [
-    "skills/mermaidjs-diagrams",
-    "skills/richdocs",
-    "skills/richdocs/vendor/mermaidjs-diagrams",
-])
-def test_prebuilt_theme_matches_producer(consumer: str, built: Path) -> None:
-    theme = REPO / consumer / "resources/themes/osakanights"
-    tokens = theme / ("profile/design-tokens.json" if consumer == "skills/richdocs" else "design-tokens.json")
-    assert tokens.read_bytes() == built.read_bytes()
-    assert (theme / "themes.css").read_bytes() == built.with_name("theme.css").read_bytes()
+@pytest.mark.parametrize("name", MERMAID_PREBUILT)
+def test_mermaid_bundled_theme_matches_producer(name: str, store: Path) -> None:
+    assert (MERMAID_THEMES / name / "theme.css").read_bytes() == (store / name / "theme.css").read_bytes()
 
 
-@pytest.mark.parametrize("fixture", FIXTURES, ids=lambda p: str(p.relative_to(REPO)))
-def test_legacy_fixtures_still_read_consistently(fixture: Path, built: Path) -> None:
-    doc = json.loads(fixture.read_text(encoding="utf-8"))
+def test_mermaid_ships_exactly_its_bundled_themes() -> None:
+    assert sorted(p.name for p in MERMAID_THEMES.iterdir() if p.is_dir()) == sorted(MERMAID_PREBUILT)
+
+
+@pytest.mark.parametrize("name", PREBUILT)
+def test_richdocs_prebuilt_theme_matches_producer(name: str, store: Path) -> None:
+    assert (RICHDOCS_THEMES / name / "theme.css").read_bytes() == (store / name / "theme.css").read_bytes()
+
+
+def test_richdocs_ships_exactly_the_prebuilt_themes() -> None:
+    assert sorted(p.name for p in RICHDOCS_THEMES.iterdir() if p.is_dir()) == sorted(PREBUILT)
+
+
+@pytest.mark.parametrize("resolve", [True, False])
+@pytest.mark.parametrize("name", PREBUILT)
+def test_python_port_reads_theme_css_like_the_canonical_reader(
+    name: str, resolve: bool, store: Path, py_port: ModuleType,
+) -> None:
+    theme = store / name / "theme.css"
+    expected = canonical_theme(theme, resolve)
+    assert py_port.read_theme(theme.read_text(encoding="utf-8"), resolve=resolve) == expected
     for mode in ("light", "dark"):
-        expected = node_json(
-            'import {readFileSync} from "node:fs"; '
-            'import {read_tokens} from "./profile_resolver.mjs"; '
-            'console.log(JSON.stringify(read_tokens(JSON.parse(readFileSync(process.argv[1])), process.argv[2])));',
-            str(fixture), mode,
-        )
-        assert profile_resolver.read_tokens(doc, mode) == expected
-        assert profile_resolver.read_tokens(json.loads(built.read_text()), mode)["dimension.radius"] == {"value": 12, "unit": "px"}
+        assert py_port.surface(expected[mode], "plotly")
+
+
+def test_python_port_resolves_fallbacks_and_refuses_cycles(tmp_path: Path, py_port: ModuleType) -> None:
+    css = tmp_path / "theme.css"
+    css.write_text(
+        "/* :root { --x: 0 } */\n:root { --a: var(--b, #fff); --c: \"x;y\"; --d: var(--a); }\n"
+        ".dark { --a: #000; }\n",
+        encoding="utf-8",
+    )
+    expected = canonical_theme(css, True)
+    assert py_port.read_theme(css.read_text(encoding="utf-8")) == expected
+    assert expected["light"]["d"] == "#fff" and expected["dark"]["d"] == "#000"
+    with pytest.raises(SystemExit, match="cycle"):
+        py_port.read_theme(":root { --a: var(--b); --b: var(--a); }")
+    with pytest.raises(SystemExit, match="not defined"):
+        py_port.read_theme(":root { --a: var(--zz); }")
+
+
+def test_python_port_resolves_profiles_like_the_canonical_resolver(tmp_path: Path, py_port: ModuleType) -> None:
+    project, home = tmp_path / "project", tmp_path / "home"
+    assert py_port.resolve_profile(None, "richdocs", project, home) is None
+    target = home / ".claude/skills/richdocs/resources/profile/acme/theme.css"
+    target.parent.mkdir(parents=True)
+    target.write_text(":root {}", encoding="utf-8")
+    (project / ".design-profiles").mkdir(parents=True)
+    (project / ".design-profiles/.default-profile").write_text("acme\n", encoding="utf-8")
+    assert py_port.resolve_profile(None, "richdocs", project, home) == target
+    run = subprocess.run(
+        ["node", "--input-type=module", "-e",
+         'import {resolve_profile} from "./profile_resolver.ts"; '
+         'console.log(resolve_profile(null, "richdocs", process.argv[1], process.argv[2]));',
+         str(project), str(home)],
+        cwd=CANONICAL, capture_output=True, text=True, check=True,
+    )
+    assert run.stdout.strip() == str(target)
+    (project / ".design-profiles/.default-profile").write_text("  \n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="empty"):
+        py_port.resolve_profile(None, "richdocs", project, home)
+    with pytest.raises(SystemExit, match="resolves nowhere"):
+        py_port.resolve_profile("ghost", "richdocs", project, home)
 
 
 @pytest.mark.parametrize("mode", ["light", "dark"])
-def test_the_typescript_port_reads_what_python_reads(mode: str, built: Path, tmp_path: Path) -> None:
+def test_typescript_port_hands_mermaid_the_producers_variables(mode: str, built: Path, tmp_path: Path) -> None:
     store = tmp_path / ".design-profiles/osakanights"
     store.mkdir(parents=True)
-    shutil.copy(built, store / "design-tokens.json")
+    (store / "theme.css").write_bytes(built.read_bytes())
     run = subprocess.run(
         ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights", "--mode", mode],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=True,
+        cwd=tmp_path, capture_output=True, text=True, check=True,
     )
-    variables = json.loads(run.stdout)["themeVariables"]
-    flat = profile_resolver.read_tokens(json.loads(built.read_text(encoding="utf-8")), mode)
-    expected = profile_resolver.group(flat, "surface.mermaid")
-    assert {k: v for k, v in variables.items() if k not in ("darkMode", "fontFamily")} == expected
-    assert variables["fontFamily"] == flat["font.family.body"]
-
-
-@pytest.mark.parametrize("seed", sorted((CANONICAL.parent / "resources/examples").glob("*/seed.json")),
-                         ids=lambda p: p.parent.name)
-def test_example_seeds_state_each_brands_exact_primary(seed: Path) -> None:
-    brand = json.loads((REPO / "skills/richdocs/resources/themes" / seed.parent.name / "design-tokens.json")
-                       .read_text(encoding="utf-8"))
-    stated = json.loads(seed.read_text(encoding="utf-8"))
-    for mode, prefix in (("light", "brand"), ("dark", "brand.dark" if "brand.dark.hue" in stated else "brand")):
-        lch = (stated[f"{prefix}.lightness"], stated[f"{prefix}.chroma"], stated[f"{prefix}.hue"])
-        actual = node_json(
-            'import {hex_of} from "./profiles.mjs"; console.log(JSON.stringify(hex_of(JSON.parse(process.argv[1]))));',
-            json.dumps(lch),
-        )
-        assert actual == brand["themes"][mode]["primary"].lower()
-
-
-THEME_ROLES = ["background", "foreground", "card", "mutedForeground", "primary",
-               "primaryForeground", "link", "border"]
-
-
-def _css_length(value: str) -> str:
-    """`0` and `0px` are one length; compare them alike."""
-    return "0px" if value in ("0", "0px") else value
-
-
-@pytest.mark.parametrize("seed", sorted((CANONICAL.parent / "resources/examples").glob("*/seed.json")),
-                         ids=lambda p: p.parent.name)
-def test_example_profile_matches_its_theme(seed: Path, tmp_path: Path) -> None:
-    """Each seed states the roles its theme chose by hand (DT-SEED-1), so richdocs
-    renders the profile and the theme alike, corners and pills included."""
-    import md2html
-
-    name = seed.parent.name
-    folder = tmp_path / name
-    folder.mkdir()
-    shutil.copy(seed, folder / "seed.json")
-    subprocess.run(
-        ["node", str(CANONICAL / "profiles.mjs"), "all", name, "--store", str(tmp_path)],
-        capture_output=True, text=True, check=True,
-    )
-    profile = md2html.brandpack_from_profile(json.loads((folder / "design-tokens.json").read_text()))
-    theme = md2html.read_brandpack(md2html.load_theme(name).tokens_path)
-    for mode in ("light", "dark"):
-        mine, want = profile["themes"][mode], theme["themes"][mode]
-        assert {k: mine[k].lower() for k in THEME_ROLES} == {k: want[k].lower() for k in THEME_ROLES}
-        for k in ("radius", "pill"):
-            assert _css_length(mine[k]) == _css_length(want.get(k, "999px")), k
+    config = json.loads(run.stdout)
+    expected = canonical_surface(built, mode)
+    assert {k: config[k] for k in CONFIG_KEYS} == {k: expected[k] for k in CONFIG_KEYS}
+    assert flatten(config["themeVariables"]) == {k: v for k, v in expected.items() if k not in CONFIG_KEYS}

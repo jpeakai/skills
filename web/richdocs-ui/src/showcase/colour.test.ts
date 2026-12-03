@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { deuteranopia, divergingPick, divergingSteps, firstFamily, hexRgb, inkOn } from "./colour";
+import { composite, deuteranopia, divergingPick, divergingSteps, firstFamily, hexRgb, inkOn } from "./colour";
 
 const scale = {
   good: ["#g1g1g1", "#g2g2g2", "#g3g3g3"],
@@ -45,5 +45,15 @@ describe("showcase colour", () => {
   test("firstFamily reads the face a stack asks for", () => {
     expect(firstFamily("'Inter Tight', system-ui, sans-serif")).toBe("Inter Tight");
     expect(firstFamily(undefined)).toBe("");
+  });
+});
+
+describe("composite", () => {
+  test("flattens a translucent colour onto its ground", () => {
+    expect(composite("#00000024", "#f5f5f5")).toBe("#d2d2d2");
+    expect(composite("#ffffff00", "#123456")).toBe("#123456");
+  });
+  test("rejects an opaque colour", () => {
+    expect(() => composite("#000000", "#ffffff")).toThrow("expected #rrggbbaa");
   });
 });

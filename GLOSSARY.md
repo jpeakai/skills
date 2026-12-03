@@ -82,6 +82,11 @@ A coding assistant working under [AGENTS.md](AGENTS.md) and applicable scoped in
 The authoritative skill directory under `skills/`, containing runtime instructions and supporting resources.
 Plugins contain generated copies of Canonical Skills.
 
+## Canvas Variable
+
+A theme.css custom property named `--<surface>-<key>` that carries one colour or setting for a canvas library, such as `--plotly-colorway-03` or `--mermaid-primaryColor`.
+Consumers pass it to the library as is and never compute a colour.
+
 ## Categorical Scheme
 
 A color palette used to distinguish unordered groups.
@@ -161,6 +166,7 @@ The extensions are:
 - `link`: brand-coloured text that is readable on the page.
 - `faint-foreground`: text quieter than `muted-foreground`.
 - `primary-subtle`: a faint brand tint behind content.
+- `primary-border`: a brand-coloured border that stays visible on every ground.
 - `border-strong`: a border that must stay visible.
 - `selected`: the fill of a selected item.
 
@@ -193,6 +199,13 @@ It records source-token dependencies for colors, charts, fonts and radius so exp
 
 Review feedback supported by evidence and worth acting on within the pull request's intent.
 The resulting fix strengthens safeguards against that category of problem.
+
+## Theme Construction
+
+The record of how one Design Profile build turns a seed.css into theme.css.
+It holds each variable's built colour per mode, and the stated values and default constants it read.
+The UI Build writes it for every design-profiles example as a Generated File.
+The richdocs showcase draws it as a Sankey, surface specimens and an OKLCH palette view.
 
 ## Tool
 

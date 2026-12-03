@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 import sys
+import xml.etree.ElementTree as ET
 from argparse import Namespace
 from pathlib import Path
 
@@ -17,9 +18,8 @@ import pytest
 import md2html
 import showcase
 
-PROFILE_FIXTURE = (
-    Path(__file__).parent / "testdata" / "osakanights" / "design-tokens.json"
-)
+# A design profile is the producer's theme.css; the built-in osakanights is one.
+PROFILE_FIXTURE = md2html.THEMES_DIR / "osakanights" / "theme.css"
 
 
 def _args(
@@ -45,7 +45,7 @@ def profile_store(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     project = tmp_path / "project"
     store = project / ".design-profiles" / "acme"
     store.mkdir(parents=True)
-    (store / "design-tokens.json").write_text(
+    (store / "theme.css").write_text(
         PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
     )
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
@@ -144,15 +144,15 @@ def test_scope_css_merges_a_compound_root_into_the_scope(
 
 def test_scoped_profile_dark_block_applies_in_dark_mode(tmp_path: Path) -> None:
     """A shadcn-shaped profile's `.dark` block reaches the gallery's dark mode."""
-    profile = tmp_path / "acme" / "design-tokens.json"
-    profile.parent.mkdir()
-    profile.write_text(PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
-    profile.with_name("theme.css").write_text(
+    profile = tmp_path / ".design-profiles" / "acme" / "theme.css"
+    profile.parent.mkdir(parents=True)
+    profile.write_text(
         ":root {\n  --background: white;\n}\n.dark {\n  --background: black;\n}\n",
         encoding="utf-8",
     )
-    theme = md2html.load_profile(profile, tmp_path / "out")
-    scoped = showcase.scope_css(theme.css, theme.name)
+    theme = md2html.load_profile("acme", project=tmp_path, home=tmp_path / "home")
+    assert theme is not None
+    scoped = showcase.scope_css(md2html.page_css(theme.css), theme.name)
     assert ':root[data-brand="acme"] { --background: white; }' in scoped
     assert (
         ':root[data-brand="acme"][data-theme=dark] { --background: black; }' in scoped
@@ -234,6 +234,86 @@ def test_architecture_svg_is_drawio_editable() -> None:
     assert by_title  # both diagrams present and titled
 
 
+def _mxfile(arch: showcase.Arch) -> ET.Element:
+    return ET.fromstring(showcase._drawio_xml(arch))
+
+
+def _assert_container(cell: ET.Element, g: showcase.Group) -> None:
+    style = cell.get("style", "")
+    assert "container=1" in style
+    assert cell.get("parent") == (f"g-{g.parent}" if g.parent else "1")
+    if g.category:
+        slot = showcase.CATEGORIES.index(g.category) + 1
+        assert f"fillColor=rd:cat-{slot}-wash" in style
+    else:
+        assert "fillColor=none" in style
+
+
+def test_drawio_groups_are_real_container_cells() -> None:
+    """Each group re-opens in diagrams.net as a container holding its nodes."""
+    for arch in showcase.ARCHITECTURES:
+        assert arch.groups, f"{arch.title} has no compound nodes"
+        cells = {c.get("id"): c for c in _mxfile(arch).iter("mxCell")}
+        for g in arch.groups:
+            _assert_container(cells[f"g-{g.id}"], g)
+        # Parents precede children, or drawio drops the child.
+        order = [c.get("id") for c in _mxfile(arch).iter("mxCell")]
+        grouped = [
+            c for c in cells.values() if (c.get("parent") or "").startswith("g-")
+        ]
+        assert all(
+            order.index(c.get("parent")) < order.index(c.get("id")) for c in grouped
+        )
+        assert {c.get("id") for c in grouped} & {n.id for n in arch.nodes}
+
+
+def test_drawio_node_takes_its_innermost_group() -> None:
+    gcp = showcase.ARCHITECTURES[0]
+    cells = {c.get("id"): c for c in _mxfile(gcp).iter("mxCell")}
+    assert cells["agent"].get("parent") == "g-run"
+    assert (
+        cells["vertex"].get("parent") == "g-project"
+    )  # in the project, no inner group
+    assert cells["browser"].get("parent") == "1"  # outside every group
+    # Child geometry is relative to its container, so it lands inside it.
+    geo = cells["agent"].find("mxGeometry")
+    assert geo is not None
+    run = next(g for g in gcp.groups if g.id == "run")
+    _, _, w, h = showcase._group_rect(run, 1)
+    assert 0 <= float(geo.get("x", "-1")) <= w
+    assert 0 <= float(geo.get("y", "-1")) <= h
+
+
+def test_architecture_svg_draws_each_group_with_its_wash() -> None:
+    stencils = showcase.load_stencils(showcase.DEFAULT_ZIP)
+    for arch in showcase.ARCHITECTURES:
+        svg = showcase.compose_architecture_svg(arch, stencils)
+        for g in arch.groups:
+            assert f'data-group="{g.id}"' in svg
+        assert 'fill-opacity="0.16"' in svg
+        # Containers sit under every icon.
+        assert svg.index('class="sc-group"') < svg.index("<circle")
+
+
+def test_a_bad_group_fails_the_build() -> None:
+    stencils = showcase.load_stencils(showcase.DEFAULT_ZIP)
+    node = showcase.Node("x", "X", showcase.ARCHITECTURES[0].nodes[0].icon, 0, 0, "AI")
+    for groups, message in [
+        ([showcase.Group("a", "A", (0, 0, 0, 0), "Nope")], "unknown category"),
+        ([showcase.Group("a", "A", (0, 0, 0, 0), parent="zz")], "unknown parent"),
+        (
+            [
+                showcase.Group("p", "P", (0, 0, 0, 0)),
+                showcase.Group("c", "C", (0, 0, 1, 0), parent="p"),
+            ],
+            "spills out",
+        ),
+    ]:
+        bad = showcase.Arch("t", "c", [node], [], groups)
+        with pytest.raises(SystemExit, match=message):
+            showcase.compose_architecture_svg(bad, stencils)
+
+
 # ── Assembly ────────────────────────────────────────────────────────────────
 def test_gallery_embeds_every_installed_brand(tmp_path: Path) -> None:
     showcase.main(_args(tmp_path))
@@ -276,7 +356,7 @@ def test_all_places_each_profile_beside_its_namesake_theme(
     """A profile compares best next to the theme it mirrors, so it follows that theme."""
     store = profile_store / ".design-profiles"
     (store / "osakanights").mkdir()
-    (store / "osakanights" / "design-tokens.json").write_text(
+    (store / "osakanights" / "theme.css").write_text(
         PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
     )
     args = _args(tmp_path, profile=["osakanights", "acme"], all=True)
@@ -316,10 +396,7 @@ def test_showcase_opens_in_the_default_brand_mode(tmp_path: Path) -> None:
     """The first paint already wears the opening brand and its own mode."""
     showcase.main(_args(tmp_path))
     html = (tmp_path / "showcase.html").read_text(encoding="utf-8")
-    brand = md2html.read_brandpack(
-        md2html.load_theme(md2html.DEFAULT_THEME).tokens_path
-    )
-    mode = "light" if brand.get("defaultTheme") == "light" else "dark"
+    mode = md2html.default_mode(md2html.load_theme(md2html.DEFAULT_THEME)) or "dark"
     assert (
         f'<html lang="en" data-brand="{md2html.DEFAULT_THEME}" data-theme="{mode}">'
         in html
@@ -328,14 +405,16 @@ def test_showcase_opens_in_the_default_brand_mode(tmp_path: Path) -> None:
 
 def test_gallery_order_puts_the_listed_brands_first() -> None:
     assert showcase.gallery_order(
-        ["freshgreens", "gandalf", "locomotif", "osakanights", "v2ai"]
+        ["fernline", "freshgreens", "locomotif", "osakanights", "v2ai"]
     ) == [
         "osakanights",
-        "gandalf",
         "v2ai",
         "freshgreens",
         "locomotif",
+        "fernline",
     ]
+    # The gallery shows exactly the built-in themes, in that order.
+    assert showcase.gallery_order(md2html.available_themes()) == showcase.GALLERY_ORDER
     # Unlisted brands follow A-Z; listed brands that are absent are skipped.
     assert showcase.gallery_order(["zeta", "v2ai", "acme"]) == ["v2ai", "acme", "zeta"]
 
@@ -440,7 +519,7 @@ def test_seed_css_brands_sit_after_their_theme_and_profile(
     """theme, then seed.json profile, then seed.css: one brand's three sources together."""
     store = profile_store / ".design-profiles"
     (store / "osakanights").mkdir()
-    (store / "osakanights" / "design-tokens.json").write_text(
+    (store / "osakanights" / "theme.css").write_text(
         PROFILE_FIXTURE.read_text(encoding="utf-8"), encoding="utf-8"
     )
     css = tmp_path / "theme.css"
@@ -462,7 +541,7 @@ def test_seed_css_brands_sit_after_their_theme_and_profile(
 
     showcase.main(args)
     html = (tmp_path / "showcase-compare.html").read_text(encoding="utf-8")
-    assert '"name": "osakanights seed.css", "kind": "css", "tokens": null' in html
+    assert '"name": "osakanights seed.css", "kind": "css", "values": {' in html
     # .dark became the provider's data-theme, then the brand scope merged into it.
     assert ':root[data-brand="osakanights seed.css"][data-theme=dark]' in html
     assert ':root[data-brand="osakanights seed.css"] main h2' in html
@@ -487,3 +566,44 @@ def test_seed_css_without_a_default_mode_opens_dark(tmp_path: Path) -> None:
 def test_seed_css_spec_needs_a_name_and_a_path() -> None:
     with pytest.raises(SystemExit):
         showcase.load_seed_css("no-equals-sign")
+
+
+# ── Theme construction ──────────────────────────────────────────────────────
+def test_seed_of_strips_only_a_variant_suffix() -> None:
+    assert showcase.seed_of("osakanights") == "osakanights"
+    assert showcase.seed_of("osakanights profile") == "osakanights"
+    assert showcase.seed_of("osakanights seed.css") == "osakanights"
+
+
+def test_every_gallery_brand_carries_its_seed_construction() -> None:
+    themes = [md2html.load_theme(n) for n in md2html.available_themes()]
+    built = showcase.brand_constructions(themes)
+    for name in md2html.available_themes():
+        modes = built[name]
+        for mode in ("light", "dark"):
+            data = modes[mode]
+            ids = {n["id"] for n in data["nodes"]}
+            assert {"categorical-NN", "background", "card"} <= ids
+            for link in data["links"]:
+                assert link["source"] in ids and link["target"] in ids
+            assert data["values"]["card-foreground"].startswith("#")
+
+
+def test_brand_values_are_the_theme_css_colours_as_hex() -> None:
+    """The audit sections read the brand's own theme.css, both modes, surfaces aside."""
+    theme = md2html.load_theme("v2ai")
+    values = showcase.brand_values(theme)
+    raw = md2html.theme_vars(theme)
+    for mode in ("light", "dark"):
+        v = values[mode]
+        assert v["card"] == md2html.css_hex(raw[mode]["card"])
+        assert {"categorical-01", "palette-01-1", "sidebar", "border-strong"} <= set(v)
+        assert not [k for k in v if k.startswith(showcase.SURFACES)]
+        assert "font-sans" not in v and "default-mode" not in v
+    assert values["light"]["background"] != values["dark"]["background"]
+
+
+def test_construction_carries_only_the_brands_shown() -> None:
+    names = md2html.available_themes()
+    built = showcase.brand_constructions([md2html.load_theme(names[0])])
+    assert list(built) == [names[0]]

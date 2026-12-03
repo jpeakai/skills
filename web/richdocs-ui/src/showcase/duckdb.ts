@@ -63,7 +63,18 @@ export function isLoaded(): boolean {
   return ready !== null;
 }
 
-/** Run one query. 64-bit aggregates arrive as BigInt; they become numbers. */
+/**
+ * A cell as a number where it holds one. 64-bit aggregates arrive as BigInt,
+ * and a SUM over BIGINT is a HUGEINT, which arrives as an object whose string
+ * form is the integer; both become numbers, so a chart can plot them.
+ */
+export function numeric(v: unknown): unknown {
+  if (typeof v === "bigint") return Number(v);
+  if (v !== null && typeof v === "object" && /^-?\d+(\.\d+)?$/.test(String(v))) return Number(String(v));
+  return v;
+}
+
+/** Run one query; every numeric cell comes back as a number. */
 export async function runQuery(url: string, sql: string): Promise<QueryResult> {
   // A failed load is retried by the next query rather than cached.
   ready ??= connect(url).catch((error: unknown) => {
@@ -74,7 +85,7 @@ export async function runQuery(url: string, sql: string): Promise<QueryResult> {
   const cols = table.schema.fields.map((f) => f.name);
   const rows = table.toArray().map((row) => {
     const o = row.toJSON();
-    return Object.fromEntries(cols.map((c) => [c, typeof o[c] === "bigint" ? Number(o[c]) : o[c]]));
+    return Object.fromEntries(cols.map((c) => [c, numeric(o[c])]));
   });
   return { cols, rows };
 }

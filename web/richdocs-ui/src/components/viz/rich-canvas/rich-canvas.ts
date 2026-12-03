@@ -29,7 +29,7 @@ export interface CanvasTheme {
   /** The single categorical palette, in slot order. */
   readonly series: readonly string[];
   /** Mermaid `themeVariables` for its `base` theme; absent uses Mermaid's own. */
-  readonly mermaid?: Readonly<Record<string, string>>;
+  readonly mermaid?: Readonly<Record<string, unknown>>;
 }
 
 export interface CanvasRenderer<P> {
@@ -127,7 +127,7 @@ export function createRichCanvas(options: RichCanvasOptions): RichCanvasHandle {
 export interface CssThemeOptions {
   /** Element whose computed variables are read; defaults to document.body. */
   root?: HTMLElement;
-  mermaid?: Readonly<Record<string, string>>;
+  mermaid?: Readonly<Record<string, unknown>>;
 }
 
 /** Any CSS colour, including oklch(), as `#rrggbb`, by painting one pixel. */

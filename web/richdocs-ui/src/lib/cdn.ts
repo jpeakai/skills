@@ -7,12 +7,10 @@ import type { Core, CytoscapeOptions, Ext } from "cytoscape";
 import type { DeckLike, MapLibreLike } from "@/components/viz/rich-canvas/deckgl";
 import type { MermaidLike } from "@/components/viz/rich-canvas/mermaid";
 import type { PlotlyLike } from "@/components/viz/rich-canvas/plotly";
-import type { Tokens } from "@/theme/canvas";
 
 declare global {
   interface Window {
     __DOC_MD__?: string;
-    __DOC_TOKENS__?: Tokens;
     marked: { parse(md: string): string };
     mermaid: MermaidLike;
     cytoscape: ((options: CytoscapeOptions) => Core) & { use(ext: Ext): void };

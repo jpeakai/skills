@@ -1,41 +1,24 @@
-/* LocoMotif: seed.css, built by scripts/seed_css.mjs (DT-SEED-2); seed.json feeds the JSON pipeline.
- * Warm-industrial orange against cool neutrals; sturdy geometric type.
- * See osakanights/seed.css for the format notes.
+/* LocoMotif: a scraped brand (DT-019). It states its colour, fonts and layout;
+ * the reasonable defaults derive everything else, so this seed tests them.
+ * A warm-industrial orange fill with sturdy geometric type.
  */
 @import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap");
 
 :root {
   --default-mode: light;
-
   --primary: oklch(0.706 0.195 43.11);
-
   --font-heading: "Montserrat", system-ui, sans-serif;
   --font-sans: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --radius: 16px;
-
-  /* Cool steel neutrals against the warm fill. */
-  --background: #ffffff;
-  --card: #f6f7fb;
-  --foreground: #26262a;
-  --muted-foreground: #65666a;
-  --border: #dcddde;
-  --primary-foreground: var(--foreground);
-  --link: #ae542b;
 }
 
+/* The brand's own night fill. */
 .dark {
   --primary: oklch(0.741 0.131 43.289);
-  --background: #1a1b1e;
-  --card: #252528;
-  --foreground: #e7e7ea;
-  --muted-foreground: #9a9ba2;
-  --border: #3a3b40;
-  --primary-foreground: var(--background);
-  --link: var(--primary);
 }
 
-/* Layout, verbatim from the richdocs locomotif theme.css. */
+/* Layout, passed through to theme.css (DT-003); verbatim from the richdocs locomotif theme.css. */
 h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.01em; }
 h1 { font-weight: 800; }
 h2 { color: var(--link); }

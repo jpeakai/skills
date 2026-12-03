@@ -47,7 +47,7 @@ main {
   display: none;
 }
 
-/* Headings wear the brand's display face (fonts.heading in the brandpack). */
+/* Headings wear the brand's display face (--font-heading in theme.css). */
 main h1,
 main h2,
 main h3,

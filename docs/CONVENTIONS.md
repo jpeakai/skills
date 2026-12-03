@@ -14,6 +14,8 @@ Consult it before creating, moving or renaming documentation.
 - Agent files: `AGENTS.md` is canonical; its sibling `CLAUDE.md` contains only `@AGENTS.md` (explicitly requested).
 - Root ADR surface: `okf-yaml` in `adrs/NNNN-slug.yml`, rendered into Markdown, an index and a graph viewer (explicitly requested).
 - Scoped decisions: existing skill-local logs remain in their current layout and retain accepted arguments (observed).
+- Design-profiles decisions: file-per-decision in `skills/design-profiles/docs/adrs/DT-NNN-slug.md`, indexed by its `README.md`; fully superseded records move to `docs/adrs/_superseded/` (explicitly requested).
+- Richdocs decisions: file-per-decision in `skills/richdocs/docs/adrs/ADR-NNN-slug.md`, indexed by its `README.md`; fully superseded records move to `docs/adrs/_superseded/` (explicitly requested).
 - ADR links: use relative links between bundle files and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
 - Generated ADR paths:

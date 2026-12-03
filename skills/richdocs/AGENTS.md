@@ -1,7 +1,6 @@
 # richdocs — maintainer guide
 
-Read the ADR log in [`resources/adr-log.md`](resources/adr-log.md) and its founding
-records in [`resources/adr-log-foundations.md`](resources/adr-log-foundations.md) before
+Read the decision records in [`docs/adrs/`](docs/adrs/README.md) before
 changing anything; every structural choice here was deliberate. Dev loop:
 
 ```bash
@@ -19,7 +18,7 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `README.md` | human explainer: diagram, quickstart, troubleshooting |
 | `resources/serving.md` | `file://` failure mode, no-store contract, pinned CDN table |
 | `resources/stencil-library.md` | pack schema, tint mechanism, compose pattern, refresh procedure |
-| `resources/rich-blocks.md` | fenced block contract, design-tokens schema, two-palette theming |
+| `resources/rich-blocks.md` | fenced block contract, theme.css variables, two-palette theming |
 | `resources/discovery.md` | source-backed systems discovery document type |
 | `resources/upgrade-recipes.md` | per-archetype upgrade recipes, fidelity ladder |
 | `resources/prose-style.md` | global-audience standard for **authored** prose (no em-dash, Australian English, short clauses, inclusive language, standard vocabulary); self-contained copy (ADR-015) |
@@ -27,26 +26,23 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 | `scripts/legends.py` | read-only Plotly fence legend placement gate |
 | `scripts/serve.py` | no-store localhost server (stdlib) |
 | `scripts/stencil.py` | stencil query/extract CLI (stdlib, in-memory zip load) |
-| `scripts/themecheck.py` | **brandpack contrast gate** — part of `make ci`. Checks the pairings the CSS actually renders (ADR-012) |
+| `scripts/themecheck.py` | **theme.css contrast gate**, part of `make ci`. Checks the text pairings the CSS actually renders (ADR-012, ADR-042) |
 | `scripts/showcase.py` | **theme showcase** generator — gallery of every brand, the brands named by `--theme` and `--profile`, or one brand alone. Composes architecture diagrams from the stencil pack as drawio-editable SVG (ADR-011) |
 | `assets/showcase.html` | **generated** showcase shell, the only showcase file carrying `{{...}}`. Source: `web/richdocs-ui/src/showcase/shell.html` (ADR-034) |
-| `assets/showcase.bundle.{js,css}` | **generated** showcase IIFE and styles: the React page (shadcn), the same jpeakai/ui `docs` and `viz` Registry Components as the viewer, and per-brand token rules. Reads everything from `#sc-payload`. Never hand-edit; run `make -C web/richdocs-ui build` (ADR-034) |
+| `assets/showcase.bundle.{js,css}` | **generated** showcase IIFE and styles: the React page (shadcn), the same jpeakai/ui `docs` and `viz` Registry Components as the viewer, and per-brand scoped theme.css. Reads everything from `#sc-payload`. Never hand-edit; run `make -C web/richdocs-ui build` (ADR-034) |
+| `assets/showcase.construction.json` | **generated** Theme Construction of every design-profiles example, per mode: built colours and each variable's inputs. Only the construction Sankey reads it; the surface specimens and OKLCH view read each brand's theme.css. Never hand-edit; `make -C web/richdocs-ui build` writes it |
 | `scripts/md2html.py` | markdown → HTML companion **generator** (stdlib). Contains no HTML/CSS/JS source — it assembles the `assets/viewer.*` files (ADR-008) |
-| `scripts/profile_resolver.py` | Python compatibility reader for the design-profiles `.mjs` resolver: five-tier cascade, `.default-profile`, and DTCG reading. Cross-language tests check agreement. `md2html.py` maps a profile onto the brandpack schema (ADR-028) |
-| `scripts/testdata/osakanights/design-tokens.json` | a design profile built by design-profiles from its `osakanights` example, for the profile tests |
-| `tmp/richdocs/profile/<name>/` | the brandpack a design profile maps to, written on each render (ADR-028) |
+| `scripts/profile_resolver.py` | Python port of the design-profiles `profile_resolver.ts`: five-tier cascade, `.default-profile`, and the theme.css reader. `tests/test_design_profile_copies.py` holds it to the canonical output (ADR-041) |
 | `assets/viewer.html` | **generated** page shell, the **only** file carrying `{{...}}` placeholders. Source: `web/richdocs-ui/src/viewer/shell.html` at the repo root (ADR-034) |
 | `assets/viewer.bundle.js` | **generated** IIFE: the React header (shadcn), the jpeakai/ui `docs` components (sidebar, zoom, theme toggle), the `viz/rich-canvas` and `viz/rich-cytoscape` block renderers, and the runtime renderer (marked → fenced-block upgrades → theme flip). Reads generation-time values from `#rd-config`. Never hand-edit; run `make -C web/richdocs-ui build` from the repo root (ADR-034) |
 | `assets/viewer.bundle.css` | **generated** Tailwind, shadcn and document styles; colours and fonts come from shadcn variables; the `--rd-*` names are retired (ADR-034, ADR-036) |
-| `resources/themes/<name>/` | a built-in brand theme: `design-tokens.json` (required) + `theme.css` (optional). Selected with `--theme`; default brand is `osakanights` (ADR-009, ADR-018) |
+| `resources/themes/<name>/theme.css` | a built-in brand: the design-profiles build of its example seed, byte for byte, refreshed by the root `make profile-themes`. Never hand-edit. Selected with `--theme`; default brand is `osakanights`, also the profile fallback (ADR-018, ADR-042) |
 | `tmp/richdocs/theme/<name>/` | **optional** project-local theme override (cwd-relative, gitignored). Shadows the built-in of the same name and adds project-only themes; absent ⇒ built-in set only (ADR-018) |
 | `scripts/Makefile` | fix/ci contract for this skill |
 | `assets/stencils.json.zip` | vendored draw.io icon packs (~3.4 MB; see `assets/NOTICE`) |
-| `assets/design-tokens.json` | default neutral brandpack (schema in `rich-blocks.md`) |
-| `resources/adr-log.md` | the **ADR log**, ADR-014 onwards, newest first — decision lenses; split out of this file for the 500-line invariant |
-| `resources/adr-log-foundations.md` | the founding records, ADR-001…013, moved unedited when `adr-log.md` reached 500 lines |
+| `docs/adrs/` | the **decision records**, one file per decision (`ADR-NNN-slug.md`), indexed by its `README.md` |
 | `resources/learned/` | self-curated adjudications/facts (statefulness Pathway 2) — read before re-litigating a past failure |
-| `vendor/mermaidjs-diagrams/` | wholesale vendored mermaid references (theming, lint usage, render script); the gates themselves run from the published `@jpeakai/remark-lint-slopstopper` (ADR-025). Refresh per ADR-007, never cherry-pick; its entrypoint is `mermaidjs-diagrams.md`, never a second `SKILL.md` |
+| `vendor/mermaidjs-diagrams/` | wholesale vendored mermaid references (theming, lint usage, `mmdc` render recipes, design profile reader, colour-pair calculator); the gates themselves run from the published `@jpeakai/remark-lint-slopstopper` (ADR-025). Refresh per ADR-007, never cherry-pick; its entrypoint is `mermaidjs-diagrams.md`, never a second `SKILL.md` |
 
 ## Invariants
 
@@ -72,14 +68,13 @@ Resolve `{SKILLS_ROOT}` from the installed skill location as described in `SKILL
 - Before proposing unconditional test imports, inspect each test entrypoint's isolated dependency declarations.
 - Before recommending a standard-library replacement, identify an equivalent API that preserves the helper's accepted inputs and rejected values.
 
-## ADR log
+## Decision records
 
-The full decision log, each entry carrying its **Lens**, lives in
-[`resources/adr-log.md`](resources/adr-log.md) (ADR-014 onwards) and
-[`resources/adr-log-foundations.md`](resources/adr-log-foundations.md) (ADR-001 … 013).
-Read both before changing anything and apply each ADR's Lens to the next related
-decision. The log was promoted to its own nodes to keep each file under the 500-line
-invariant; it is one log, just split out.
+Every decision lives in [`docs/adrs/`](docs/adrs/README.md), one file per record in the
+shape of [`docs/adrs/TEMPLATE.md`](docs/adrs/TEMPLATE.md). Read the records before
+changing anything and apply each one's lens (Given, We prefer, Because, Unless) to the
+next related decision. An accepted record changes only through a new record that
+supersedes it, with links both ways.
 
 ## Known gotchas
 
@@ -88,10 +83,10 @@ invariant; it is one log, just split out.
 - **Symptom: a `<script>` written inside a markdown doc never runs** — by design.
   The doc is rendered into `innerHTML`, and browsers never execute scripts
   inserted that way (XSS mitigation). `<style>` blocks *do* apply. To pin a
-  doc's initial theme, set `defaultTheme` in its brandpack — not a script.
-- **Symptom: the showcase does not show a palette the brand clearly documents** —
-  the schema cannot express it. Check `canvas.plotly.<mode>` for `muted` /
-  `sequential` / `diverging`, and the top-level `status` (ADR-013).
+  doc's initial theme, set `--default-mode` in its theme's seed, not a script.
+- **Symptom: the showcase does not show a palette the brand clearly documents**:
+  the theme.css does not carry it. Check `--plotly-muted-N`, `--plotly-sequential-N`,
+  `--plotly-diverging-*` and `--status-*`, then the design-profiles seed.
 - **Symptom: a Plotly heatmap renders with `height="NaN"`** — layout objects were
   shared between charts. **Plotly mutates the layout you hand it** (it writes
   computed ranges onto `xaxis`/`yaxis`), so an `Object.assign({}, base, …)` shallow
@@ -99,25 +94,20 @@ invariant; it is one log, just split out.
   Build a **fresh layout per chart**. Vector traces survive this; rasters do not.
 - **Symptom: a diagram category is a different colour from the same category
   elsewhere, or a pack carries `categoryColours`** — a second palette crept back.
-  There is ONE categorical palette, `canvas.plotly.<mode>.series`; a category is a
-  slot of it, in a declared order. `themecheck.py` fails a pack with
-  `categoryColours` (ADR-023).
+  There is ONE categorical palette, `--plotly-colorway-NN`; a category is a
+  slot of it, in a declared order (ADR-023).
 - **Symptom: a wheel over a diagram scrolls the page instead of zooming** — by
   design (ADR-024). A plain wheel always scrolls; Ctrl or Cmd + wheel, or a pinch,
   zooms in place, and the full-screen modal zooms on a plain wheel. A graph's
   full-screen copy needs `__rdCyStyle` from the renderer: its category colours are
   functions, so the style cannot be read back from the instance.
-- **Symptom: a theme passes every check but looks nothing like the brand** — the
-  brandpack substituted a colour the brand does not own, because one token was
-  asked to be both a fill and a text colour. Run `themecheck.py`; split
-  `primary` / `primaryForeground` / `link` (ADR-012, names from ADR-033).
-- **Symptom: a brandpack names a webfont but the page renders in system fonts** —
-  the pack *chooses* faces, it cannot *load* them. Use `--theme`, whose `theme.css`
-  does the `@import`. (A doc can also `@import` in its own `<style>` block.)
-- **Symptom: a doc renders in another doc\'s brand** — pre-ADR-010 behaviour, or a
-  hand-rolled output dir with a stale shared `design-tokens.json`. Each doc now
-  owns `<stem>.tokens.json`; delete any leftover `design-tokens.json`.
-- **Symptom: two docs with the same stem overwrite each other** — `write_multi`
+- **Symptom: a theme passes every check but looks nothing like the brand**: one
+  colour was asked to be both a fill and a text colour. Run `themecheck.py`; keep
+  `--primary` / `--primary-foreground` / `--link` apart in the seed (ADR-012).
+- **Symptom: a theme names a webfont but the page renders in system fonts**: its
+  theme.css lacks the `@import` at the top, or it landed after another rule. The
+  page inlines the theme in its own `<style>`, so the `@import` must open the file.
+- **Symptom: two docs with the same stem overwrite each other** — `write_page`
   keys everything off `doc.stem`, so `a/DESIGN.md` and `b/DESIGN.md` collide.
   Render them to different `--out` dirs.
 - **Symptom: a `plotly` chart renders squashed into a sliver** — `.rd-canvas` has no
@@ -172,12 +162,11 @@ invariant; it is one log, just split out.
   `resources/learned/mermaid-syntax-gate.md`.
 - **Symptom: a flowchart node shows "Unsupported Markdown: list" instead of its
   label** — the label starts with a list marker (`1. `, `- `, `* `, `+ ` at the
-  front of the quoted text, e.g. `S1["1. Renumber ADRs<br/>…"]`). The pinned
-  mermaid 11.4.1 lexes every plain label as markdown (v11 regression, upstream
-  issue #5824; fixed after 11.4.1 by PR #7276), and no `mermaid.initialize`
-  option gates it. Authoring fix only: `"Step 1: …"`, `"1) …"`, or
-  `"1&#46; …"`. The vendored parse gate does NOT catch this (the fence parses;
-  only label rendering fails). Details:
+  front of the quoted text, e.g. `S1["1. Renumber ADRs<br/>…"]`). Mermaid
+  11.4.1 lexed every plain label as markdown (upstream issue #5824, fixed by
+  PR #7276). The pinned Mermaid 12.4.1 renders `"1. Start"` as written, so this
+  now means an older Mermaid is loaded. Host renderers on Mermaid 11.4.1 still
+  need the authoring fix: `"Step 1: …"`, `"1) …"`, or `"1&#46; …"`. Details:
   `resources/learned/mermaid-list-label-pitfall.md`.
 - **Symptom: mermaid labels are cut mid-word (`Cloud Run: dev` → `Cloud Run: de`),
   but only under a `--theme` that carries a webfont** — mermaid sizes each label's

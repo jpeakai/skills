@@ -1,7 +1,7 @@
-# Fenced Rich Blocks & the Design-Tokens Brandpack
+# Fenced Rich Blocks & the theme.css Theme
 
 The contract for interactive blocks inside a markdown doc rendered by
-`md2html.py`, and the token file that brands them.
+`md2html.py`, and the theme.css that brands them.
 
 ## Block contract
 
@@ -12,8 +12,11 @@ with `cache: no-store` + `?v=<BUILD_ID>`.
 
 ### ` ```mermaid `
 
-Rendered by mermaid 11.x. Theme follows the document theme (`default` /
-`dark`), re-initialised and re-rendered on every theme flip. The source must
+Rendered by Mermaid 12, pinned in `serving.md`. A brand's Mermaid palette
+renders on the `base` theme for every diagram type; without one, the theme
+follows the document (`default` / `dark`). Each family keeps Mermaid 12's
+default `look` and `layout` unless its source sets them. Mermaid is
+re-initialised and re-rendered on every theme flip. The source must
 pass `bunx @jpeakai/remark-lint-slopstopper` (parse, complexity and contrast). See the
 "Source lint and profile theming" section in `SKILL.md`.
 
@@ -33,7 +36,7 @@ pass `bunx @jpeakai/remark-lint-slopstopper` (parse, complexity and contrast). S
 
 - `elements` follows Cytoscape's element JSON (compound nodes via `parent`).
 - `layout` optional; default `dagre` left-to-right. `height` optional px.
-- Stylesheet is built from `canvas.cytoscape.<theme>` tokens.
+- Stylesheet is built from the theme's `--cytoscape-*` variables.
   Compound nodes opt into categorical colours with `data.category`.
   Leaf nodes can request the secondary fill with `data.variant: "alt"`.
   The packaged renderer does not read `data.colour`.
@@ -55,7 +58,7 @@ Follow [the chart legend contract](charts/legends.md) for required placement, na
 Data-pointer fences must include the same explicit local layout; it overrides any layout in the fetched payload.
 These settings use [Plotly's legend layout reference](https://plotly.com/javascript/reference/layout/#layout-legend).
 
-Rendered with `Plotly.react`. The theme's `canvas.plotly.<theme>` tokens set
+Rendered with `Plotly.react`. The theme's `--plotly-*` variables set
 `paper_bgcolor`, `plot_bgcolor`, font colour, gridlines, and `colorway`
 (series palette) — author traces colour-free unless the colour is data.
 Prefer `type: "scatter"` over `scattergl` when points must be clickable or
@@ -86,6 +89,7 @@ a doc that never uses it never pays for it).
 | `targetChroma` | orbit only — draw the *requested* chroma as a circle, and spoke every swatch that could not reach it |
 | `basemap` | map only — `true` (OSM) or a raster tile URL template; a deck `TileLayer` under the scene |
 | `basemapStyle` | map only — a **vector** GL style URL (e.g. CartoDB dark-matter); MapLibre owns the map, deck rides as a `MapboxOverlay`. Preferred over `basemap` (robust tiles) |
+| `animate` | `{ "loop": N, "speed": S }`: loops a clock from 0 to `N` at `S` units a second (default 1) and sets `currentTime` on every layer marked `"animated": true`, such as a `TripsLayer` whose data carries `path` and per-vertex `timestamps`. GeoJSON has no time of its own, so keep the timestamps beside the path (or in a Feature's `properties`). Under reduced motion the layer shows its final frame, still |
 | `height` | canvas height in px (default 460) |
 
 **`type` is looked up on deck's global, so every deck.gl layer works with no code
@@ -113,9 +117,9 @@ The vector path needs MapLibre GL loaded (`cdn.maplibre` + its CSS) before the b
 > needs `zoom ≈ 9`; framing it like a map (`zoom: 2`) renders a perfectly correct
 > scene the size of a postage stamp. The defaults handle this — override with care.
 
-Theming reads `canvas.deckgl.<theme>` (`background`, `ink`, `text`, `warn`) when
-present, and otherwise derives them from tokens every brandpack already ships, so
-**no brandpack change is needed to adopt the block**.
+Theming reads `--deckgl-background`, `--deckgl-ink`, `--deckgl-text` and
+`--deckgl-warn` when present, and otherwise derives them from the chrome roles, so
+**no theme change is needed to adopt the block**.
 
 ### The data pointer (data-driven mode)
 
@@ -130,49 +134,47 @@ directory. This only works over `http://` (see `serving.md`); in `--inline`
 mode a data pointer that can't be resolved renders a loud error block, not a
 blank space.
 
-## The brandpack: `design-tokens.json`
+## The theme: one `theme.css`
 
-One JSON file, copied verbatim into the output dir, fetched at runtime.
-Re-brand = edit the copy, refresh. Schema (all keys required):
+Every page is themed by one theme.css built by design-profiles (ADR-041, ADR-042).
+The page inlines it after the viewer CSS; its `.dark` block becomes
+`:root[data-theme=dark]`. It carries, per mode:
 
-```json
-{
-  "fonts": { "heading": "…", "sans": "…", "mono": "…" },
-  "themes": {
-    "light": { "background": "…", "foreground": "…", "mutedForeground": "…", "primary": "…",
-               "primaryForeground": "…", "link": "…", "card": "…", "border": "…" },
-    "dark":  { "…same keys…" }
-  },
-  "canvas": {
-    "cytoscape": { "light": { "nodeFill": "…", "nodeLabel": "…", "edge": "…",
-                              "compoundBg": "…", "compoundBorder": "…" },
-                   "dark": { "…" } },
-    "plotly":    { "light": { "paper": "…", "plot": "…", "font": "…", "grid": "…",
-                              "series": ["…", "…", "…", "…", "…"] },
-                   "dark": { "…" } }
-  }
+```css
+:root {
+  --background: …; --foreground: …; --card: …; --primary: …; --primary-foreground: …;
+  --link: …; --muted-foreground: …; --border: …; --radius: …;       /* shadcn roles */
+  --status-good: …; --status-warning: …; --destructive: …;           /* status text */
+  --categorical-01: …; --palette-01-1: …;                            /* palette */
+  --font-heading: …; --font-sans: …; --font-mono: …; --default-mode: dark;
+  --plotly-plot_bgcolor: …; --plotly-colorway-01: …;                 /* canvases */
+  --cytoscape-node-background-color: …; --deckgl-ink: …; --mermaid-primaryColor: …;
 }
+.dark { /* the same names, dark values */ }
 ```
+
+Never edit a built-in theme.css: change its design-profiles seed and rebuild
+(`make profile-themes` at the repository root).
 
 ### Why two palettes (the load-bearing design fact)
 
 **Canvas renderers cannot read CSS custom properties.** So theming is split:
 
-- `themes.*` → CSS variables under `:root[data-theme=…]` — styles the HTML
-  chrome (text, tables, code, header).
-- `canvas.*` → a parallel JS palette fed directly into Cytoscape stylesheets
-  and Plotly layouts.
+- The shadcn roles style the HTML chrome (text, tables, code, header) directly.
+- The canvas variables (`--plotly-*`, `--cytoscape-*`, `--mermaid-*`,
+  `--deckgl-*`) are read back from the page's computed style on every render
+  and fed into Plotly layouts, Cytoscape stylesheets and Mermaid's theme.
 
 A theme flip must therefore do **two** things: restamp `data-theme` (chrome
 re-themes instantly via CSS) *and* re-feed the canvas palette + re-render
-every fenced block. The generated JS does both; if you fork the template,
+every fenced block, which reads the new mode's variables. The generated JS does both; if you fork the template,
 keep both or dark mode will half-apply — the classic symptom is a dark page
 with blinding white charts.
 
 ### Showcase diagram colour rules
 
 The original showcase uses the shared Cytoscape renderer and a showcase-specific Mermaid renderer.
-Both assign category borders from `canvas.plotly.<mode>.series`, using the same fixed page-wide category order.
+Both assign category borders from `--plotly-colorway-NN`, using the same fixed page-wide category order.
 Switching brand or mode changes the colour assigned to each slot, while category identity keeps its slot.
 
 | Element | Fill | Border and label |
@@ -199,16 +201,14 @@ Mermaid's edge-label background also uses the page background.
 The showcase has no framework ThemeProvider.
 Its controls set `<html data-brand>` and `<html data-theme>`; scoped CSS variables update the page immediately.
 `render()` then recreates the Cytoscape instance and reinitialises Mermaid with `theme: "base"`, explicit theme variables and regenerated subgraph styles before rendering fresh SVGs.
-The opening brand's `defaultTheme` sets the first mode; a later brand change keeps the current mode (ADR-032).
+The opening brand's `--default-mode` sets the first mode; a later brand change keeps the current mode (ADR-032).
 The ordinary document viewer persists mode in local storage and rerenders its blocks.
-A design profile supplies baked Mermaid theme variables on the native `base` theme; legacy explicitly selected brandpacks retain their default/dark behavior.
-The default profile comes from prebuilt `themes/osakanights/themes.css` with matching tokens.
+Every theme supplies its `--mermaid-*` variables on Mermaid's native `base` theme; a theme.css without them keeps Mermaid's default/dark behaviour.
+The default comes from the prebuilt `themes/osakanights/theme.css`.
 Follow the vendored profile-driven theming guide for authored categories, five-shade families, nested boundaries, entity rows and sequence groups.
 
-Panel corners follow `themes.<mode>.radius` through `--radius`.
-Profiles supply that value from `dimension.radius`, preserving its unit and zero; older profiles fall back to `12px`.
-Cytoscape node corners independently use `canvas.cytoscape.<mode>.roundness`, with compounds adding 2px.
-The current profile adapter supplies 8px for graph nodes; Mermaid node shapes retain their own geometry.
+Panel corners follow the theme's `--radius`, unit and zero preserved.
+Cytoscape node corners are 8px, with compounds adding 2px; Mermaid node shapes retain their own geometry.
 Theme radius propagation to diagram shapes is therefore still a separate mapping decision.
 
 #### Tagged compounds and portable Markdown
@@ -238,19 +238,17 @@ For exact profile colours in both modes, generate separate resolved light/dark d
 Validate the actual GitHub and MkDocs outputs in both modes, including the deepest group and the contrast of category outlines.
 See [GitHub's diagram support](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams), [Mermaid flowchart styling](https://mermaid.js.org/syntax/flowchart.html), and [Material's Mermaid integration](https://squidfunk.github.io/mkdocs-material/reference/diagrams/).
 
-### Rules that keep brandpacks sane
+### Rules that keep themes sane
 
-- **One categorical palette (ADR-023).** `canvas.plotly.<mode>.series` is the
+- **One categorical palette (ADR-023).** `--plotly-colorway-NN` is the
   only categorical palette. It colours chart series *and* diagram categories:
   a Cytoscape.js compound's `data.category`, a Mermaid subgraph, a draw.io icon.
   A category takes the next slot in a fixed order (a block's `categories` list,
   else first appearance), never cycles, and gets no colour past the last slot.
-  There is no `categoryColours` map; `themecheck.py` rejects a pack that ships one.
+  There is no second category map.
   Status colours stay reserved and are never a slot.
-- **WCAG AA (≥4.5:1)** for all fg/bg pairs in both themes. The default pack
-  is pre-checked; verify any replacement.
-- **`FALLBACK_TOKENS`** baked into the generated JS is a fetch-failure safety
-  net that console.errors when used. It is not a place to customise.
+- **WCAG AA (≥4.5:1)** for the text pairings in both modes; `themecheck.py`
+  checks every installed theme.
 - **Pre-paint theme bootstrap**: an inline `<head>` script resolves
   `localStorage` → `prefers-color-scheme` → light and stamps `data-theme`
   before first paint. Moving it to the external JS reintroduces the

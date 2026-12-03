@@ -25,7 +25,7 @@ Exit 0 is clean, 1 means findings remain, and 2 means an argument, configuration
 
 ## Profile selection
 
-Use the active design profile, otherwise the prebuilt `resources/themes/osakanights/themes.css` and matching tokens.
+Use the active design profile, otherwise the compiled `resources/themes/osakanights/theme.css`.
 Read the [theming guide](color_theming.md) before choosing categories, shades, compound fills or sequence colors.
 
 ## Canvas configuration
@@ -34,20 +34,23 @@ The CLI uses GitHub's light and dark canvases by default.
 For a profile-backed companion, install the skill's locked dependencies and emit native remark configuration:
 
 ```bash
-bun install --cwd .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts --frozen-lockfile
+bun install --cwd {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts --frozen-lockfile
 mkdir -p tmp/diagrams
-bun run .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
+bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/diagrams/lint-config.json
 ```
 
-Omit `--design-profile` to use the project default or prebuilt fallback.
+Omit `--design-profile` to use the project default or the bundled OsakaNights fallback; `--design-profile v2ai` selects the bundled v2ai theme.
 The JSON config references the installed plugin and sets `options.canvas.light` and `options.canvas.dark`.
 Keep the config local to the current installation because its plugin path is absolute.
 The compiler resolves colors from source and configured canvases; external renderer config does not rewrite the source being audited.
 
-Slopstopper 0.1.2 has no `--profile`, `--canvas-light` or `--canvas-dark` flags.
-It does not auto-detect MkDocs or certify host-forced foregrounds and border contrast.
-Its Mermaid policies check parseability, modeled text contrast and visual complexity.
+The CLI also runs its built-in policies on GitHub's canvas, so a finding on either canvas fails the audit.
+
+Slopstopper has no `--profile`, `--canvas-light` or `--canvas-dark` flags.
+Its `viewer: "mkdocs-material"` option, with measured `host` colours, models Material's stylesheet; nothing auto-detects a host.
+It does not certify node border contrast.
+Its Mermaid policies check parseability, modeled text and connector contrast, and visual complexity.
 Unsupported theme CSS or other unmodeled styling is a blocking diagnostic.
 
 ## Extra measurements and visual verification
@@ -55,8 +58,8 @@ Unsupported theme CSS or other unmodeled styling is a blocking diagnostic.
 The retained calculator converts supported CSS colors and checks explicit pairs; it is not another diagram linter.
 
 ```bash
-bun run .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts/color_contrast.ts "#ffffff" "oklch(0.45 0.131 295.044)" --json
-bun run .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts/color_contrast.ts "#36464e" "#1d4ed836" --over "#ffffff"
+bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/color_contrast.ts "#ffffff" "oklch(0.45 0.131 295.044)" --json
+bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/color_contrast.ts "#36464e" "#1d4ed836" --over "#ffffff"
 ```
 
 Use profile-resolved values for actual diagrams rather than copying these calculator inputs as a palette.

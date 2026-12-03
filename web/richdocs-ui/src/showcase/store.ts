@@ -1,5 +1,5 @@
 // The showcase's two axes of state, both mirrored on <html>:
-//   data-brand  which brandpack is active (its token rule and scoped theme.css)
+//   data-brand  which brand is active (its scoped theme.css)
 //   data-theme  light or dark
 //
 // The attributes change synchronously with the state, before React renders,
@@ -15,7 +15,7 @@ import type { Brand } from "./payload";
 export interface ShowcaseState {
   brand: Brand;
   mode: Mode;
-  /** The brand's tokens: its brandpack, or for a CSS brand, read back from the page. */
+  /** The brand's tokens, read back from its theme.css on the page. */
   tokens: Tokens;
 }
 
@@ -32,15 +32,14 @@ function commit(next: { brand: Brand; mode: Mode }): void {
   const root = document.documentElement;
   root.setAttribute("data-brand", next.brand.name);
   root.setAttribute("data-theme", next.mode);
-  // Once per switch, after the attributes, so a CSS brand reads its new variables.
-  const tokens = next.brand.tokens ?? tokensFromCss();
+  // Once per switch, after the attributes, so the read sees the new variables.
+  const tokens = tokensFromCss();
   state = { ...next, tokens };
   for (const listener of listeners) listener();
 }
 
-/** A CSS brand's opening mode is its theme.css --default-mode. */
+/** A brand's opening mode is its theme.css --default-mode. */
 function defaultMode(brand: Brand): Mode | undefined {
-  if (brand.tokens) return brand.tokens.defaultTheme;
   document.documentElement.setAttribute("data-brand", brand.name);
   const mode = getComputedStyle(document.documentElement).getPropertyValue("--default-mode").trim();
   return mode === "light" || mode === "dark" ? mode : undefined;

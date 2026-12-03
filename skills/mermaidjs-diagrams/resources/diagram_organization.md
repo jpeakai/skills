@@ -235,11 +235,8 @@ per-fence with line ranges, so fixes land on the right block.
 Only needed for contexts that can't display mermaid (PDFs, slide decks,
 wikis without mermaid support):
 
-```bash
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh README.md
-```
-
-Output lands in `.mmdc_cache/{variant}/`. Do **not** link these PNGs from
+Render both variants with `mmdc` as `resources/pattern_render_markdown.md` shows,
+for example into `.mmdc_cache/{variant}/`. Do **not** link these PNGs from
 the README that contains the fences — you'd end up with doubled renders.
 
 ## When to Split a Lens

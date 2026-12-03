@@ -1,6 +1,6 @@
 ---
 name: mermaidjs-diagrams
-description: "Render and analyze Mermaid diagrams in Markdown and author diagram-led documents. Resolve design-profiles colors first, otherwise use prebuilt OsakaNights themes/osakanights/themes.css. Reuse categorical hue families and their five shades for meaningful groups, and inspect both rendered modes. Run bunx @jpeakai/remark-lint-slopstopper for Markdown structure, prose, Mermaid parsing, modeled text contrast and complexity. Use for architecture diagrams, codebase discovery, PR companions, implementation plans, educational guides and visual explanations. Requires Bun, Node.js 24 or newer and registry access on first lint use."
+description: "Render and analyze Mermaid diagrams in Markdown and author diagram-led documents. Resolve design-profiles colors first, otherwise use the compiled OsakaNights resources/themes/osakanights/theme.css. Reuse categorical hue families and their five shades for meaningful groups, and inspect both rendered modes. Run bunx @jpeakai/remark-lint-slopstopper for Markdown structure, prose, Mermaid parsing, modeled text contrast and complexity. Use for architecture diagrams, codebase discovery, PR companions, implementation plans, educational guides and visual explanations. Requires Bun, Node.js 24 or newer and registry access on first lint use."
 argument-hint: "[markdown-file]"
 user-invocable: true
 ---
@@ -13,6 +13,16 @@ Works for ANY project. Yoghourdjian et al., 2020 (arXiv:2008.07944) found diffic
 result, not a comprehension budget; tighter limits here rest on segmenting instead.
 
 Diagrams live as ` ```mermaid ` code fences inside `.md` files.
+
+# Resolve the skill location
+
+This skill works across Claude, Codex and Kiro.
+`{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `mermaidjs-diagrams/` directory.
+Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
+Verify that `{SKILLS_ROOT}/mermaidjs-diagrams/SKILL.md` exists before running helpers.
+Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
+Keep the working directory at the target repository root.
+Do not infer the installation location from the harness name or assume a repository-local installation.
 
 # Document types (route first)
 
@@ -41,7 +51,7 @@ Not "consider," not "when time permits" — **mandatory, enforced, verifiable**.
 ## 1. Resolve the design profile and semantic categories
 
 Delegate palette curation to design-profiles where available.
-Use an explicit profile or the project's default; otherwise use the prebuilt `resources/themes/osakanights/themes.css` and matching tokens.
+Use an explicit profile or the project's default; otherwise use the compiled `resources/themes/osakanights/theme.css`.
 Do not invent another HSL palette or regenerate the Golden Walk in this skill.
 Read `resources/color_theming.md` for category assignments, five-shade families, compound boundaries, entity rows and sequence groups.
 Use `design_profile.ts palette --mode light` and again with `--mode dark` to read baked colors.
@@ -70,14 +80,15 @@ Standalone `.mmd` inputs must be wrapped in Mermaid fences in Markdown for this 
 For custom canvases, install the skill's locked dependencies and generate native remark configuration:
 
 ```bash
-bun install --cwd .claude/skills/mermaidjs-diagrams/scripts --frozen-lockfile
+bun install --cwd {SKILLS_ROOT}/mermaidjs-diagrams/scripts --frozen-lockfile
 mkdir -p tmp/diagrams
-bun run .claude/skills/mermaidjs-diagrams/scripts/design_profile.ts lint-config > tmp/diagrams/lint-config.json
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts lint-config > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/diagrams/lint-config.json
 ```
 
-Slopstopper 0.1.2 does not expose host-profile or canvas CLI flags.
-Its canvas options do not model a host stylesheet that forces another foreground, and its Mermaid text policy does not certify border contrast.
+Slopstopper has no host-profile or canvas CLI flags; its `canvas` and `viewer` options travel in native remark configuration.
+The CLI also runs its built-in policies on GitHub's canvas, so a finding on either canvas fails the audit.
+Only the `mkdocs-material` viewer models a host stylesheet that forces another foreground, and no policy certifies node border contrast.
 Keep source styling explicit and inspect MkDocs or other host overrides in both rendered modes.
 See `resources/contrast_tooling.md` for the native config contract and supplemental pair measurements.
 
@@ -108,34 +119,37 @@ that touches docs. One command gates both axes.
 
 # Rendering
 
-## Quick render (recommended)
+## Two variants with `mmdc`
 
-Use the bundled script to render both standard variants (dark+transparent and default+white PNGs) in one command. Two variants are the floor because the skill must work on dark and light hosts alike; one image cannot serve both:
+Render both standard variants (dark+transparent and default+white PNGs). Two variants are the floor because the skill must work on dark and light hosts alike; one image cannot serve both:
 
 ```bash
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh path/to/document.md
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/dark_transparent_png/path/to/document.md -t dark -b transparent -e png --scale 4
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/default_white_png/path/to/document.md -t default -b white -e png --scale 4
 ```
 
-Output lands in `.mmdc_cache/{variant}/path/to/document-*.png`.
+`mmdc` reads the markdown file, extracts every mermaid fence, and renders each as a
+numbered image artefact beside the output copy.
 
 A **design profile** is read first: `--design-profile NAME` names one, else
-`.design-profiles/.default-profile` does. Its Mermaid `themeVariables` reach
-`mmdc` on the `base` theme, light for the white variant and dark for the
-transparent one, and the script prints which profile it used. A profile that was
-asked for and resolves nowhere stops the run before any browser starts. Use the same selected profile for rendering and native lint configuration:
+`.design-profiles/.default-profile` does, else the bundled OsakaNights applies.
+The skill also bundles v2ai, so `--design-profile v2ai` works without a store.
+`design_profile.ts mermaid-config` writes one `mmdc` config per mode on the profile's own theme (normally `base`); pass it with `-c` instead of `-t`.
+A profile that was asked for and resolves nowhere stops the reader before any browser starts.
+Use the same selected profile for rendering and native lint configuration:
 
 ```bash
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh --design-profile NAME path/to/document.md
-bun run .claude/skills/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
+mkdir -p tmp/diagrams
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --mode dark > tmp/diagrams/mermaid-dark.json
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --mode light > tmp/diagrams/mermaid-light.json
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/profile_dark/path/to/document.md -c tmp/diagrams/mermaid-dark.json -b transparent -e png --scale 4
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/profile_light/path/to/document.md -c tmp/diagrams/mermaid-light.json -b white -e png --scale 4
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper path/to/document.md --config tmp/diagrams/lint-config.json
 ```
 
-With no selected profile, the renderer and palette reader use prebuilt OsakaNights.
-
-`mmdc` reads the markdown file, extracts every mermaid fence, and renders each as a
-numbered image artefact. The script exits 0 only when every expected PNG was written
-**and verified** (magic bytes + non-zero dimensions) — a renderer that exits 0 without
-producing an image is treated as a failure, not a success.
+An `mmdc` exit 0 is not proof of an image.
+Confirm every expected PNG exists and decodes (`file` reports `PNG image data` with non-zero dimensions) before reporting a render as done.
 
 ## Custom variants
 
@@ -155,21 +169,14 @@ independent inputs can break, and only one of them is the diagram:
 
 | stderr signature | Class | What to do |
 |------------------|-------|-----------|
-| `EPERM` / `EACCES` / `_cacache` | `NPM_CACHE_PERMISSION` | Task-local `NPM_CONFIG_CACHE` (script retries this itself) |
+| `EPERM` / `EACCES` / `_cacache` | `NPM_CACHE_PERMISSION` | Task-local `NPM_CONFIG_CACHE`, then retry once |
 | `Could not find Chrome`, `chrome-headless-shell` | `BROWSER_MISSING` | Point at an installed Chromium, or let Puppeteer download one — never both wrong at once |
 | `MachPortRendezvous`, `Permission denied (1100)` | `SANDBOX_DENIED` | Stop retrying; re-run **only** the render in a browser-capable execution class |
 | `ENOTFOUND` / `ETIMEDOUT` | `NETWORK_UNREACHABLE` | Ship the fences unrendered — GitHub/GitLab render them natively |
 | `Parse error`, `UnknownDiagramError` | `DIAGRAM_SYNTAX` | **The only class that means edit the diagram** |
 
-`render_mermaid.sh` does the classification and the mechanical remedies itself: it resolves a
-browser, isolates the npm cache, classifies stderr, retries once per remediable
-class, and prints `class` + `evidence` + `remedy` when it genuinely cannot
-proceed. Supporting modes:
-
-```bash
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh --doctor              # probe the host, render nothing
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh --verify out/*.png    # is this actually a decodable PNG?
-```
+Apply each mechanical remedy at most once, and when a render genuinely cannot
+proceed, report the class, the evidence line from stderr and the remedy.
 
 Never respond to an environmental failure by simplifying, restyling, or
 deleting a diagram that passed the gates — and never report a render as done
@@ -181,9 +188,6 @@ without a verified artifact.
 ## Icon packs
 
 ```bash
-# Iconify icons (architecture-beta diagrams)
---iconPacks @iconify-json/logos @iconify-json/mdi
-
 # Custom URL-based packs
 --iconPacksNamesAndUrls "vendor#https://example.com/icons.json"
 ```
@@ -255,7 +259,7 @@ is blocked.
 
 # Layout Algorithms
 
-Mermaid supports several layout engines (`dagre` default, `elk`, `tidy-tree`,
+Mermaid supports several layout engines (`elk` default since Mermaid 12, `dagre`, `tidy-tree`,
 `cose-bilkent`) selected via YAML frontmatter inside the diagram source:
 
 ```yaml
@@ -272,11 +276,11 @@ flowchart LR
 ```
 
 Use `elk` for dense architecture diagrams (cleaner orthogonal routing), stick
-with `dagre` for simple flows. The `layout` key is only honored by **flowchart**,
-**state**, and **mindmap** diagrams — others use their own built-in algorithms.
+with `dagre` for simple flows. The `layout` key is honored by **flowchart**,
+**state**, **class**, **ER**, **requirement**, **use case** and **mindmap**
+diagrams; others use their own built-in algorithms.
 
 > Full documentation: `resources/layout_algorithms.md`
-> Rendered comparison gallery (dagre vs. elk vs. tidy-tree): `resources/examples/README.md`
 
 ---
 
@@ -362,8 +366,8 @@ context to reason in. Loop per lens:
    audit. If you added custom colors, their palette must come from
    `resources/color_theming.md`, not from ad-hoc hex picks.
 
-5. **Render PNGs only if needed** for PDFs / slides / non-mermaid viewers via
-   `scripts/render_mermaid.sh`. Do not re-link them from the README that
+5. **Render PNGs only if needed** for PDFs / slides / non-mermaid viewers with `mmdc`
+   (see Rendering above). Do not re-link them from the README that
    already holds the fences. If the render fails, run the triage above —
    a browser or cache failure is never a reason to change a diagram that
    just passed both gates.
@@ -451,7 +455,6 @@ when they display in browser previews. Stick to **ASCII-only text** in node labe
 |------|---|---|---|
 | `@jpeakai/remark-lint-slopstopper` | No findings | Findings remain, or a plugin failed to load | Usage error (bad flag / missing file) |
 | `color_contrast.ts` | All pairs pass WCAG AA (>=4.5:1) | Any pair fails | Usage error |
-| `render_mermaid.sh` | Every variant rendered **and verified** as a real PNG | Render failure (stderr carries `class` / `evidence` / `remedy`) or usage error | — |
 | `mmdc` | All rendered | Render failure (see stderr) | — |
 
 ## Render failure classes
@@ -477,13 +480,9 @@ means the diagram is at fault. See `resources/render_troubleshooting.md`.
 | `resources/diagram_organization.md` | Lens naming, dual-density approach, README sync |
 | `resources/layout_algorithms.md` | `layout` + `look` config for dagre / elk / tidy-tree / cose-bilkent, ELK tuning keys, per-diagram-type support |
 | `resources/pattern_render_markdown.md` | Full render-from-markdown documentation |
-| `resources/examples/` | Sample `.mmd` files and rendered PNG output (includes layout comparison gallery) |
-| `resources/iconify/` | Iconify icon-pack reference (subdirectory — see files below) |
-| `resources/iconify/iconify_setup.md` | Iconify icon pack setup guide |
-| `resources/iconify/iconify_logos.md` | Available Iconify logo icons |
-| `resources/iconify/iconify_mdi.md` | Available Material Design icons |
-| `resources/iconify/iconify_cloud.md` | Cloud-provider icon catalogue |
-| `resources/iconify/iconify_saas.md` | SaaS / product icon catalogue |
-| `scripts/render_mermaid.sh` | Render both default variants for a markdown file; also `--doctor` (probe the host), `--verify` (is this a real PNG?), `--classify` (stderr → failure class) |
+| `scripts/design_profile.ts` | Read the selected design profile (or a bundled theme: osakanights, v2ai) as an `mmdc` config, a categorical palette, or native Slopstopper lint configuration |
 | `scripts/color_contrast.ts` | WCAG + APCA contrast calculator for arbitrary CSS color pairs (ad-hoc / stdin batch) |
-| `scripts/Makefile` | `make fix` + `make ci` SDLC loop plus `cli-demo` target showing the lint and the pair calculator |
+| `resources/themes/` | Bundled design-profiles builds: `osakanights` (the fallback) and `v2ai` |
+| `scripts/Makefile` | `make fix` + `make ci` SDLC loop plus `cli-demo` target showing the profile reader and the pair calculator |
+
+Worked before-and-after diagrams for every Mermaid family live in the published Slopstopper repository's `examples/` folder, beside its [rules reference](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md).

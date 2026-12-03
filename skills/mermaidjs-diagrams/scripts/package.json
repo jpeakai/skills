@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "@jpeakai/remark-lint-slopstopper": "0.1.2",
+    "@jpeakai/remark-lint-slopstopper": "latest",
     "@types/bun": "latest",
     "typescript": "^5"
   },

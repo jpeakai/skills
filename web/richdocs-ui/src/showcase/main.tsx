@@ -8,8 +8,7 @@ import { createRoot } from "react-dom/client";
 import "@/styles.css";
 import "./showcase.css";
 import { initDiagramZoom } from "@/components/docs/diagram-zoom/diagram-zoom";
-import { initTocSidebar } from "@/components/docs/toc-sidebar/toc-sidebar";
-import { tokenCss } from "@/theme/tokens";
+import { initTocSidebar, numberHeadings } from "@/components/docs/toc-sidebar/toc-sidebar";
 import { createRenderers } from "./CanvasBlock";
 import { Header } from "./Header";
 import { readPayload } from "./payload";
@@ -18,15 +17,8 @@ import { initStore } from "./store";
 
 const sc = readPayload();
 
-// Every brand's variables at once, each under its own data-brand, so a switch
-// never waits on a stylesheet.
-const style = document.createElement("style");
-style.id = "sc-token-css";
-style.textContent = sc.brands
-  .flatMap((b) => (b.tokens ? [tokenCss(b.tokens, `:root[data-brand="${b.name}"]`)] : []))
-  .join("\n");
-document.head.appendChild(style);
-
+// Every brand's theme.css is already on the page, scoped under its own
+// data-brand by showcase.py, so a switch never waits on a stylesheet.
 initStore(sc.brands, sc.defaultBrand);
 
 const headerRoot = document.getElementById("sc-header-root");
@@ -50,11 +42,17 @@ if (!toggle) throw new Error("showcase: the header lacks #rd-toc-toggle");
 
 // The doc viewer's sidebar and section folds. Only a section's own headings
 // are indexed: titles inside cards are furniture.
+const HEADINGS = "section > h2, section > h3, section > h4";
+
+// Outline numbers (1, 1.1, 1.1.1) exactly as a rendered document gets them,
+// before the sidebar indexes the headings, so its entries carry the same ones.
+numberHeadings(article, HEADINGS);
+
 initTocSidebar(article, {
   nav,
   toggle,
   header: document.querySelector<HTMLElement>("header.sc-header"),
-  selector: "section > h2, section > h3, section > h4",
+  selector: HEADINGS,
   storageKey: "richdocs-showcase-toc",
 });
 

@@ -70,6 +70,12 @@ export interface DeckBlock {
   initialViewState?: Json;
   controller: boolean;
   height: number;
+  /**
+   * Loop time through the layers marked `animated: true` (such as a TripsLayer),
+   * setting their `currentTime` from 0 to `loop` at `speed` time units a second.
+   * Reduced motion shows the final frame, still.
+   */
+  animate?: { loop: number; speed: number };
 }
 
 export const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -105,6 +111,12 @@ export function parseDeckBlock(raw: unknown): DeckBlock {
   if (p.initialViewState !== undefined && !isRecord(p.initialViewState)) {
     throw new Error('deckgl: initialViewState must be an object');
   }
+  if (p.animate !== undefined) {
+    const a = isRecord(p.animate) ? p.animate : undefined;
+    if (!a || typeof a.loop !== 'number' || a.loop <= 0) throw new Error('deckgl: animate.loop must be a positive number');
+    if (a.speed !== undefined && (typeof a.speed !== 'number' || a.speed <= 0))
+      throw new Error('deckgl: animate.speed must be a positive number');
+  }
   const view = p.view === 'map' ? 'map' : 'orbit';
   return {
     view,
@@ -121,6 +133,9 @@ export function parseDeckBlock(raw: unknown): DeckBlock {
     ...(isRecord(p.initialViewState) ? { initialViewState: p.initialViewState } : {}),
     controller: p.controller !== false,
     height: blockHeight('deckgl', p, 460),
+    ...(isRecord(p.animate)
+      ? { animate: { loop: p.animate.loop as number, speed: typeof p.animate.speed === 'number' ? p.animate.speed : 1 } }
+      : {}),
   };
 }
 
@@ -137,7 +152,7 @@ const segmentAccessors = {
 };
 
 /** The deck.gl layers for a block: basemap, frame, then each authored layer. */
-export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette): object[] {
+export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette, time?: number): object[] {
   const orbit = block.view === 'orbit';
   const layers: object[] = [];
 
@@ -170,7 +185,9 @@ export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette):
   }
 
   block.layers.forEach((spec, i) => {
-    const { type, ...props } = spec;
+    const { type, animated, ...props } = spec;
+    // An animated layer takes the scene clock; with no loop running it shows its final frame.
+    if (animated === true) props.currentTime = time ?? block.animate?.loop ?? 0;
     const Layer: unknown = typeof type === 'string' ? Reflect.get(deck, type) : undefined;
     if (!isConstructor(Layer)) throw new Error(`deckgl: unknown layer type: ${String(type)}`);
     props.id ??= `rich-canvas-layer-${i}`;
@@ -299,6 +316,22 @@ const clearColour = (hex: string): Rgba255 => {
 interface Scene {
   deck?: { finalize(): void };
   map?: { remove(): void };
+  stop?: () => void;
+}
+
+/** Drive `apply(time)` around the block's loop each frame; returns a stop. Reduced motion: none. */
+function loopClock(block: DeckBlock, apply: (time: number) => void): (() => void) | undefined {
+  const a = block.animate;
+  if (!a || typeof requestAnimationFrame !== 'function') return undefined;
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+  let frame = 0;
+  const start = performance.now();
+  const tick = (now: number): void => {
+    apply((((now - start) / 1000) * a.speed) % a.loop);
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(frame);
 }
 
 export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<DeckBlock> {
@@ -308,6 +341,7 @@ export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<Dec
 
   const teardown = (el: HTMLElement): void => {
     const scene = scenes.get(el);
+    scene?.stop?.();
     scene?.deck?.finalize();
     scene?.map?.remove();
     scenes.delete(el);
@@ -339,10 +373,12 @@ export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<Dec
           interactive: block.controller,
           attributionControl: { compact: true },
         });
-        map.addControl(
-          new deck.MapboxOverlay({ interleaved: false, layers: buildLayers(deck, block, pal), getTooltip }),
-        );
-        scenes.set(el, { map });
+        const overlay = new deck.MapboxOverlay({ interleaved: false, layers: buildLayers(deck, block, pal), getTooltip }) as {
+          setProps?(props: Json): void;
+        };
+        map.addControl(overlay);
+        const stop = loopClock(block, (t) => overlay.setProps?.({ layers: buildLayers(deck, block, pal, t) }));
+        scenes.set(el, { map, ...(stop ? { stop } : {}) });
         return;
       }
 
@@ -359,7 +395,10 @@ export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<Dec
         layers: buildLayers(deck, block, pal),
         getTooltip,
       });
-      scenes.set(el, { deck: instance });
+      const stop = loopClock(block, (t) =>
+        (instance as { setProps?(props: Json): void }).setProps?.({ layers: buildLayers(deck, block, pal, t) }),
+      );
+      scenes.set(el, { deck: instance, ...(stop ? { stop } : {}) });
     },
     dispose(el) {
       teardown(el);

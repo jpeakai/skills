@@ -1,223 +1,292 @@
 #!/usr/bin/env bun
-// Find a design profile, read its design-tokens.json, and hand Mermaid its colours.
+// Find a design profile, read its theme.css, and hand Mermaid its colours.
 
 // ── Imports (stdlib first) ──────────────────────────────────────────────────
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-// A port of the design-profiles skill's profile_resolver.mjs. This skill never
-// imports another skill's code, so it carries its own copy (DT-TOOL-1); the
-// repository tests hold the two to the same answers on the same profile.
+// A port of the design-profiles skill's profile_resolver.ts (its DT-001). This
+// skill never imports another skill's code, so it carries its own copy; the
+// repository tests hold the two to the same answers on the same theme.css.
 //
-// A profile name resolves through five tiers, first hit wins (DT-LOC-1):
-//   1  <project>/.design-profiles/<name>/
-//   2  ~/.design-profiles/<name>/
-//   3  <project>/.{codex,claude}/skills/<skill>/resources/profile/<name>/
-//   4  ~/.{codex,claude}/skills/<skill>/resources/profile/<name>/
-//   5  prebuilt OsakaNights (the caller handles resolveProfile returning null)
+// A profile name resolves through five tiers, first hit wins:
+//   1  <project>/.design-profiles/<name>/theme.css
+//   2  ~/.design-profiles/<name>/theme.css
+//   3  <project>/.{codex,claude}/skills/<skill>/resources/profile/<name>/theme.css
+//   4  ~/.{codex,claude}/skills/<skill>/resources/profile/<name>/theme.css
+//   then this skill's bundled resources/themes/<name>/theme.css (osakanights, v2ai)
+//   5  the compiled OsakaNights fallback (resolveProfile returns null)
 
 // ── Configuration ───────────────────────────────────────────────────────────
 export const STORE = ".design-profiles";
 export const DEFAULT_FILE = ".default-profile";
-export const TOKENS_FILE = "design-tokens.json";
-export const EXT = "ai.jpeak.design-profiles";
-export const SKILL = "richdocs";
+export const THEME_FILE = "theme.css";
+export const SKILL = "mermaidjs-diagrams";
+export const MODES = ["light", "dark"] as const;
+export type Mode = (typeof MODES)[number];
 const HARNESSES = [".codex", ".claude"];
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+export const BUNDLED_THEMES = join(SCRIPT_DIR, "../resources/themes");
+export const PREBUILT_PROFILE = join(BUNDLED_THEMES, "osakanights", THEME_FILE);
+/** Mermaid keys that are config, not themeVariables. */
+const CONFIG_KEYS = ["theme", "look", "layout"];
 
-export type Flat = Record<string, unknown>;
-type Node = { [key: string]: unknown };
-export interface ProfileDoc {
-  modifiers: { mode: { contexts: Record<string, Node[]>; default: string; $extensions?: Record<string, Node> } };
-}
-export interface MermaidConfig {
-  theme: "base";
-  themeVariables: Flat;
-}
+export type Vars = Record<string, string>;
+export type ThemeModes = Record<Mode, Vars>;
 export interface Roots {
   project: string;
   home: string;
 }
+export interface MermaidConfig {
+  theme: string;
+  look?: string;
+  layout?: string;
+  themeVariables: Record<string, unknown>;
+}
 
-const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
+const isFile = (path: string): boolean => {
+  try {
+    return statSync(path).isFile();
+  } catch (error) {
+    if (["ENOENT", "ENOTDIR"].includes((error as NodeJS.ErrnoException).code ?? "")) return false;
+    throw error;
+  }
+};
 
 // ── Resolver ────────────────────────────────────────────────────────────────
 export const candidateDirs = (name: string, skill: string, roots: Roots): string[] => {
-  const tier = HARNESSES.map((h) => join(h, "skills", skill, "resources", "profile", name));
+  const tail = join("skills", skill, "resources", "profile", name);
   return [
     join(roots.project, STORE, name),
     join(roots.home, STORE, name),
-    ...tier.map((p) => join(roots.project, p)),
-    ...tier.map((p) => join(roots.home, p)),
+    ...HARNESSES.map((h) => join(roots.project, h, tail)),
+    ...HARNESSES.map((h) => join(roots.home, h, tail)),
   ];
 };
 
 export const defaultProfileName = (roots: Roots): string | null => {
-  for (const store of [join(roots.project, STORE), join(roots.home, STORE)]) {
-    const marker = join(store, DEFAULT_FILE);
-    if (isFile(marker)) {
-      const name = readFileSync(marker, "utf-8").trim();
-      if (!name) throw new Error(`${marker} is empty; it must name one profile`);
-      return name;
-    }
+  for (const root of [roots.project, roots.home]) {
+    const marker = join(root, STORE, DEFAULT_FILE);
+    if (!isFile(marker)) continue;
+    const name = readFileSync(marker, "utf-8").trim();
+    if (!name) throw new Error(`${marker} is empty; it must name one profile`);
+    return name;
   }
   return null;
 };
 
-// The design-tokens.json for `name` (or the default profile), or null for tier 5.
+/** The theme.css for `name` (or the default profile): tiers 1 to 4, then a bundled theme of that name.
+ * Null only when no name is given and no default is set, for the compiled fallback. */
 export const resolveProfile = (name: string | null, skill: string, roots: Roots): string | null => {
-  let source = "--design-profile";
-  let wanted = name;
-  if (wanted === null) {
-    wanted = defaultProfileName(roots);
-    if (wanted === null) return null;
-    source = DEFAULT_FILE;
-  }
-  const tried = candidateDirs(wanted, skill, roots);
-  for (const dir of tried) {
-    if (isFile(join(dir, TOKENS_FILE))) return join(dir, TOKENS_FILE);
-  }
-  const listing = tried.map((d) => `  ${join(d, TOKENS_FILE)}`).join("\n");
-  throw new Error(`design profile '${wanted}' (from ${source}) resolves nowhere. Tried:\n${listing}`);
+  const source = name === null ? DEFAULT_FILE : "--design-profile";
+  const chosen = name ?? defaultProfileName(roots);
+  if (chosen === null) return null;
+  const tried = [...candidateDirs(chosen, skill, roots), join(BUNDLED_THEMES, chosen)].map((dir) =>
+    join(dir, THEME_FILE),
+  );
+  const found = tried.find(isFile);
+  if (found) return found;
+  throw new Error(
+    `design profile '${chosen}' (from ${source}) resolves nowhere. Tried:\n${tried.map((p) => `  ${p}`).join("\n")}`,
+  );
 };
 
-// ── Reader ──────────────────────────────────────────────────────────────────
-const isNode = (x: unknown): x is Node => typeof x === "object" && x !== null && !Array.isArray(x);
-
-export const modes = (doc: ProfileDoc): string[] => Object.keys(doc.modifiers.mode.contexts);
-export const defaultMode = (doc: ProfileDoc): string => String(doc.modifiers.mode.default);
-export const extension = (doc: ProfileDoc): Node => doc.modifiers.mode.$extensions?.[EXT] ?? {};
-
-const merge = (into: Node, src: Node): void => {
-  for (const [key, value] of Object.entries(src)) {
-    const target = into[key];
-    if (isNode(value) && !("$value" in value) && isNode(target)) merge(target, value);
-    else into[key] = value;
+// ── theme.css reader ────────────────────────────────────────────────────────
+/** Index of the next separator outside parentheses and quotes, or -1. */
+const next = (text: string, sep: string, from: number): number => {
+  let depth = 0;
+  let quote = "";
+  for (let i = from; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) quote = ch === quote ? "" : quote;
+    else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === "(") depth++;
+    else if (ch === ")") depth--;
+    else if (ch === sep && depth === 0) return i;
   }
+  return -1;
 };
 
-const walk = (node: Node, path: string[], kind: string, out: Map<string, [string, unknown]>): void => {
-  const here = typeof node.$type === "string" ? node.$type : kind;
-  for (const [key, child] of Object.entries(node)) {
-    if (key.startsWith("$") || !isNode(child)) continue;
-    if ("$value" in child) {
-      out.set([...path, key].join("."), [typeof child.$type === "string" ? child.$type : here, child.$value]);
-    } else walk(child, [...path, key], here, out);
+const block = (css: string, selector: string): Vars => {
+  const out: Vars = {};
+  const start = new RegExp(`(^|[}\\s;])${selector.replace(/[.:]/g, "\\$&")}\\s*\\{`).exec(css);
+  if (!start) return out;
+  const from = start.index + start[0].length;
+  const end = next(css, "}", from);
+  const body = css.slice(from, end < 0 ? undefined : end);
+  let i = 0;
+  while (i < body.length) {
+    const stop = next(body, ";", i);
+    const decl = body.slice(i, stop < 0 ? undefined : stop).trim();
+    const m = /^--([\w-]+)\s*:\s*([\s\S]*)$/.exec(decl);
+    const [, name, value] = m ?? [];
+    if (name !== undefined && value !== undefined) out[name] = value.trim();
+    if (stop < 0) break;
+    i = stop + 1;
   }
+  return out;
 };
 
-const plain = (kind: string, value: unknown): unknown => {
-  if (kind === "color" && isNode(value)) {
-    const alpha = typeof value.alpha === "number" ? value.alpha : 1;
-    const hex = String(value.hex);
-    return alpha < 1
-      ? hex +
-          Math.round(alpha * 255)
-            .toString(16)
-            .padStart(2, "0")
-      : hex;
-  }
-  if (kind === "fontFamily" && Array.isArray(value)) {
-    return value.map((f) => (String(f).includes(" ") && !String(f).startsWith("'") ? `'${f}'` : f)).join(", ");
-  }
+const resolveVars = (vars: Vars): Vars => {
+  const value = (name: string, seen: string[]): string => {
+    if (seen.includes(name)) throw new Error(`var() cycle: ${[...seen, name].join(" -> ")}`);
+    const text = vars[name];
+    if (text === undefined) throw new Error(`var(--${name}) is not defined in theme.css`);
+    return text.replace(/var\(\s*--([\w-]+)\s*(?:,\s*([^()]*))?\)/g, (_, ref: string, fallback?: string) =>
+      ref in vars || fallback === undefined ? value(ref, [...seen, name]) : fallback.trim(),
+    );
+  };
+  return Object.fromEntries(Object.keys(vars).map((name) => [name, value(name, [])]));
+};
+
+/** theme.css custom properties per mode: light is `:root`, dark is `:root` then `.dark`, var() resolved. */
+export const readTheme = (css: string): ThemeModes => {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const light = block(text, ":root");
+  return { light: resolveVars(light), dark: resolveVars({ ...light, ...block(text, ".dark") }) };
+};
+
+/** One canvas surface's variables in one mode, without the `--<surface>-` prefix. */
+export const surface = (vars: Vars, name: string): Vars =>
+  Object.fromEntries(
+    Object.entries(vars)
+      .filter(([key]) => key.startsWith(`${name}-`))
+      .map(([key, value]) => [key.slice(name.length + 1), value]),
+  );
+
+export const loadProfile = (path: string): ThemeModes => readTheme(readFileSync(path, "utf-8"));
+
+export const defaultMode = (theme: ThemeModes): Mode => {
+  const mode = theme.light["default-mode"] ?? "light";
+  if (!(MODES as readonly string[]).includes(mode)) throw new Error(`--default-mode '${mode}' is not light or dark`);
+  return mode as Mode;
+};
+
+const asMode = (text: string): Mode => {
+  if (!(MODES as readonly string[]).includes(text)) throw new Error(`profile has no mode '${text}'; use light or dark`);
+  return text as Mode;
+};
+
+const need = (vars: Vars, name: string): string => {
+  const value = vars[name];
+  if (value === undefined) throw new Error(`theme.css has no --${name}`);
   return value;
 };
 
-// Every token of one mode as `{dotted.path: plain value}`, aliases resolved.
-// DTCG stores `color.text` as `color.text.default`; the flat name is the bare form.
-export const readTokens = (doc: ProfileDoc, mode: string = defaultMode(doc)): Flat => {
-  const contexts = doc.modifiers.mode.contexts;
-  if (!(mode in contexts)) {
-    throw new Error(`profile has no mode '${mode}'; it carries ${JSON.stringify(Object.keys(contexts).sort())}`);
-  }
-  const tree: Node = {};
-  for (const set of contexts[mode] ?? []) merge(tree, set);
-  const raw = new Map<string, [string, unknown]>();
-  walk(tree, [], "", raw);
+// ── Colour: CSS colour → hex, for Mermaid (hex only) ────────────────────────
+const clamp = (x: number): number => Math.min(1, Math.max(0, x));
+const byte = (x: number): string =>
+  Math.round(clamp(x) * 255)
+    .toString(16)
+    .padStart(2, "0");
+const toSrgb = (c: number): number => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+const unit = (text: string, scale: number): number =>
+  text.endsWith("%") ? Number(text.slice(0, -1)) / 100 : Number(text) / scale;
 
-  const resolve = (path: string, seen: string[]): [string, unknown] => {
-    if (seen.includes(path)) throw new Error(`alias cycle through ${[...seen, path].join(" -> ")}`);
-    const entry = raw.get(path);
-    if (!entry) throw new Error(`alias to '${path}', which the profile does not define`);
-    const [kind, value] = entry;
-    if (typeof value === "string" && value.startsWith("{") && value.endsWith("}")) {
-      const [targetKind, target] = resolve(value.slice(1, -1), [...seen, path]);
-      return [kind || targetKind, target];
-    }
-    return [kind, value];
-  };
-
-  const flat: Flat = {};
-  for (const path of raw.keys()) {
-    const [kind, value] = resolve(path, []);
-    flat[path.replace(/\.default$/, "")] = plain(kind, value);
-  }
-  return flat;
+const oklchHex = (L: number, C: number, h: number): string => {
+  const rad = (h * Math.PI) / 180;
+  const [a, b] = [C * Math.cos(rad), C * Math.sin(rad)];
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const rgb = [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+  return `#${rgb.map((c) => byte(toSrgb(clamp(c)))).join("")}`;
 };
 
-export const group = (flat: Flat, prefix: string): Flat =>
-  Object.fromEntries(
-    Object.entries(flat)
-      .filter(([k]) => k.startsWith(`${prefix}.`))
-      .map(([k, v]) => [k.slice(prefix.length + 1), v]),
-  );
-
-// A DTCG resolver document as design-profiles builds it; trusted like any profile file.
-export const loadProfile = (path: string): ProfileDoc => JSON.parse(readFileSync(path, "utf-8")) as ProfileDoc;
+/** A theme.css colour (#hex, oklch() or rgb()) as #rrggbb or #rrggbbaa. The producer fits OKLCH to sRGB first. */
+export const toHex = (text: string): string => {
+  const value = text.trim().toLowerCase();
+  if (/^#[\da-f]{6}([\da-f]{2})?$/.test(value)) return value;
+  const [, kind, body = ""] = /^(oklch|rgba?)\(([^()]+)\)$/.exec(value) ?? [];
+  if (kind === undefined) throw new Error(`"${text}" is not a colour Mermaid can take`);
+  const [coords = "", alphaText = "1"] = body.split("/").map((s) => s.trim());
+  const parts = coords.split(/[\s,]+/).filter(Boolean);
+  const [p0 = "", p1 = "", p2 = "", p3] = parts;
+  const alpha = unit(p3 ?? alphaText, 1);
+  const hex =
+    kind === "oklch"
+      ? oklchHex(unit(p0, 1), Number(p1), Number(p2))
+      : `#${parts
+          .slice(0, 3)
+          .map((p) => byte(unit(p, 255)))
+          .join("")}`;
+  if (hex.includes("NaN")) throw new Error(`"${text}" is not a colour Mermaid can take`);
+  return alpha < 1 ? hex + byte(alpha) : hex;
+};
 
 // ── Mermaid ─────────────────────────────────────────────────────────────────
-// An mmdc config for one mode: the `base` theme with every themeVariables key the
-// profile baked (`surface.mermaid`). Mermaid derives any key it is not given by hue
-// rotation, so curation sets them all; this only renames.
-export const mermaidConfig = (doc: ProfileDoc, mode: string): MermaidConfig => {
-  const flat = readTokens(doc, mode);
-  const themeVariables: Flat = { ...group(flat, "surface.mermaid"), darkMode: mode === "dark" };
-  const font = flat["font.family.body"];
-  if (typeof font === "string") themeVariables.fontFamily = font;
-  return { theme: "base", themeVariables };
+const typed = (key: string, value: string): unknown => {
+  if (value === "true" || value === "false") return value === "true";
+  if (key.endsWith("Array")) return value.split(",").map((s) => s.trim());
+  return value;
 };
 
-export const PREBUILT_PROFILE = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../resources/themes/osakanights/design-tokens.json",
-);
-// Native remark configuration. Use the published CLI with --config, not retired canvas flags.
+/** An mmdc config for one mode: `--mermaid-theme`, `-look`, `-layout`, and every other
+ * `--mermaid-*` as a themeVariable. A hyphen marks nesting: `xyChart-plotColorPalette`
+ * is `themeVariables.xyChart.plotColorPalette`. The profile sets every key; this only reshapes. */
+export const mermaidConfig = (theme: ThemeModes, mode: Mode): MermaidConfig => {
+  const vars = surface(theme[mode], "mermaid");
+  const themeVariables: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(vars)) {
+    if (CONFIG_KEYS.includes(key)) continue;
+    const path = key.split("-");
+    const leaf = path.pop() ?? key;
+    let node = themeVariables;
+    for (const part of path) {
+      node[part] ??= {};
+      node = node[part] as Record<string, unknown>;
+    }
+    node[leaf] = typed(key, value);
+  }
+  const config: MermaidConfig = { theme: need(vars, "theme"), themeVariables };
+  if (vars.look) config.look = vars.look;
+  if (vars.layout) config.layout = vars.layout;
+  return config;
+};
+
+// Native remark configuration for the published CLI's --config.
 export const lintConfig = (
-  doc: ProfileDoc,
+  theme: ThemeModes,
 ): {
   plugins: [[string, { options: { canvas: { light: string; dark: string } } }]];
 } => ({
   plugins: [
     [
-      join(
-        dirname(fileURLToPath(import.meta.url)),
-        "node_modules/@jpeakai/remark-lint-slopstopper/dist/src/remark/plugin.js",
-      ),
+      join(SCRIPT_DIR, "node_modules/@jpeakai/remark-lint-slopstopper/dist/src/remark/plugin.js"),
       {
         options: {
           canvas: {
-            light: String(readTokens(doc, "light")["surface.mermaid.background"]),
-            dark: String(readTokens(doc, "dark")["surface.mermaid.background"]),
+            light: toHex(need(theme.light, "mermaid-background")),
+            dark: toHex(need(theme.dark, "mermaid-background")),
           },
         },
       },
     ],
   ],
 });
-export const palette = (doc: ProfileDoc, mode: string) => {
-  const flat = readTokens(doc, mode);
+
+/** The categorical roots and each root's five shades, as hex, for one mode. */
+export const palette = (theme: ThemeModes, mode: Mode) => {
+  const vars = theme[mode];
+  const ids = Object.keys(vars)
+    .map((k) => /^categorical-(\d+)$/.exec(k)?.[1])
+    .filter((id): id is string => id !== undefined)
+    .sort((a, b) => Number(a) - Number(b));
   return {
     mode,
-    canvas: flat["surface.mermaid.background"],
-    foreground: flat["color.text"],
-    border: flat["color.border.bold"],
-    categorical: Object.entries(group(flat, "color.chart.categorical"))
-      .sort(([a], [b]) => Number(a) - Number(b))
-      .map(([hue, color]) => ({ hue, color })),
-    palettes: Object.fromEntries(
-      Object.entries(group(flat, "color.chart.palettes")).sort(([a], [b]) => a.localeCompare(b)),
+    canvas: toHex(need(vars, "mermaid-background")),
+    foreground: toHex(need(vars, "foreground")),
+    border: toHex(need(vars, "border-strong")),
+    categorical: ids.map((id) => ({ id, color: toHex(need(vars, `categorical-${id}`)) })),
+    shades: Object.fromEntries(
+      ids.map((id) => [id, [1, 2, 3, 4, 5].map((j) => toHex(need(vars, `palette-${id}-${j}`)))]),
     ),
   };
 };
@@ -226,18 +295,19 @@ export const palette = (doc: ProfileDoc, mode: string) => {
 const HELP = [
   "Usage: design_profile.ts <command> [--design-profile NAME] [--mode light|dark]",
   "",
-  "Read a design profile (from the design-profiles skill) for Mermaid.",
+  "Read a design profile's theme.css (from the design-profiles skill) for Mermaid.",
   "With no --design-profile, .design-profiles/.default-profile names one.",
   "",
   "Commands:",
-  "  status          Which profile resolves, or that prebuilt OsakaNights applies",
-  "  mermaid-config  Print an mmdc config (theme base + themeVariables) for --mode",
+  "  status          Which theme.css resolves, or that the compiled OsakaNights applies",
+  "  mermaid-config  Print an mmdc config (theme, look, layout, themeVariables) for --mode",
   "  lint-config     Print native Slopstopper remark JSON configuration",
-  "  palette         Print baked categorical and five-shade colors for --mode",
+  "  palette         Print the categorical roots and their five shades as hex for --mode",
   "",
   "Options:",
-  "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, then skill tiers",
-  "  --mode MODE            light or dark (default: the profile's default mode)",
+  "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, skill tiers,",
+  "                        then a bundled theme (osakanights, v2ai)",
+  "  --mode MODE            light or dark (default: the profile's --default-mode)",
   "  -h, --help             Show this help and exit",
 ].join("\n");
 
@@ -259,13 +329,14 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
   const path = resolveProfile(values["design-profile"] ?? null, SKILL, roots);
   if (command === "status") {
     return path === null
-      ? "profile: prebuilt osakanights (resources/themes/osakanights/themes.css)"
+      ? "profile: compiled osakanights (resources/themes/osakanights/theme.css)"
       : `profile: ${path}`;
   }
-  const doc = loadProfile(path ?? PREBUILT_PROFILE);
-  if (command === "lint-config") return JSON.stringify(lintConfig(doc), null, 2);
-  if (command === "palette") return JSON.stringify(palette(doc, values.mode ?? defaultMode(doc)), null, 2);
-  return JSON.stringify(mermaidConfig(doc, values.mode ?? defaultMode(doc)), null, 2);
+  const theme = loadProfile(path ?? PREBUILT_PROFILE);
+  if (command === "lint-config") return JSON.stringify(lintConfig(theme), null, 2);
+  const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
+  if (command === "palette") return JSON.stringify(palette(theme, mode), null, 2);
+  return JSON.stringify(mermaidConfig(theme, mode), null, 2);
 };
 
 if (import.meta.main) {

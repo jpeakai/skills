@@ -1,6 +1,6 @@
-// The canvas half of a brandpack (richdocs ADR-004): canvases cannot read CSS
+// The canvas half of a theme (richdocs ADR-004): canvases cannot read CSS
 // variables, so the viewer and the showcase hand each renderer its colours from
-// the tokens. Both pages map them here, so they cannot drift.
+// the theme.css values css-tokens.ts reads back. Both pages map them here.
 
 import type { CanvasTheme } from "@/components/viz/rich-canvas/rich-canvas";
 import type { DeckPalette } from "@/components/viz/rich-canvas/deckgl";
@@ -41,7 +41,7 @@ export type PlotlyTokens = {
 
 export type Canvas = {
   plotly: Record<Mode, PlotlyTokens>;
-  mermaid?: Record<Mode, Record<string, string>>;
+  mermaid?: Record<Mode, Record<string, unknown>>;
   cytoscape?: Partial<Record<Mode, CytoscapeTokens>>;
   deckgl?: Partial<Record<Mode, DeckTokens>>;
 };
@@ -58,7 +58,7 @@ export type Tokens = Brandpack & {
   status?: Partial<Record<Mode, Status>>;
 };
 
-/** The rich-canvas theme for a mode, from the brandpack's canvas palettes. */
+/** The rich-canvas theme for a mode, from the theme's canvas variables. */
 export function canvasTheme(tokens: Tokens, mode: Mode): CanvasTheme {
   const p = tokens.canvas.plotly[mode];
   const mermaid = tokens.canvas.mermaid?.[mode];

@@ -43,10 +43,10 @@ the conversion routes below.
 | "HTML looks broken opened from Finder" | `file://` blocks fetch — run `serve.py` (see `resources/serving.md`) |
 | "Render it in our design profile" | `md2html.py DOC.md --profile NAME`, or nothing at all when `.design-profiles/.default-profile` names it |
 | "Render it in a brand theme" | default is `osakanights`; `md2html.py DOC.md --theme NAME` for another (see `--help` for installed themes) |
-| "Re-brand the output" | edit `<stem>.tokens.json` in the output dir, refresh — no rebuild |
-| "Override a theme for this project" | drop `tmp/richdocs/theme/<name>/design-tokens.json` (+ optional `theme.css`) — shadows the built-in of that name |
-| "Add a new brand theme" | `resources/themes/<name>/design-tokens.json` (+ optional `theme.css`) |
-| "Is this theme readable?" | `themecheck.py` — contrast gate over every brandpack; part of `make ci` |
+| "Re-brand the output" | render with another theme: `--profile NAME`, `--theme NAME` or `--theme-css PATH` (a design-profiles build) |
+| "Override a theme for this project" | drop a design-profiles `theme.css` at `tmp/richdocs/theme/<name>/theme.css`; it shadows the built-in of that name |
+| "Add a new brand theme" | build it with design-profiles, then copy its `theme.css` to `resources/themes/<name>/theme.css` |
+| "Is this theme readable?" | `themecheck.py`: contrast gate over every theme's text pairings; part of `make ci` |
 | "Show off / compare the themes" | `showcase.py` → gallery of all brands; `showcase.py --theme NAME` → that brand alone |
 | "Compare a design profile with the themes" | `showcase.py --all --profile NAME` → the profile beside every theme |
 | "Upgrade an existing doc" | read `resources/upgrade-recipes.md` (per-archetype recipes) |
@@ -132,8 +132,8 @@ The renderer itself preserves supplied Markdown as written.
 ## Source lint and profile theming
 
 Delegate theme curation to design-profiles when available.
-Resolve the requested or project-default profile first; otherwise use prebuilt `resources/themes/osakanights/themes.css` and its matching tokens.
-Explicit `--theme` or `--tokens` selections remain honored.
+Resolve the requested or project-default profile first; otherwise use prebuilt `resources/themes/osakanights/theme.css`.
+Explicit `--theme` or `--theme-css` selections remain honoured.
 Use `vendor/mermaidjs-diagrams/resources/color_theming.md` for category families, five shades, compound tints, entity rows and sequence participant groups.
 Do not select another palette or put unresolved CSS variables in Mermaid source.
 
@@ -143,13 +143,14 @@ Every authored source document must pass Slopstopper before rendering:
 bun install --cwd {SKILLS_ROOT}/richdocs/scripts --frozen-lockfile
 mkdir -p tmp/richdocs
 uv run --no-project {SKILLS_ROOT}/richdocs/scripts/md2html.py SOURCE.md --lint-config > tmp/richdocs/lint-config.json
-bunx @jpeakai/remark-lint-slopstopper@0.1.2 SOURCE.md --config tmp/richdocs/lint-config.json
+bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/richdocs/lint-config.json
 ```
 
-Pass the same profile, theme or token options to `--lint-config` that the render uses.
+Pass the same profile or theme options to `--lint-config` that the render uses.
 The JSON references the installed native remark plugin and configures the viewer's light/dark diagram surfaces.
 It renders nothing.
-The package is pinned to keep its Mermaid dependency aligned with the viewer.
+Never pin the lint's version; the viewer pins its own Mermaid release.
+The CLI also runs its built-in policies on GitHub's canvas, so a finding on either canvas fails the gate.
 Slopstopper enables recommended Markdown checks and both custom policy groups; no separate prose or Mermaid linter is used.
 Its `--fix` mode edits prose only; review those edits and repair diagrams manually.
 Exit 0 is clean, 1 means findings, and 2 means an invocation or processing error.
@@ -158,7 +159,7 @@ It needs Bun and Node.js 24 or newer.
 The audit reads source styling and configured canvases; it does not certify unmodeled host CSS overrides or border contrast.
 Render final diagrams in both target modes and inspect category boundaries, nested fills, entity rows, sequence groups and clipping.
 Keep verification PNGs in ignored scratch storage and publish native Mermaid fences.
-For HTML, select the matching mode's tokens and rerender from source after a provider change.
+For HTML, rerender from source after a provider change; the page's theme.css carries both modes.
 
 ## Command reference
 
@@ -172,7 +173,7 @@ Mermaid, and architecture diagrams built from the stencil pack.
   switcher and a light/dark toggle. The opening brand's `defaultTheme` sets the first
   mode; switching brand keeps the current mode, so modes compare like for like.
 - **one `--theme NAME` or `--profile NAME`:** that brand **alone**: no switcher, and no
-  other brand's tokens or CSS anywhere in the file. Safe to hand to a client.
+  other brand's theme.css anywhere in the file. Safe to hand to a client.
 - **several, or `--all`:** a gallery of just those brands; `--all` adds every theme.
 - **`--profile NAME`** resolves like `md2html.py --profile` and shows as the brand
   `NAME profile`, placed right after the theme of the same name. A gallery holding
@@ -188,27 +189,30 @@ uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --theme osakanigh
 uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --all --profile acme # acme beside every theme
 ```
 
-### `md2html.py DOC.md [--out DIR] [--inline] [--profile NAME] [--theme NAME] [--tokens FILE] [--title T] [--lint-config]`
+### `md2html.py DOC.md [--out DIR] [--inline] [--profile NAME] [--theme NAME] [--theme-css PATH] [--title T] [--lint-config]`
 
 - **A design profile is looked up first** (ADR-028). A profile is a brand curated once
   by the `design-profiles` skill and shared by every skill that renders. `--profile NAME`
-  picks one; with no `--profile`, `--theme` or `--tokens`, the profile named in
+  picks one; with no `--profile`, `--theme` or `--theme-css`, the profile named in
   `.design-profiles/.default-profile` applies. A name resolves from
   `./.design-profiles/<name>/`, then `~/.design-profiles/<name>/`, then this skill's
   `resources/profile/<name>/` under `.claude/` or `.codex/`, project then user. A name
-  that resolves nowhere fails loudly. With no profile or explicit theme/token selection, prebuilt OsakaNights applies. The report says which was used: `profile: NAME` or `theme: NAME`.
+  that resolves nowhere fails loudly. With no profile or explicit theme, prebuilt OsakaNights applies. The report says which was used: `profile: NAME`, `theme: NAME` or `css: NAME`.
   `themecheck.py` never runs on a profile: curation already scored it.
 
-- **`--theme NAME`** — a named brand theme. Supplies both the brandpack
-  (`design-tokens.json`) *and* its `theme.css` — which is the only place a webfont
-  can actually be `@import`ed and a display face assigned to headings. A brandpack
-  alone cannot do either. Overrides `--tokens`. An unknown name fails loudly and
-  lists what is installed. Run `--help` to see the current set.
+- **Every theme is one `theme.css`** built by design-profiles (ADR-041, ADR-042): shadcn
+  variables, fonts and their `@import`, layout CSS, and the canvas variables
+  (`--plotly-*`, `--cytoscape-*`, `--deckgl-*`, `--mermaid-*`). Its `.dark` block is dark
+  mode and `--default-mode` picks the first paint. The page inlines it; chrome and
+  canvases both read it.
+
+- **`--theme NAME`**: a built-in brand, `resources/themes/<name>/theme.css`, the
+  producer's build of the design-profiles example of the same name. An unknown name
+  fails loudly and lists what is installed. Run `--help` to see the current set.
   - **`fernline`** pairs deep green and lime accents with Montserrat headings and
     Source Serif 4 body copy. It defaults to light mode and includes a dark palette.
   - **Default theme is `osakanights`** — a plain `md2html.py DOC.md` renders branded,
-    not neutral. Pass `--theme NAME` for a different brand, or `--tokens FILE` (with no
-    `--theme`) for the raw-brandpack escape hatch.
+    not neutral. Pass `--theme NAME` for a different brand.
   - **Themes resolve from two roots, project first**: `tmp/richdocs/theme/<name>/`
     (optional project overrides, run from repo root) then the skill's built-in
     `resources/themes/<name>/`. A project theme shadows the built-in of the same name
@@ -233,17 +237,16 @@ uv run --no-project {SKILLS_ROOT}/richdocs/scripts/showcase.py --all --profile a
   always scrolls (ADR-024). The theme showcase behaves the same.
 
 - **Multi-file (default, `--out` = `tmp/richdocs`)** — writes `<stem>.html`
-  plus a copy of the `.md` and `design-tokens.json`. The HTML fetches the
+  plus a copy of the `.md`. The HTML fetches the
   paired markdown at runtime (`?v=<BUILD_ID>`, `cache: no-store`) and renders
   client-side. Edit the copied `.md`, refresh the browser: live authoring
   loop. **Requires `serve.py`** — `file://` blocks fetch by design.
 - **`--inline`** — one self-contained HTML with the markdown embedded on
-  `window.__DOC_MD__` and tokens on `window.__DOC_TOKENS__`. Opens over
+  `window.__DOC_MD__`. Opens over
   `file://`. Network still needed for the pinned CDN libraries.
-- **`--tokens FILE`** — raw-brandpack escape hatch (see schema in
-  `resources/rich-blocks.md`). Applies only when passed **and** `--theme` is not;
-  otherwise the default `osakanights` theme wins.
-- **`--lint-config`** prints native Slopstopper remark JSON with the selected light/dark diagram canvases and renders nothing. Save it to a local JSON file and pass that path to the pinned CLI with `--config`.
+- **`--theme-css PATH`**: any theme.css in the design-profiles shape, such as a
+  fresh build. Wins over `--profile` and `--theme`.
+- **`--lint-config`** prints native Slopstopper remark JSON with the selected light/dark diagram canvases and renders nothing. Save it to a local JSON file and pass that path to the CLI with `--config`.
 
 #### Reporting a generated doc (worktree-aware)
 
@@ -311,10 +314,10 @@ Beyond standard markdown + ` ```mermaid `, the HTML companion renders:
   the external file is fetched with cache-busting: the data-driven mode.
   Generate the `.json` from real sources (terraform plan, dbt manifest,
   pricing API) and the doc stays current on refresh.
-- Canvas colours come from `design-tokens.json` (`canvas.cytoscape.*`,
-  `canvas.plotly.*`), never CSS — canvases can't read CSS variables. Theme
-  toggle re-feeds the palette and re-renders.
-- Full block contract + token schema: `resources/rich-blocks.md`.
+- Canvas colours come from the theme.css canvas variables (`--cytoscape-*`,
+  `--plotly-*`, `--mermaid-*`, `--deckgl-*`), read back from the page on every
+  render. Theme toggle re-feeds the palette and re-renders.
+- Full block contract + theme variables: `resources/rich-blocks.md`.
 
 ## Cross-cutting conventions
 
@@ -324,9 +327,8 @@ Beyond standard markdown + ` ```mermaid `, the HTML companion renders:
   every runtime fetch with `?v=<BUILD_ID>`.
 - **Inline-embed safety**: anything embedded in a `<script>` escapes `</` as
   `<\/` — a stray `</script>` in doc content must not terminate the tag.
-- **Brandpack is data, not code**: re-skin = edit `design-tokens.json` in the
-  output dir and refresh. `FALLBACK_TOKENS` baked into the JS is a soft-fail
-  net only, never the source of truth.
+- **A theme is data, not code**: re-skin = rerender with another theme.css. Never
+  edit a built-in theme.css; change its design-profiles seed and rebuild.
 - Outputs land in project-local `tmp/richdocs/` (gitignored), never system
   `/tmp`.
 - **Authored prose follows the global-audience standard**: when this skill
@@ -342,7 +344,7 @@ Beyond standard markdown + ` ```mermaid `, the HTML companion renders:
 |------|---------|
 | `resources/serving.md` | Localhost serving contract, pinned CDN table (Tailwind, fonts, cytoscape, deck.gl, plotly, mermaid), `file://` vs `http://` failure modes |
 | `resources/stencil-library.md` | Stencil pack schema, tint mechanism, registry pattern, composing full custom SVG diagrams from icons |
-| `resources/rich-blocks.md` | Fenced block contract, design-tokens schema, two-palette (chrome vs canvas) theming |
+| `resources/rich-blocks.md` | Fenced block contract, theme.css variables, two-palette (chrome vs canvas) theming |
 | `resources/discovery.md` | Source-backed systems discovery document type and output modes |
 | `resources/upgrade-recipes.md` | Recipes for upgrading existing diagram, table, and prose documents to rich HTML |
 | `resources/prose-style.md` | Global-audience standard for prose this skill authors: no em-dash, Australian English, short clauses, inclusive language, standardised vocabulary (self-contained copy) |
@@ -351,8 +353,8 @@ Beyond standard markdown + ` ```mermaid `, the HTML companion renders:
 | `scripts/stencil.py` | Stencil library query/extract CLI |
 | `scripts/md2html.py` | Paired markdown → rich HTML generator |
 | `assets/stencils.json.zip` | Vendored draw.io icon library (see `assets/NOTICE`) |
-| `assets/design-tokens.json` | Default neutral brandpack |
-| `vendor/mermaidjs-diagrams/` | Vendored mermaid references: colour theming, complexity presets, lint usage, render script, colour-pair calculator. The gates themselves run from `@jpeakai/remark-lint-slopstopper` |
+| `resources/themes/<name>/theme.css` | Built-in themes: prebuilt design-profiles theme.css files |
+| `vendor/mermaidjs-diagrams/` | Vendored mermaid references: colour theming, complexity presets, lint usage, `mmdc` render recipes, design profile reader, colour-pair calculator. The gates themselves run from `@jpeakai/remark-lint-slopstopper` |
 | `resources/learned/` | Prior adjudications and self-taught facts — read before re-litigating |
 
 richdocs is self-contained: every tool and reference it operates with lives

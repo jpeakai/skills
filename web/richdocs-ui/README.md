@@ -56,15 +56,16 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 - **React owns the header** and the ids the sidebar controller looks up, pinned by `src/viewer/Header.test.tsx`.
 - **Registry Components own the sidebar, zoom and theme toggle**: `src/viewer/renderer.ts` and `src/viewer/main.tsx` pass them the richdocs ids and storage keys.
 - **Registry Components own the block canvases**: `viz/rich-canvas` draws Mermaid, Plotly and deck.gl, and `viz/rich-cytoscape` draws graphs.
-  `src/viewer/renderer.ts` maps the brandpack's canvas palettes onto their theme and loads each library from its pinned CDN only when a document uses it.
+  `src/viewer/renderer.ts` maps the theme.css canvas variables onto their theme and loads each library from its pinned CDN only when a document uses it.
 - **Rendered markdown keeps browser defaults**: `src/viewer/viewer.css` reverts Tailwind's reset inside the article, sidebar and zoom modal.
 - **The dev page stands in for md2html**: `src/dev.ts` writes the config block and a sample document.
 
 ## Showcase seams
 
 - **showcase.py injects one JSON block**, `#sc-payload`: brands, categories, embeddings, architectures and CDN URLs (`src/showcase/payload.ts`).
+- **Theme Construction is built here, not in Python**: `scripts/construction.ts` runs the design-profiles producer on each example seed.css and writes `skills/richdocs/assets/showcase.construction.json`, which showcase.py embeds per brand.
 - **Every brand's token rule ships at once**, scoped to `:root[data-brand]`, so a brand switch never waits on a stylesheet.
-- **The same Registry Components draw both pages**, and `src/theme/canvas.ts` maps a brandpack onto their themes for both.
+- **The same Registry Components draw both pages**, and `src/theme/canvas.ts` maps the page's theme.css onto their themes for both.
 - **A section's direct children never change after mount**, because `docs/toc-sidebar` moves them into fold bodies.
   Conditional or listed content sits inside a stable wrapper.
 

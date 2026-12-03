@@ -1,162 +1,224 @@
-import { expect, test } from "bun:test";
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import * as p from "./profiles.mjs";
-import * as s from "./seed_css.mjs";
-import { build_css, normalise_chart_roles } from "./shadcn_profile.mjs";
+import { read_theme } from "./profile_resolver.ts";
+import { EXAMPLES_DIR, parse_colour, SCRIPTS_DIR, SHADCN } from "./profiles.ts";
+import {
+	build_theme,
+	parse_seed_css,
+	pass_through,
+	report_lines,
+	sections,
+	split_top,
+} from "./seed_css.ts";
 
-const example = (name: string, file: string) =>
-	readFileSync(join(p.EXAMPLES_DIR, name, file), "utf8");
-const examples = Object.keys(p.examples());
+const example = (brand: string) =>
+	readFileSync(join(EXAMPLES_DIR, brand, "seed.css"), "utf8");
+const BRANDS = ["fernline", "freshgreens", "locomotif", "osakanights", "v2ai"];
 
-/** Every variable in one block of a theme.css, var() and colours resolved to hex. */
-function block_values(
-	css: string,
-	selector: string,
-	base: Record<string, string> = {},
-) {
-	const start = css.indexOf(`${selector} {\n`),
-		body = css.slice(start, css.indexOf("\n}", start));
-	const raw: Record<string, string> = { ...base };
-	for (const m of body.matchAll(/^ {2}--([\w-]+): (.*);$/gm)) raw[m[1]] = m[2];
-	const out: Record<string, string> = {};
-	for (const name of Object.keys(raw)) {
-		const value = s.resolve_value(raw[name], raw);
-		out[name] = /^(#|oklch\()/.test(value)
-			? p.hex_of(
-					s.colour_lch(value.replace(/^#\w{6}$/, (h) => h.toLowerCase())),
-				)
-			: value.replace(/"/g, "'");
-	}
-	return { out, raw };
-}
-
-test.each(examples)(
-	"%s: seed.css builds the theme.css its seed.json does",
-	(name) => {
-		const json = build_css(
-			normalise_chart_roles(
-				new p.Curator(JSON.parse(example(name, "seed.json"))).run(),
-			),
+describe("parse_seed_css (DT-003)", () => {
+	test("reads imports, :root, .dark and flat rules, ignoring comments", () => {
+		const seed = parse_seed_css(`/* a; comment { } */
+@import url("https://example.test/a.css");
+@import url(https://example.test/b.css);
+:root { --primary: #123456; --font-sans: "A; B", sans-serif; --x: url(a;b) }
+.dark { --primary: #abcdef; }
+main h1 { font-weight: 700; }
+`);
+		expect(seed.imports).toEqual([
+			"https://example.test/a.css",
+			"https://example.test/b.css",
+		]);
+		expect(seed.root).toEqual({
+			primary: "#123456",
+			"font-sans": '"A; B", sans-serif',
+			x: "url(a;b)",
+		});
+		expect(seed.dark).toEqual({ primary: "#abcdef" });
+		expect(seed.rules).toEqual(["main h1 { font-weight: 700; }"]);
+		expect(split_top("a; (b; c); 'd;e'", ";")).toEqual([
+			"a",
+			"(b; c)",
+			"'d;e'",
+		]);
+	});
+	test("rejects what a seed cannot express", () => {
+		expect(() => parse_seed_css("@media print { a { b: c } }")).toThrow(
+			"only @import",
 		);
-		const { css } = s.theme_css(example(name, "seed.css"));
-		const light = {
-			json: block_values(json, ":root"),
-			css: block_values(css, ":root"),
-		};
-		for (const [selector, a, b] of [
-			[":root", light.json.out, light.css.out],
-			[
-				".dark",
-				block_values(json, ".dark", light.json.raw).out,
-				block_values(css, ".dark", light.css.raw).out,
-			],
-		] as const)
-			for (const [variable, value] of Object.entries(a))
-				expect(`${selector} --${variable}: ${b[variable]}`).toBe(
-					`${selector} --${variable}: ${value}`,
-				);
-	},
-);
-
-test("authored relations and layout come back verbatim", () => {
-	const { css } = s.theme_css(example("locomotif", "seed.css"));
-	expect(css).toContain("  --primary-foreground: var(--foreground);");
-	expect(css).toContain("  --link: var(--primary);");
-	expect(css).toContain(
-		"/* Layout, verbatim from the richdocs locomotif theme.css. */\nh1, h2, h3, h4 {",
-	);
-	const osaka = s.theme_css(example("osakanights", "seed.css")).css;
-	expect(osaka).toContain(
-		"/* presentation parameters */\n  --pill: 999px;\n  --default-mode: dark;\n",
-	);
-	expect(osaka).toContain(
-		"main h2 {\n  font-size: 1.75rem;\n  color: var(--link);",
-	);
-});
-
-test("a .dark-only role pins dark; a :root relation pins both modes", () => {
-	const osaka = s.seed_of_css(
-		s.parse_seed_css(example("osakanights", "seed.css")),
-	);
-	expect(osaka.roles["color.surface.raised"]).toEqual({ dark: "#1a1a1c" });
-	expect(osaka["mode.default"]).toBe("dark");
-	const fern = s.seed_of_css(s.parse_seed_css(example("fernline", "seed.css")));
-	expect(fern.roles["color.text.inverse"]).toEqual({
-		light: "#fefefe",
-		dark: "#102c22",
+		expect(() => parse_seed_css("@import 'x.css';")).toThrow("needs url");
+		expect(() => parse_seed_css(":root { color: red; }")).toThrow(
+			"only declare custom properties",
+		);
+		expect(() => parse_seed_css("main { a { b: c } }")).toThrow(
+			"nests a block",
+		);
+		expect(() => parse_seed_css("main { color: red;")).toThrow("unclosed rule");
 	});
 });
 
-test("imports keep semicolons in their URL; several imports all export", () => {
-	const seed = s.parse_seed_css(
-		'@import url("a.css?w=4;7");\n@import url(b.css);\n:root { --primary: #336699; --radius: 4px; }\n.dark { --radius: 2px; }',
-	);
-	expect(seed.imports).toEqual(["a.css?w=4;7", "b.css"]);
-	expect(s.seed_of_css(seed)["radius.dark"]).toBe("2px");
-	const { css } = s.theme_css(
-		'@import url("a.css");\n@import url("b.css");\n:root { --primary: #336699; }',
-	);
-	expect(css).toContain('@import url("b.css");');
+describe("theme.css (DT-002, DT-007, DT-017)", () => {
+	const seed = `@import url("https://example.test/font.css");
+:root { --primary: #3366cc; --measure: 60ch; --link: var(--foreground); }
+.dark { --measure: 70ch; }
+main { max-width: var(--measure); }`;
+	const built = build_theme(seed);
+	const theme = read_theme(built.css, { resolve: false });
+	test("is a shadcn superset in both modes", () => {
+		for (const mode of ["light", "dark"] as const)
+			for (const name of [
+				...SHADCN,
+				"radius",
+				"font-sans",
+				"font-heading",
+				"font-mono",
+			])
+				expect(theme[mode][name]).toBeDefined();
+		expect(built.css).toContain(
+			'@import url("https://example.test/font.css");',
+		);
+		expect(built.css).toContain(
+			'[data-chart-palette="10"] {\n  --chart-1: var(--palette-10-1);',
+		);
+		expect(built.css).toContain("body { font-family: var(--font-sans); }");
+	});
+	test("states values verbatim and passes layout through", () => {
+		expect(theme.light.link).toBe("var(--foreground)");
+		expect(theme.light.measure).toBe("60ch");
+		expect(theme.dark.measure).toBe("70ch");
+		expect(built.css).toContain("main { max-width: var(--measure); }");
+		expect(
+			pass_through(built.seed, new Set(built.curator.roles()), "light"),
+		).toEqual([["measure", "60ch"]]);
+	});
+	test("applies the non-colour defaults (DT-004)", () => {
+		expect(theme.light.radius).toBe("12px");
+		expect(theme.light.pill).toBe("999px");
+		expect(theme.light["default-mode"]).toBe("light");
+		expect(built.css.split(".dark {")[1]).not.toContain("--default-mode");
+		expect(theme.light["font-mono"]).toBe(
+			"ui-monospace, 'SF Mono', Menlo, Consolas, monospace",
+		);
+	});
+	test("paints every surface with explicit hex colours per mode", () => {
+		for (const mode of ["light", "dark"] as const)
+			for (const surface of ["plotly", "cytoscape", "drawio", "mermaid"]) {
+				const keys = Object.keys(theme[mode]).filter((k) =>
+					k.startsWith(`${surface}-`),
+				);
+				expect(keys.length).toBeGreaterThan(5);
+			}
+		expect(theme.light["plotly-colorway-03"]).toMatch(/^#[\da-f]{6}$/);
+		expect(theme.dark["drawio-stencil-10-fontColor"]).toMatch(
+			/^#(000000|ffffff)$/,
+		);
+		expect(theme.light["deckgl-background"]).toMatch(
+			/^rgb\(\d+ \d+ \d+ \/ 1\)$/,
+		);
+	});
+	test("every section is placed, and an unplaced role fails", () => {
+		expect(sections(built.curator.roles()).flatMap(([, n]) => n)).toHaveLength(
+			built.curator.roles().length,
+		);
+		expect(() => sections(["mystery"])).toThrow("no theme.css section");
+	});
+	test("reports choices and colour-vision separation as information", () => {
+		const lines = report_lines(
+			build_theme(":root { --primary: #3366cc; --muted-foreground: #bbbbbb; }"),
+		);
+		expect(
+			lines.some((l) =>
+				l.startsWith("choice  --muted-foreground on --background light"),
+			),
+		).toBe(true);
+		expect(lines.filter((l) => l.startsWith("cvd")).length).toBe(6);
+		expect(() =>
+			build_theme(":root { --primary: #123456; } .dark { --brand-hue: 3; }"),
+		).toThrow("mode-free");
+	});
 });
 
-test.each([
-	["@media print { a { color: red } }", "supports only @import"],
-	["@import foo;", "needs url"],
-	[":root { --primary: #336699;", "unclosed rule"],
-	["main { h1 { color: red } }", "nests a block"],
-	[":root { color: red; }", "may only declare custom properties"],
-	[":root { --radius: 4px; }", "must state --primary"],
-	[":root { --primary: red; }", "must be #rrggbb or oklch"],
-	[":root { --primary: #336699; --link: var(--nope); }", "does not state"],
-	[":root { --primary: var(--link); --link: var(--primary); }", "cycle"],
-	[":root { --primary: #336699; --secondary: #ffffff; }", "curation derives"],
-])("%s fails loudly", (source, message) => {
-	expect(() => s.theme_css(source)).toThrow(message);
+describe("Mermaid 12 (DT-018)", () => {
+	const keys: string[] = JSON.parse(
+		readFileSync(
+			join(SCRIPTS_DIR, "testdata/mermaid-12.4.1-base-keys.json"),
+			"utf8",
+		),
+	).keys;
+	const theme = read_theme(build_theme(":root { --primary: #3366cc; }").css);
+	test("sets every colour variable of the base theme, as hex", () => {
+		for (const mode of ["light", "dark"] as const)
+			for (const key of keys) {
+				const value = theme[mode][`mermaid-${key}`];
+				expect(value, key).toBeDefined();
+				if (key !== "xyChart-plotColorPalette")
+					expect(value, key).toMatch(/^#[\da-f]{6}$/);
+			}
+	});
+	test("pins theme, look and layout, and carries the palette in the cycle's place", () => {
+		expect(theme.light["mermaid-theme"]).toBe("base");
+		expect(theme.light["mermaid-look"]).toBe("neo");
+		expect(theme.dark["mermaid-layout"]).toBe("elk");
+		expect(theme.dark["mermaid-darkMode"]).toBe("true");
+		expect(theme.light["mermaid-useGradient"]).toBe("false");
+		for (let i = 0; i < 12; i++) {
+			const nn = String((i % 10) + 1).padStart(2, "0");
+			expect(theme.light[`mermaid-cScale${i}`]).toBe(
+				parse_colour(theme.light[`categorical-${nn}`]).hex,
+			);
+			expect(theme.light[`mermaid-pie${i + 1}`]).toBe(
+				theme.light[`mermaid-cScale${i}`],
+			);
+		}
+		expect(theme.light["mermaid-borderColorArray"].split(",")).toHaveLength(12);
+		expect(theme.light["mermaid-xyChart-plotColorPalette"].split(",")[1]).toBe(
+			theme.light["mermaid-cScale1"],
+		);
+	});
 });
 
-test("the CLI writes theme.css beside a seed, or where --out says", () => {
-	const out = join(mkdtempSync(join(tmpdir(), "seed-css-")), "theme.css"),
-		logs: string[] = [],
-		log = console.log;
-	console.log = (line: string) => logs.push(line);
-	try {
-		s.main([
-			"build",
-			join(p.EXAMPLES_DIR, "freshgreens", "seed.css"),
-			"--out",
-			out,
+describe("example seeds (DT-019)", () => {
+	test("every example builds with no defect", () => {
+		for (const brand of BRANDS) {
+			const built = build_theme(example(brand));
+			expect(
+				built.checks.filter((c) => c.verdict === "defect"),
+				brand,
+			).toEqual([]);
+		}
+	});
+	test("osakanights and v2ai render exactly as before, colour for colour", () => {
+		const fixture = JSON.parse(
+			readFileSync(join(SCRIPTS_DIR, "testdata/exact-brands.json"), "utf8"),
+		).brands;
+		for (const brand of ["osakanights", "v2ai"]) {
+			const theme = read_theme(build_theme(example(brand)).css);
+			for (const mode of ["light", "dark"] as const)
+				for (const [name, expected] of Object.entries(
+					fixture[brand][mode] as Record<string, string>,
+				))
+					expect(
+						parse_colour(theme[mode][name] ?? "").hex,
+						`${brand} ${mode} --${name}`,
+					).toBe(expected);
+		}
+	});
+	test("the scraped brands state little beyond colour, fonts and layout", () => {
+		const allowed = new Set([
+			"primary",
+			"default-mode",
+			"font-heading",
+			"font-sans",
+			"font-mono",
+			"radius",
 		]);
-		s.main(["--help"]);
-		s.main(["nope"]);
-	} finally {
-		console.log = log;
-	}
-	expect(readFileSync(out, "utf8")).toContain(":root {");
-	expect(logs).toContain(out);
-	expect(logs.some((l) => l.startsWith("choice "))).toBe(true);
-	expect(process.exitCode).toBe(2);
-	process.exitCode = 0;
-});
-
-test("canvas surfaces export as variables, both modes, as the profile curates them", () => {
-	const { css } = s.theme_css(example("osakanights", "seed.css"));
-	const ir = normalise_chart_roles(
-		new p.Curator(JSON.parse(example("osakanights", "seed.json"))).run(),
-	);
-	for (const [selector, mode] of [
-		[":root", "light"],
-		[".dark", "dark"],
-	] as const) {
-		const vars = s.canvas_variables(ir, mode);
-		expect(Object.keys(vars).length).toBeGreaterThan(100);
-		const start = css.indexOf(`${selector} {\n`),
-			block = css.slice(start, css.indexOf("\n}", start));
-		for (const [name, value] of Object.entries(vars))
-			expect(block).toContain(`  --${name}: ${value};`);
-	}
-	expect(css).toContain("--mermaid-primaryColor:");
-	expect(css).toMatch(/--deckgl-ink: rgb\(\d+ \d+ \d+ \/ 1\);/);
-	expect(css).toContain("--status-warning:");
+		for (const brand of ["fernline", "freshgreens", "locomotif"]) {
+			const seed = parse_seed_css(example(brand));
+			const stated = [
+				...Object.keys(seed.root),
+				...Object.keys(seed.dark),
+			].filter((n) => !allowed.has(n));
+			expect(stated, brand).toEqual([]);
+		}
+	});
 });

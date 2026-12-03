@@ -5,15 +5,23 @@ fix: profile-themes
 	uv run --project tools/plugin-ci plugin-ci sync
 	$(MAKE) adrs
 
-# Compile the shared fallback through the design-profiles CLI, then ship local copies.
+# The prebuilt themes: each design-profiles example built by the producer CLI.
+# mermaidjs-diagrams ships osakanights (its fallback) and v2ai; richdocs ships them all.
+PREBUILT_STORE := tmp/design-profiles-prebuilt
+RICHDOCS_THEMES := osakanights v2ai freshgreens locomotif fernline
+MERMAID_THEMES := osakanights v2ai
+
 profile-themes:
-	node skills/design-profiles/scripts/profiles.mjs init osakanights --example osakanights --force --store tmp/design-profiles-prebuilt
-	node skills/design-profiles/scripts/profiles.mjs all osakanights --store tmp/design-profiles-prebuilt
-	mkdir -p skills/mermaidjs-diagrams/resources/themes/osakanights skills/richdocs/resources/themes/osakanights/profile
-	cp tmp/design-profiles-prebuilt/osakanights/theme.css skills/mermaidjs-diagrams/resources/themes/osakanights/themes.css
-	cp tmp/design-profiles-prebuilt/osakanights/design-tokens.json skills/mermaidjs-diagrams/resources/themes/osakanights/design-tokens.json
-	cp tmp/design-profiles-prebuilt/osakanights/theme.css skills/richdocs/resources/themes/osakanights/themes.css
-	cp tmp/design-profiles-prebuilt/osakanights/design-tokens.json skills/richdocs/resources/themes/osakanights/profile/design-tokens.json
+	for n in $(RICHDOCS_THEMES); do \
+		node skills/design-profiles/scripts/profiles.ts init $$n --example $$n --force --store $(PREBUILT_STORE) >/dev/null && \
+		node skills/design-profiles/scripts/profiles.ts build $$n --store $(PREBUILT_STORE) && \
+		mkdir -p skills/richdocs/resources/themes/$$n && \
+		cp $(PREBUILT_STORE)/$$n/theme.css skills/richdocs/resources/themes/$$n/theme.css || exit 1; \
+	done
+	for n in $(MERMAID_THEMES); do \
+		mkdir -p skills/mermaidjs-diagrams/resources/themes/$$n && \
+		cp $(PREBUILT_STORE)/$$n/theme.css skills/mermaidjs-diagrams/resources/themes/$$n/theme.css || exit 1; \
+	done
 
 adrs:
 	uv run --no-project adrs/okf_render.py adrs

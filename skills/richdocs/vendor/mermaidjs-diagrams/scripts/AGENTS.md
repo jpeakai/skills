@@ -1,240 +1,115 @@
-# Scripts Maintenance Guide — mermaidjs-diagrams
+# Scripts Maintenance Guide: mermaidjs-diagrams
 
-This file is the **self-contained developer reference** for maintaining the
-scripts under `.claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts/`. It covers the SDLC
-workflow, conventions, tool choices, and file layout for the public-facing
-`SKILL.md` assets.
+This file is the self-contained developer reference for maintaining the
+scripts under `{SKILLS_ROOT}/mermaidjs-diagrams/scripts/`, where
+`{SKILLS_ROOT}` is resolved as `../SKILL.md` describes. In this repository it
+is `skills/`. It covers the SDLC workflow, conventions, tool choices, file
+layout and the decision log for the public-facing `SKILL.md` assets.
 
-> **Scope.** Everything here applies to *this* scripts directory, which is a
-> **mixed-language skill** (Python + TypeScript scripts side-by-side with a
-> single `Makefile` orchestrating both).
+> **Scope.** Everything here applies to *this* scripts directory: TypeScript
+> scripts on Bun, with a single `Makefile` orchestrating every gate.
 
 ## The SDLC Loop (read this first)
 
 **Every script change is complete when these two commands are green:**
 
 ```bash
-# Auto-fix everything that a machine can fix (ruff + biome auto-fixes,
-# both Python and TypeScript). Run this before you stop editing.
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts/ fix
+# Auto-fix everything a machine can fix (biome format and lint fixes).
+make -C skills/mermaidjs-diagrams/scripts fix
 
 # Test everything and be loud about QC breaches (format-check, lint,
-# typecheck, test-cov, docs regeneration). Treat failure as "not done."
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts/ ci
+# typecheck, test-cov). Treat failure as "not done."
+make -C skills/mermaidjs-diagrams/scripts ci
 ```
 
-This is the entire development loop. Everything else in this document exists
-to make `fix` and `ci` meaningful — per-language sub-targets, tool choices,
-coverage thresholds, `docs` wiring, the `cli-demo` end-to-end smoke — all of
-it is scaffolding around those two commands.
-
-If you only remember two things:
-
 1. **`make fix` mutates.** It reshapes your source. Run it before committing.
-2. **`make ci` is the gate.** It must be 0-exit-code before you hand work off.
-   Per-language sub-targets (`format-check-py`, `lint-ts`, `test-cov-py`,
-   `typecheck-ts`, etc.) exist for **debugging** a failure — the contract is
-   `ci`, not the individual pieces.
+2. **`make ci` is the gate.** It must exit 0 before you hand work off. The
+   individual targets exist for debugging a failure; the contract is `ci`.
+
+Run `make -C skills/mermaidjs-diagrams/scripts install-ts` once to install the
+locked dependencies (`tsc`, `colorjs.io` and the Slopstopper plugin that
+`design_profile.ts lint-config` points at).
 
 ## Files in this Directory
 
 ### Public (documented in `SKILL.md`)
 
-No diagram gate lives in this directory any more. Parse, complexity and
-contrast, sequence diagrams included, run from the published package
-`@jpeakai/remark-lint-slopstopper` (ADR-004, ADR-006), and `SKILL.md` tells agents to
-run `bunx @jpeakai/remark-lint-slopstopper`.
+No diagram gate lives in this directory. Parse, complexity and contrast,
+sequence diagrams included, run from the published package
+`@jpeakai/remark-lint-slopstopper` (ADR-009), and `SKILL.md` tells agents to
+run `bunx @jpeakai/remark-lint-slopstopper`. Rendering is `mmdc`, driven from
+the recipes in `../resources/pattern_render_markdown.md` (ADR-011).
 
-| File | Language | Purpose |
-|------|----------|---------|
-| `color_contrast.ts` | TypeScript | WCAG + APCA calculator for arbitrary CSS color pairs, with `--over` compositing. Kept: the package has no ad-hoc pair calculator. |
-| `design_profile.ts` | TypeScript | Reads a design profile: the five-tier cascade, `.default-profile`, the DTCG reader, and the `mermaid-config` / `lint-config` / `status` commands. A port of the design-profiles resolver (ADR-008). Fixture: `testdata/osakanights/design-tokens.json`. |
-| `render_mermaid.sh` | Bash | Renders both standard variants (dark+transparent, default+white) via `mmdc`, resolving a browser, classifying failures, self-rectifying the remediable ones, and verifying the PNGs. Modes: `--doctor`, `--verify`, `--classify`. |
+| File | Purpose |
+|------|---------|
+| `design_profile.ts` | Reads a design profile's `theme.css`: the five-tier cascade, `.default-profile`, the bundled themes by name (ADR-012), the theme.css reader, and the `status` / `mermaid-config` / `lint-config` / `palette` commands. A port of the design-profiles resolver. Slopstopper reads no design profile, so this stays. |
+| `color_contrast.ts` | WCAG + APCA calculator for arbitrary CSS colour pairs, with `--over` compositing. Kept: Slopstopper has no ad-hoc pair calculator and certifies no border or host-forced label pair (ADR-009). |
 
 ### Retired
 
-| File | Language | Superseded by |
-|------|----------|---------------|
-| `mermaid_complexity.ts` and its test | TypeScript | `@jpeakai/remark-lint-slopstopper` parse and complexity rules (ADR-004) |
-| `mermaid_contrast.ts` and its test | TypeScript | `@jpeakai/remark-lint-slopstopper` contrast rules, sequence diagrams included (ADR-004, ADR-006) |
+| File | Superseded by |
+|------|---------------|
+| `mermaid_complexity.ts`, `mermaid_contrast.ts` and their tests | Slopstopper's parse, complexity and contrast policies (ADR-004, ADR-006, ADR-009) |
+| `render_mermaid.sh` and `render_mermaid.test.ts` | `mmdc` recipes in `../resources/pattern_render_markdown.md` and the triage in `../resources/render_troubleshooting.md` (ADR-011) |
+| `_update_examples_readme.py`, its test and `conftest.py` | Nothing: the skill's examples gallery left with them, in favour of Slopstopper's published examples (ADR-011) |
 
-Both scripts left the tree once nothing needed them (ADR-006); they remain in
-git history. A new diagram rule or fix belongs in the package, not here.
+A new diagram rule or fix belongs in the package, not here.
 
-### Private (NOT in `SKILL.md`)
-
-| File | Language | Purpose |
-|------|----------|---------|
-| `_update_examples_readme.py` | Python | Regenerates `resources/examples/README.md` from `.mmd` files. Wired to `make docs`. |
-
-Private helpers are prefixed with `_` (mirroring Python's private-module
-convention, extended to any language). They follow all the same quality rules
-as public scripts but never appear in `SKILL.md`.
-
-### Test files
-
-Every public/private script has a sibling test:
+### Test files and fixtures
 
 | Source | Test |
 |--------|------|
+| `design_profile.ts` | `design_profile.test.ts`, with fixture `testdata/osakanights/theme.css` |
 | `color_contrast.ts` | `color_contrast.test.ts` |
-| `design_profile.ts` | `design_profile.test.ts` |
-| `render_mermaid.sh` | `render_mermaid.test.ts` (bun test driving the Bash CLI — see `SH_SCRIPTS` in the Makefile) |
-| `_update_examples_readme.py` | `test__update_examples_readme.py` (double underscore: `test_` + `_private`) |
 
 ### Shared configuration
 
 | File | Role |
 |------|------|
-| `Makefile` | Orchestrator for every quality gate. Do not fork per-script. |
-| `conftest.py` | Python: reloads modules post-coverage-start (PEP-723 quirk — see below). |
-| `package.json` | Bun/TS deps (shared across all TS scripts). |
+| `Makefile` | Orchestrator for every quality gate. Do not fork per script. |
+| `package.json` | Bun dependencies shared by both scripts. |
+| `bun.lock` | Committed lockfile; install with `--frozen-lockfile`. |
+| `bunfig.toml` | Bun test reporter settings; the Makefile owns the coverage gate. |
 | `tsconfig.json` | Strict TS config, `types: ["bun"]`. |
-| `biome.json` | Biome formatter + linter config (spaces, 120-wide, double quotes). |
-| `bun.lock` | Committed lockfile. |
-| `.gitignore` | `node_modules/`, `.coverage` |
+| `biome.json` | Biome formatter and linter config (spaces, 120 wide, double quotes). |
+| `.gitignore` | `node_modules/` and tool caches |
 
 ## Target Surface
 
-The `Makefile` exposes language-generic and language-specific targets. Generic
-targets simply aggregate both language sub-targets — they have no recipe of
-their own:
-
-| Generic | Python-specific | TS-specific | Mutates? |
-|---------|----------------|-------------|----------|
-| `format` | `format-py` | `format-ts` | Yes |
-| `format-check` | `format-check-py` | `format-check-ts` | No |
-| `lint` | `lint-py` | `lint-ts` | No |
-| `lint-fix` | `lint-fix-py` | `lint-fix-ts` | Yes |
-| `typecheck` | `typecheck-py` | `typecheck-ts` | No |
-| `test` | `test-py` | `test-ts` | No |
-| `test-cov` | `test-cov-py` | `test-cov-ts` | No |
-
-Convenience targets:
-
-| Target | What it does |
-|--------|-------------|
-| `all` | `format + lint + typecheck + test-cov + docs` (default) |
-| `ci` | `format-check + lint + typecheck + test-cov + docs` (non-mutating gate) |
-| `fix` | `format + lint-fix` (auto-apply everything fixable) |
-| `docs` | Regenerates `resources/examples/README.md` via `_update_examples_readme.py` |
-| `cli-demo` | Runs `@jpeakai/remark-lint-slopstopper` and `color_contrast.ts` against fixture inputs |
-| `install-ts` | `bun install` into this directory's `node_modules` |
-| `clean` | Removes caches (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `htmlcov`, `.coverage`) |
+| Target | What it does | Mutates? |
+|--------|--------------|----------|
+| `all` | `format + lint + typecheck + test-cov` (default) | Yes |
+| `ci` | `format-check + lint + typecheck + test-cov` | No |
+| `fix` | `format + lint-fix` | Yes |
+| `format` / `format-check` | Biome format, writing or checking | Yes / No |
+| `lint` / `lint-fix` | Biome lint, checking or fixing | No / Yes |
+| `typecheck` | `tsc --noEmit` from the local install | No |
+| `test` / `test-cov` | `bun test`, the latter with the 90% floor | No |
+| `install-ts` | `bun install --frozen-lockfile` into this directory | Yes |
+| `cli-demo` | Runs `design_profile.ts` and `color_contrast.ts` on sample inputs | No |
 
 ### Design rules for targets
 
-- **`lint` does NOT depend on `format`.** Mutating source as a side-effect of
-  a "check" target is a footgun. Users who want the combined workflow run
-  `make fix`.
-- **`ci` uses the non-mutating variants.** `format-check` (not `format`),
-  `lint` (not `lint-fix`).
-- **Adding a new script:** add it to the matching Makefile variable
-  (`PY_SCRIPTS`, `PRIVATE_PY_SCRIPTS`, `TS_SCRIPTS`, `PRIVATE_TS_SCRIPTS`, or
-  `SH_SCRIPTS` for a Bash script with a `.test.ts` driver). The format, lint and
-  typecheck targets expand from those lists. Two places do **not**: the
-  `test-py` / `test-cov-py` recipes name `test__update_examples_readme.py`
-  directly, and `conftest.py` needs an `importlib.reload()` line for each
-  Python module (see below).
+- **`lint` does NOT depend on `format`.** Mutating source as a side effect of
+  a check target is a footgun. Users who want both run `make fix`.
+- **`ci` uses the non-mutating variants.** `format-check`, not `format`;
+  `lint`, not `lint-fix`.
+- **Adding a new script:** add it to `TS_SCRIPTS` in the Makefile with a
+  sibling `.test.ts`. The format, lint and test targets expand from that list.
 
 ## Tool Choices
 
-| Concern | Python | TypeScript |
-|---------|--------|-----------|
-| Formatter | `ruff format` | `biome format` (via `bunx --bun @biomejs/biome`) |
-| Linter | `ruff check --line-length 120` | `biome lint` |
-| Typechecker | `mypy --strict --ignore-missing-imports` | `tsc --noEmit` (strict in `tsconfig.json`) |
-| Test runner | PEP-723 `__main__` via `uv run` | `bun test` |
-| Coverage | `pytest-cov` (declared in test file's PEP-723 deps) | `bun test --coverage` |
+| Concern | Tool |
+|---------|------|
+| Formatter | `biome format` (via `bunx --bun @biomejs/biome`) |
+| Linter | `biome lint --error-on-warnings` |
+| Typechecker | `tsc --noEmit` (strict in `tsconfig.json`) |
+| Test runner | `bun test` |
+| Coverage | `bun test --coverage`, gated by the Makefile |
 
 **Why biome via `bunx --bun`?** Keeping biome out of `package.json`
-`devDependencies` avoids polluting the skill's dep graph. The `--bun` flag
-forces bunx to execute biome on Bun's runtime rather than Node.
-
-**Why `uv run --no-project`?** Without `--no-project`, uv walks up and
-discovers a root `pyproject.toml`, which would inject unrelated coverage
-config or deps. The Makefile pins this via `UV = uv run --no-project`.
-
-## Python Script Conventions
-
-### PEP-723 Inline Metadata
-
-Every Python script declares its deps at the top and is executable, so the
-shebang runs it through `uv` with those deps (the repo-wide convention, checked
-by `tests/scripts.test.ts` for public scripts):
-
-```python
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.12"
-# dependencies = []
-# ///
-```
-
-Add dependencies only when absolutely necessary. Prefer pure stdlib.
-
-### Tests as PEP-723 Entry Points
-
-Tests are PEP-723 scripts — they declare pytest + pytest-cov inline and are
-invoked via `uv run test_{name}.py`, not `uv run pytest test_{name}.py`.
-
-```python
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.12"
-# dependencies = ["pytest>=8.0", "pytest-cov>=4.0"]
-# ///
-
-import sys
-from pathlib import Path
-import pytest
-
-# ... tests ...
-
-if __name__ == "__main__":  # pragma: no cover
-    script_dir = str(Path(__file__).parent.resolve())
-    base_args = [__file__, "-v", "--rootdir", script_dir, "-o", "addopts="]
-    sys.exit(pytest.main(base_args + sys.argv[1:]))
-```
-
-**Why `--rootdir` and `-o addopts=`?** Isolates the test run from any
-`pyproject.toml` higher in the directory tree. Without them, pytest discovers
-the root project's `[tool.pytest.ini_options]` and injects unrelated coverage
-config, producing 0% coverage or wrong-module targeting.
-
-### `conftest.py` Coverage Reload
-
-When tests run via the PEP-723 `__main__` entry point, the module under test
-is imported *before* `pytest.main()` starts coverage tracing. Module-level
-code (imports, constants) runs "in the dark" and reports 0% coverage. The
-local `conftest.py` reloads the modules after coverage activates:
-
-```python
-from __future__ import annotations
-
-import importlib
-
-import _update_examples_readme
-import pytest
-
-
-@pytest.fixture(autouse=True, scope="session")
-def _reload_for_coverage() -> None:
-    importlib.reload(_update_examples_readme)
-```
-
-When you add a new public or private Python script, add an `importlib.reload()`
-line for it here.
-
-### No Mocks Policy
-
-**NEVER use mocks** in tests. Test real code with real dependencies — temp
-directories, real `argparse.Namespace`, `capsys` for output capture.
-
-### Coverage Requirement
-
-**Minimum 90% coverage.** Use `# pragma: no cover` only on the
-`if __name__ == "__main__":` block.
+`devDependencies` avoids polluting the skill's dependency graph. The `--bun`
+flag forces bunx to run biome on Bun's runtime rather than Node.
 
 ## TypeScript Script Conventions
 
@@ -246,123 +121,55 @@ directories, real `argparse.Namespace`, `capsys` for output capture.
 
 // ── Imports (stdlib → packages → relative) ─────────────────────────────
 import { parseArgs } from "node:util";
-import { dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-
-// ── Configuration ──────────────────────────────────────────────────────
-const SCRIPT = fileURLToPath(import.meta.url);
-const SCRIPT_DIR = dirname(SCRIPT);
 
 // ── Core ───────────────────────────────────────────────────────────────
 export const doTheThing = (input: string): Result => { /* ... */ };
 
 // ── CLI ────────────────────────────────────────────────────────────────
-export const main = async (argv: string[] = Bun.argv.slice(2)): Promise<void> => {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    options: { /* ... */ },
-    allowPositionals: true,
-    strict: true,
-  });
+export const main = (argv: string[]): string => {
+  const { values, positionals } = parseArgs({ args: argv, options: { /* ... */ }, allowPositionals: true, strict: true });
   // ... dispatch ...
 };
 
 if (import.meta.main) {
-  main().catch((err: unknown) => {
+  try {
+    console.log(main(Bun.argv.slice(2)));
+  } catch (err: unknown) {
     console.error(`error: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
-  });
+  }
 }
 ```
 
-Two things to note:
-
-1. **`export`** — core functions are exported so tests can import them
+1. **`export`**: core functions are exported so tests can import them
    without executing `main()`.
-2. **`if (import.meta.main)`** — Bun's equivalent of
-   `if __name__ == "__main__":`. Guards the CLI bootstrap so the module is
+2. **`if (import.meta.main)`**: guards the CLI bootstrap so the module is
    importable without side effects.
 
 ### Tests via `bun:test`
 
-```typescript
-import { describe, test, expect } from "bun:test";
-import { doTheThing } from "./color_contrast.ts";
-
-describe("color_contrast", () => {
-  test("doTheThing returns expected result", () => {
-    expect(doTheThing("input")).toEqual({ /* ... */ });
-  });
-});
-```
-
-Run via `bun test` (the Makefile handles `--cwd` and `--coverage`). Unlike
-pytest, `bun test` instruments coverage from process start — no
-`conftest.py` analogue needed.
+Test real code with real inputs: temp directories under the repository's
+`tmp/`, real theme.css fixtures, and the real CLI. Never use mocks.
 
 ### Coverage Requirement
 
-**Minimum 90% line coverage**, measured on the "All files" row of `bun test
---coverage` by the `test-cov-ts` recipe, for functions and lines both. There is
+**Minimum 90% coverage**, measured on the "All files" row of `bun test
+--coverage` by the `test-cov` recipe, for functions and lines both. There is
 no per-line exclusion: the `if (import.meta.main)` bootstrap counts against the
-total, which is why it stays short and uses top-level `await` with
-`try`/`catch` rather than `.then`/`.catch` callbacks, which would count as
-functions coverage never sees.
-
-## Private Helper Scripts (`_name.py` / `_name.ts`)
-
-Private helpers exist solely to maintain the skill itself — e.g.
-`_update_examples_readme.py` regenerates `resources/examples/README.md` from
-the `.mmd` files in that directory.
-
-**Rules:**
-
-- Prefix filename with `_`.
-- Add to `PRIVATE_PY_SCRIPTS` / `PRIVATE_TS_SCRIPTS` in the Makefile — **not**
-  to `PY_SCRIPTS` / `TS_SCRIPTS`.
-- Include in every quality target (`format`, `lint`, `typecheck`, `test-cov`).
-- Wire to a **`docs`** Makefile target if it regenerates documentation.
-- Reload in `conftest.py` alongside public modules (Python only).
-- **Do NOT add to `SKILL.md`** — that file describes the skill's public API.
+total, which is why it stays short and uses `try`/`catch` rather than
+`.then`/`.catch` callbacks, which would count as functions coverage never sees.
 
 ## Debugging a Failing `make ci`
 
-The two commands at the top (`make fix` + `make ci`) are the contract. When
-`ci` goes red, use per-language sub-targets to narrow the failure without
-re-running the whole suite:
-
 ```bash
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts format-check-py   # Ruff formatting drift
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts format-check-ts   # Biome formatting drift
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts lint-py           # Ruff lint rules
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts lint-ts           # Biome lint rules
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts typecheck-py      # mypy --strict
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts typecheck-ts      # tsc --noEmit
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts test-cov-py       # pytest + coverage
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts test-cov-ts       # bun test --coverage
-make -C .claude/skills/richdocs/vendor/mermaidjs-diagrams/scripts docs              # README regen
+make -C skills/mermaidjs-diagrams/scripts format-check   # Biome formatting drift
+make -C skills/mermaidjs-diagrams/scripts lint           # Biome lint rules
+make -C skills/mermaidjs-diagrams/scripts typecheck      # tsc --noEmit
+make -C skills/mermaidjs-diagrams/scripts test-cov       # bun test --coverage
 ```
 
-Once you've fixed the root cause, **always re-run `make ci` end-to-end** — a
-per-target green does not prove the aggregate is green.
-
-Run from project root with `make -C`. Never `cd` into the scripts directory
-(see the working-directory rules in the project's root `CLAUDE.md`).
-
-## Language Divergences Quick Reference
-
-| Aspect | Python | TypeScript |
-|--------|--------|-----------|
-| Dependency declaration | PEP-723 inline, **per-file** | `package.json`, **per-directory** |
-| Private-helper prefix | `_name.py` | `_name.ts` |
-| Test file naming | `test_name.py` | `name.test.ts` |
-| Test entry point | `uv run test_name.py` (`__main__` dispatch) | `bun test` (native runner) |
-| Coverage reload hack | `conftest.py` + `importlib.reload()` | Not needed — `bun test` traces from start |
-| `if __name__ == "__main__":` | Python idiom | `if (import.meta.main)` |
-| Lockfile | Absent (PEP-723 resolves on-demand) | `bun.lock` |
-| Typechecker | `mypy --strict` | `tsc --noEmit` (strict in `tsconfig.json`) |
-| Formatter / Linter | `ruff format` + `ruff check` | `biome format` + `biome lint` via `bunx --bun` |
-| Per-dir config siblings | `conftest.py` | `tsconfig.json`, `biome.json`, `package.json`, `bun.lock` |
+Once you've fixed the root cause, **always re-run `make ci` end to end**.
+Run from the repository root with `make -C`; never `cd` into this directory.
 
 ## Design Decisions (ADR)
 
@@ -398,7 +205,7 @@ the wrong layer is worse than no gate: it grants false confidence.*
 
 ### ADR-002 — The renderer triages its own failures instead of bailing
 
-**Status:** accepted (2026-08).
+**Status:** accepted (2026-08); superseded by ADR-011.
 
 **Context.** `render_mermaid.sh` used to be a thin `mmdc` wrapper: any non-zero exit
 surfaced as an undifferentiated "render failure." In a restricted macOS workspace that
@@ -582,7 +389,7 @@ in the same change, and the record names which clause it replaces.*
 
 ### ADR-008 — A design profile is read first; the palettes are the fallback
 
-**Status:** accepted (2026-10).
+**Status:** accepted (2026-10); its `render_mermaid.sh` clause superseded by ADR-011.
 
 **Context.** The `design-profiles` skill curates one brand into a shared
 `.design-profiles/<name>/design-tokens.json`, a DTCG 2025.10 resolver document
@@ -622,7 +429,7 @@ The CLI fixes verified prose only and accepts Markdown inputs; diagrams remain s
 
 ### ADR-010: profile-driven colors with a compiled OsakaNights fallback
 
-**Status:** accepted; supersedes ADR-008's prose-palette fallback.
+**Status:** accepted; supersedes ADR-008's prose-palette fallback; extended by ADR-012.
 
 **Decision.** Delegate curation to design-profiles where available and consume its baked categorical roots and five-shade families.
 Without a selected or default profile, read local `resources/themes/osakanights/themes.css` and matching DTCG tokens.
@@ -634,8 +441,45 @@ Publish native Mermaid source rather than image replacements.
 
 **Lens.** A shared producer owns palette values; consumers own semantic assignments and renderer verification.
 
+
+### ADR-011: rendering, the examples gallery and the evals leave the skill
+
+**Status:** accepted (2026-12-03); supersedes ADR-002 and the `render_mermaid.sh` clause of ADR-008.
+
+**Context.** Slopstopper now carries every diagram gate and a published examples harness: each Mermaid family has an original and a repaired comparison, measured in both themes.
+The skill still kept `render_mermaid.sh`, a local `resources/examples/` gallery with its README generator, an unused Iconify catalogue, and a pytest-xharness eval suite that is being rewritten elsewhere.
+Rendering itself is `mmdc`; the wrapper's value was triage and verification, both of which `resources/render_troubleshooting.md` already documents step by step.
+
+**Decision.** `render_mermaid.sh`, its test, `_update_examples_readme.py`, its test, `conftest.py`, `resources/examples/`, `resources/iconify/` and `evals/` are archived out of the skill.
+`SKILL.md` and `resources/pattern_render_markdown.md` render with `mmdc` directly and theme it with `design_profile.ts mermaid-config`, one config per mode.
+The triage ladder and artifact verification stay as written procedure in `resources/render_troubleshooting.md`.
+Examples are Slopstopper's, described generically and never by a local path.
+The scripts directory is TypeScript only.
+
+**Consequences.** Classification is no longer tested here, so an upstream stderr wording change surfaces only when an agent reads the triage table.
+A render with a profile is three commands rather than one flag.
+The coverage floor now spans `design_profile.ts` and `color_contrast.ts`.
+
+**Lens.** *When a published package grows the capability a local helper existed for, keep the procedure the helper encoded and drop the helper.*
+
+### ADR-012: bundled themes resolve by name after every store tier
+
+**Status:** accepted (2026-12-03); extends ADR-010.
+
+**Context.** Root `make profile-themes` now copies two producer builds into `resources/themes/`: osakanights, the fallback, and v2ai.
+The five-tier cascade looks only in the shared store and the skill's `resources/profile/` tiers, so `--design-profile v2ai` failed unless a user had built v2ai into a store.
+
+**Decision.** `resolveProfile` tries `resources/themes/<name>/theme.css` after tiers 1 to 4 and before failing.
+A store profile of the same name still wins, and no name with no default still selects the compiled OsakaNights.
+`tests/test_design_profile_copies.py` holds both bundled files byte-identical to fresh producer output and the directory to exactly those two names.
+
+**Consequences.** The bundled themes need no store and no producer at runtime.
+The lookup order differs from the canonical resolver only after its tiers have all missed, which is the consumer's own fallback territory.
+
+**Lens.** *A theme the skill ships must be reachable by its name; otherwise shipping it is dead weight.*
+
 ## Related
 
-- `../SKILL.md` — public-facing skill surface (what this skill does).
-- `../resources/render_troubleshooting.md` — the triage procedure ADR-002 automates.
-- `../README.md` — ultra-short feature pitch for drive-by readers.
+- `../SKILL.md`: public-facing skill surface (what this skill does).
+- `../resources/render_troubleshooting.md`: the render triage procedure ADR-011 keeps.
+- `../README.md`: human overview with the workflow diagrams.

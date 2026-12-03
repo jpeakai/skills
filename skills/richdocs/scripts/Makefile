@@ -9,7 +9,7 @@ PY_SCRIPTS = serve stencil md2html showcase themecheck structure legends
 # Private scripts: maintenance helpers for the skill itself (none yet)
 PRIVATE_PY_SCRIPTS =
 
-# Python compatibility reader for design-profiles' canonical .mjs resolver.
+# Python port of design-profiles' canonical theme.css reader (profile_resolver.ts).
 # Root contract tests check agreement; md2html's tests exercise it here.
 COPIED_PY_SCRIPTS = profile_resolver
 
@@ -109,7 +109,7 @@ $(PY_COV_TARGETS): test-cov-py-%: test_%.py
 ci: format-check lint typecheck test-cov themecheck
 
 # Run all auto-fixers (local development)
-# The brandpack gate: a theme that renders unreadable text must not ship.
+# The theme.css contrast gate: a theme that renders unreadable text must not ship.
 themecheck:
 	$(UV) themecheck.py
 

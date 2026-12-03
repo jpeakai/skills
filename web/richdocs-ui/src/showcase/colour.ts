@@ -57,3 +57,12 @@ export function divergingPick(d: Diverging, value: number): string {
 export function firstFamily(stack: string | undefined): string {
   return (stack ?? "").split(",")[0]!.replace(/['"]/g, "").trim();
 }
+
+/** A #rrggbbaa colour flattened onto an opaque #rrggbb ground, as the browser paints it. */
+export function composite(hex: string, ground: string): string {
+  if (!/^#[0-9a-f]{8}$/i.test(hex)) throw new Error(`showcase: expected #rrggbbaa, got ${hex}`);
+  const a = parseInt(hex.slice(7, 9), 16) / 255;
+  const top = hexRgb(hex.slice(0, 7));
+  const bottom = hexRgb(ground.slice(0, 7));
+  return `#${top.map((c, i) => Math.round(c * a + bottom[i]! * (1 - a)).toString(16).padStart(2, "0")).join("")}`;
+}

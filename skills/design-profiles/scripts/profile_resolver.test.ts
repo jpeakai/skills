@@ -1,121 +1,120 @@
-import { expect, test } from "bun:test";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import * as r from "./profile_resolver.mjs";
+import { describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import {
+	candidate_dirs,
+	DEFAULT_FILE,
+	default_profile_name,
+	isFile,
+	ProfileError,
+	read_theme,
+	resolve_profile,
+	STORE,
+	surface,
+	THEME_FILE,
+} from "./profile_resolver.ts";
 
-test("five-tier lookup, defaults, missing profiles and empty markers", () => {
-	const root = mkdtempSync(join(tmpdir(), "profile-resolve-")),
-		project = join(root, "project"),
-		home = join(root, "home");
-	try {
-		const dirs = r.candidate_dirs("brand", "richdocs", project, home);
-		expect(dirs).toEqual([
-			join(project, ".design-profiles/brand"),
-			join(home, ".design-profiles/brand"),
-			...[project, home].flatMap((base) =>
-				[".codex", ".claude"].map((h) =>
-					join(base, h, "skills/richdocs/resources/profile/brand"),
-				),
-			),
+const SCRATCH = resolve(import.meta.dir, "../../../tmp/design-profiles-tests");
+const roots = () => {
+	mkdirSync(SCRATCH, { recursive: true });
+	const base = mkdtempSync(join(SCRATCH, "resolver-"));
+	const project = join(base, "project");
+	const home = join(base, "home");
+	mkdirSync(project);
+	mkdirSync(home);
+	return { project, home };
+};
+const profile = (dir: string) => {
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(join(dir, THEME_FILE), ":root { --primary: #123456; }\n");
+	return join(dir, THEME_FILE);
+};
+
+describe("the five-tier store (DT-001)", () => {
+	test("looks in the project store, the user store, then each harness", () => {
+		expect(candidate_dirs("brand", "richdocs", "/p", "/h")).toEqual([
+			"/p/.design-profiles/brand",
+			"/h/.design-profiles/brand",
+			"/p/.codex/skills/richdocs/resources/profile/brand",
+			"/p/.claude/skills/richdocs/resources/profile/brand",
+			"/h/.codex/skills/richdocs/resources/profile/brand",
+			"/h/.claude/skills/richdocs/resources/profile/brand",
 		]);
-		expect(r.resolve_profile(null, "richdocs", project, home)).toBeNull();
-		expect(() => r.resolve_profile("ghost", "richdocs", project, home)).toThrow(
-			"resolves nowhere",
+	});
+	test("a profile is recognised by its theme.css, the first match winning", () => {
+		const { project, home } = roots();
+		const user = profile(join(home, STORE, "brand"));
+		expect(resolve_profile("brand", "richdocs", project, home)).toBe(user);
+		const local = profile(join(project, STORE, "brand"));
+		expect(resolve_profile("brand", "richdocs", project, home)).toBe(local);
+		mkdirSync(join(project, STORE, "seedonly"));
+		writeFileSync(join(project, STORE, "seedonly", "seed.css"), "");
+		expect(() =>
+			resolve_profile("seedonly", "richdocs", project, home),
+		).toThrow("resolves nowhere");
+	});
+	test("the default profile resolves through the same order, and none means none", () => {
+		const { project, home } = roots();
+		expect(resolve_profile(null, "richdocs", project, home)).toBeNull();
+		profile(join(home, ".claude/skills/richdocs/resources/profile/brand"));
+		mkdirSync(join(home, STORE));
+		writeFileSync(join(home, STORE, DEFAULT_FILE), "brand\n");
+		expect(default_profile_name(project, home)).toBe("brand");
+		expect(resolve_profile(null, "richdocs", project, home)).toContain(
+			".claude/skills/richdocs",
 		);
-		for (const folder of [...dirs].reverse()) {
-			mkdirSync(folder, { recursive: true });
-			writeFileSync(join(folder, r.TOKENS_FILE), "{}");
-			expect(r.resolve_profile("brand", "richdocs", project, home)).toBe(
-				join(folder, r.TOKENS_FILE),
-			);
-		}
-		const marker = join(project, r.STORE, r.DEFAULT_FILE);
-		writeFileSync(join(home, r.STORE, r.DEFAULT_FILE), "other\n");
-		writeFileSync(marker, "brand\n");
-		expect(r.default_profile_name(project, home)).toBe("brand");
-		expect(r.resolve_profile(null, "richdocs", project, home)).toBe(
-			join(dirs[0], r.TOKENS_FILE),
-		);
-		writeFileSync(marker, "ghost\n");
-		expect(() => r.resolve_profile(null, "richdocs", project, home)).toThrow(
-			"from .default-profile",
-		);
-		writeFileSync(marker, "\n");
-		expect(() => r.default_profile_name(project, home)).toThrow("is empty");
-		expect(() => r.resolve_profile("missing", "richdocs")).toThrow(
-			"resolves nowhere",
-		);
-		expect(r.isFile(join(root, "missing", "file"))).toBe(false);
-	} finally {
-		rmSync(root, { recursive: true });
-	}
+		mkdirSync(join(project, STORE));
+		writeFileSync(join(project, STORE, DEFAULT_FILE), "  \n");
+		expect(() => default_profile_name(project, home)).toThrow(ProfileError);
+	});
+	test("isFile is false for directories and missing paths", () => {
+		const { project } = roots();
+		expect(isFile(project)).toBe(false);
+		expect(isFile(join(project, "missing", "x"))).toBe(false);
+	});
 });
 
-const c = (hex: string, alpha = 1) => ({
-	colorSpace: "srgb",
-	components: [0, 0, 0],
-	hex,
-	alpha,
-});
-const doc = (tree: Record<string, unknown>) => ({
-	modifiers: {
-		mode: { contexts: { light: [tree], dark: [tree] }, default: "light" },
-	},
-});
-test("DTCG merging, aliases, alpha, fonts and zero-padded numeric series", () => {
-	const tree = {
-		color: {
-			$type: "color",
-			text: {
-				default: { $value: c("#111111") },
-				subtle: { $value: c("#222222") },
-			},
-			border: { $value: c("#111111", 0.14) },
-			link: { $value: "{color.text.default}" },
-		},
-		font: {
-			$type: "fontFamily",
-			body: { $value: ["Fira Sans", "sans-serif"] },
-		},
-		size: { gap: { $type: "number", $value: 4 } },
-	};
-	const d = doc(tree);
-	const before = structuredClone(d);
-	const flat = r.read_tokens(d);
-	expect(flat).toMatchObject({
-		"color.text": "#111111",
-		"color.border": "#11111124",
-		"color.link": "#111111",
-		"font.body": "'Fira Sans', sans-serif",
-		"size.gap": 4,
+describe("read_theme", () => {
+	const css = `/* built */
+@import url("https://example.test/a;b.css");
+:root {
+  --background: #ffffff;
+  --foreground: #111111;
+  --link: var(--foreground);
+  --font-sans: "A; B", sans-serif;
+  --ring: var(--missing, #ff00ff);
+  --mermaid-primaryColor: #eeeeff;
+  --mermaid-look: neo;
+}
+.dark {
+  --background: #000000;
+  --foreground: #eeeeee;
+}
+[data-chart-palette="01"] { --chart-1: var(--palette-01-1); }`;
+	test("parses :root as light and :root then .dark as dark", () => {
+		const theme = read_theme(css, { resolve: false });
+		expect(theme.light.link).toBe("var(--foreground)");
+		expect(theme.dark.background).toBe("#000000");
+		expect(theme.dark["font-sans"]).toBe('"A; B", sans-serif');
+		expect(theme.light["chart-1"]).toBeUndefined();
 	});
-	expect(d).toEqual(before);
-	expect(r.group(flat, "color.text")).toEqual({ subtle: "#222222" });
-	expect(
-		r.series(
-			{ "p.10": "ten", "p.01": "one", "p.02": "two", "p.note": "ignored" },
-			"p",
-		),
-	).toEqual(["one", "two", "ten"]);
-	expect(r.modes(d)).toEqual(["light", "dark"]);
-	expect(r.default_mode(d)).toBe("light");
-	expect(r.extension(d)).toEqual({});
-	const dark: ReturnType<typeof doc> & {
-		modifiers: { mode: { $extensions?: Record<string, unknown> } };
-	} = doc(tree);
-	dark.modifiers.mode.default = "dark";
-	dark.modifiers.mode.contexts.dark.push({
-		color: { text: { default: { $value: c("#eeeeee") } } },
+	test("resolves var() per mode, with fallbacks", () => {
+		const theme = read_theme(css);
+		expect(theme.light.link).toBe("#111111");
+		expect(theme.dark.link).toBe("#eeeeee");
+		expect(theme.dark.ring).toBe("#ff00ff");
 	});
-	dark.modifiers.mode.$extensions = { [r.EXT]: { profile: "demo" } };
-	expect(r.read_tokens(dark)["color.text"]).toBe("#eeeeee");
-	expect(r.extension(dark)).toEqual({ profile: "demo" });
-	expect(() => r.read_tokens(d, "sepia")).toThrow("no mode");
-	expect(() =>
-		r.read_tokens(doc({ a: { $value: "{b}" }, b: { $value: "{a}" } })),
-	).toThrow("alias cycle");
-	expect(() => r.read_tokens(doc({ a: { $value: "{missing}" } }))).toThrow(
-		"does not define",
-	);
+	test("fails on cycles and undefined names", () => {
+		expect(() => read_theme(":root { --a: var(--b); --b: var(--a); }")).toThrow(
+			"cycle",
+		);
+		expect(() => read_theme(":root { --a: var(--b); }")).toThrow("not defined");
+		expect(read_theme("body { color: red; }")).toEqual({ light: {}, dark: {} });
+	});
+	test("selects one canvas surface's variables (DT-017)", () => {
+		expect(surface(read_theme(css).light, "mermaid")).toEqual({
+			primaryColor: "#eeeeff",
+			look: "neo",
+		});
+	});
 });

@@ -18,7 +18,7 @@ make -C skills/adr/scripts ci    # the gate: format-check, lint, typecheck, test
 Doc gates before handoff, also from repo root:
 
 ```sh
-bunx @jpeakai/mermaidjs-lint skills/adr/README.md
+bunx @jpeakai/remark-lint-slopstopper --mermaid-only skills/adr/README.md
 uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4 skills/adr/README.md
 ```
 

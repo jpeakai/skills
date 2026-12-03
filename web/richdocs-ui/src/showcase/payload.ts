@@ -1,7 +1,8 @@
 // Everything showcase.py injects arrives in the #sc-payload JSON block, so the
 // bundle carries no template placeholders (richdocs ADR-008).
 
-import type { Tokens } from "@/theme/canvas";
+import type { Mode } from "@/theme/tokens";
+import type { Construction } from "./construction";
 
 export interface EmbeddingPoint {
   idx: number;
@@ -29,11 +30,12 @@ export interface Architecture {
 }
 
 export interface Brand {
-  /** A design profile ends in " profile" and a CSS-only brand in " seed.css", apart from its namesake theme. */
+  /** A design profile ends in " profile" and a theme.css by path in " seed.css", apart from its namesake theme. */
   name: string;
   kind: "theme" | "profile" | "css";
-  /** Absent for a CSS brand: its scoped theme.css is the only theme input. */
-  tokens: Tokens | null;
+  /** Every theme.css colour as hex, per mode, canvas surfaces aside: read from the
+   *  same file the page scopes under data-brand (richdocs ADR-042). */
+  values: Record<Mode, Record<string, string>>;
 }
 
 export interface ShowcaseCdn {
@@ -58,6 +60,9 @@ export interface ShowcasePayload {
   categories: string[];
   embeddings: { local: Embedding; global: Embedding };
   brands: Brand[];
+  /** Each shown brand's example seed built by design-profiles, by seed name: the
+   *  producer's lineage for the construction Sankey. */
+  construction: Construction;
   architectures: Architecture[];
 }
 

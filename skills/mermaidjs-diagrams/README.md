@@ -9,29 +9,34 @@ Render and maintain Mermaid.JS diagrams with **visual-clarity enforcement**.
   has to read on a dark host and a light host and one image cannot do both.
   Every artifact is verified as a decodable PNG: a renderer exiting 0 without
   writing an image is a failure, not a pass.
-- **Self-triaging renders**: Chromium failures are classified (npm cache,
-  missing browser, sandbox denial, network, diagram syntax, or unknown), the
-  two mechanically remediable classes are retried once, and only one class
-  ever means "edit the diagram."
-- **One published lint for every gate (required, not optional)**: every
-  diagram MUST derive its palette from `resources/color_theming.md` and pass
-  [`@jpeakai/mermaidjs-lint`](https://jpeakai.github.io/jpai-mermaidjs-lint/).
-  That one tested package guarantees every label reads in light and dark
-  themes, every diagram parses with Mermaid's own parsers, visual complexity
-  (node count, visual-complexity score, subgraph depth) is scored against
-  cognitive-load thresholds, and extra rules plug in. `SKILL.md` "Why this is
-  mandatory" carries the reasoning.
+- **Render triage**: `resources/render_troubleshooting.md` classifies Chromium
+  failures (npm cache, missing browser, sandbox denial, network, diagram syntax,
+  or unknown), says which two classes to retry once, and which one class means
+  "edit the diagram."
+- **One published lint for every gate:** every
+  document uses the active design profile, or the bundled OsakaNights, and passes
+  [`@jpeakai/remark-lint-slopstopper`](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md).
+  The standalone CLI checks Markdown structure, prose, Mermaid parsing,
+  modeled text contrast and visual complexity. Host overrides and borders
+  also need explicit checks and visual inspection in both modes.
 - **Ad-hoc pair checker**: `scripts/color_contrast.ts` scores any two CSS
   colours (hex, rgb, oklch, named), WCAG 2.x plus APCA Lc, and composites a
   translucent fill over a backdrop. The lint has no equivalent, so it stays.
 - **Layout engines**: dagre, elk, tidy-tree and cose-bilkent (mindmap only),
   selectable per diagram via YAML frontmatter. `look: classic | handDrawn | neo`.
-- **Icon packs**: Iconify (logos, mdi, cloud, saas) for `architecture-beta`;
-  Font Awesome for flowcharts.
+- **Design profile reader**: `scripts/design_profile.ts` turns a profile's
+  theme.css, or a bundled theme (osakanights, v2ai), into an `mmdc` config, a
+  categorical palette and native Slopstopper lint configuration.
 
 ## How it fits together
 
 ```mermaid
+---
+config:
+  themeVariables:
+    textColor: '#010101'
+    edgeLabelBackground: '#ffffff'
+---
 flowchart LR
     S["Diagram source"]:::input --> P["Reference palette"]:::rule
     P --> L["Parse, complexity and contrast gates"]:::process
@@ -49,6 +54,13 @@ Author readable diagrams first, then export images only when the destination nee
 <summary>Complete workflow and supporting components</summary>
 
 ```mermaid
+---
+config:
+  themeVariables:
+    textColor: '#010101'
+    edgeLabelBackground: '#ffffff'
+    lineColor: '#64748b'
+---
 flowchart LR
     subgraph author["Authoring"]
         fence["mermaid fence<br/>in .md"]:::ingressPrimary
@@ -57,14 +69,14 @@ flowchart LR
 
     subgraph gates["Mandatory Quality Gates"]
         palette["Palette<br/>from reference"]:::computePrimary
-        complexity["mermaidjs-lint complexity<br/>nodes / VCS / depth"]:::computePrimary
-        contrast["mermaidjs-lint contrast<br/>WCAG AA, light and dark"]:::computePrimary
+        complexity["Slopstopper complexity<br/>visual score"]:::computePrimary
+        contrast["Slopstopper contrast<br/>modeled text, both themes"]:::computePrimary
     end
 
     subgraph optional["Optional Tooling"]
         layout["Layout engine<br/>dagre / elk / tidy-tree / cose-bilkent"]:::dataSecondary
-        icons["Iconify packs<br/>logos / mdi / cloud / saas"]:::dataSecondary
-        render["render_mermaid.sh<br/>PNG variants, verified"]:::dataPrimary
+        profile["design_profile.ts<br/>theme.css to mmdc config"]:::dataSecondary
+        render["mmdc<br/>PNG variants, verified"]:::dataPrimary
     end
 
     subgraph refs["Reference Docs"]
@@ -81,7 +93,7 @@ flowchart LR
     contrast -- pass --> render
 
     layout -. configures .-> fence
-    icons -. enriches .-> fence
+    profile -. themes .-> render
 
     rColor -. informs .-> palette
     rLayout -. informs .-> layout
@@ -105,7 +117,7 @@ flowchart LR
 ```
 
 *Mermaid source flows left-to-right through two mandatory gates, structural
-complexity and color contrast, both run by `@jpeakai/mermaidjs-lint`, before
+complexity and color contrast, both run by `@jpeakai/remark-lint-slopstopper`, before
 rendering. Reference docs (dotted)
 supply the rules each stage enforces.*
 
@@ -114,13 +126,23 @@ supply the rules each stage enforces.*
 ## Quick start
 
 ```bash
-bunx @jpeakai/mermaidjs-lint path/to/doc.md                       # the gates: parse, complexity, contrast
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh path/to/doc.md
-make -C .claude/skills/mermaidjs-diagrams/scripts install-ts      # once: bun deps for color_contrast.ts
-make -C .claude/skills/mermaidjs-diagrams/scripts cli-demo
+bunx @jpeakai/remark-lint-slopstopper path/to/doc.md                        # the gates: parse, complexity, contrast
+make -C {SKILLS_ROOT}/mermaidjs-diagrams/scripts install-ts                 # once: locked bun deps
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts palette # profile colours for the authored styles
+make -C {SKILLS_ROOT}/mermaidjs-diagrams/scripts cli-demo
 ```
+
+`{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
+Render image variants with `mmdc` only when the destination needs them; see [rendering](resources/pattern_render_markdown.md).
 
 See [`SKILL.md`](SKILL.md) for usage, [`resources/`](resources/) for deep dives,
 [render triage](resources/render_troubleshooting.md) when a render fails for
 reasons that aren't the diagram, and [`scripts/AGENTS.md`](scripts/AGENTS.md)
 for the maintenance guide.
+
+Theme curation delegates to design-profiles when available.
+With no selected profile, use the compiled `resources/themes/osakanights/theme.css`.
+The skill also bundles `resources/themes/v2ai/theme.css`, selected by name.
+The palette reader exposes ten categorical families and five shades per family.
+See [theming](resources/color_theming.md) for compound boundaries, nested groups,
+entity rows and sequence participants.

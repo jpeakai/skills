@@ -1,172 +1,78 @@
-# Shared Makefile for all mermaidjs-diagrams skill scripts
-# Run from repo root: make -C .claude/skills/mermaidjs-diagrams/scripts <target>
+# Makefile for the mermaidjs-diagrams skill scripts (TypeScript on Bun).
+# Run from the repository root: make -C skills/mermaidjs-diagrams/scripts <target>
 
-# ── Python source ──────────────────────────────────────────────────────────
-
-# Public Python scripts (none — the TS port is now authoritative for
-# complexity analysis; mermaid_complexity.py was removed once the TS
-# implementation reached feature parity via canonical mermaid parsers).
-PY_SCRIPTS =
-
-# Private scripts: maintenance helpers for the skill itself, NOT in SKILL.md
-PRIVATE_PY_SCRIPTS = _update_examples_readme
-
-PY_SRC = $(addsuffix .py,$(PY_SCRIPTS)) $(addprefix test_,$(addsuffix .py,$(PY_SCRIPTS))) \
-         $(addsuffix .py,$(PRIVATE_PY_SCRIPTS)) $(addprefix test_,$(addsuffix .py,$(PRIVATE_PY_SCRIPTS)))
-
-# ── TypeScript source ──────────────────────────────────────────────────────
+# ── Source ─────────────────────────────────────────────────────────────────
 
 # Every diagram gate, sequence-diagram contrast included, lives in the
-# published package @jpeakai/mermaidjs-lint (ADR-004 and ADR-006 in
-# CLAUDE.md), so mermaid_complexity and mermaid_contrast are retired.
+# published package @jpeakai/remark-lint-slopstopper (MJ-001 in ../docs/adrs/).
 # color_contrast stays because the package has no ad-hoc colour-pair
-# calculator. See .claude/rules/typescript/ for conventions.
-TS_SCRIPTS = color_contrast
+# calculator and certifies no border or host-forced label pair.
+# design_profile reads a design profile for Mermaid: a port of the design-profiles
+# resolver, since this skill never imports another skill's code.
+TS_SCRIPTS = color_contrast design_profile
 
-# Private TS maintenance helpers (none today). Same quality gates, never in SKILL.md.
-PRIVATE_TS_SCRIPTS =
-
-# ── Bash source ────────────────────────────────────────────────────────────
-
-# Bash scripts have no formatter/typechecker here, but their behaviour is not
-# exempt from testing: each is covered by a sibling `.test.ts` that drives the
-# CLI. Listed separately so the TS format/lint/typecheck targets pick up those
-# test files even though there is no matching `.ts` source.
-SH_SCRIPTS = render_mermaid
-SH_TEST_SRC = $(addsuffix .test.ts,$(SH_SCRIPTS))
-
-TS_SRC = $(addsuffix .ts,$(TS_SCRIPTS) $(PRIVATE_TS_SCRIPTS)) $(addsuffix .test.ts,$(TS_SCRIPTS) $(PRIVATE_TS_SCRIPTS)) $(SH_TEST_SRC)
+TS_SRC = $(addsuffix .ts,$(TS_SCRIPTS)) $(addsuffix .test.ts,$(TS_SCRIPTS))
 
 # ── Paths ──────────────────────────────────────────────────────────────────
 
 THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-EXAMPLES_DIR := $(abspath $(THIS_DIR)../resources/examples)
-EXAMPLES_README := $(EXAMPLES_DIR)/README.md
-
-# --no-project prevents uv from discovering the root pyproject.toml,
-# which would otherwise inject unrelated coverage config and deps.
-UV = uv run --no-project
-
-# Shared pytest args to isolate from root pyproject.toml config. We override
-# both `addopts` and `filterwarnings` because the root project references
-# pytest plugins / warning filters (pydantic, litellm) that aren't in our
-# minimal PEP-723 test environment. Without these overrides, pytest picks
-# them up via --rootdir discovery and fails before any test runs.
-PYTEST_ARGS = -v -c /dev/null --rootdir .
 
 # Biome: invoked via bunx so it stays out of package.json devDependencies.
 # `--bun` forces it to run on Bun's runtime rather than Node.
 #
 # NOTE: `biome lint`, `biome format`, and `biome check` exit 0 when the only
-# findings are warnings — only errors produce a non-zero exit. That silently
+# findings are warnings; only errors produce a non-zero exit. That silently
 # masks lint regressions in CI. `--error-on-warnings` promotes any warning
 # to a non-zero exit code so the instrumentation is loud.
 BIOME = bunx --bun @biomejs/biome
 BIOME_FLAGS = --error-on-warnings
 
-.PHONY: all debug help clean \
-        format format-py format-ts \
-        format-check format-check-py format-check-ts \
-        lint lint-py lint-ts \
-        lint-fix lint-fix-py lint-fix-ts \
-        typecheck typecheck-py typecheck-ts \
-        test test-py test-ts \
-        test-cov test-cov-py test-cov-ts \
-        install-ts docs ci fix cli-demo
+.PHONY: all help format format-check lint lint-fix typecheck test test-cov install-ts ci fix cli-demo
 
 # Default target
-all: format lint typecheck test-cov docs
-
-debug:
-	echo $(MAKEFILE_LIST)
-	echo $(lastword $(MAKEFILE_LIST))
-	echo $(abspath $(lastword $(MAKEFILE_LIST)))
-	echo $(THIS_DIR)
-	echo $(EXAMPLES_DIR)
-	echo $(EXAMPLES_README)
+all: format lint typecheck test-cov
 
 # ── Format ─────────────────────────────────────────────────────────────────
 
-format: format-py format-ts
-
-format-py: $(PY_SRC)
-	$(UV) --with ruff ruff format $(PY_SRC)
-
-format-ts: $(TS_SRC)
+format: $(TS_SRC)
 	$(BIOME) format $(BIOME_FLAGS) --write $(TS_SRC)
 
-format-check: format-check-py format-check-ts
-
-format-check-py: $(PY_SRC)
-	$(UV) --with ruff ruff format --check $(PY_SRC)
-
-format-check-ts: $(TS_SRC)
+format-check: $(TS_SRC)
 	$(BIOME) format $(BIOME_FLAGS) $(TS_SRC)
 
 # ── Lint ───────────────────────────────────────────────────────────────────
 
-lint: lint-py lint-ts
-
-lint-py: $(PY_SRC)
-	$(UV) --with ruff ruff check --line-length 120 $(PY_SRC)
-
-lint-ts: $(TS_SRC)
+lint: $(TS_SRC)
 	$(BIOME) lint $(BIOME_FLAGS) $(TS_SRC)
 
-lint-fix: lint-fix-py lint-fix-ts
-
-lint-fix-py: $(PY_SRC)
-	$(UV) --with ruff ruff check --fix --line-length 120 $(PY_SRC)
-
-lint-fix-ts: $(TS_SRC)
+lint-fix: $(TS_SRC)
 	$(BIOME) lint $(BIOME_FLAGS) --write $(TS_SRC)
 
 # ── Typecheck ──────────────────────────────────────────────────────────────
 
-typecheck: typecheck-py typecheck-ts
-
-typecheck-py: $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS))
-	$(UV) --with mypy mypy $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS)) --ignore-missing-imports --strict
-
 # We invoke the local tsc binary directly rather than `bunx tsc`, because
 # `bunx --cwd` has dependency-resolution quirks when the current directory
 # and the cwd differ.
-typecheck-ts:
+typecheck:
 	$(THIS_DIR)node_modules/.bin/tsc --project $(THIS_DIR)tsconfig.json --noEmit
 
 # ── Test ───────────────────────────────────────────────────────────────────
 
-test: test-py test-ts
-
-# PEP-723 entry point — deps declared in the test file itself
-test-py:
-	$(UV) test__update_examples_readme.py $(PYTEST_ARGS)
-
-test-ts:
+test:
 	bun test --cwd $(THIS_DIR)
 
-test-cov: test-cov-py test-cov-ts
-
-test-cov-py:
-	$(UV) test__update_examples_readme.py $(PYTEST_ARGS) \
-		--cov=_update_examples_readme --cov-report=term-missing --cov-fail-under=90
-
-# test-cov-ts enforces a 90% coverage floor on both function and line coverage.
-# Bun 1.3.7's bunfig `coverageThreshold` key is documented to fail the run
-# when unmet but is silently non-enforcing in this version, so we parse the
-# "All files" row of the text reporter and fail the target ourselves. That
-# ensures the instrumentation is loud — coverage regressions exit non-zero
-# with a clearly-labeled message, not a generic make error.
+# test-cov enforces a 90% coverage floor on both function and line coverage.
+# Bun's bunfig `coverageThreshold` key enforces per file, so we parse the
+# "All files" row of the text reporter and fail the target ourselves.
 #
-# CRITICAL: the `bun test | tee` pipeline needs `set -o pipefail` — without
+# CRITICAL: the `bun test | tee` pipeline needs `set -o pipefail`; without
 # it `$?` captures tee's exit code (always 0), not bun's, so failing tests
-# silently pass. Historical bug. We also explicitly tell make to use bash
-# (rather than dash/sh) via SHELL so pipefail is available. Every shell line
-# in this recipe runs in ONE sub-shell (backslash continuation), so the
-# `set -o pipefail` at the top applies to the whole recipe.
+# silently pass. Every shell line in this recipe runs in ONE sub-shell
+# (backslash continuation), so the `set -o pipefail` at the top applies to
+# the whole recipe.
 COVERAGE_THRESHOLD = 90
 SHELL := /bin/bash
-test-cov-ts:
+test-cov:
 	@set -o pipefail; \
 	bun test --cwd $(THIS_DIR) --coverage 2>&1 | tee $(THIS_DIR)tmp-cov.log; \
 	bun_status=$$?; \
@@ -175,56 +81,41 @@ test-cov-ts:
 	lines=$$(printf '%s' "$$line" | awk -F'|' '{gsub(/ /,""); print $$3}'); \
 	rm -f $(THIS_DIR)tmp-cov.log; \
 	if [ $$bun_status -ne 0 ]; then \
-		printf "\n[FAIL] test-cov-ts: bun test exited %s (failing tests)\n" "$$bun_status" >&2; \
+		printf "\n[FAIL] test-cov: bun test exited %s (failing tests)\n" "$$bun_status" >&2; \
 		exit $$bun_status; \
 	fi; \
 	if [ -z "$$funcs" ] || [ -z "$$lines" ]; then \
-		printf "\n[FAIL] test-cov-ts: could not parse coverage totals from bun output\n" >&2; \
+		printf "\n[FAIL] test-cov: could not parse coverage totals from bun output\n" >&2; \
 		exit 1; \
 	fi; \
 	if awk -v f="$$funcs" -v l="$$lines" -v t=$(COVERAGE_THRESHOLD) 'BEGIN { exit (f+0 < t || l+0 < t) ? 1 : 0 }'; then \
-		printf "\n[PASS] test-cov-ts: funcs=%s%% lines=%s%% (threshold %s%%)\n" "$$funcs" "$$lines" "$(COVERAGE_THRESHOLD)"; \
+		printf "\n[PASS] test-cov: funcs=%s%% lines=%s%% (threshold %s%%)\n" "$$funcs" "$$lines" "$(COVERAGE_THRESHOLD)"; \
 	else \
-		printf "\n[FAIL] test-cov-ts: coverage below %s%% -- funcs=%s%% lines=%s%%\n" "$(COVERAGE_THRESHOLD)" "$$funcs" "$$lines" >&2; \
+		printf "\n[FAIL] test-cov: coverage below %s%% -- funcs=%s%% lines=%s%%\n" "$(COVERAGE_THRESHOLD)" "$$funcs" "$$lines" >&2; \
 		exit 1; \
 	fi
 
-# ── Install / Docs / Misc ──────────────────────────────────────────────────
+# ── Install / Misc ─────────────────────────────────────────────────────────
 
 # Install TS deps into this directory's node_modules
 install-ts:
-	bun install --cwd $(THIS_DIR)
+	bun install --cwd $(THIS_DIR) --frozen-lockfile
 
-# Regenerate examples README from .mmd + .png pairs
-docs:
-	$(UV) _update_examples_readme.py
-	uvx --from md-toc md_toc --in-place github --header-levels 4 $(EXAMPLES_README)
-
-
-# Run all checks with coverage enforcement, then regenerate docs (CI standard).
-# Note: format-check / lint / typecheck / test-cov all fan out to -py and -ts.
-ci: format-check lint typecheck test-cov docs
+# Run every check with coverage enforcement (CI standard).
+ci: format-check lint typecheck test-cov
 
 # Run all auto-fixers (local development)
 fix: format lint-fix
 
-# End-to-end demo of the diagram gates and the ad-hoc pair calculator against
-# fixture inputs. The gates run from the published @jpeakai/mermaidjs-lint
-# package. Non-zero exits are tolerated (the demo showcases both pass and fail
-# cases), so each command is prefixed with `-` to keep `make cli-demo` running
-# to the end. Paths use $(THIS_DIR) / $(EXAMPLES_DIR) so the target works
-# regardless of where `make -C` was invoked from.
-MERMAIDJS_LINT = bunx @jpeakai/mermaidjs-lint
-
+# End-to-end demo of the design profile reader and the ad-hoc pair calculator.
+# Non-zero exits are tolerated (the demo shows passing and failing pairs), so
+# each command is prefixed with `-` to keep `make cli-demo` running to the end.
 cli-demo:
-	@echo "=== @jpeakai/mermaidjs-lint: complexity fixtures ==="
-	-$(MERMAIDJS_LINT) $(EXAMPLES_DIR)/test_complexity.md
+	@echo "=== design_profile.ts: which profile applies ==="
+	-bun run $(THIS_DIR)design_profile.ts status
 	@echo ""
-	@echo "=== @jpeakai/mermaidjs-lint: contrast fixtures ==="
-	-$(MERMAIDJS_LINT) $(EXAMPLES_DIR)/test_contrast.md
-	@echo ""
-	@echo "=== @jpeakai/mermaidjs-lint: gallery, sequence diagrams included ==="
-	-$(MERMAIDJS_LINT) $(EXAMPLES_DIR)/test_gallery.md
+	@echo "=== design_profile.ts: bundled v2ai palette, light mode ==="
+	-bun run $(THIS_DIR)design_profile.ts palette --design-profile v2ai --mode light
 	@echo ""
 	@echo "=== color_contrast.ts: single pair (passes AA) ==="
 	-bun run $(THIS_DIR)color_contrast.ts "#ffffff" "#2563eb"
@@ -232,42 +123,20 @@ cli-demo:
 	@echo "=== color_contrast.ts: single pair (fails AA) ==="
 	-bun run $(THIS_DIR)color_contrast.ts "#aaaaaa" "#ffffff"
 	@echo ""
-	@echo "=== color_contrast.ts: CSS color syntaxes (oklch + rgb) ==="
-	-bun run $(THIS_DIR)color_contrast.ts "rgb(55 65 81)" "oklch(0.98 0 0)"
-	@echo ""
 	@echo "=== color_contrast.ts: batch via stdin, JSON output ==="
 	-echo '[["#fff","#2563eb"],["#aaa","#fff"],["red","blue"]]' | bun run $(THIS_DIR)color_contrast.ts --stdin --json
 
-
-
-# Clean up cache and temp files
-clean:
-	rm -f *.pyc
-	rm -rf __pycache__ .pytest_cache .mypy_cache .ruff_cache htmlcov .coverage
-
 # Show help
 help:
-	@echo "Composite targets (run both Python and TypeScript):"
-	@echo "  all          - format + lint + typecheck + test-cov + docs (default)"
+	@echo "  all          - format + lint + typecheck + test-cov (default)"
 	@echo "  format       - Auto-format source"
 	@echo "  format-check - Check formatting without modifying (CI-safe)"
 	@echo "  lint         - Lint source (non-mutating)"
 	@echo "  lint-fix     - Lint and auto-fix"
 	@echo "  typecheck    - Type check source"
 	@echo "  test         - Run tests"
-	@echo "  test-cov     - Run tests with coverage"
-	@echo "  ci           - format-check + lint + typecheck + test-cov + docs"
+	@echo "  test-cov     - Run tests with the 90% coverage floor"
+	@echo "  ci           - format-check + lint + typecheck + test-cov"
 	@echo "  fix          - format + lint-fix"
-	@echo ""
-	@echo "Python-specific:"
-	@echo "  format-py, format-check-py, lint-py, lint-fix-py"
-	@echo "  typecheck-py, test-py, test-cov-py"
-	@echo ""
-	@echo "TypeScript-specific:"
-	@echo "  format-ts, format-check-ts, lint-ts, lint-fix-ts"
-	@echo "  typecheck-ts, test-ts, test-cov-ts, install-ts"
-	@echo ""
-	@echo "Misc:"
-	@echo "  docs         - Regenerate examples README from .mmd files"
-	@echo "  cli-demo     - Run the mermaidjs-lint gates and color_contrast.ts against fixture inputs"
-	@echo "  clean        - Remove temp files and caches"
+	@echo "  install-ts   - Install the locked Bun dependencies"
+	@echo "  cli-demo     - Run design_profile.ts and color_contrast.ts against sample inputs"

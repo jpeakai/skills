@@ -4,11 +4,15 @@ Generate rich, interactive HTML companions to markdown discovery documents —
 and serve them reliably on localhost. The markdown stays the committed source
 of truth; the companion adds theme-aware mermaid, data-driven cytoscape
 graphs and plotly charts, tinted cloud-provider icons from a vendored stencil
-library, and an injectable design-tokens brandpack.
+library, and one design-profiles `theme.css` per brand.
 
 ![richdocs showcase: OsakaNights typography, charts, diagrams, maps and cloud architecture](assets/richdocs-showcase.gif)
 
 The showcase exercises the full visual surface in one animated tour.
+
+Every theme is one `theme.css` built by design-profiles: colours, fonts and their `@import`, layout, and the chart and diagram palettes, in light and dark.
+Without a selected profile, the page uses the prebuilt `resources/themes/osakanights/theme.css`.
+Slopstopper provides the source Markdown, prose and Mermaid audit through one CLI.
 
 ## Architecture
 
@@ -35,7 +39,7 @@ flowchart LR
     subgraph inputs["Inputs"]
         MD["DOC.md<br/>(committed)"]
         DATA["data/*.json<br/>(generated)"]
-        TOK["design-tokens.json<br/>(brandpack)"]
+        TOK["theme.css<br/>(design profile)"]
     end
     subgraph scripts["scripts/"]
         CHECK["structure.py"]
@@ -45,7 +49,7 @@ flowchart LR
     end
     ZIP["assets/stencils.json.zip<br/>draw.io icon packs"]
     subgraph out["tmp/richdocs/"]
-        HTML["DOC.html + DOC.md<br/>+ design-tokens.json"]
+        HTML["DOC.html + DOC.md"]
         SVG["tinted *.svg icons"]
     end
     BROWSER["Browser<br/>http://127.0.0.1:8642"]
@@ -130,6 +134,12 @@ Conversion-only requests preserve the supplied source and report structure failu
 
 ## Reference
 
+Theme curation belongs to design-profiles when available.
+The viewer resolves a selected or project-default profile, otherwise loads
+the prebuilt `resources/themes/osakanights/theme.css`.
+`--theme NAME` picks another built-in brand and `--theme-css PATH` any theme.css.
+Mermaid, Cytoscape and Plotly read the theme.css variables again on every theme change.
+
 | Piece | What it does |
 |-------|--------------|
 | `scripts/structure.py` | Number headings and reject visuals without a dedicated heading section |
@@ -137,7 +147,7 @@ Conversion-only requests preserve the supplied source and report structure failu
 | `scripts/serve.py` | `127.0.0.1` server with `Cache-Control: no-store`; fixes `file://` fetch blocking |
 | `scripts/stencil.py` | Query/extract tinted SVG icons from the vendored draw.io packs |
 | `assets/stencils.json.zip` | AWS/GCP/Azure/K8s icon library (`assets/NOTICE` for provenance) |
-| `assets/design-tokens.json` | Default neutral brandpack — edit the copy in the output dir to re-skin |
+| `resources/themes/<name>/theme.css` | Built-in brands: osakanights (default), v2ai, freshgreens, locomotif, fernline; each the design-profiles build of its example seed |
 | `resources/*.md` | Deep dives: discovery, existing-document upgrades, serving, stencils, rich blocks |
 
 A document with three or more headings gets a contents sidebar, built from its

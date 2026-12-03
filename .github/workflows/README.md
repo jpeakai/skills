@@ -78,6 +78,7 @@ sequenceDiagram
         R->>U: astral-sh/setup-uv@v10.3.3
         U->>U: Make Python 3.12 available and enable dependency caching
         Note over U: Cache dependency globs include uv.lock and tools/plugin-ci/uv.lock
+        R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
         R->>S: uv run --locked --project tools/plugin-ci plugin-ci sync
         S->>S: Read composition and canonical skill and hook sources
         S->>G: Rebuild generated mirrors and remove stale mirrored entries
@@ -100,6 +101,7 @@ sequenceDiagram
         Note over G,O: Checkout explicitly selects main, not a queued event's SHA
         R->>U: astral-sh/setup-uv@v10.3.3
         U->>U: Make Python 3.12 available and enable root and Tool lockfile caching
+        R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
         R->>G: Set github-actions bot name and email
         R->>S: uv run --locked --project tools/plugin-ci plugin-ci sync
         S->>S: Load plugin composition
@@ -166,6 +168,7 @@ It does not update plugin versions.
 
 The validator checks symlink restrictions, exact mirror freshness, composition membership, hook wiring, Claude and Codex manifests, skill frontmatter and marketplace metadata.
 The publication test step runs the Plugin CI Tool suite with its own explicit pytest configuration, then runs root hook tests.
+Both jobs install Bun because a root test runs the mermaidjs-diagrams TypeScript port of the design-profile reader.
 Both invocations must pass before publication continues.
 A successful synchronisation step alone does not establish package validity: validation and tests must also succeed.
 
@@ -193,8 +196,8 @@ This workflow publishes Git commits and tags; it does not create GitHub Releases
 ## Maintenance
 
 Keep this sequence aligned with the workflow YAML and the invoked helpers when commands, guards, permissions or publication order change.
-Use the root contribution checks for documentation. For this deliberately detailed diagram, run parsing and contrast validation with complexity disabled:
+Use the root contribution checks for documentation. For this deliberately detailed diagram, run the Mermaid parse and contrast policies with the complexity rule disabled:
 
 ```sh
-bunx @jpeakai/mermaidjs-lint .github/workflows/README.md --disable-category complexity
+bunx @jpeakai/remark-lint-slopstopper --mermaid-only --disable-rule complexity-visual-score-acceptable-exceeded .github/workflows/README.md
 ```

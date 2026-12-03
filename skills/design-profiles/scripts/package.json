@@ -1,0 +1,18 @@
+{
+  "name": "design-profiles-scripts",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "bun test profiles.test.ts profile_resolver.test.ts seed_css.test.ts shadcn_profile.test.ts shadcn.test.ts"
+  },
+  "dependencies": {
+    "shadcn": "4.23.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  }
+}

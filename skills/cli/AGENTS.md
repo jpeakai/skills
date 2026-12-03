@@ -15,7 +15,7 @@ documentation gates, run from the repo root (never `cd`):
 uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4 \
   .claude/skills/cli/README.md
 # must exit 0 (README diagrams: parse, complexity, contrast)
-bunx @jpeakai/mermaidjs-lint .claude/skills/cli/README.md
+bunx @jpeakai/remark-lint-slopstopper --mermaid-only .claude/skills/cli/README.md
 ```
 
 Every file must stay **≤ 500 lines** (the `claude_skills/index.md` invariant) and
@@ -103,7 +103,7 @@ Every file must stay **≤ 500 lines** (the `claude_skills/index.md` invariant) 
 - [ ] Generic names only; placeholder hex/identifiers; no project nouns.
 - [ ] Every touched file ≤ 500 lines; split at a seam if it would exceed.
 - [ ] README headings changed → regenerate the TOC (mdtoc).
-- [ ] README diagrams → `bunx @jpeakai/mermaidjs-lint` exits 0.
+- [ ] README diagrams → `bunx @jpeakai/remark-lint-slopstopper --mermaid-only` exits 0.
 - [ ] Any skeleton that claims to run was sanity-checked, not invented.
 
 ## Known gotchas

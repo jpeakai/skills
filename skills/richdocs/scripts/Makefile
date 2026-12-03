@@ -4,10 +4,14 @@
 # ── Python source ──────────────────────────────────────────────────────────
 
 # Public Python scripts (referenced in SKILL.md)
-PY_SCRIPTS = serve stencil md2html showcase themecheck structure legends
+PY_SCRIPTS = serve stencil md2html showcase structure legends
 
 # Private scripts: maintenance helpers for the skill itself (none yet)
 PRIVATE_PY_SCRIPTS =
+
+# Python port of design-profiles' canonical theme.css reader (profile_resolver.ts).
+# Root contract tests check agreement; md2html's tests exercise it here.
+COPIED_PY_SCRIPTS = profile_resolver
 
 PY_TESTS := $(wildcard test_*.py)
 PY_TEST_TARGETS := $(patsubst test_%.py,test-py-%,$(PY_TESTS))
@@ -15,7 +19,7 @@ PY_COV_TARGETS := $(patsubst test_%.py,test-cov-py-%,$(PY_TESTS))
 
 PY_SRC = $(addsuffix .py,$(PY_SCRIPTS)) $(PY_TESTS) \
          $(addsuffix .py,$(PRIVATE_PY_SCRIPTS)) \
-         conftest.py
+         $(addsuffix .py,$(COPIED_PY_SCRIPTS)) conftest.py
 
 # ── Paths ──────────────────────────────────────────────────────────────────
 
@@ -28,13 +32,13 @@ UV = uv run --no-project
 # Isolate pytest from any root pyproject.toml config (addopts, plugins).
 PYTEST_ARGS = -v -c /dev/null --rootdir .
 
-.PHONY: themecheck all debug help clean \
+.PHONY: all debug help clean \
         format format-py \
         format-check format-check-py \
         lint lint-py lint-cognitive \
         lint-fix lint-fix-py \
-        typecheck typecheck-py typecheck-ts \
-        test test-py test-js \
+        typecheck typecheck-py \
+        test test-py \
         test-cov test-cov-py \
         ci fix $(PY_TEST_TARGETS) $(PY_COV_TARGETS)
 
@@ -75,19 +79,15 @@ lint-fix-py: $(PY_SRC)
 
 # ── Typecheck ──────────────────────────────────────────────────────────────
 
-typecheck: typecheck-py typecheck-ts
+typecheck: typecheck-py
 
 # mypy resolved hermetically via `uv run --with mypy` — no system install assumed.
-typecheck-py: $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS))
-	$(UV) --with mypy mypy $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS)) --ignore-missing-imports --strict
-
-# The DOM tests for the viewer's own JavaScript are TypeScript (ADR-021).
-typecheck-ts:
-	bunx --bun tsc --noEmit -p $(THIS_DIR)tsconfig.json
+typecheck-py: $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS))
+	$(UV) --with mypy mypy $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS)) --ignore-missing-imports --strict
 
 # ── Test ───────────────────────────────────────────────────────────────────
 
-test: test-py test-js
+test: test-py
 
 # Discover PEP-723 test entry points while preserving their isolated dependencies.
 test-py: $(PY_TEST_TARGETS)
@@ -95,13 +95,7 @@ test-py: $(PY_TEST_TARGETS)
 $(PY_TEST_TARGETS): test-py-%: test_%.py
 	$(UV) $< $(PYTEST_ARGS)
 
-# The viewer's JavaScript runs in a browser, not here. Its behaviour is
-# asserted in happy-dom (ADR-021); bun is a test-time dependency only, and the
-# shipped scripts declare their dependencies in PEP-723 headers.
-test-js:
-	bun test --cwd $(THIS_DIR)
-
-test-cov: test-cov-py test-js
+test-cov: test-cov-py
 
 test-cov-py: $(PY_COV_TARGETS)
 
@@ -112,13 +106,9 @@ $(PY_COV_TARGETS): test-cov-py-%: test_%.py
 # ── CI / Fix / Misc ────────────────────────────────────────────────────────
 
 # Run all checks with coverage enforcement (CI standard).
-ci: format-check lint typecheck test-cov themecheck
+ci: format-check lint typecheck test-cov
 
 # Run all auto-fixers (local development)
-# The brandpack gate: a theme that renders unreadable text must not ship.
-themecheck:
-	$(UV) themecheck.py
-
 fix: format lint-fix
 
 # Clean up cache and temp files

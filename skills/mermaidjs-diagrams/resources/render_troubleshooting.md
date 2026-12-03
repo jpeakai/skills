@@ -21,7 +21,7 @@ has its own fix; fixing one never fixes another.
 
 **Only the fourth sends you back to edit the diagram.** The first rule of
 triage is refusing to "fix" a syntax-clean diagram because the browser could
-not start. A diagram that passed `@jpeakai/mermaidjs-lint` has already been
+not start. A diagram that passed `@jpeakai/remark-lint-slopstopper` has already been
 through Mermaid's canonical parser — if that gate is green, a render failure is
 almost certainly environmental.
 
@@ -30,8 +30,7 @@ almost certainly environmental.
 Quote the **first** recognisable line in stderr as evidence, not the last. The
 classes are matched in the order below, so a more specific signature wins over
 a generic wrapper line such as Puppeteer's `Failed to launch the browser
-process!`. This table mirrors `classify_failure` in `scripts/render_mermaid.sh`;
-keep the two in sync.
+process!`.
 
 | stderr signature | Class | Remedy |
 |------------------|-------|--------|
@@ -53,42 +52,33 @@ and do **not** guess at a diagram edit.
   makes `BROWSER_MISSING` permanent. The renderer needs a usable executable,
   not a particular cache layout.
 
-## What the script does for you
+## The ladder, in order
 
-`scripts/render_mermaid.sh` implements the top of this ladder itself:
+Work the top of the ladder before touching the diagram:
 
-1. **Sense** — resolve a Chromium from, in order: `PUPPETEER_EXECUTABLE_PATH`
+1. **Sense**: resolve a Chromium from, in order: `PUPPETEER_EXECUTABLE_PATH`
    (if it is executable), Puppeteer's own cache, Playwright's `chrome-headless-shell`,
-   Playwright's full Chromium, system Chrome / Chromium / Edge. Found ⇒ export
-   the path and `PUPPETEER_SKIP_DOWNLOAD=true`. Not found ⇒ leave the download
+   Playwright's full Chromium, system Chrome, Chromium or Edge. Found: export
+   the path and `PUPPETEER_SKIP_DOWNLOAD=true`. Not found: leave the download
    path open rather than pinning a broken one.
-2. **Isolate** — put the `npx` package cache under the task workspace so a
+2. **Isolate**: put the `npx` package cache under the task workspace so a
    poisoned shared `~/.npm` cannot break the run.
 3. **Render, capturing stderr** rather than letting it scroll away.
-4. **Classify and self-rectify** — on `NPM_CACHE_PERMISSION` it rebuilds a
-   clean task-local cache and retries once; on `BROWSER_MISSING` it retries
-   once with download permitted. Each remedy is applied at most once, so a
-   genuinely broken environment fails fast instead of looping.
-5. **Verify the artifact** — see below.
-6. **Report** — on unrecoverable failure it prints the class, the evidence line
-   from stderr, and the remedy, then exits non-zero. It never reports success it
-   did not verify.
-
-Run it in probe-only mode to see what the current host offers before you
-commit to a render:
-
-```bash
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh --doctor
-```
+4. **Classify and remedy once**: on `NPM_CACHE_PERMISSION` rebuild a clean
+   task-local cache and retry; on `BROWSER_MISSING` retry with download
+   permitted. Apply each remedy at most once, so a genuinely broken
+   environment fails fast instead of looping.
+5. **Verify the artifact**: see below.
+6. **Report**: on unrecoverable failure, state the class, the evidence line
+   from stderr and the remedy. Never report success you did not verify.
 
 ## Exit 0 is not proof of an image
 
 A passing parser, complexity gate, or contrast gate proves nothing about
 whether Chromium started. Even `mmdc` exiting 0 is weaker evidence than the
 file itself. Verification is: the expected PNG exists, starts with the PNG
-magic bytes, and its IHDR reports non-zero width and height. The script does
-this automatically and fails the run when the check fails — but when you drive
-`mmdc` by hand, do it yourself:
+magic bytes, and its IHDR reports non-zero width and height. Check every
+output yourself:
 
 ```bash
 f=".mmdc_cache/dark_transparent_png/path/to/doc-1.png"
@@ -107,9 +97,10 @@ export NPM_CONFIG_CACHE="$PWD/tmp/.mmdc_cache/npm"
 mkdir -p "$NPM_CONFIG_CACHE"
 
 # BROWSER_MISSING — reuse a browser some other tool already installed.
-# `sed`, not `awk '{print $2}'`: system browser paths contain spaces.
-browser="$(bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh --doctor | sed -n 's/^browser: //p')"
-if [ "$browser" != "<none resolved>" ]; then
+# Set browser to the first executable found by the Sense step above; quote it,
+# because system browser paths contain spaces.
+browser="/path/to/an/installed/chromium"
+if [ -x "$browser" ]; then
   export PUPPETEER_EXECUTABLE_PATH="$browser"
   export PUPPETEER_SKIP_DOWNLOAD=true
 else
@@ -118,7 +109,7 @@ fi
 
 # SANDBOX_DENIED — re-run ONLY the render in a browser-capable class.
 # The lint below needs no such permission; keep it in the restricted class.
-bunx @jpeakai/mermaidjs-lint doc.md
+bunx @jpeakai/remark-lint-slopstopper doc.md
 ```
 
 Any browser you resolve is a candidate, not a contract. Prove it with one real

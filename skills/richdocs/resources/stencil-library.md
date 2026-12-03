@@ -56,7 +56,7 @@ data → Graph(nodes, edges) → deterministic layout → SVG compositor → (ca
 
 1. **Registry is the single editable seam.** Map your domain types to
    `(stencil_id, category)`, and give the categories a fixed order. Each category
-   takes the next slot of the brand's categorical palette (ADR-023), so adding a
+   takes the next slot of the brand's categorical palette (RD-015), so adding a
    node type touches only the registry, and a rebrand touches nothing:
 
    ```python

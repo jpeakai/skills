@@ -1,0 +1,30 @@
+/* Block chrome only; the canvases take their colours from the CanvasTheme. */
+.rich-canvas {
+  position: relative;
+  margin: 1rem 0;
+}
+
+.rich-canvas-mermaid {
+  text-align: center;
+}
+
+.rich-canvas-mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Mermaid sizes each label's foreignObject from a measurement that runs a few
+   percent short against webfonts, and a foreignObject clips by default. */
+.rich-canvas-mermaid foreignObject {
+  overflow: visible;
+}
+
+.rich-canvas-error {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--destructive);
+  border-radius: var(--radius);
+  color: var(--destructive);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+}

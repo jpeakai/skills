@@ -1,9 +1,27 @@
-.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adrs adr-ci codex-setup kiro-setup
+.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adrs adr-ci ui-ci profile-themes codex-setup kiro-setup
 
 # Regenerate everything that is generated. Safe to run at any time.
-fix:
+fix: profile-themes
 	uv run --project tools/plugin-ci plugin-ci sync
 	$(MAKE) adrs
+
+# The prebuilt themes: each design-profiles example built by the producer CLI.
+# mermaidjs-diagrams ships osakanights (its fallback) and v2ai; richdocs ships them all.
+PREBUILT_STORE := tmp/design-profiles-prebuilt
+RICHDOCS_THEMES := osakanights v2ai freshgreens locomotif fernline
+MERMAID_THEMES := osakanights v2ai
+
+profile-themes:
+	for n in $(RICHDOCS_THEMES); do \
+		node skills/design-profiles/scripts/profiles.ts init $$n --example $$n --force --store $(PREBUILT_STORE) >/dev/null && \
+		node skills/design-profiles/scripts/profiles.ts build $$n --store $(PREBUILT_STORE) && \
+		mkdir -p skills/richdocs/resources/themes/$$n && \
+		cp $(PREBUILT_STORE)/$$n/theme.css skills/richdocs/resources/themes/$$n/theme.css || exit 1; \
+	done
+	for n in $(MERMAID_THEMES); do \
+		mkdir -p skills/mermaidjs-diagrams/resources/themes/$$n && \
+		cp $(PREBUILT_STORE)/$$n/theme.css skills/mermaidjs-diagrams/resources/themes/$$n/theme.css || exit 1; \
+	done
 
 adrs:
 	uv run --no-project adrs/okf_render.py adrs
@@ -21,6 +39,7 @@ ci: fix
 	$(MAKE) adr-ci
 	$(MAKE) docs-ci
 	$(MAKE) skills-ci
+	$(MAKE) ui-ci
 	uv run --project tools/plugin-ci plugin-ci check-worktree
 
 TOOL_GATES := $(patsubst %/Makefile,%,$(wildcard tools/*/Makefile))
@@ -36,7 +55,7 @@ tools-ci:
 # The glob is one level deep on purpose, which puts
 # skills/*/vendor/*/scripts/Makefile out of scope. A vendored copy is read-only
 # and upstream-owned, its gate re-asserts what the upstream skill's own gate
-# already covers, and ADR-007's refresh procedure is where it belongs.
+# already covers, and richdocs RD-003's refresh procedure is where it belongs.
 #
 # An empty discovery is a failure, not a pass: every one of these Makefiles
 # disappearing should be loud rather than quietly green.
@@ -53,27 +72,35 @@ skills-ci:
 		$(MAKE) -C "$$d" ci || exit 1; \
 	done
 
+# The richdocs UI build: a dev-time Vite + shadcn project outside the skill
+# (ADR-0011). Only its built output ships in skills/richdocs/assets/, so the
+# gate rebuilds it and fails when the committed copy differs from the source.
+UI_OUTPUT := skills/richdocs/assets/viewer.html skills/richdocs/assets/viewer.bundle.js \
+             skills/richdocs/assets/viewer.bundle.css skills/richdocs/assets/showcase.html \
+             skills/richdocs/assets/showcase.bundle.js skills/richdocs/assets/showcase.bundle.css
+
+ui-ci:
+	$(MAKE) -C web/richdocs-ui ci
+	@test -z "$$(git status --porcelain -- $(UI_OUTPUT))" || { \
+		git status --short -- $(UI_OUTPUT); \
+		echo "ERROR: the UI Build output is stale or uncommitted - commit skills/richdocs/assets"; \
+		exit 1; }
+
 # Gate root documentation and canonical skill README diagrams once.
 # Plugin mirrors and vendored references remain outside the authored corpus.
 DOCS := README.md CONTRIBUTING.md CODING_STANDARDS.md GLOSSARY.md AGENTS.md \
-        docs/CONVENTIONS.md plugins/README.md hooks/README.md kiro-conf/README.md $(wildcard rules/*.md) \
+        docs/CONVENTIONS.md plugins/README.md hooks/README.md kiro-conf/README.md web/richdocs-ui/README.md $(wildcard rules/*.md) \
         tools/README.md tools/AGENTS.md $(wildcard tools/*/README.md) $(wildcard tools/*/AGENTS.md)
 SKILL_READMES := $(wildcard skills/*/README.md)
 PLUGIN_READMES := $(wildcard plugins/*/README.md)
 
-# The prose gate and the diagram gate are both published packages,
-# @jpeakai/prose-gates and @jpeakai/mermaidjs-lint, deliberately unpinned: the
-# maintainer of this repo also authors both, so taking their latest release on
-# every run is a managed risk rather than an unknown one. The diagram gate
-# parses every mermaid fence, scores its complexity and audits its contrast;
-# it replaced the mermaidjs-diagrams skill's own gate scripts, so docs-ci no
-# longer installs that skill's dependencies.
-PROSE_GATES := @jpeakai/prose-gates@latest
-MERMAID_GATES := @jpeakai/mermaidjs-lint@latest
+# One published CLI checks Markdown structure, prose and Mermaid. Preserve the
+# existing prose scope; skill READMEs receive the Markdown and Mermaid checks.
+SLOPSTOPPER := @jpeakai/remark-lint-slopstopper@latest
 
 docs-ci:
-	bunx $(PROSE_GATES) $(DOCS) $(PLUGIN_READMES)
-	bunx $(MERMAID_GATES) $(DOCS) $(SKILL_READMES) $(PLUGIN_READMES)
+	bunx $(SLOPSTOPPER) $(DOCS) $(PLUGIN_READMES)
+	bunx $(SLOPSTOPPER) --mermaid-only $(SKILL_READMES)
 
 # The real install test: clones HEAD and installs both packs into throwaway
 # Claude and Codex sandboxes. Kept out of `ci` because it drives two external

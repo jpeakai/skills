@@ -14,9 +14,9 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-# `hooks` holds the hook suite, which
+# `tests` holds cross-skill contract tests and `hooks` holds the hook suite, which
 # imports tool_coach as a sibling module, hence the pythonpath entry.
-testpaths = ["hooks"]
+testpaths = ["tests", "hooks"]
 pythonpath = ["hooks"]
 
 # Structural, not advisory. The shipped `test_*.py` files carry their own PEP-723
@@ -32,5 +32,5 @@ pythonpath = ["hooks"]
 #
 # testpaths still scopes a bare `pytest` to the repo's own suites, so evals never
 # run — and never spend — unless a path asks for them:
-#   uv run --directory jpai-ai/jpai-skills pytest skills/mermaidjs-diagrams/evals
+#   uv run --directory jpai-ai/jpai-skills pytest skills/librarian/evals
 norecursedirs = ["scripts", "tools", "vendor", "plugins", "tmp", ".venv", "node_modules"]

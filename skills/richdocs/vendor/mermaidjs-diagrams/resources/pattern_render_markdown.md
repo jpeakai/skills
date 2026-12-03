@@ -13,8 +13,8 @@ image artefact, and outputs a validated copy of the markdown with fences replace
 
 Rendering is parameterised by three values that form a **variant tuple**:
 
-| Parameter | Flag | Values | Skill default (`render_mermaid.sh`) | `mmdc` default |
-|-----------|------|--------|-------------------------------------|----------------|
+| Parameter | Flag | Values | Skill default (two passes) | `mmdc` default |
+|-----------|------|--------|----------------------------|----------------|
 | Theme | `-t` / `--theme` | `default`, `dark` | `dark` (plus a `default` pass) | `default` |
 | Background | `-b` / `--backgroundColor` | `white`, `black`, `transparent` | `transparent` (plus `white`) | `white` |
 | Output Format | `-e` / file extension | `png`, `svg` | `png` | `svg` |
@@ -68,8 +68,7 @@ render_variant dark transparent png
 
 ### Render multiple variants
 
-Both light and dark variants side by side, which is exactly what
-`scripts/render_mermaid.sh` does for you. Two is the floor, not a convenience:
+Both light and dark variants side by side. Two is the floor, not a convenience:
 the skill's diagrams must read on dark and light hosts alike, and a single PNG
 cannot; `dark+transparent` sits on any dark page and `default+white` is the
 print/README artifact.
@@ -111,26 +110,37 @@ render_variant dark transparent png
 sounds: confirm the artifact exists and decodes before trusting it.
 
 ```bash
-bash .claude/skills/mermaidjs-diagrams/scripts/render_mermaid.sh --verify "${OUTPUT_TARGET}"*.png
+for f in "${OUTPUT_TARGET}"*.png; do [ -s "$f" ] && file "$f"; done   # each must say: PNG image data, W x H
 ```
 
 **Non-zero** = error on stderr. Classify it before editing the fence: a
 missing browser, a poisoned npm cache, and a sandbox denial all surface here and
-none of them are the diagram's fault. See `render_troubleshooting.md`; the
-`scripts/render_mermaid.sh` wrapper does that classification (and the
-verification above) for you.
+none of them are the diagram's fault. See `render_troubleshooting.md`.
+
+## Rendering with a design profile
+
+Stock `dark` and `default` themes ignore the design profile.
+To render in the profile's colours, write one Mermaid config per mode and pass it with `-c`.
+`theme` in each config is the profile's (normally `base`), so drop `-t`:
+
+```bash
+mkdir -p tmp/diagrams
+for mode in light dark; do
+  bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config \
+    --design-profile NAME --mode "$mode" > "tmp/diagrams/mermaid-$mode.json"
+done
+npx -p @mermaid-js/mermaid-cli mmdc -i "${INPUT}" -o "${OUTPUT_BASE}/profile_dark/${INPUT}" \
+  -c tmp/diagrams/mermaid-dark.json -b transparent --scale 4 -e png
+npx -p @mermaid-js/mermaid-cli mmdc -i "${INPUT}" -o "${OUTPUT_BASE}/profile_light/${INPUT}" \
+  -c tmp/diagrams/mermaid-light.json -b white --scale 4 -e png
+```
+
+Omit `--design-profile` to use `.design-profiles/.default-profile`, or the bundled OsakaNights when none is set.
+A named profile that resolves nowhere stops `design_profile.ts` before any browser starts.
 
 ## Icon Packs
 
-When using `architecture-beta` diagrams with Iconify icons, append
-`--iconPacks` to the `mmdc` line of `render_variant` above:
-
-```bash
-  --scale 4 -e "${OUTPUT_FORMAT}" -t "${THEME}" -b "${BGCOLOR}" \
-  --iconPacks @iconify-json/logos @iconify-json/mdi
-```
-
-For custom icon packs via URL:
+For custom icon packs via URL, append to the `mmdc` line of `render_variant` above:
 ```bash
   --iconPacksNamesAndUrls "vendor#https://example.com/icons.json"
 ```

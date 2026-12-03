@@ -250,6 +250,8 @@ Every split ships these views, whatever the diagram family:
 3. **Boundary stubs in every detail.** Draw each relationship that leaves the group to a low-detail stub: the outside node's name only, with no attributes, members or children.
    Entity-relationship details keep their relationships and cardinalities; attributes alone are not a detail view.
 4. **The same categories everywhere.** A group's hue in the overview colors its detail and its stubs elsewhere.
+5. **Every view is visible.** Give the overview and each detail its own descriptive heading, in reading order.
+   Never put split views inside `<details>`; a collapsed section is only for an optional full reference of a diagram that already fits.
 
 When the linter offers a Split Plan, start from its overview and details, then apply the semantic grouping and palette.
 Check the result against the original: every node, label, relationship and value must be recoverable from the views together.

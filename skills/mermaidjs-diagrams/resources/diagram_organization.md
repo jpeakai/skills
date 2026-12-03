@@ -247,10 +247,13 @@ naturally have 50 nodes (VCS≈159, **critical**) becomes:
 
 | Section | Nodes | Role |
 |---------|-------|------|
-| **Architecture — Overview** | ~8 | Always-visible, <=12 nodes, `low` preset |
-| **Architecture — API subsystem (detail)** | ~15 | One section, collapsed, `high` preset |
-| **Architecture — Agents subsystem (detail)** | ~12 | One section, collapsed, `high` preset |
-| **Architecture — Storage subsystem (detail)** | ~10 | One section, collapsed, `high` preset |
+| **Architecture — Overview** | ~8 | Visible, <=12 nodes, `low` preset |
+| **Architecture — API subsystem (detail)** | ~15 | Its own visible section, `high` preset |
+| **Architecture — Agents subsystem (detail)** | ~12 | Its own visible section, `high` preset |
+| **Architecture — Storage subsystem (detail)** | ~10 | Its own visible section, `high` preset |
+
+Split views are never collapsed: each detail is a visible, headed section after the overview.
+The `<details>` disclosure in the dual-density pattern holds only the optional complete reference of a lens that fits the detailed budget.
 
 Each subsystem gets its own `### Architecture — {subsystem}` section in the
 README with the same dual-density template. The top-level architecture

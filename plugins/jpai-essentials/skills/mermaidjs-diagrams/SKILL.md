@@ -139,18 +139,21 @@ numbered image artefact beside the output copy.
 A **design profile** is read first: `--design-profile NAME` names one, else
 `.design-profiles/.default-profile` does, else the bundled OsakaNights applies.
 The skill also bundles v2ai, so `--design-profile v2ai` works without a store.
-`design_profile.ts mermaid-config` prints the profile's config for one mode, on the `base` theme; write it into the fence's own frontmatter (`config:`).
-The fence is the delivery: a host never sees an `mmdc -c` config or an `initialize()` call, so styling that lives only there is never published.
-`design_profile.ts group-styles` prints one `classDef` per group, the category's 16 percent tint with the root as outline; groups take the palette only through those lines.
+The fence is the delivery, and the host draws it in light or dark mode, so a fence carries only what holds in both modes.
+Follow the [fence contract](resources/color_theming.md#2-follow-the-fence-contract) in every diagram:
+
+1. **Frontmatter:** paste `design_profile.ts mermaid-config` output under `config:` as printed. It pins no theme, so the host's theme draws text, plain nodes and lines.
+2. **Colours:** take every colour from `design_profile.ts group-styles`: a 16 percent tint fill and its root outline per category, with `--sequence` for `box` and `rect`.
+3. **Nothing else:** no `theme`, no colour `themeVariables`, no `color:`, no `linkStyle` colour and no `%%{init}%%`.
+
+A host never sees an `mmdc -c` config or an `initialize()` call, so styling that lives only there is never published.
 A profile that was asked for and resolves nowhere stops the reader before any browser starts.
-Use the same selected profile for rendering and native lint configuration:
+Render each fence the way a host does, under Mermaid's light and dark themes, and lint with the profile's canvases:
 
 ```bash
 mkdir -p tmp/diagrams
-bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --mode dark > tmp/diagrams/mermaid-dark.json
-bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --mode light > tmp/diagrams/mermaid-light.json
-npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/profile_dark/path/to/document.md -c tmp/diagrams/mermaid-dark.json -b transparent -e png --scale 4
-npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/profile_light/path/to/document.md -c tmp/diagrams/mermaid-light.json -b white -e png --scale 4
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/host_dark/path/to/document.md -t dark -b transparent -e png --scale 4
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/host_light/path/to/document.md -t default -b white -e png --scale 4
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper path/to/document.md --config tmp/diagrams/lint-config.json
 ```

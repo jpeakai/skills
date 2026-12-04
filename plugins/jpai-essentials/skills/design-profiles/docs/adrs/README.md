@@ -29,4 +29,5 @@ Proposed records hold the derivations of the reasonable defaults, open for revis
 | [DT-020](DT-020-typescript-runtime.md) | the scripts are TypeScript, run directly by Node and Bun with no install step | Accepted, 2026-12-02 |
 | [DT-021](DT-021-gandalf-example-retired.md) | three scraped brands test the defaults; the gandalf example retires | Accepted, 2026-12-03 |
 | [DT-022](DT-022-mermaid-redux-colour-themes.md) | a profile paints Mermaid on the redux colour themes, every variable set | Accepted, 2026-12-04; superseded |
-| [DT-023](DT-023-mermaid-fence-base-group-tints.md) | a profile paints Mermaid on base, all in the fence, with group tints for classDef | Accepted, 2026-12-04 |
+| [DT-023](DT-023-mermaid-fence-base-group-tints.md) | a profile paints Mermaid on base, all in the fence, with group tints for classDef | Accepted, 2026-12-04; superseded |
+| [DT-024](DT-024-fence-leaves-mode-to-host.md) | a Mermaid fence leaves theme and text to the host, and carries the profile's tints | Accepted, 2026-12-04 |

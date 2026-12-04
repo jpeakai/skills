@@ -18,7 +18,29 @@ bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts palette --mod
 The reader returns baked values; it does not regenerate a Golden Walk or invent theme colors.
 Request a profile change from design-profiles when a required theme role is absent.
 
-## 2. Encode meaningful categories
+## 2. Follow the fence contract
+
+A Markdown fence is one block of text, and the host draws it under its own light or dark theme.
+Text colour must flip between those modes, and a fence can state only one, so the fence leaves theme and text to the host.
+The profile reaches the fence through two printed outputs, pasted as printed:
+
+```bash
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles --design-profile NAME --groups web,orders,billing
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles --design-profile NAME --sequence --groups "Customer side,Payment services"
+```
+
+- **Frontmatter:** the `mermaid-config` output goes under `config:` unchanged: the profile's font, look, layout and shadows off.
+  Add only diagram settings such as `flowchart:` spacing; never `theme`, `themeCSS` or other `themeVariables`.
+- **Colours:** every colour in the fence comes from `group-styles`: a 16 percent tint fill with its root outline per category.
+  Apply a `classDef` with `class id name` or `id:::name`; ER entities and composite states take `style id` with the same values.
+  Sequence `box` and `rect` take the `--sequence` `rgba()` form, since they reject 8-digit hex.
+- **No text colour:** never write `color:`; the host theme picks text that reads on the tint in either mode.
+
+`group-styles` offers only the categories whose root is the same in both modes; osakanights has eight, v2ai ten.
+The harness post-check fails a fence whose frontmatter or colours differ from these outputs.
+
+## 3. Encode meaningful categories
 
 Assign the next `--categorical-HH` slot to each meaningful category in a fixed order.
 Reuse that assignment across overview, detail, sequence and data-model views.
@@ -31,18 +53,19 @@ The Golden Walk is already computed in the profile.
 Hue spacing does not guarantee perceptual separation or accessible contrast.
 When categories exceed the available slots, group them or split views instead of cycling colors.
 
-## 3. Distinguish related subcategories
+## 4. Distinguish related subcategories
 
 Each categorical hue has five `--palette-HH-S` shades, with `S` from `1` through `5`.
 Shade 1 is the category root; successive shades are darker in the generated recipe.
 Use shades within a family for related subcategories and keep their meanings consistent across views.
+A fence takes only the tints, so separate subcategories within a family by outline style, such as `stroke-dasharray`, or by label.
 Use only the shades required by the model.
 Do not invent subcategories to consume every shade.
 Reserve status roles for status rather than treating a category slot as success or failure.
 
 The [assignment patterns](color_palette_recipes.md) describe category roles without defining alternative palettes.
 
-## 4. Resolve colors before emitting Mermaid
+## 5. Resolve colors before emitting Mermaid
 
 GitHub Mermaid fences cannot load the theme CSS or evaluate `var(...)`.
 Use the profile's baked sRGB fallbacks from `design_profile.ts palette`, or a color-aware converter for selected OKLCH CSS values.
@@ -52,22 +75,22 @@ Use the styling syntax supported by the selected diagram family.
 Put explicit style values and relevant Mermaid theme variables in the source so the linter can audit them.
 An external `mmdc` configuration or HTML provider does not rewrite that source.
 Do not claim a lint verdict covers styling supplied only by an external renderer.
-For fixed Markdown styles, select fills and foregrounds that read together on both host canvases.
+In a Markdown fence, the fence contract above decides every colour.
 Render light and dark locally before publishing the fence itself.
 
-## 5. Style compound boundaries
+## 6. Style compound boundaries
 
 Assign each meaningful boundary the hue family used by its members.
 Give it the category's group tint: the root at the profile's 16 percent alpha, as 8-digit hex (`#c3affd29`).
 The tint is translucent, so the canvas shows through and one fill reads as a pale wash in light mode and a deep tint in dark mode.
-Outline the boundary with the root at 2px and keep the theme foreground for the title.
+Outline the boundary with the root at 2px and leave the title's colour to the host theme.
 Keep leaf nodes visually distinct from their container.
 
 Print the lines with the profile's helper and paste them into the fence:
 
 ```bash
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles \
-  --design-profile NAME --mode light --groups client,services,storage
+  --design-profile NAME --groups client,services,storage
 ```
 
 Each line is a `classDef` with the tint as fill and the root as stroke, and no `color:`, so labels keep the theme's text colour.
@@ -84,24 +107,21 @@ Give inner structural boundaries a transparent fill when stacking would muddy th
 Lines crossing a tinted group sit on the tint, not the canvas; the linter checks their contrast there.
 In HTML, select the matching mode's tokens and rerender Mermaid from source when the provider changes.
 
-## 6. Style complete entity tables
+## 7. Style complete entity tables
 
 Keep every in-scope entity, relationship and attribute when applying a theme.
 Do not remove attributes to silence an unresolved-theme diagnostic.
-Resolve entity headers and both alternating row backgrounds before selecting a fixed foreground.
-Use the compound recipe for headers and even rows; use the canvas for odd rows.
-Choose a same-family border and a foreground that contrasts with both fills in both modes.
-
-Set explicit `rowOdd` and `rowEven` when the selected theme leaves row colors unresolved.
-An entity's `style` tint stacks over its row backgrounds, so its rows read a shade apart from the header.
+Give each entity its category's tint and outline with `style`, using the `group-styles` values.
+The host theme draws the rows and the text, so never set `rowOdd`, `rowEven` or a foreground.
+An entity's tint stacks over its row backgrounds, so its rows read a shade apart from the header.
 Verify the emitted SVG's precedence between entity fills and row variables.
 Use native theme variables and class styles rather than unauditable CSS overrides.
 
-## 7. Color sequence participants and groups
+## 8. Color sequence participants and groups
 
 Apply the shared categorical mapping to meaningful participant families.
 Use supported per-participant styles, or labelled native `box` groups around related declarations.
-Resolve box colors to supported `rgb(...)` or `rgba(...)` values.
+Take box and `rect` colours from `group-styles --sequence`, which prints the tint as `rgba(...)`.
 Do not copy flowchart `classDef` or `style` syntax into a sequence diagram without verifying support.
 Use `rect` for execution phases; it does not replace participant-category grouping.
 
@@ -123,7 +143,7 @@ Check participant labels, group titles, messages, lifelines, activations, notes 
 Use wrapping and participant-width settings when labels overflow their boxes.
 Demonstrate renderer limitations rather than declaring semantic coloring complete after a parse-only check.
 
-## 8. Color Sankey ribbons for both canvases
+## 9. Color Sankey ribbons for both canvases
 
 Mermaid blends each Sankey ribbon with `multiply` at half opacity.
 Multiply only darkens, so on a dark canvas every ribbon nearly vanishes into the page.
@@ -151,7 +171,7 @@ A flow under about one percent of the diagram total draws a ribbon only a few pi
 Check that each small destination keeps a visible node bar and a readable label with its value.
 Group tiny flows or split the view when a thin branch carries a point the reader must see.
 
-## 9. Validate the source and both rendered modes
+## 10. Validate the source and both rendered modes
 
 ```bash
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md

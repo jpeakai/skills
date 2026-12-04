@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-12-04 |
+| **Status** | Accepted, 2026-12-04; superseded by DT-024 |
 | **Provenance** | Mermaid 12.4.0 rendered headless with each profile's config in the fence's own frontmatter, the way a host renders a Markdown fence; every painted colour the profile did not supply listed for `base`, `redux` and the redux colour themes, on flowchart, sequence, ER and state diagrams, for osakanights and v2ai in both modes |
-| **Relates to** | supersedes DT-022 (the redux colour themes and their arrays); restores DT-018's `base` theme; extends DT-012 (the primary-subtle alpha), DT-016 (categorical colour), DT-017 (every surface painted) |
+| **Relates to** | supersedes DT-022 (the redux colour themes and their arrays); restores DT-018's `base` theme; extends DT-012 (the primary-subtle alpha), DT-016 (categorical colour), DT-017 (every surface painted); superseded by DT-024 (the fence leaves theme and text to the host) |
 | **Enforced in** | `scripts/profiles.ts`, `scripts/seed_css.test.ts`, the mermaidjs-diagrams skill's `scripts/design_profile.ts` and its tests |
 
 ## Decision

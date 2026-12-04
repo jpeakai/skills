@@ -182,16 +182,31 @@ def test_python_port_resolves_profiles_like_the_canonical_resolver(tmp_path: Pat
         py_port.resolve_profile("ghost", "richdocs", project, home)
 
 
-@pytest.mark.parametrize("mode", ["light", "dark"])
-def test_typescript_port_hands_mermaid_the_producers_variables(mode: str, built: Path, tmp_path: Path) -> None:
+FENCE_CONFIG = ("look", "layout", "fontFamily")
+FENCE_VARIABLES = ("dropShadow", "nodeShadow", "useGradient")
+
+
+def test_typescript_port_hands_the_fence_what_holds_in_both_modes(built: Path, tmp_path: Path) -> None:
+    """DT-024: a fence serves both modes, so mermaid-config pins no theme and takes no --mode.
+
+    It carries each fence key the producer gives the same value in light and dark.
+    """
     store = tmp_path / ".design-profiles/osakanights"
     store.mkdir(parents=True)
     (store / "theme.css").write_bytes(built.read_bytes())
     run = subprocess.run(
-        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights", "--mode", mode],
+        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights"],
         cwd=tmp_path, capture_output=True, text=True, check=True,
     )
     config = json.loads(run.stdout)
-    expected = canonical_surface(built, mode)
-    assert {k: config[k] for k in CONFIG_KEYS} == {k: expected[k] for k in CONFIG_KEYS}
-    assert flatten(config["themeVariables"]) == {k: v for k, v in expected.items() if k not in CONFIG_KEYS}
+    light, dark = canonical_surface(built, "light"), canonical_surface(built, "dark")
+    shared = {k: light[k] for k in (*FENCE_CONFIG, *FENCE_VARIABLES) if k in light and light[k] == dark.get(k)}
+    assert "theme" not in config
+    assert {k: config[k] for k in FENCE_CONFIG if k in config} == {k: v for k, v in shared.items() if k in FENCE_CONFIG}
+    assert flatten(config["themeVariables"]) == {k: v for k, v in shared.items() if k in FENCE_VARIABLES}
+    moded = subprocess.run(
+        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights", "--mode", "dark"],
+        cwd=tmp_path, capture_output=True, text=True, check=False,
+    )
+    assert moded.returncode != 0
+    assert "takes no --mode" in moded.stderr

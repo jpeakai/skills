@@ -171,41 +171,11 @@ output folder, `{theme}_{backgroundColor}_{format}`.
 > Full variant documentation, with copy-paste `mmdc` invocations for every
 > combination: `resources/pattern_render_markdown.md`
 
-## When a render fails: triage, don't bail
+## When a render fails
 
-Rendering drives a real Chromium, so it fails for reasons that have nothing to
-do with your diagram. **Classify before you touch the source** — four
-independent inputs can break, and only one of them is the diagram:
-
-| stderr signature | Class | What to do |
-|------------------|-------|-----------|
-| `EPERM` / `EACCES` / `_cacache` | `NPM_CACHE_PERMISSION` | Task-local `NPM_CONFIG_CACHE`, then retry once |
-| `Could not find Chrome`, `chrome-headless-shell` | `BROWSER_MISSING` | Point at an installed Chromium, or let Puppeteer download one — never both wrong at once |
-| `MachPortRendezvous`, `mach-register`, `SIGTRAP` at launch, `Permission denied (1100)` | `SANDBOX_DENIED` | Take the next route in "Render inside a restricted sandbox" below |
-| `ENOTFOUND` / `ETIMEDOUT` | `NETWORK_UNREACHABLE` | Ship the fences unrendered — GitHub/GitLab render them natively |
-| `Parse error`, `UnknownDiagramError` | `DIAGRAM_SYNTAX` | **The only class that means edit the diagram** |
-
-Apply each mechanical remedy at most once, and when a render genuinely cannot
-proceed, report the class, the evidence line from stderr and the remedy.
-
-## Render inside a restricted sandbox
-
-Agent harnesses often sandbox commands, and a macOS sandbox commonly denies what multi-process Chromium needs.
-Detect the restriction before launching anything, then take the first route that works, trying each once:
-
-1. **Launch headless Chromium directly**, with the renderer the project or this skill provides.
-2. **Relaunch the headless shell with `--single-process`.**
-   Signs are `CODEX_SANDBOX=seatbelt` or a similar sandbox variable, a Chromium abort or `SIGTRAP` at startup, or a `mach-register` denial.
-   Multi-process Chromium registers a Mach rendezvous service so its child processes can exchange ports; one process needs none.
-   A full Chrome application still aborts, because it also needs macOS launch services.
-   Point the renderer at Playwright's `chrome-headless-shell` (under its browser cache, for example `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`) and pass `--single-process` in the launch arguments.
-   For `mmdc`, pass a Puppeteer config file with `-p` whose `args` include `--single-process` and whose `executablePath` is the headless shell.
-3. **Use the harness's own browser tool**, if it provides one.
-4. **Request to run only the render outside the sandbox**, where the harness offers approval, with a one-line justification.
-5. **Run every check that needs no browser** when no route renders, and report the renders as unverified, naming each route tried and its evidence line.
-
-Report which route verified the renders.
-Never claim a render from a route that did not produce decodable artifacts.
+Classify the failure before touching the source: only `DIAGRAM_SYNTAX` means edit the diagram.
+Follow [render_troubleshooting.md](resources/render_troubleshooting.md) for the stderr signatures, the routes inside a restricted sandbox and when to stop.
+Report which route verified the renders, and never claim a render from a route that did not produce decodable artifacts.
 
 ## Verification layers
 

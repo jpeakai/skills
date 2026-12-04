@@ -29,7 +29,8 @@ import {
 } from "./design_profile.ts";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const FIXTURE = join(SCRIPT_DIR, "testdata", "osakanights", "theme.css");
+// The bundled theme the skill ships, read in place so the test cannot drift from it.
+const FIXTURE = join(SCRIPT_DIR, "..", "resources", "themes", "osakanights", "theme.css");
 const SCRATCH = join(SCRIPT_DIR, "..", "..", "..", "tmp", "design_profile_test");
 mkdirSync(SCRATCH, { recursive: true });
 

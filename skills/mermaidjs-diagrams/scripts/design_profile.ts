@@ -327,7 +327,7 @@ export const sequenceBoxes = (theme: ThemeModes, names: readonly string[]): stri
 
 // ── CLI ─────────────────────────────────────────────────────────────────────
 const HELP = [
-  "Usage: design_profile.ts <command> [--design-profile NAME] [--mode light|dark] [--groups A,B] [--sequence]",
+  "Usage: design_profile.ts <command> [--design-profile NAME] [--mode light|dark] [--groups NAME,NAME,...] [--sequence]",
   "",
   "Read a design profile's theme.css (from the design-profiles skill) for Mermaid.",
   "With no --design-profile, .design-profiles/.default-profile names one.",
@@ -343,7 +343,8 @@ const HELP = [
   "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, skill tiers,",
   "                        then a bundled theme (osakanights, v2ai)",
   "  --mode MODE            palette: light or dark (default: the profile's --default-mode)",
-  "  --groups A,B,...       group-styles: classDef names, in palette order (default: group01..group10)",
+  "  --groups NAME,...      group-styles: your own classDef names, comma-separated, such as web,orders,billing.",
+  "                        Each takes the next shared palette colour, in order (default: group01..group10)",
   "  --sequence             group-styles: print sequence box lines; --groups are the box labels",
   "  -h, --help             Show this help and exit",
 ].join("\n");

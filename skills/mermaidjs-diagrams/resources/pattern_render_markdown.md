@@ -120,8 +120,9 @@ none of them are the diagram's fault. See `render_troubleshooting.md`.
 ## Rendering with a design profile
 
 Stock `dark` and `default` themes ignore the design profile.
-To render in the profile's colours, write one Mermaid config per mode and pass it with `-c`.
-`theme` in each config is the profile's (`redux-color` in light, `redux-dark-color` in dark), so drop `-t`:
+The profile's config belongs in each fence's own frontmatter, which is what a host renders.
+Render the fence as written to inspect it; a `-c` config styles the local image only and is never published.
+Use the per-mode configs below only to check a fence against each mode's canvas, never as the delivered styling:
 
 ```bash
 mkdir -p tmp/diagrams

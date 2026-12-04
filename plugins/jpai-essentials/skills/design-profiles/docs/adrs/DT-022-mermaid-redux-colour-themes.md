@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-12-04 |
+| **Status** | Accepted, 2026-12-04; superseded by DT-023 |
 | **Provenance** | Spike for jpeakai/skills#64: Mermaid 12.4.0's source read, and flowchart, state, class, ER, sequence and timeline diagrams rendered headless under `base` and the redux colour themes with osakanights' variables, listing every emitted colour the profile did not supply |
-| **Relates to** | supersedes in part DT-018 (the `base` theme as the theme a profile pins); extends DT-016 (categorical colour), DT-017 (every surface painted) |
+| **Relates to** | supersedes in part DT-018 (the `base` theme as the theme a profile pins); extends DT-016 (categorical colour), DT-017 (every surface painted); superseded by DT-023 (a fence drops the arrays, so base with group tints) |
 | **Enforced in** | `scripts/profiles.ts`, `scripts/seed_css.test.ts`, `scripts/testdata/mermaid-12.4-colour-keys.json`, `SKILL.md` |
 
 ## Decision

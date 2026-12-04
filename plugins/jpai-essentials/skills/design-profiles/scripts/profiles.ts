@@ -82,8 +82,7 @@ export const DEFAULTS = {
 	"font-sans": [SYSTEM_SANS, "DT-004"],
 	"font-mono": [SYSTEM_MONO, "DT-004"],
 	"default-mode": ["light", "DT-004"],
-	"mermaid-theme": ["redux-color", "DT-022"],
-	"mermaid-theme-dark": ["redux-dark-color", "DT-022"],
+	"mermaid-theme": ["base", "DT-023"],
 	"mermaid-look": ["neo", "DT-018 (Mermaid 12's default look)"],
 	"mermaid-layout": ["elk", "DT-018 (Mermaid 12's default layout)"],
 } as const satisfies Record<string, readonly [number | string, string]>;
@@ -156,7 +155,7 @@ export const LAYOUT = [
 export const SURFACES = ["plotly", "cytoscape", "deckgl", "drawio", "mermaid"];
 /** Canvas variables that are not colours: Mermaid's config keys and settings. */
 const NON_COLOUR =
-	/^(?:radius|pill|font-.+|default-mode|mermaid-(?:theme|look|layout|fontFamily|useGradient|darkMode|dropShadow|nodeShadow|borderColorArray|bkgColorArray|xyChart-plotColorPalette))$/;
+	/^(?:radius|pill|font-.+|default-mode|mermaid-(?:theme|look|layout|fontFamily|useGradient|darkMode|dropShadow|nodeShadow|xyChart-plotColorPalette|groupTint-\d+))$/;
 export const is_colour_role = (name: string) => !NON_COLOUR.test(name);
 export const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -1200,7 +1199,7 @@ export class Curator {
 		this.mermaid();
 	}
 
-	/** Mermaid 12's redux colour themes, every variable set from the profile (DT-017, DT-022). */
+	/** Mermaid 12's base theme, every variable set from the profile, all of it valid in a fence's frontmatter (DT-017, DT-023). */
 	mermaid(): void {
 		const r = (name: string) => (m: Mode) => this.flat(name, m);
 		const over = (name: string, ground: string) => (m: Mode) =>
@@ -1470,36 +1469,34 @@ export class Curator {
 			]),
 		];
 		this.canvas("mermaid", entries);
-		// Lists Mermaid reads as comma-separated arrays: the palette in the cycle's place.
-		// Exactly the ten roots: the redux themes cycle groups by array length, and Mermaid
-		// merges arrays as a set, so a repeated entry would silently shorten the cycle (DT-022).
+		// xyChart reads its palette as one comma-separated string, which a fence keeps.
+		// No borderColorArray or bkgColorArray: a fence's frontmatter drops arrays (DT-023).
 		this.canvas(
 			"mermaid",
-			[
-				["xyChart-plotColorPalette", list(cat, ROOTS)],
-				["borderColorArray", list(cat, ROOTS)],
-				["bkgColorArray", list(wash, ROOTS)],
-			],
+			[["xyChart-plotColorPalette", list(cat, ROOTS)]],
+			"oklch",
+		);
+		// Each root at the primary-subtle alpha as 8-digit hex: the fill a diagram's own
+		// classDef gives a group, so the canvas shows through in both modes (DT-023).
+		this.canvas(
+			"mermaid",
+			Array.from({ length: ROOTS }, (_, i) => [
+				`groupTint-${pad(i + 1)}`,
+				(m: Mode) =>
+					this.hex(`categorical-${pad(i + 1)}`, m).slice(0, 7) +
+					byte(this.d("alpha.primary-subtle") * 255),
+			]),
 			"oklch",
 		);
 		this.canvas(
 			"mermaid",
 			[
-				// Per mode: Mermaid still picks some shadow inks by theme name (DT-022).
-				[
-					"theme",
-					(m) =>
-						String(
-							DEFAULTS[
-								m === "dark" ? "mermaid-theme-dark" : "mermaid-theme"
-							][0],
-						),
-				],
+				["theme", () => String(DEFAULTS["mermaid-theme"][0])],
 				["look", () => String(DEFAULTS["mermaid-look"][0])],
 				["layout", () => String(DEFAULTS["mermaid-layout"][0])],
 				["darkMode", (m) => String(m === "dark")],
 				["useGradient", () => "false"],
-				// Shadows off: their ink is hardcoded per theme (base #b9b9b9, redux #000/#fff) (DT-022).
+				// Shadows off: base hardcodes their ink as #b9b9b9 (DT-022, DT-023).
 				["dropShadow", () => "none"],
 				["nodeShadow", () => "false"],
 				["fontFamily", (m) => this.get("font-sans", m).css],

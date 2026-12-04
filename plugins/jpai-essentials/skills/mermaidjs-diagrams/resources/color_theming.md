@@ -58,23 +58,30 @@ Render light and dark locally before publishing the fence itself.
 ## 5. Style compound boundaries
 
 Assign each meaningful boundary the hue family used by its members.
-For each target canvas, mix 16 percent category color with 84 percent canvas, channel by channel in encoded sRGB.
-Round the mixed channels to integers and emit an opaque fill.
-Use a solid 2px border in a readable same-family shade and the theme foreground for the title.
-The categorical root itself may lack enough border contrast; select another shade when needed.
+Give it the category's group tint: the root at the profile's 16 percent alpha, as 8-digit hex (`#c3affd29`).
+The tint is translucent, so the canvas shows through and one fill reads as a pale wash in light mode and a deep tint in dark mode.
+Outline the boundary with the root at 2px and keep the theme foreground for the title.
 Keep leaf nodes visually distinct from their container.
 
-Under a design profile's `mmdc` config, the redux colour theme gives each group the next categorical root in declaration order.
-Declare groups in category order so that cycle matches the shared mapping.
-Emit an explicit `style groupId ...` statement when a group's category differs from its declaration slot, and in any fence a host renders without the profile's config.
+Print the lines with the profile's helper and paste them into the fence:
+
+```bash
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles \
+  --design-profile NAME --mode light --groups client,services,storage
+```
+
+Each line is a `classDef` with the tint as fill and the root as stroke, and no `color:`, so labels keep the theme's text colour.
+Apply it with `class groupId name` or `groupId:::name`; ER entities and composite states take `style` with the same values.
+Name groups in category order so the palette order matches the shared mapping.
+Never rely on `borderColorArray` or `bkgColorArray`: Mermaid drops arrays from a fence's frontmatter, and only the redux colour themes read them.
 For Cytoscape, a compound has children referencing its ID through `data.parent`; `data.category` selects category styling.
 Apply the same tint recipe to tagged compounds at full background opacity.
 Keep titles top-aligned with space above child nodes.
 
 Check each nested group against its immediate parent surface as well as the canvas.
-Do not stack translucent fills without accounting for accumulated opacity.
-Five repeated 16 percent fills accumulate to about 58 percent effective opacity.
-Use opaque resolved tints per surface, or transparent inner structural boundaries when a single fixed Markdown style must span hosts.
+Translucent tints stack: a group inside a group shows about 29 percent, and five levels about 58 percent.
+Give inner structural boundaries a transparent fill when stacking would muddy the parent's category.
+Lines crossing a tinted group sit on the tint, not the canvas; the linter checks their contrast there.
 In HTML, select the matching mode's tokens and rerender Mermaid from source when the provider changes.
 
 ## 6. Style complete entity tables
@@ -86,7 +93,7 @@ Use the compound recipe for headers and even rows; use the canvas for odd rows.
 Choose a same-family border and a foreground that contrasts with both fills in both modes.
 
 Set explicit `rowOdd` and `rowEven` when the selected theme leaves row colors unresolved.
-The redux colour themes flatten row alternation on an entity given an explicit `style`; colour entities through the theme's cycle instead.
+An entity's `style` tint stacks over its row backgrounds, so its rows read a shade apart from the header.
 Verify the emitted SVG's precedence between entity fills and row variables.
 Use native theme variables and class styles rather than unauditable CSS overrides.
 

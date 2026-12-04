@@ -14,7 +14,7 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | File | Role |
 |------|------|
 | `SKILL.md` | agent operating manual: route by intent, commands, the seed, rules |
-| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018 and DT-022), contrast and colour-vision reports, and the CLI |
+| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018, DT-022 and DT-023), contrast and colour-vision reports, and the CLI |
 | `scripts/construction.ts` | the seed → theme construction from a build's lineage (each Value's `inputs`): per-mode built colours and the grouped Sankey. richdocs vendors it with the other runtime modules; keep its JSON shape stable |
 | `scripts/seed_css.ts` | seed.css parser and theme.css writer (DT-002, DT-003); `build_theme` runs one build in memory |
 | `scripts/profile_resolver.ts` | the five-tier lookup, `.default-profile`, and `read_theme`, the theme.css reader consumers port (DT-001) |
@@ -57,6 +57,6 @@ fernline, freshgreens and locomotif state only their colour, fonts, radius and l
 
 - **Symptom: a profile's dark surfaces are all `#000000`.** A base lightness was carried over from HSL. Bases do not transfer between spaces; increments do (DT-010).
 - **Symptom: a Mermaid diagram shows an off-brand colour.** A theme variable was left out, and Mermaid derived it from `primaryColor`. Check the key against `testdata/mermaid-12.4-colour-keys.json`.
-- **Symptom: Mermaid ignores `--mermaid-borderColorArray`.** Mermaid 12 stamps per-group colour slots only when the theme is `redux-color` or `redux-dark-color`; on `base` the arrays are inert. Check the renderer passes `--mermaid-theme` for the mode (DT-022).
-- **Symptom: groups repeat colours before the tenth.** Mermaid merges theme arrays as a set and cycles by length; keep `borderColorArray` and `bkgColorArray` at ten distinct entries (DT-022).
+- **Symptom: a fenced diagram's groups show Mermaid's own colours.** Mermaid drops arrays from a fence's frontmatter, so `borderColorArray` can never colour groups. Colour each group with a `classDef` from `--mermaid-groupTint-NN` (DT-023).
+- **Symptom: a fenced diagram draws in Times.** The font was under `themeVariables`, where Mermaid blanks values containing a hyphen. `fontFamily` belongs in the top-level config.
 - **Symptom: `var(--x) names a variable that is neither derived before it nor stated`.** A stated value refers to a role curation derives later. State that role too, or refer to an earlier one.

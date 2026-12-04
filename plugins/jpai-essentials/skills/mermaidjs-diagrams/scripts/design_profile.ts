@@ -35,6 +35,8 @@ export const PREBUILT_PROFILE = join(BUNDLED_THEMES, "osakanights", THEME_FILE);
  * because Mermaid's directive sanitizer blanks any themeVariables value with a hyphen
  * (`-apple-system`, `sans-serif`), so a font there never reaches a Markdown fence. */
 const CONFIG_KEYS = ["theme", "look", "layout", "fontFamily"];
+/** Profile variables for the diagram source, never Mermaid config: the group tints (DT-023). */
+const GROUP_TINT = /^groupTint-(\d+)$/;
 
 export type Vars = Record<string, string>;
 export type ThemeModes = Record<Mode, Vars>;
@@ -238,7 +240,7 @@ export const mermaidConfig = (theme: ThemeModes, mode: Mode): MermaidConfig => {
   const vars = surface(theme[mode], "mermaid");
   const themeVariables: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(vars)) {
-    if (CONFIG_KEYS.includes(key)) continue;
+    if (CONFIG_KEYS.includes(key) || GROUP_TINT.test(key)) continue;
     const path = key.split("-");
     const leaf = path.pop() ?? key;
     let node = themeVariables;
@@ -295,6 +297,25 @@ export const palette = (theme: ThemeModes, mode: Mode) => {
   };
 };
 
+/** One classDef per group: the root's 16% tint as fill, the root as outline. Labels keep the
+ * theme's text colour, and the tint lets the canvas show through, so the line suits both modes.
+ * A fence's frontmatter drops Mermaid's colour arrays, so this is how groups get the palette (DT-023). */
+export const groupStyles = (theme: ThemeModes, mode: Mode, names: readonly string[]): string[] => {
+  const vars = surface(theme[mode], "mermaid");
+  const tints = Object.keys(vars)
+    .map((k) => GROUP_TINT.exec(k)?.[1])
+    .filter((id): id is string => id !== undefined)
+    .sort((a, b) => Number(a) - Number(b));
+  if (!tints.length)
+    throw new Error("the profile has no --mermaid-groupTint-NN variables; rebuild it with design-profiles");
+  return names.map((name, i) => {
+    if (!/^[A-Za-z_][\w-]*$/.test(name)) throw new Error(`'${name}' is not a classDef name`);
+    const id = tints[i % tints.length] as string;
+    const root = toHex(need(theme[mode], `categorical-${id}`));
+    return `classDef ${name} fill:${need(vars, `groupTint-${id}`)},stroke:${root},stroke-width:2px`;
+  });
+};
+
 // ── CLI ─────────────────────────────────────────────────────────────────────
 const HELP = [
   "Usage: design_profile.ts <command> [--design-profile NAME] [--mode light|dark]",
@@ -307,11 +328,13 @@ const HELP = [
   "  mermaid-config  Print fence frontmatter config (theme, look, layout, fontFamily, themeVariables) for --mode",
   "  lint-config     Print native Slopstopper remark JSON configuration",
   "  palette         Print the categorical roots and their five shades as hex for --mode",
+  "  group-styles    Print one classDef per --groups name: the root's 16% tint fill and root outline",
   "",
   "Options:",
   "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, skill tiers,",
   "                        then a bundled theme (osakanights, v2ai)",
   "  --mode MODE            light or dark (default: the profile's --default-mode)",
+  "  --groups A,B,...       group-styles: classDef names, in palette order (default: group01..group10)",
   "  -h, --help             Show this help and exit",
 ].join("\n");
 
@@ -321,6 +344,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
     options: {
       "design-profile": { type: "string" },
       mode: { type: "string" },
+      groups: { type: "string" },
       help: { type: "boolean", short: "h", default: false },
     },
     allowPositionals: true,
@@ -328,7 +352,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
   });
   const command = positionals[0];
   if (values.help || command === undefined) return HELP;
-  if (!["status", "mermaid-config", "lint-config", "palette"].includes(command))
+  if (!["status", "mermaid-config", "lint-config", "palette", "group-styles"].includes(command))
     throw new Error(`unknown command '${command}'`);
   const path = resolveProfile(values["design-profile"] ?? null, SKILL, roots);
   if (command === "status") {
@@ -340,6 +364,12 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
   if (command === "lint-config") return JSON.stringify(lintConfig(theme), null, 2);
   const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
   if (command === "palette") return JSON.stringify(palette(theme, mode), null, 2);
+  if (command === "group-styles") {
+    const names =
+      values.groups?.split(",").map((n) => n.trim()) ??
+      Array.from({ length: 10 }, (_, i) => `group${String(i + 1).padStart(2, "0")}`);
+    return groupStyles(theme, mode, names).join("\n");
+  }
   return JSON.stringify(mermaidConfig(theme, mode), null, 2);
 };
 

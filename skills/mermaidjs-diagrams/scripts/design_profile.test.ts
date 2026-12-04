@@ -15,6 +15,7 @@ import {
   loadProfile,
   main,
   mermaidConfig,
+  groupStyles,
   PREBUILT_PROFILE,
   palette,
   type Roots,
@@ -192,15 +193,35 @@ describe("a real profile", () => {
       expect(config.fontFamily).toContain("Fira Sans");
       expect(tv.fontFamily).toBeUndefined();
       expect((tv.xyChart as Record<string, unknown>).plotColorPalette).toBe(vars["xyChart-plotColorPalette"]);
-      expect(tv.borderColorArray).toEqual((vars.borderColorArray ?? "").split(","));
       // Every variable lands somewhere: config keys plus leaf themeVariables.
       const leaves = (node: Record<string, unknown>): number =>
         Object.values(node).reduce<number>(
           (n, v) => n + (v && typeof v === "object" && !Array.isArray(v) ? leaves(v as Record<string, unknown>) : 1),
           0,
         );
-      expect(leaves(tv) + 4).toBe(Object.keys(vars).length);
+      const tints = Object.keys(vars).filter((k) => k.startsWith("groupTint-")).length;
+      expect(tints).toBe(10);
+      expect(leaves(tv) + 4 + tints).toBe(Object.keys(vars).length);
+      expect(tv.borderColorArray).toBeUndefined();
     }
+  });
+
+  test("group-styles gives each group its root's 16% tint and the root as outline", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const lines = groupStyles(theme, mode, ["client", "services"]);
+      const root = toHex(theme[mode]["categorical-02"] ?? "");
+      expect(lines[1]).toBe(`classDef services fill:${root}29,stroke:${root},stroke-width:2px`);
+      // No color: labels keep the theme's text colour, so the line suits either mode.
+      expect(lines.join("")).not.toContain("color:");
+      expect(
+        groupStyles(
+          theme,
+          mode,
+          Array.from({ length: 11 }, (_, i) => `g${i}`),
+        )[10],
+      ).toContain(`stroke:${toHex(theme[mode]["categorical-01"] ?? "")}`);
+    }
+    expect(() => groupStyles(theme, "light", ["no spaces"])).toThrow("not a classDef name");
   });
 
   // Mermaid 12.4's sanitizeDirective blanks any themeVariables string outside this
@@ -295,8 +316,10 @@ describe("cli", () => {
   });
 
   test("the compiled fallback supplies the default theme and palette", () => {
-    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("redux-dark-color");
-    expect(JSON.parse(main(["mermaid-config", "--mode", "light"], roots())).theme).toBe("redux-color");
+    // base in both modes: the only theme that paints no colour of its own in a fence (DT-023).
+    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("base");
+    expect(JSON.parse(main(["mermaid-config", "--mode", "light"], roots())).theme).toBe("base");
+    expect(main(["group-styles", "--groups", "a,b"], roots()).split("\n")).toHaveLength(2);
     const colors = JSON.parse(main(["palette", "--mode", "light"], roots()));
     expect(colors.categorical.length).toBe(10);
     expect(Object.keys(colors.shades).length).toBe(10);

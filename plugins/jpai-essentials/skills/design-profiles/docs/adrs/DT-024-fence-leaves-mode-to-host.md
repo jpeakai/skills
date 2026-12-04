@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Accepted, 2026-12-04 |
 | **Provenance** | A harness rerun of five examples under DT-023, where the agent rejected group tints because pinned light-mode titles fell to about 1.8:1 on a dark page; then four diagrams rendered as one fence on a light and a dark host under both candidate designs, linted on both canvases, and compared side by side for the maintainer |
-| **Relates to** | supersedes DT-023 (the fence pins the profile's theme for one mode); narrows DT-017 (every surface painted) for Markdown fences; extends DT-012 (the primary-subtle alpha), DT-016 (categorical colour) |
+| **Relates to** | supersedes DT-023 (the fence pins the profile's theme for one mode); narrows DT-017 (every surface painted) for Markdown fences; extends DT-012 (the primary-subtle alpha), DT-016 (categorical colour); extended by DT-025 (flowchart and state fences draw SVG labels) |
 | **Enforced in** | the mermaidjs-diagrams skill's `scripts/design_profile.ts` (`mermaid-config`, `group-styles`) and its tests; the examples harness's profile post-check |
 
 ## Decision

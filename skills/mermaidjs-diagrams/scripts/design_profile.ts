@@ -36,6 +36,9 @@ export const PREBUILT_PROFILE = join(BUNDLED_THEMES, "osakanights", THEME_FILE);
  * themeVariables value with a hyphen (`-apple-system`, `sans-serif`). */
 const FENCE_CONFIG = ["look", "layout", "fontFamily"] as const;
 const FENCE_VARIABLES = ["dropShadow", "nodeShadow", "useGradient"] as const;
+// Diagram types whose edge labels read better as SVG text: its box is drawn at half opacity, so
+// the host page shows through in either mode (DT-025). ER keeps HTML labels, which already pass.
+const SVG_LABELS = new Set(["flowchart", "graph", "stateDiagram", "stateDiagram-v2"]);
 /** Each categorical root at the primary-subtle alpha, for the diagram's own classDef lines. */
 const GROUP_TINT = /^groupTint-(\d+)$/;
 
@@ -49,6 +52,7 @@ export interface FenceConfig {
   look?: string;
   layout?: string;
   fontFamily?: string;
+  htmlLabels?: false;
   themeVariables: Record<string, unknown>;
 }
 
@@ -235,7 +239,8 @@ const typed = (key: string, value: string): unknown => {
 
 /** The fence frontmatter config: only the profile keys that hold in both modes. The fence pins
  * no theme, so the host's light or dark theme draws text, plain nodes and lines (DT-024). */
-export const fenceConfig = (theme: ThemeModes): FenceConfig => {
+export const fenceConfig = (theme: ThemeModes, diagram: string): FenceConfig => {
+  if (!/^[A-Za-z][\w-]*$/.test(diagram)) throw new Error(`'${diagram}' is not a Mermaid diagram type`);
   const light = surface(theme.light, "mermaid");
   const dark = surface(theme.dark, "mermaid");
   const same = (key: string): string => {
@@ -246,6 +251,7 @@ export const fenceConfig = (theme: ThemeModes): FenceConfig => {
   const config: FenceConfig = { themeVariables: {} };
   for (const key of FENCE_CONFIG) if (light[key] !== undefined) config[key] = same(key);
   for (const key of FENCE_VARIABLES) config.themeVariables[key] = typed(key, same(key));
+  if (SVG_LABELS.has(diagram)) config.htmlLabels = false;
   return config;
 };
 
@@ -327,14 +333,14 @@ export const sequenceBoxes = (theme: ThemeModes, names: readonly string[]): stri
 
 // ── CLI ─────────────────────────────────────────────────────────────────────
 const HELP = [
-  "Usage: design_profile.ts <command> [--design-profile NAME] [--mode light|dark] [--groups NAME,NAME,...] [--sequence]",
+  "Usage: design_profile.ts <command> [--design-profile NAME] [--diagram TYPE] [--mode light|dark] [--groups NAME,NAME,...] [--sequence]",
   "",
   "Read a design profile's theme.css (from the design-profiles skill) for Mermaid.",
   "With no --design-profile, .design-profiles/.default-profile names one.",
   "",
   "Commands:",
   "  status          Which theme.css resolves, or that the compiled OsakaNights applies",
-  "  mermaid-config  Print the fence frontmatter config: what holds in both modes, no theme",
+  "  mermaid-config  Print the fence frontmatter config for --diagram: what holds in both modes, no theme",
   "  lint-config     Print native Slopstopper remark JSON configuration",
   "  palette         Print the categorical roots and their five shades as hex for --mode",
   "  group-styles    Print one classDef per --groups name: a 16% tint fill and its root outline",
@@ -342,6 +348,8 @@ const HELP = [
   "Options:",
   "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, skill tiers,",
   "                        then a bundled theme (osakanights, v2ai)",
+  "  --diagram TYPE         mermaid-config, required: the fence's diagram type as its first line names it,",
+  "                        such as flowchart, stateDiagram-v2 or erDiagram",
   "  --mode MODE            palette: light or dark (default: the profile's --default-mode)",
   "  --groups NAME,...      group-styles: your own classDef names, comma-separated, such as web,orders,billing.",
   "                        Each takes the next shared palette colour, in order (default: group01..group10)",
@@ -354,6 +362,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
     args: argv,
     options: {
       "design-profile": { type: "string" },
+      diagram: { type: "string" },
       mode: { type: "string" },
       groups: { type: "string" },
       sequence: { type: "boolean", default: false },
@@ -386,7 +395,9 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
       Array.from({ length: 10 }, (_, i) => `group${String(i + 1).padStart(2, "0")}`);
     return (values.sequence ? sequenceBoxes : groupStyles)(theme, names).join("\n");
   }
-  return JSON.stringify(fenceConfig(theme), null, 2);
+  if (values.diagram === undefined)
+    throw new Error("mermaid-config needs --diagram TYPE: the config depends on the diagram type");
+  return JSON.stringify(fenceConfig(theme, values.diagram), null, 2);
 };
 
 if (import.meta.main) {

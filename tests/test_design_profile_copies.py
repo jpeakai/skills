@@ -195,7 +195,7 @@ def test_typescript_port_hands_the_fence_what_holds_in_both_modes(built: Path, t
     store.mkdir(parents=True)
     (store / "theme.css").write_bytes(built.read_bytes())
     run = subprocess.run(
-        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights"],
+        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights", "--diagram", "erDiagram"],
         cwd=tmp_path, capture_output=True, text=True, check=True,
     )
     config = json.loads(run.stdout)
@@ -205,7 +205,7 @@ def test_typescript_port_hands_the_fence_what_holds_in_both_modes(built: Path, t
     assert {k: config[k] for k in FENCE_CONFIG if k in config} == {k: v for k, v in shared.items() if k in FENCE_CONFIG}
     assert flatten(config["themeVariables"]) == {k: v for k, v in shared.items() if k in FENCE_VARIABLES}
     moded = subprocess.run(
-        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights", "--mode", "dark"],
+        ["bun", "run", str(TS_PORT), "mermaid-config", "--design-profile", "osakanights", "--diagram", "erDiagram", "--mode", "dark"],
         cwd=tmp_path, capture_output=True, text=True, check=False,
     )
     assert moded.returncode != 0

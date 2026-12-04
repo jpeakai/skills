@@ -31,3 +31,4 @@ Proposed records hold the derivations of the reasonable defaults, open for revis
 | [DT-022](DT-022-mermaid-redux-colour-themes.md) | a profile paints Mermaid on the redux colour themes, every variable set | Accepted, 2026-12-04; superseded |
 | [DT-023](DT-023-mermaid-fence-base-group-tints.md) | a profile paints Mermaid on base, all in the fence, with group tints for classDef | Accepted, 2026-12-04; superseded |
 | [DT-024](DT-024-fence-leaves-mode-to-host.md) | a Mermaid fence leaves theme and text to the host, and carries the profile's tints | Accepted, 2026-12-04 |
+| [DT-025](DT-025-flowchart-state-fences-draw-svg-labels.md) | flowchart and state fences draw SVG labels, so edge labels read in both modes | Accepted, 2026-12-04 |

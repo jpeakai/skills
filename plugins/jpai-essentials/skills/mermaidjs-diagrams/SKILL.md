@@ -142,7 +142,7 @@ The skill also bundles v2ai, so `--design-profile v2ai` works without a store.
 The fence is the delivery, and the host draws it in light or dark mode, so a fence carries only what holds in both modes.
 Follow the [fence contract](resources/color_theming.md#2-follow-the-fence-contract) in every diagram:
 
-1. **Frontmatter:** paste `design_profile.ts mermaid-config` output under `config:` as printed. It pins no theme, so the host's theme draws text, plain nodes and lines.
+1. **Frontmatter:** paste `design_profile.ts mermaid-config --diagram TYPE` output under `config:` as printed, with the fence's own diagram type. It pins no theme, so the host's theme draws text, plain nodes and lines. Flowchart and state fences get `htmlLabels: false`, whose half-opacity label box lets the host page show through in either mode.
 2. **Colours:** take every colour from `design_profile.ts group-styles`: a 16 percent tint fill and its root outline per category, with `--sequence` for `box` and `rect`.
 3. **Nothing else:** no `theme`, no colour `themeVariables`, no `color:`, no `linkStyle` colour and no `%%{init}%%`.
 

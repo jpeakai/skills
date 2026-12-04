@@ -183,7 +183,7 @@ describe("a real profile", () => {
   const theme = loadProfile(FIXTURE);
 
   test("the fence config carries only what holds in both modes, and pins no theme", () => {
-    const config = fenceConfig(theme);
+    const config = fenceConfig(theme, "erDiagram");
     const light = surface(theme.light, "mermaid");
     expect(Object.keys(config).sort()).toEqual(["fontFamily", "layout", "look", "themeVariables"]);
     expect(config.fontFamily).toContain("Fira Sans");
@@ -191,7 +191,17 @@ describe("a real profile", () => {
     expect(config.themeVariables).toEqual({ dropShadow: "none", nodeShadow: false, useGradient: false });
     const differs = structuredClone(theme);
     differs.dark["mermaid-fontFamily"] = "Other";
-    expect(() => fenceConfig(differs)).toThrow("differs between modes");
+    expect(() => fenceConfig(differs, "erDiagram")).toThrow("differs between modes");
+  });
+
+  test("flowchart and state fences draw SVG labels; other diagram types keep HTML labels (DT-025)", () => {
+    for (const diagram of ["flowchart", "graph", "stateDiagram", "stateDiagram-v2"]) {
+      expect(fenceConfig(theme, diagram).htmlLabels).toBe(false);
+    }
+    for (const diagram of ["erDiagram", "sequenceDiagram", "classDiagram"]) {
+      expect("htmlLabels" in fenceConfig(theme, diagram)).toBe(false);
+    }
+    expect(() => fenceConfig(theme, "flow chart")).toThrow("is not a Mermaid diagram type");
   });
 
   test("group-styles uses only the tints both modes share, with no text colour", () => {
@@ -221,7 +231,9 @@ describe("a real profile", () => {
   // set when the config arrives through a fence's frontmatter.
   test("every themeVariables string survives a Markdown fence's frontmatter", () => {
     const allowed = /^[\d "#%(),.;A-Za-z]+$/;
-    const strings = Object.values(fenceConfig(theme).themeVariables).filter((v): v is string => typeof v === "string");
+    const strings = Object.values(fenceConfig(theme, "flowchart").themeVariables).filter(
+      (v): v is string => typeof v === "string",
+    );
     expect(strings.filter((v) => !allowed.test(v))).toEqual([]);
   });
 
@@ -289,18 +301,22 @@ describe("cli", () => {
   test("mermaid-config and lint-config read the named or default profile", () => {
     const r = roots();
     store(r.project, "b");
-    const named = JSON.parse(main(["mermaid-config", "--design-profile", "b"], r));
+    const named = JSON.parse(main(["mermaid-config", "--design-profile", "b", "--diagram", "flowchart"], r));
     expect(named.theme).toBeUndefined();
-    expect(() => main(["mermaid-config", "--design-profile", "b", "--mode", "dark"], r)).toThrow("takes no --mode");
+    expect(named.htmlLabels).toBe(false);
+    expect(() =>
+      main(["mermaid-config", "--design-profile", "b", "--diagram", "flowchart", "--mode", "dark"], r),
+    ).toThrow("takes no --mode");
+    expect(() => main(["mermaid-config", "--design-profile", "b"], r)).toThrow("needs --diagram TYPE");
     setDefault(r.project, "b");
-    expect(JSON.parse(main(["mermaid-config"], r))).toEqual(named);
+    expect(JSON.parse(main(["mermaid-config", "--diagram", "flowchart"], r))).toEqual(named);
     expect(JSON.parse(main(["lint-config"], r)).plugins[0][1].options.canvas.light).toStartWith("#");
     expect(() => main(["palette", "--mode", "sepia"], r)).toThrow("no mode 'sepia'");
   });
 
   test("the compiled fallback supplies the default theme and palette", () => {
     // No theme: the host's light or dark theme draws a fence (DT-024).
-    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBeUndefined();
+    expect(JSON.parse(main(["mermaid-config", "--diagram", "erDiagram"], roots())).theme).toBeUndefined();
     expect(main(["group-styles", "--groups", "a,b"], roots()).split("\n")).toHaveLength(2);
     expect(main(["group-styles", "--sequence", "--groups", "Side A"], roots())).toStartWith("box rgba(");
     const colors = JSON.parse(main(["palette", "--mode", "light"], roots()));

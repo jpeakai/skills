@@ -25,13 +25,14 @@ Text colour must flip between those modes, and a fence can state only one, so th
 The profile reaches the fence through two printed outputs, pasted as printed:
 
 ```bash
-bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --diagram flowchart
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles --design-profile NAME --groups web,orders,billing
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles --design-profile NAME --sequence --groups "Customer side,Payment services"
 ```
 
-- **Frontmatter:** the `mermaid-config` output goes under `config:` unchanged: the profile's font, look, layout and shadows off.
-  Add only diagram settings such as `flowchart:` spacing; never `theme`, `themeCSS` or other `themeVariables`.
+- **Frontmatter:** the `mermaid-config --diagram TYPE` output for the fence's own diagram type goes under `config:` unchanged: the profile's font, look, layout and shadows off.
+  Flowchart and state fences also get `htmlLabels: false`: an SVG label's box is drawn at half opacity, so its edge label reads on the host page in either mode (DT-025).
+  Add only diagram settings such as `flowchart:` spacing; never `theme`, `themeCSS`, other `themeVariables` or an `htmlLabels` the output did not print.
 - **Colours:** every colour in the fence comes from `group-styles`: a 16 percent tint fill with its root outline per category.
   Apply a `classDef` with `class id name` or `id:::name`; ER entities and composite states take `style id` with the same values.
   Sequence `box` and `rect` take the `--sequence` `rgba()` form, since they reject 8-digit hex.

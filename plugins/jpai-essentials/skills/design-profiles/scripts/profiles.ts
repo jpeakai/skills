@@ -1490,7 +1490,9 @@ export class Curator {
 					"theme",
 					(m) =>
 						String(
-							DEFAULTS[m === "dark" ? "mermaid-theme-dark" : "mermaid-theme"][0],
+							DEFAULTS[
+								m === "dark" ? "mermaid-theme-dark" : "mermaid-theme"
+							][0],
 						),
 				],
 				["look", () => String(DEFAULTS["mermaid-look"][0])],

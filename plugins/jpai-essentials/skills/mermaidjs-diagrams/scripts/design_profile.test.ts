@@ -189,7 +189,8 @@ describe("a real profile", () => {
       expect(tv.primaryColor).toBe(vars.primaryColor);
       expect(tv.darkMode).toBe(mode === "dark");
       expect(tv.useGradient).toBe(false);
-      expect(String(tv.fontFamily)).toContain("Fira Sans");
+      expect(config.fontFamily).toContain("Fira Sans");
+      expect(tv.fontFamily).toBeUndefined();
       expect((tv.xyChart as Record<string, unknown>).plotColorPalette).toBe(vars["xyChart-plotColorPalette"]);
       expect(tv.borderColorArray).toEqual((vars.borderColorArray ?? "").split(","));
       // Every variable lands somewhere: config keys plus leaf themeVariables.
@@ -198,7 +199,25 @@ describe("a real profile", () => {
           (n, v) => n + (v && typeof v === "object" && !Array.isArray(v) ? leaves(v as Record<string, unknown>) : 1),
           0,
         );
-      expect(leaves(tv) + 3).toBe(Object.keys(vars).length);
+      expect(leaves(tv) + 4).toBe(Object.keys(vars).length);
+    }
+  });
+
+  // Mermaid 12.4's sanitizeDirective blanks any themeVariables string outside this
+  // set when the config arrives through a fence's frontmatter.
+  test("every themeVariables string survives a Markdown fence's frontmatter", () => {
+    const allowed = /^[\d "#%(),.;A-Za-z]+$/;
+    for (const mode of ["light", "dark"] as const) {
+      const strings = (node: Record<string, unknown>, at = ""): [string, string][] =>
+        Object.entries(node).flatMap(([k, v]) =>
+          typeof v === "string"
+            ? [[`${at}${k}`, v] as [string, string]]
+            : v && typeof v === "object" && !Array.isArray(v)
+              ? strings(v as Record<string, unknown>, `${at}${k}.`)
+              : [],
+        );
+      const blanked = strings(mermaidConfig(theme, mode).themeVariables).filter(([, v]) => !allowed.test(v));
+      expect(blanked).toEqual([]);
     }
   });
 
@@ -276,7 +295,8 @@ describe("cli", () => {
   });
 
   test("the compiled fallback supplies the default theme and palette", () => {
-    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("base");
+    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("redux-dark-color");
+    expect(JSON.parse(main(["mermaid-config", "--mode", "light"], roots())).theme).toBe("redux-color");
     const colors = JSON.parse(main(["palette", "--mode", "light"], roots()));
     expect(colors.categorical.length).toBe(10);
     expect(Object.keys(colors.shades).length).toBe(10);

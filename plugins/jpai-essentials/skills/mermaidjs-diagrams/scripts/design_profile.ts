@@ -31,8 +31,10 @@ const HARNESSES = [".codex", ".claude"];
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const BUNDLED_THEMES = join(SCRIPT_DIR, "../resources/themes");
 export const PREBUILT_PROFILE = join(BUNDLED_THEMES, "osakanights", THEME_FILE);
-/** Mermaid keys that are config, not themeVariables. */
-const CONFIG_KEYS = ["theme", "look", "layout"];
+/** Mermaid keys that are top-level config, not themeVariables. fontFamily is top-level
+ * because Mermaid's directive sanitizer blanks any themeVariables value with a hyphen
+ * (`-apple-system`, `sans-serif`), so a font there never reaches a Markdown fence. */
+const CONFIG_KEYS = ["theme", "look", "layout", "fontFamily"];
 
 export type Vars = Record<string, string>;
 export type ThemeModes = Record<Mode, Vars>;
@@ -44,6 +46,7 @@ export interface MermaidConfig {
   theme: string;
   look?: string;
   layout?: string;
+  fontFamily?: string;
   themeVariables: Record<string, unknown>;
 }
 
@@ -228,7 +231,7 @@ const typed = (key: string, value: string): unknown => {
   return value;
 };
 
-/** An mmdc config for one mode: `--mermaid-theme`, `-look`, `-layout`, and every other
+/** The fence frontmatter config for one mode: `--mermaid-theme`, `-look`, `-layout`, `-fontFamily`, and every other
  * `--mermaid-*` as a themeVariable. A hyphen marks nesting: `xyChart-plotColorPalette`
  * is `themeVariables.xyChart.plotColorPalette`. The profile sets every key; this only reshapes. */
 export const mermaidConfig = (theme: ThemeModes, mode: Mode): MermaidConfig => {
@@ -248,6 +251,7 @@ export const mermaidConfig = (theme: ThemeModes, mode: Mode): MermaidConfig => {
   const config: MermaidConfig = { theme: need(vars, "theme"), themeVariables };
   if (vars.look) config.look = vars.look;
   if (vars.layout) config.layout = vars.layout;
+  if (vars.fontFamily) config.fontFamily = vars.fontFamily;
   return config;
 };
 
@@ -300,7 +304,7 @@ const HELP = [
   "",
   "Commands:",
   "  status          Which theme.css resolves, or that the compiled OsakaNights applies",
-  "  mermaid-config  Print an mmdc config (theme, look, layout, themeVariables) for --mode",
+  "  mermaid-config  Print fence frontmatter config (theme, look, layout, fontFamily, themeVariables) for --mode",
   "  lint-config     Print native Slopstopper remark JSON configuration",
   "  palette         Print the categorical roots and their five shades as hex for --mode",
   "",

@@ -24,6 +24,8 @@ Resources (read on first use):
   Load when GLOSSARY.md is created or audited.
 - [resources/coding_standards_template.md](resources/coding_standards_template.md): the preferred shape of CODING_STANDARDS.md, its seven baseline tenets and its structural findings.
   Load when CODING_STANDARDS.md is created or audited.
+- [resources/contributing_template.md](resources/contributing_template.md): the preferred shape of CONTRIBUTING.md, its pull request size guideline and its structural findings.
+  Load when CONTRIBUTING.md is created or audited.
 - [resources/structured_siblings.md](resources/structured_siblings.md): the machine-readable layout in general.
   It covers authored-YAML records with generated markdown, or generated YAML indexes beside authored markdown, plus the adoption triggers and verification gate.
   Load for index mode, and during audit only when the repo already has generated siblings.
@@ -96,6 +98,9 @@ Against the resolved dialect + baseline §1-§2:
 - CODING_STANDARDS.md carries every baseline tenet, mapped for every language the repo ships?
   Judge against the finding table in [resources/coding_standards_template.md](resources/coding_standards_template.md), never whether the code complies.
   A named convention is rung 1 or 2 evidence, so its rules displace the generic template, never the reverse.
+- CONTRIBUTING.md carries a pull request size section?
+  Judge against the finding table in [resources/contributing_template.md](resources/contributing_template.md).
+  The repo's own limits override the template's defaults; only a missing rule is a finding.
 - Required cross-links present?
   - AGENTS.md → ADR surface, with a check-before-you-ask line.
   - AGENTS.md → GLOSSARY.md, with both standing instructions: canonical terms for all naming, and new domain terms added in the same change.
@@ -148,6 +153,7 @@ Execute the plan mechanically, one numbered finding per commit-sized step:
    Never reword cargo in transit: if a moved section looks wrong or stale, flag it for a content-quality pass; do not fix it here.
 4. **Created stubs are minimal**: title, one-sentence charter, the required cross-links, and an explicit `<!-- librarian stub: content pending -->` marker.
    Authoring real content is out of scope.
+   A CONTRIBUTING.md stub also carries the template's pull request size section with its default limits.
    The ADR surface is never stubbed here: its row's operation is `/adr setup`, which writes the surface with its template.
 5. **ADR files are not moved here**: renumbering, layout migration and reformatting records are `/adr migrate` operations.
    A whole surface moving to a new location is still a librarian move, and its ids and citations travel unchanged.

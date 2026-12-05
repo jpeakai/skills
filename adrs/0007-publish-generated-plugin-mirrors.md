@@ -3,15 +3,15 @@ type: Architecture Decision
 title: Publish generated plugin mirrors on main before creating release tags
 description: Feature PRs carry canonical sources while publication automation commits validated plugin copies
 tags: [release]
-status: proposed
-accepted_on: 2026-11-20
+status: accepted
+accepted_on: 2026-12-06
 provenance: Maintainer requirement to keep generated plugin updates outside feature PRs.
 enforced_in:
   - .github/workflows/tag-plugin-versions.yml
   - tools/plugin-ci/src/plugin_ci/commands/plugin_mirrors.py
   - tools/plugin-ci/tests/test_plugin_mirrors.py
   - Makefile
-generated: { by: human:maintainer, at: 2026-11-20T00:00:00Z }
+generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
 <!-- GENERATED from ADR-0007 by okf_render.py. Do not edit; edit the .yml and regenerate. -->

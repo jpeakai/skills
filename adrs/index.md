@@ -8,13 +8,13 @@
 | [ADR-0002](0002-human-skill-overviews.md) | Give every canonical skill a dual-density human overview | accepted |
 | [ADR-0003](0003-structured-root-decisions.md) | Declare standard documentation and render root decisions from YAML | accepted |
 | [ADR-0004](0004-shadcn-role-names.md) | Name consumer-facing colour roles with shadcn's vocabulary | accepted |
-| [ADR-0005](0005-cloud-setup-script-in-skill.md) | Ship the cloud setup script inside the ccw-setup skill and release it under ccw/ tags | proposed |
-| [ADR-0006](0006-auto-tag-plugin-versions.md) | Tag every plugin version automatically on main, named without the jpai- prefix | proposed |
-| [ADR-0007](0007-publish-generated-plugin-mirrors.md) | Publish generated plugin mirrors on main before creating release tags | proposed |
-| [ADR-0008](0008-self-contained-repository-tools.md) | Organise repository automation as self-contained CLI Tool subprojects | proposed |
+| [ADR-0005](0005-cloud-setup-script-in-skill.md) | Ship the cloud setup script inside the ccw-setup skill and release it under ccw/ tags | accepted |
+| [ADR-0006](0006-auto-tag-plugin-versions.md) | Tag every plugin version automatically on main, named without the jpai- prefix | accepted |
+| [ADR-0007](0007-publish-generated-plugin-mirrors.md) | Publish generated plugin mirrors on main before creating release tags | accepted |
+| [ADR-0008](0008-self-contained-repository-tools.md) | Organise repository automation as self-contained CLI Tool subprojects | accepted |
 | [ADR-0009](0009-resolve-skill-paths-across-harnesses.md) | Resolve skill locations through a harness-independent SKILLS_ROOT placeholder | accepted |
-| [ADR-0010](0010-kiro-harness-support.md) | Support Kiro through Agent Plugins manifests and kiro-conf hook wiring | proposed |
-| [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | proposed |
+| [ADR-0010](0010-kiro-harness-support.md) | Support Kiro through Agent Plugins manifests and kiro-conf hook wiring | accepted |
+| [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
 # By group
 
 ## design-system

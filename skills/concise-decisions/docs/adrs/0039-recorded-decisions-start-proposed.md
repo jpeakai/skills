@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Proposed · 2026-12-06 |
+| **Status** | Accepted · 2026-12-06 |
 | **Provenance** | maintainer's ADR compliance theory, 2026-12-06 |
 | **Relates to** | extends ADR-0034 (the user owns the decision); replaces the unconfirmed-lens marker in `SKILL.md` |
 | **Enforced in** | `SKILL.md` § After the answer 2–3 · § Never |

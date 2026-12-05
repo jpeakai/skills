@@ -3,14 +3,14 @@ type: Architecture Decision
 title: Tag every plugin version automatically on main, named without the jpai- prefix
 description: A workflow creates each missing release tag, so no release waits on a person with tag access
 tags: [release]
-status: proposed
-accepted_on: 2026-11-19
+status: accepted
+accepted_on: 2026-12-06
 provenance: Maintainer requirement in issue 49 after the ccw/v0.1.0 tag from ADR-0005 went missing, with tags named without the jpai- prefix.
 enforced_in:
   - .github/workflows/tag-plugin-versions.yml
   - tools/plugin-ci/src/plugin_ci/commands/tag_plugins.py
   - tools/plugin-ci/tests/test_tag_plugins.py
-generated: { by: human:maintainer, at: 2026-11-19T00:00:00Z }
+generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
 <!-- GENERATED from ADR-0006 by okf_render.py. Do not edit; edit the .yml and regenerate. -->

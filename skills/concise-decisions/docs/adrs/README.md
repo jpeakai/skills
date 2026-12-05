@@ -117,7 +117,7 @@ re-deriving the trade-off. The list below is all thirty-nine; open a file only w
 - **[0039](0039-recorded-decisions-start-proposed.md) — Recorded decisions start Proposed**
   *The agent writes the record; only the human who carries the liability accepts it.*
 
-ADR-0001 to ADR-0037 are **Accepted**. ADR-0038 and ADR-0039 are **Proposed** until the maintainer accepts them.
+All thirty-nine are **Accepted**.
 ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes the table clause of ADR-0003, per
 the partial-supersession mechanism in *Adding an ADR* below; no ADR has been superseded whole, and no ADR's argument has
 been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0039 extend earlier records without superseding any clause.

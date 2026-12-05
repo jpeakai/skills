@@ -3,15 +3,15 @@ type: Architecture Decision
 title: Build the richdocs pages with a dev-time Vite and shadcn project outside the skill
 description: A dev-time UI Build produces the richdocs viewer and showcase as generated assets
 tags: [richdocs, ui]
-status: proposed
-accepted_on: 2026-11-19
+status: accepted
+accepted_on: 2026-12-06
 provenance: Maintainer requirement for a mini Vite project using shadcn to rebuild the richdocs showcase and base template, kept external to the skill, with bespoke components curated in the jpeakai/ui registry.
 enforced_in:
   - web/richdocs-ui/
   - skills/richdocs/assets/viewer.html
   - skills/richdocs/scripts/md2html.py
   - Makefile
-generated: { by: human:maintainer, at: 2026-11-19T00:00:00Z }
+generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
 <!-- GENERATED from ADR-0011 by okf_render.py. Do not edit; edit the .yml and regenerate. -->

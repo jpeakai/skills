@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Proposed · 2026-12-06 |
+| **Status** | Accepted · 2026-12-06 |
 | **Provenance** | maintainer's ADR compliance theory, 2026-12-06 |
 | **Relates to** | extends ADR-0008 (search before asking), ADR-0036 (Tension) and ADR-0031 (principles) |
 | **Enforced in** | `SKILL.md` § Decision records · § Never |

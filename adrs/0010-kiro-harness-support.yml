@@ -3,9 +3,9 @@ slug: kiro-harness-support
 title: Support Kiro through Agent Plugins manifests and kiro-conf hook wiring
 description: Kiro installs packs as powers and takes its hook from workspace configuration
 plan_id:
-status: proposed
-accepted_on: '2026-11-11'
-last_changed_on: '2026-11-11'
+status: accepted
+accepted_on: '2026-12-06'
+last_changed_on: '2026-12-06'
 tags:
 - harness
 group: repository-conventions

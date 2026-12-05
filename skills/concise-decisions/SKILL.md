@@ -14,6 +14,17 @@ Concise Decisions is the mid-session ambiguity resolution loop. Invoke it when
 interrupt the user with a chain of questions. Do not dump the list. Run the
 loop.
 
+## Who owns the decision
+
+The user owns every decision this skill puts to them. An AI is not a legal
+entity; the user is, and the user carries the liability. This skill is a tool
+for owning that responsibility well: it spends the user's discretion on the
+questions with the most impact, and lays out what each option values, what it
+costs, what it risks and how that risk would be managed, so the user's
+judgement decides. You research, narrow and recommend. You never decide on the
+user's behalf what is worth valuing or which risk is acceptable; the pragmatic
+default only applies values the user has already recorded.
+
 ## The requirement every question must meet
 
 > The user must be able to make an **informed decision** and **give their
@@ -39,6 +50,15 @@ If exactly one ambiguity is open **and** it passes the pragmatic-default test
 below, state the default and move on. Otherwise run the loop — even for one
 question, the question itself still follows step 4 in full.
 
+## Resolve the skill location
+
+This skill works across Claude, Codex and Kiro. `{SKILLS_ROOT}` is a placeholder for the absolute directory containing
+this installed skill's `concise-decisions/` directory. Determine it from the skill location supplied by the active
+harness or the resolved path of this `SKILL.md`. Verify that `{SKILLS_ROOT}/concise-decisions/SKILL.md` exists before
+reading the `principle-*` skills installed beside it. Substitute the resolved absolute path for `{SKILLS_ROOT}`, and
+never pass the placeholder literally to a shell. Do not infer the installation location from the harness name or
+assume a repository-local installation.
+
 ## The loop
 
 Repeat until no material ambiguity remains:
@@ -52,9 +72,10 @@ Repeat until no material ambiguity remains:
    inventory. An item a recorded decision answers is **already decided**:
    apply it, cite the record, drop it from the queue — never ask it. An item
    a recorded *lens* answers is a pragmatic-default candidate for step 3.
-   Then pick the single remaining question whose answer resolves the *most*
-   downstream ambiguities. Knowing the data shape often resolves naming,
-   validation, and storage at once — ask that.
+   Then **narrow** and **research** (sections below) so only the residue the
+   user owns is left. Then pick the single remaining question whose answer
+   resolves the *most* downstream ambiguities. Knowing the data shape often
+   resolves naming, validation, and storage at once — ask that.
 3. **Resolve it yourself if you can.** See *Pragmatic default* below. If all
    four criteria hold, pick it, state it in one line, move on. The user's
    attention is more expensive than your deliberation.
@@ -81,10 +102,79 @@ finding; silence is not):
 | 1 | The work's ADR surface (`docs/adrs/`, `docs/adr/`, `ADRs.md`, `decisions/`) and its `CLAUDE.md`/`AGENTS.md` lenses | binding decisions and the reasoning to reuse |
 | 2 | The plan, spec, or gap-analysis file being refined: its Decisions section, `<!-- DECISION -->` / `<!-- ASSUMPTION -->` / `<!-- DEFERRED -->` markers | decisions made in-flight, and seams already cut |
 | 3 | The user's prior feedback this session, and persisted memory | how this user decides, here and now |
-| 4 | Knowledge bases reachable through tools (issue tracker, wiki, docs search) — search the decision's own nouns | decisions recorded outside the repo |
+| 4 | Knowledge bases reachable through tools (issue tracker incl. closed PR bodies, wiki, docs search) — search the decision's own nouns | decisions recorded outside the repo |
+| 5 | Planning files the history removed (`ISSUES.md`, `TODO.md`, `docs/plans/`), searched through git history | working decisions that outlived their file |
+| 6 | Installed principle skills: `principle-*` in the harness's skill list, or `{SKILLS_ROOT}/principle-*/SKILL.md` | portable lenses: the value system where no record speaks |
+
+**Principles are lenses, not decisions.** A principle never settles an item
+outright. It filters options (step *Narrow*) and counts as a recorded lens in
+the pragmatic-default test. A repository record or the user's own feedback
+outranks a principle when they disagree; name the conflict in `Already
+settled`. When no principle skill is installed, `Checked:` says so.
+
+**Due diligence audits the Value System.** Records and principles together
+are the Value System, and every search of them is an audit. Flag two things,
+once per turn, above any question:
+
+- **ProposedNotAccepted:** a record whose Status is Proposed. It is not a lens
+  yet: it settles nothing, filters nothing and does not count toward the
+  pragmatic default. Name each one with its path and remind the user,
+  verbatim:
+
+  > AI can not be held liable for the acceptance of these decisions.
+  > Please read and explicitly Approve or amend the Decision.
+
+- **Tension:** two Accepted records or principles with competing decisions
+  (*Narrow before you frame*).
+
+Never hunt for Gaps across the Value System. A Gap exists only against the
+specific ambiguity being resolved, and the question's `Gap:` line names it.
 
 Searching is cheaper than asking. A question whose answer was sitting in a
 record is the failure this skill exists to prevent.
+
+## Narrow before you frame
+
+A record is applied to the options, not only cited. Before ranking:
+
+- **Drop every option an accepted record forbids**, and name the record in
+  `Already settled`. Never offer an option that violates one.
+- **Drop every option an applicable principle forbids**, unless a repository
+  record or the user explicitly allows it; name the principle in `Already
+  settled`. Read the principle's `Unless` before applying it.
+- **Classify each item as subject or process.** Subject is what the user owns.
+  Process is bookkeeping: where records live, whether to accept them, file
+  placement. Settle process items by precedent and state them in one line.
+- **Settle sub-choices that established precedents agree on** yourself, in one
+  line each.
+- **Check each lens's context.** A lens holds only while its `Given` still
+  describes the situation and its `Unless` has not triggered. Compare them
+  with the context now: scale, time, resources, and what has changed in the
+  field since the record was made. A lens in a new context settles nothing
+  and filters nothing until the user reviews it; flag it in `Tension:`.
+- **Check the lenses for coherence.** When two applicable lenses (records,
+  principles or the user's feedback) point opposite ways, the value system is
+  in tension. For this question the specific source still wins over a
+  principle; between two records or two principles nothing wins by default.
+  Either way, flag it in `Tension:` and queue resolving it as its own
+  decision. It usually outranks the question that exposed it, because
+  resolving it settles every later question of its kind.
+- Only the residue is ranked. If two applicable records or precedents
+  conflict, that conflict is the question.
+
+## Research before you frame
+
+Options are chosen from evidence gathered for this decision, never from memory.
+
+- **Verify each precedent at its source** before citing it, and cite a record
+  only after reading it in this session.
+- **Simulate each candidate on the user's real data** where it can be run.
+- **A visual subject is rendered before it is recommended.** Colours, layouts,
+  diagrams and rendered output get one artifact per option, in final context,
+  at a real path the user can open — then choose the recommendation. Never
+  frame a visual decision as text or value tables.
+- Show what was found: `Already settled` carries a `Researched:` line after
+  `Checked:`; "nothing external bears on this" is a valid finding.
 
 ## Step 4 — composing the question
 
@@ -119,17 +209,66 @@ surface**. Build it in this order:
    |---|---------|-------------------|
    | 1 | Decision to make | one complete sentence: the choice and its operating constraints |
    | 2 | Why decide this now | blocked work; downstream cascade; **why this one first** — the other open questions it outranks; what is *outside* this decision |
-   | 3 | Already settled | `Checked:` the decision records searched; the prior decisions that bear on this and *why they do not answer it* |
+   | 3 | Already settled | `Checked:` the records searched; `Researched:` the sources read; what records removed; *why they do not answer it* |
    | 4 | Reversibility | low / high / asymmetric, honestly, with affected surfaces |
    | 5 | Options | 2–3 real ones; title carries `(Recommended)`; **complete** preview on the user's real data; `Pros:` and `Cons:` on separate lines |
    | 6 | Compare | one table with domain-specific columns |
-   | 7 | Recommendation | the option and one sentence of why |
-   | 8 | TBD routes | the answers that are not decisions: `explain`, `show`, `spike`, `defer`/`handoff` (+ `other`, `task`) — [resources/tbd-routes.md](resources/tbd-routes.md) |
+   | 7 | Recommendation | lens alignment: each lens against each option, then the gap; the option and why |
+   | 8 | TBD routes | named in the footer's route line, never tabled per question — [resources/tbd-routes.md](resources/tbd-routes.md) |
    | 9 | Answer channel | one surface that captures option **and** reasoning; says what the reasoning becomes |
 
-4. **Run the five-question check** as the user, seeing only the answer
-   surface, cold. All five must be yes; if any is no, fix the question — do
-   not ask it. The wording is the user's own:
+4. **Hand the draft to a fresh-context reviewer.** You cannot read your own
+   question cold. Spawn one subagent per draft, give it only the question as
+   the user will see it, and act on its verdicts per
+   [resources/fresh-reviewer.md](resources/fresh-reviewer.md). It runs two
+   passes. A "no" in the first sends you back to narrowing or research; a "no"
+   in the second means fix the question and review the revision afresh.
+
+   The adversarial pass challenges the options and the premise, with the
+   repository's records in reach:
+
+   1. Are these actually the best options worthy of the user's consideration?
+   2. Does this question even need to be asked, given the existing records as
+      a value system?
+   3. Has a reasonable amount of due diligence researched the options?
+   4. Are the question and options framed with enough information that someone
+      coming in cold can follow the decision being asked?
+   5. Is the question's premise verified rather than assumed?
+
+   Then the probes. Run them yourself while narrowing; the reviewer runs them
+   again. A "no" is handled like a "no" above.
+
+   About the question:
+
+   6. Would any answer change the next action? If every option leads to the
+      same next step, do not ask.
+   7. What does the question presuppose, including the user's own framing?
+      List each presupposition and verify it.
+   8. Could the user's answer be predicted? If so, it gains little; test the
+      pragmatic default instead.
+   9. Is this the right moment? Goal questions belong before work starts;
+      detail questions belong at the point of use.
+
+   About the options:
+
+   10. Are the options truly distinct? Consider the null option, a reframe or a
+       hybrid where one is real.
+   11. Is the option ranked last argued as strongly as the recommended one?
+   12. Would the user choose the same if the options were reordered or
+       reframed?
+
+   About the recommendation:
+
+   13. Which single claim, if false, flips the recommendation, and was it
+       checked outside this draft — by a tool, a record or a source?
+   14. Does the evidence support the pick, or does it only match a recorded
+       lens?
+   15. Does the wording match the confidence? When unsure, say so in the
+       Recommendation line and name what it hinges on.
+
+   The five-question check reads as the user, seeing only the answer surface,
+   cold. All five must be yes; if any is no, fix the question — do not ask it.
+   The wording is the user's own:
 
    1. Can I make an **informed decision** from what is presented?
    2. Do I understand why **this** question is being asked **now** — why it is
@@ -169,10 +308,10 @@ surface**. Build it in this order:
    not ask again: infer the lens from the briefing (the pros the user
    accepted, the cons they tolerated), state it in one line — "recording the
    why as: *given X, we prefer Y over Z because …* — correct me if that is
-   wrong" — and mark the record `<!-- LENS: unconfirmed -->` until the user
-   confirms or edits it. A statement in passing, not a second question.
-3. Record decision + reasoning where decisions live for this work. The
-   reasoning is written as a **lens in four clauses**:
+   wrong". A statement in passing, not a second question.
+3. Record decision + reasoning where decisions live for this work, with
+   Status **Proposed**. The reasoning is written as a **lens in four
+   clauses**:
 
    | Clause | Holds |
    |---|---|
@@ -185,6 +324,16 @@ surface**. Build it in this order:
    says what it depended on, so a later run cannot tell when it stopped
    applying. Name the rejected alternative — a preference with no `over` is
    the rule restated.
+
+   Then give the user the record's path, say it is Proposed, and remind
+   them, verbatim:
+
+   > AI can not be held liable for the acceptance of these decisions.
+   > Please read and explicitly Approve or amend the Decision.
+
+   Never set it to Accepted yourself. The answer already counts as the
+   user's feedback for this session's cascade; the written record becomes
+   a lens for later runs only once the user accepts it.
 4. State which other ambiguities cascaded resolved and how each was applied
    — by the choice, or by the lens alone.
 5. If the answer was a TBD route, act per
@@ -196,6 +345,19 @@ surface**. Build it in this order:
    and re-asks; `task` hands over the prerequisite work.
 6. Re-rank (step 6). Ask the next question only if one is still needed.
 
+### Replies that are not answers
+
+- **A follow-up question** about the pending decision: answer it, then show
+  the same options re-ranked. A new candidate only replaces a weaker option
+  that it beats; the set never grows past three.
+- **"Too much at once"**: the decision is compound. Split it into atomic
+  decisions, re-rank them, and ask the one that cascades furthest, with the
+  full anatomy. Never resend the same decision in fewer words.
+- **A complaint about the question** rejects it. Find the cause (scope,
+  premise, options, missing evidence), fix it through narrowing, research or
+  splitting, and ask a *different* decision. Never re-ask a decision the user
+  rejected this session. A complaint about one unclear part is `explain`.
+
 ## Pragmatic default — when to skip the question
 
 This is distinct from *already decided*: a decision record that answers the
@@ -205,12 +367,13 @@ yourself when **all four** hold:
 
 - An established convention in the surrounding code, framework, or ecosystem
   already points to one answer.
-- The user's prior feedback, memory, or a recorded lens (reasoning from a
-  *different* decision) points the same way.
+- The user's prior feedback, memory, a recorded lens (reasoning from a
+  *different* decision), or an installed `principle-*` skill points the same
+  way.
 - The decision is **easily reversible** — a rename, a flag flip — not a
   schema, a public API, or a serialised data shape.
 - Picking wrong cannot cause a Type 2 failure (code that looks correct but
-  silently misses the requirement; see `escalators-not-stairs`).
+  silently misses the requirement; see `principle-escalators-not-stairs`).
 
 If any is missing, ask. When you skip, state the default in one line in
 passing — that is a statement, not a question, and the only legitimately
@@ -230,6 +393,8 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 |--------------|--------------|
 | Several questions in one turn, or a multi-question wizard | answer 1 cannot cascade into 2–n |
 | Asking what a decision record already answers | the record was there to be read; check 3 fails and the user's attention was spent for nothing |
+| Treating a Proposed record as a lens, or setting a record Accepted yourself | only a human accepts a decision; the human carries the liability |
+| Grading your own draft as the cold reader | you cannot forget your context; gaps are filled from memory — step 4.4 |
 | Multi-select | a subset can be chosen but not *why* per option — use permutations |
 | Any picker, single- or multi-select, with no free text on the chosen option | the choice is captured and the reasoning is lost — check 4 fails |
 | Picker or option list with no briefing | reasoning crammed into labels, truncated |
@@ -241,6 +406,11 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 | Padding to three options when two are real | wastes the frame |
 | Asking before cascading | the previous answer may already have resolved it |
 | Treating "graceful degradation" as an option | a silent fallback is a Type 2 failure, not a choice |
+| Offering an option a record or principle forbids, or asking a process item | the record was checked but not applied |
+| Recommending a visual option before rendering it, or asking it as text | the rendering can overturn the guess; check 1 fails |
+| Citing a precedent from memory | research after framing cannot add the option it missed |
+| Appending options in reply to a follow-up | the set widens when it should narrow |
+| Resending a rejected or "too much" question in fewer words | the decision is unchanged, so the answer will be too |
 
 ## Resources
 
@@ -254,16 +424,20 @@ learns about how to ask becomes an ADR **and** a change to this file or a
 | File | Load when |
 |------|-----------|
 | [resources/question-template.md](resources/question-template.md) | composing any question |
-| [resources/tbd-routes.md](resources/tbd-routes.md) | composing section 8, or acting on a TBD answer |
+| [resources/tbd-routes.md](resources/tbd-routes.md) | composing the route line, or acting on a TBD answer |
+| [resources/fresh-reviewer.md](resources/fresh-reviewer.md) | step 4.4, every drafted question |
 | `resources/shapes/*.md` | one per question, chosen in step 4.1 |
 | `resources/harnesses/*.md` | one per session, chosen in step 4.2 |
 | The work's own decision records (role, resolved per *Decision records* above) | step 2, every loop — before ranking, never after asking |
 
 ## Relationship to other skills
 
-- `escalators-not-stairs` — the requirement-integrity guardrail. This skill
-  asks *which* requirement to implement; that one ensures no option silently
-  weakens a stated requirement.
+- `principle-escalators-not-stairs` — the requirement-integrity guardrail.
+  This skill asks *which* requirement to implement; that one ensures no
+  option silently weakens a stated requirement.
+- `principle-*` skills in general — portable lenses read as decision-record
+  backend 6. They narrow options and feed the pragmatic default; repository
+  records outrank them.
 - Planning skills with an iterative refinement phase use this loop verbatim
   for their decision questions; this skill owns the question contract, they
   own what a `defer`/`spike`/`show` answer does to their documents.

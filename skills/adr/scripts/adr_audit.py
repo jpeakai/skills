@@ -326,6 +326,28 @@ def check_structure(surface: Surface, records: list[Record], repo: Path) -> list
     return out
 
 
+#: The coaching line every ProposedNotAccepted finding carries (resources/adr_compliance_theory.md).
+LIABILITY = (
+    "AI can not be held liable for the acceptance of these decisions. "
+    "Please read and explicitly Approve or amend the Decision."
+)
+
+
+def check_accepted(records: list[Record]) -> list[Finding]:
+    """A Proposed record is non-compliance: only a human's explicit acceptance makes it part of the Value System."""
+    return [
+        Finding(
+            "accepted",
+            RED,
+            record.where,
+            f"{record.id} is Proposed, not Accepted",
+            f"{LIABILITY} A human sets its Status to Accepted, or amends it.",
+        )
+        for record in records
+        if "proposed" in record.status
+    ]
+
+
 def check_fresh(surface: Surface, repo: Path) -> list[Finding]:
     """An okf-yaml bundle's generated files match a fresh build byte for byte."""
     bundle = repo / surface.path
@@ -683,6 +705,7 @@ def audit(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
         recs = parse(surface, read_current(repo, surface))
         records[surface] = recs
         findings += check_structure(surface, recs, repo)
+        findings += check_accepted(recs)
         if surface.layout == "okf-yaml":
             findings += check_fresh(surface, repo)
         findings += check_ids(surface, recs)

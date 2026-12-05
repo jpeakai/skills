@@ -59,10 +59,10 @@ config:
 ---
 flowchart LR
     A["1. Inventory ambiguities"]:::stateStart
-    B["2. Check decision records,<br/>then rank by impact"]:::stateActive
+    B["2. Check records, narrow,<br/>research, then rank"]:::stateActive
     C{"3. Pragmatic default<br/>obvious?"}:::stateWaiting
     D["State the default<br/>in passing"]:::stateShortcut
-    E["4. Ask ONE question that<br/>passes the five checks"]:::stateActive
+    E["4. Ask ONE question once a<br/>fresh reviewer passes it"]:::stateActive
     U{"Answer is a<br/>decision?"}:::stateUser
     T["TBD route: explain, show,<br/>spike, defer / handoff"]:::stateUser
     F["5. Cascade the answer,<br/>record reasoning as a lens"]:::stateActive
@@ -100,10 +100,10 @@ config:
 ---
 flowchart TB
     A["1. Inventory ambiguities,<br/>including silent assumptions"]:::stateStart
-    B["2. Check decision records:<br/>ADRs, lenses, plan, memory, KBs"]:::stateActive
+    B["2. Check decision records:<br/>ADRs, plan, memory, KBs, history"]:::stateActive
     B2{"Already decided<br/>by a record?"}:::stateWaiting
     B3["Apply it, cite it,<br/>drop it from the queue"]:::stateShortcut
-    B4["Rank the rest by<br/>cross-cutting impact"]:::stateActive
+    B4["Drop forbidden options, settle process,<br/>research; rank the residue"]:::stateActive
     C{"3. All four pragmatic-default<br/>criteria hold?"}:::stateWaiting
     D["State the default in one line:<br/>a statement, not a question"]:::stateShortcut
 
@@ -111,8 +111,8 @@ flowchart TB
         direction TB
         E1["Pick ONE shape file: exclusive,<br/>permutations, binary, low-stakes,<br/>resolved-by-cascade"]:::stateActive
         E2["Sense the harness, load ONE adapter:<br/>claude-code, codex, session-feed"]:::stateActive
-        E3["Fill the nine-section template:<br/>complete previews on real data"]:::stateActive
-        E4{"Five-question check,<br/>read cold: all yes?"}:::stateWaiting
+        E3["Fill the nine-section template:<br/>real data; render visual options"]:::stateActive
+        E4{"Fresh reviewer: adversarial<br/>pass, five cold checks: all yes?"}:::stateWaiting
         E5["Fix the question"]:::stateActive
         E6["Send: briefing body, then<br/>ONE answer surface"]:::stateActive
         E1 --> E2 --> E3 --> E4

@@ -286,7 +286,25 @@ def test_a_proposed_record_may_change_freely(repo: Path) -> None:
     commit(repo, "propose")
     path = repo / "adrs" / "0003-draft.md"
     path.write_text(path.read_text().replace("X, over Y", "W, over Y"))
-    assert findings(repo) == []
+    assert [f["check"] for f in findings(repo)] == ["accepted"]
+
+
+def test_a_proposed_record_is_reported_as_not_accepted(repo: Path) -> None:
+    write(repo, "adrs/0003-draft.md", record(3, "draft", status="Proposed, 2026-02-01"))
+    write(repo, "adrs/README.md", "- 0001-first.md\n- 0002-second.md\n- 0003-draft.md\n")
+    hits = [f for f in findings(repo) if f["check"] == "accepted"]
+    assert len(hits) == 1
+    assert hits[0]["severity"] == adr_audit.RED
+    assert "ADR-0003" in hits[0]["finding"]
+    assert "AI can not be held liable" in hits[0]["operation"]
+
+
+def test_a_proposed_okf_record_is_reported_as_not_accepted(bundle_repo: Path) -> None:
+    path = bundle_repo / "adrs" / "0002-one-error-taxonomy.yml"
+    path.write_text(path.read_text().replace("status: accepted", "status: proposed"))
+    okf_render.render(bundle_repo / "adrs")
+    hits = [f for f in findings(bundle_repo) if f["check"] == "accepted"]
+    assert len(hits) == 1 and hits[0]["severity"] == adr_audit.RED
 
 
 def test_removing_an_accepted_record_is_reported(repo: Path) -> None:

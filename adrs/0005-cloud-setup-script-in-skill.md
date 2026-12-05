@@ -3,15 +3,15 @@ type: Architecture Decision
 title: Ship the cloud setup script inside the ccw-setup skill and release it under ccw/ tags
 description: Machine setup is downloaded from an immutable tag, and per-session state is applied by a skill
 tags: [cloud, release]
-status: proposed
-accepted_on: 2026-11-15
+status: accepted
+accepted_on: 2026-12-06
 provenance: Maintainer requirement in issue 40 to add a jpai-ccw plugin carrying the cloud setup script and a ccw-setup skill, for both a developer and an admin cloud environment, invoked by hand rather than by a hook.
 enforced_in:
   - skills/ccw-setup/scripts/cloud-setup.sh
   - skills/ccw-setup/scripts/cloud-setup-stub.sh
   - skills/ccw-setup/scripts/ccw_check.py
   - plugins/composition.yaml
-generated: { by: human:maintainer, at: 2026-11-15T00:00:00Z }
+generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
 <!-- GENERATED from ADR-0005 by okf_render.py. Do not edit; edit the .yml and regenerate. -->

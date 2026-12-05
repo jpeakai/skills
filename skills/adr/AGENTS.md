@@ -32,6 +32,7 @@ All prose files ≤ 500 lines (the workspace skills rule).
 | `README.md` | Human explainer: purpose, quickstart, architecture diagram, troubleshooting |
 | `resources/adr_template.md` | Preferred shape of one ADR, one block per layout (lazy; setup, migrate, audit) |
 | `resources/adr_decision_theory.md` | What a decision record captures; the theory behind the lens (lazy) |
+| `resources/adr_compliance_theory.md` | Value System compliance: Proposed vs Accepted, Tension, Gap (lazy) |
 | `resources/adr_okf_yaml.md` | The named `okf-yaml` convention: schema, relation vocabulary, OKF conformance, finding table, migration, gate (lazy) |
 | `resources/okf_yaml/record.schema.json` | The okf-yaml record contract, copied into an adopting repo |
 | `resources/okf_yaml/example/` | Worked two-record bundle; the golden fixture `test_okf_render.py` diffs against |

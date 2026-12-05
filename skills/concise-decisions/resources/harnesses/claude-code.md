@@ -10,14 +10,14 @@ may not drop sections, shrink previews, or rename TBD routes.
 
 ## Pattern: body + picker
 
-Render sections 1–8 as the message body, then call `AskUserQuestion` once in
+Render sections 1–7 as the message body, then call `AskUserQuestion` once in
 the **same turn**. The body carries the reasoning material; the picker
 carries the choice and, through annotation, the reasoning.
 
 ```jsonc
 AskUserQuestion({ questions: [{              // exactly ONE question — never 2–4
   header: "<≤12 chars>",
-  question: "<DECISION-ID> — <decision sentence>. <stakes in 3–6 words>. Annotate your pick with why; or pick the last option to answer without deciding: explain / show / spike / defer / handoff / other / task.",
+  question: "<DECISION-ID> — <decision sentence>. <stakes in 3–6 words>. Annotate your pick with why; or pick Other: to answer without deciding: explain / show / spike / defer / handoff / other / task.",
   multiSelect: false,                        // never true
   options: [
     { label: "B (Recommended): <self-describing title>",     // recommended FIRST
@@ -25,9 +25,9 @@ AskUserQuestion({ questions: [{              // exactly ONE question — never 2
       preview: "<example line(s)>\n\nSolves: <…>\nCost: <…>\nFull rendering: block \"B\" above." },
     { label: "A: <self-describing title>", description: "…", preview: "…" },
     { label: "C: <self-describing title>", description: "…", preview: "…" },
-    { label: "Not a decision yet → annotate the route",
-      description: "explain | show | spike | defer/handoff | other | task",
-      preview: "An ANSWER, not a decision. Annotate one of:\n  explain: <what needs revising>\n  show:    <render real artifacts per option>\n  spike:   <what data decides it> (timeboxed)\n  defer:   <why it can wait> -> whole question becomes a ticket (also: handoff)\n  other:   <describe>\n  task:    <prerequisite work>" }
+    { label: "Other: not a decision yet, or a different answer",
+      description: "Annotate a route: explain | show | spike | defer/handoff | other | task",
+      preview: "An ANSWER, not a decision. Annotate one of:\n  explain: <what needs revising>\n  show:    <render real artifacts per option>\n  spike:   <what data decides it> (timeboxed)\n  defer:   <why it can wait> -> whole question becomes a ticket (also: handoff)\n  other:   <describe a different answer>\n  task:    <prerequisite work>" }
   ]
 }]})
 ```
@@ -41,8 +41,11 @@ AskUserQuestion({ questions: [{              // exactly ONE question — never 2
 - **The preview is a card, never the artifact.** Example line(s), `Solves:`,
   `Cost:`, and a pointer to the full block in the body. The pane truncates
   anything longer; the body is scroll-back-able, the pane is not.
-- **Four options maximum** ⇒ **3 real options + 1 routed TBD**. Never spend
-  the fourth slot on a weak alternative. For a binary: 2 + TBD.
+- **Four options maximum** ⇒ **3 real options + 1 `Other:` option** that
+  carries every TBD route. The label must begin `Other:`, which the harness's
+  question hook requires; one slot then serves both "not a decision yet" and
+  "a different answer". Never spend the fourth slot on a weak alternative,
+  and never add a separate TBD option beside `Other:`. For a binary: 2 + `Other:`.
 - **The `question` text is the cold-start guard.** Restate the decision and
   stakes in it, because the picker has been observed rendering before, or
   over, the body. The user must be able to orient from the picker alone.
@@ -52,8 +55,8 @@ AskUserQuestion({ questions: [{              // exactly ONE question — never 2
 - **Annotations are the reasoning.** When the result arrives, copy the
   annotation on the selected option verbatim into the decision record's Why.
   An option selected **without** an annotation is the missing-why case:
-  infer the lens from the briefing, state it in passing, mark it
-  unconfirmed (SKILL.md *After the answer*). A selected TBD option's
+  infer the lens from the briefing, state it in passing, and record it as
+  Proposed like every record (SKILL.md *After the answer*). A selected TBD option's
   annotation names the route; act per [../tbd-routes.md](../tbd-routes.md).
 - **Free text is the contract, not a courtesy.** A picker whose selected
   option cannot carry free text is not this adapter — route to
@@ -67,7 +70,7 @@ AskUserQuestion({ questions: [{              // exactly ONE question — never 2
 | Session-feed reply | Picker equivalent |
 |---|---|
 | "B — <why>" | select option B, annotate `<why>` |
-| "spike: <why>" (a route, with or without a `TBD:` prefix) | select "Not a decision yet", annotate `spike: <why>` |
+| "spike: <why>" (a route, with or without a `TBD:` prefix) | select the `Other:` option, annotate `spike: <why>` |
 
 ## Known gaps
 

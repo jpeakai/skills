@@ -3,8 +3,8 @@ type: Architecture Decision
 title: Support Kiro through Agent Plugins manifests and kiro-conf hook wiring
 description: Kiro installs packs as powers and takes its hook from workspace configuration
 tags: [harness]
-status: proposed
-accepted_on: 2026-11-11
+status: accepted
+accepted_on: 2026-12-06
 provenance: Maintainer requirement to support Kiro as a harness for skills, plugins and hooks, with a kiro-setup target matching codex-setup.
 enforced_in:
   - plugins/jpai-essentials/plugin.json
@@ -13,7 +13,7 @@ enforced_in:
   - hooks/tool_coach.py
   - kiro-conf/
   - Makefile
-generated: { by: human:maintainer, at: 2026-11-11T00:00:00Z }
+generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
 <!-- GENERATED from ADR-0010 by okf_render.py. Do not edit; edit the .yml and regenerate. -->

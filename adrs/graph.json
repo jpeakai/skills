@@ -75,7 +75,7 @@
         "file": "0005-cloud-setup-script-in-skill.md",
         "title": "Ship the cloud setup script inside the ccw-setup skill and release it under ccw/ tags",
         "description": "Machine setup is downloaded from an immutable tag, and per-session state is applied by a skill",
-        "status": "proposed",
+        "status": "accepted",
         "tags": "cloud, release"
       }
     },
@@ -88,7 +88,7 @@
         "file": "0006-auto-tag-plugin-versions.md",
         "title": "Tag every plugin version automatically on main, named without the jpai- prefix",
         "description": "A workflow creates each missing release tag, so no release waits on a person with tag access",
-        "status": "proposed",
+        "status": "accepted",
         "tags": "release"
       }
     },
@@ -101,7 +101,7 @@
         "file": "0007-publish-generated-plugin-mirrors.md",
         "title": "Publish generated plugin mirrors on main before creating release tags",
         "description": "Feature PRs carry canonical sources while publication automation commits validated plugin copies",
-        "status": "proposed",
+        "status": "accepted",
         "tags": "release"
       }
     },
@@ -114,7 +114,7 @@
         "file": "0008-self-contained-repository-tools.md",
         "title": "Organise repository automation as self-contained CLI Tool subprojects",
         "description": "Focused Tools own their environments, commands, tests and maintenance instructions",
-        "status": "proposed",
+        "status": "accepted",
         "tags": "tooling"
       }
     },
@@ -140,7 +140,7 @@
         "file": "0010-kiro-harness-support.md",
         "title": "Support Kiro through Agent Plugins manifests and kiro-conf hook wiring",
         "description": "Kiro installs packs as powers and takes its hook from workspace configuration",
-        "status": "proposed",
+        "status": "accepted",
         "tags": "harness"
       }
     },
@@ -153,7 +153,7 @@
         "file": "0011-richdocs-ui-build.md",
         "title": "Build the richdocs pages with a dev-time Vite and shadcn project outside the skill",
         "description": "A dev-time UI Build produces the richdocs viewer and showcase as generated assets",
-        "status": "proposed",
+        "status": "accepted",
         "tags": "richdocs, ui"
       }
     },

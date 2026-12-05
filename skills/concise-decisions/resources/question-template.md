@@ -70,7 +70,7 @@
 
 **Gap:** <the part of this decision no lens speaks to, which your reasoning will become — or "none: the lenses decide it">.
 
-**Recommendation:** choose <B>. <One sentence of why that cites the alignment rows or the gap that decide it.>
+**Recommendation:** choose <B>. <One sentence of why that cites the alignment rows or the gap that decide it.> <When unsure: "I'm unsure; this hinges on <claim>.">
 
 <ANSWER CHANNEL — bound by the harness adapter. Session feed: the reply footer below. Structured picker: the picker call, with the footer's semantics.>
 
@@ -111,6 +111,8 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
   `Already settled`, `Reversibility` stay as visible labels — they are what
   the user scans for.
 - **Separate Pros/Cons lines** under every preview; never a blended paragraph.
+  A Con names the cost or risk and, where the option has one, how it would be
+  managed — the user is accepting that risk, not you.
 - **Say what the reasoning becomes** ("becomes <DECISION-ID>'s Why", "is the
   lens reused for every future <class> question").
 - **The reasoning is recorded as a four-clause lens** — `Given` the context,

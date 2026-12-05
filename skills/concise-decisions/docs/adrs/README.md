@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all thirty-three; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all thirty-five; open a file only when you need its argument.
 
 ## Index
 
@@ -103,10 +103,15 @@ re-deriving the trade-off. The list below is all thirty-three; open a file only 
   *The drafter cannot read its own question cold; a reader without its context runs both gates.*
 - **[0033](0033-the-recommendation-shows-its-lens-alignment.md) — The recommendation shows its lens alignment**
   *A recommendation is evidence the lenses were applied; show each lens against each option and name the gap.*
+- **[0034](0034-the-user-owns-the-decision.md) — The user owns the decision and its liability**
+  *The skill helps the user own a decision: it lays out values, costs, risks and their management, and never
+  chooses what to value.*
+- **[0035](0035-lateral-probes-extend-the-adversarial-pass.md) — Lateral probes extend the adversarial pass**
+  *Challenge the question, the options and the recommendation from the angles the literature found missing.*
 
-All thirty-three are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
+All thirty-five are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
 the table clause of ADR-0003, per the partial-supersession mechanism in *Adding an ADR* below; no ADR has been
-superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0033 extend earlier
+superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0035 extend earlier
 records without superseding any clause. Dates and provenance live in each file's metadata table. The literature that
 corroborates or contests these records lives in [../research.md](../research.md).
 
@@ -151,6 +156,8 @@ they say what that ADR's `In practice` clauses require.
 | 0031 | `SKILL.md` § Decision records · § Narrow before you frame · § Pragmatic default · § Never |
 | 0032 | `SKILL.md` step 4.4 · § Resources · § Never · `resources/fresh-reviewer.md` |
 | 0033 | `SKILL.md` step 4.3 row 7 · `question-template.md` · `shapes/*.md` · `resources/fresh-reviewer.md` |
+| 0034 | `SKILL.md` § Who owns the decision · `question-template.md` § Filling rules |
+| 0035 | `SKILL.md` step 4.4 · `resources/fresh-reviewer.md` · `question-template.md` Recommendation line |
 
 ## Adding an ADR
 

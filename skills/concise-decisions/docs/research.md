@@ -69,6 +69,36 @@ supports, which it contests, and which it does not yet cover.
 - Devil's advocacy and dialectical inquiry produce better decisions than consensus. Schweiger et al. 1986,
   DOI 10.2307/255859.
 
+### Lateral probes in the adversarial pass (ADR-0035)
+
+- Probe 6, the answer changes the next action: clarify only when the ambiguity changes the response.
+  Zhang and Choi 2023, [2311.09469](https://arxiv.org/abs/2311.09469).
+- Probe 7, presuppositions: (QA)^2 2022, [2212.10003](https://arxiv.org/abs/2212.10003); models accept the user's
+  framing to preserve face, Cheng et al. 2025, [2505.13995](https://arxiv.org/abs/2505.13995).
+- Probe 8, a predictable answer gains little: rank questions by expected information gain.
+  BED-LLM 2025, [2508.21184](https://arxiv.org/abs/2508.21184).
+- Probe 9, timing: goal clarification loses most of its value early. Gulati et al. 2026,
+  [2605.07937](https://arxiv.org/abs/2605.07937).
+- Probe 10, distinct options: decisions that considered more than one real alternative failed less often.
+  Nutt 1999, DOI 10.5465/ame.1999.2570556.
+- Probe 11, argue the last option: Lord et al. 1984, DOI 10.1037/0022-3514.47.6.1231; Si et al. 2023,
+  [2310.12558](https://arxiv.org/abs/2310.12558).
+- Probe 12, order and framing: Tversky and Kahneman 1981, DOI 10.1126/science.7455683; Echterhoff et al. 2024,
+  [2403.00811](https://arxiv.org/abs/2403.00811).
+- Probe 13, verify the flip claim outside the draft: Dhuliawala et al. 2023,
+  [2309.11495](https://arxiv.org/abs/2309.11495); Ghosh et al. 2026, [2601.18033](https://arxiv.org/abs/2601.18033).
+- Probe 14, evidence over echo: Sharma et al. 2023, [2310.13548](https://arxiv.org/abs/2310.13548).
+- Probe 15, wording matches confidence: first-person uncertainty cut agreement with wrong answers. Kim et al. 2024,
+  [2405.00623](https://arxiv.org/abs/2405.00623).
+- Considered and not adopted: the premortem (Mitchell et al. 1989), the base rate (Flyvbjerg 2006), holding under
+  pushback (Laban et al. 2023, [2311.08596](https://arxiv.org/abs/2311.08596)), rechecking output against an answer
+  (Zheng et al. 2026, [2611.01087](https://arxiv.org/abs/2611.01087)) and naming absent stakeholders.
+
+### The user owns the decision (ADR-0034)
+
+- Levels of autonomy are a design choice; the user's role (operator, collaborator, consultant, approver, observer)
+  should be deliberate. Feng et al. 2025, [2506.12469](https://arxiv.org/abs/2506.12469).
+
 ### A fresh-context reviewer grades the draft (ADR-0032)
 
 - Models do not reliably correct their own reasoning without outside feedback. Huang et al. 2023,

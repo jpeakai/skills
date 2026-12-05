@@ -14,6 +14,17 @@ Concise Decisions is the mid-session ambiguity resolution loop. Invoke it when
 interrupt the user with a chain of questions. Do not dump the list. Run the
 loop.
 
+## Who owns the decision
+
+The user owns every decision this skill puts to them. An AI is not a legal
+entity; the user is, and the user carries the liability. This skill is a tool
+for owning that responsibility well: it spends the user's discretion on the
+questions with the most impact, and lays out what each option values, what it
+costs, what it risks and how that risk would be managed, so the user's
+judgement decides. You research, narrow and recommend. You never decide on the
+user's behalf what is worth valuing or which risk is acceptable; the pragmatic
+default only applies values the user has already recorded.
+
 ## The requirement every question must meet
 
 > The user must be able to make an **informed decision** and **give their
@@ -193,6 +204,37 @@ surface**. Build it in this order:
    4. Are the question and options framed with enough information that someone
       coming in cold can follow the decision being asked?
    5. Is the question's premise verified rather than assumed?
+
+   Then the probes. Run them yourself while narrowing; the reviewer runs them
+   again. A "no" is handled like a "no" above.
+
+   About the question:
+
+   6. Would any answer change the next action? If every option leads to the
+      same next step, do not ask.
+   7. What does the question presuppose, including the user's own framing?
+      List each presupposition and verify it.
+   8. Could the user's answer be predicted? If so, it gains little; test the
+      pragmatic default instead.
+   9. Is this the right moment? Goal questions belong before work starts;
+      detail questions belong at the point of use.
+
+   About the options:
+
+   10. Are the options truly distinct? Consider the null option, a reframe or a
+       hybrid where one is real.
+   11. Is the option ranked last argued as strongly as the recommended one?
+   12. Would the user choose the same if the options were reordered or
+       reframed?
+
+   About the recommendation:
+
+   13. Which single claim, if false, flips the recommendation, and was it
+       checked outside this draft — by a tool, a record or a source?
+   14. Does the evidence support the pick, or does it only match a recorded
+       lens?
+   15. Does the wording match the confidence? When unsure, say so in the
+       Recommendation line and name what it hinges on.
 
    The five-question check reads as the user, seeing only the answer surface,
    cold. All five must be yes; if any is no, fix the question — do not ask it.

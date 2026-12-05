@@ -25,6 +25,16 @@ including every decision record the question's "Checked:" line names; search for
   A3. Has a reasonable amount of due diligence researched the options?
   A4. Are the question and options framed with enough information that someone coming in cold can follow it?
   A5. Is the question's premise verified rather than assumed?
+  A6. Would any answer change the next action, or does every option lead to the same next step?
+  A7. What does the question presuppose, including the user's own framing? List each and say if it was verified.
+  A8. Could the user's answer be predicted? If so, why ask?
+  A9. Is this the right moment: a goal question before work starts, a detail question at the point of use?
+  A10. Are the options truly distinct? Is a real null option, reframe or hybrid missing?
+  A11. Is the option ranked last argued as strongly as the recommended one?
+  A12. Would the user choose the same if the options were reordered or reframed?
+  A13. Which single claim, if false, flips the recommendation? Was it checked by a tool, record or source?
+  A14. Does the evidence support the pick, or does it only match a recorded lens?
+  A15. Does the recommendation's wording match its confidence?
 
 Part B: five-question check, as the user, from this surface alone. Do not read the repository for Part B.
   B1. Can I make an informed decision from what is presented?
@@ -33,18 +43,18 @@ Part B: five-question check, as the user, from this surface alone. Do not read t
   B4. Can I attach my reasoning to whichever option I pick?
   B5. Can I give an answer that is not a decision without aborting?
 
-For each of the ten, answer yes or no with one line of evidence: a quotation from the question, or a record path.
+For each of A1 to A15 and B1 to B5, answer yes or no with one line of evidence:
+a quotation from the question, or a record path.
 Then check the lens alignment: open each lens it cites and confirm the lens exists and says what its row claims;
 search for applicable lenses it omits; confirm the recommended option is the one the rows favour, or that the
 Recommendation names the lens it overrules. Report each mismatch with the lens path.
-Finally name the single claim that, if false, would flip the recommendation, and say whether you could verify it.
 
 <THE DRAFTED QUESTION, VERBATIM>
 ````
 
 ## Acting on the verdicts
 
-- **All ten yes:** send the question (step 4.5).
+- **All twenty yes:** send the question (step 4.5).
 - **A "no" in Part A:** go back to narrowing or research, not to rewording.
 - **A "no" in Part B:** fix the question, then spawn a new reviewer for the revision. Never send a reviewer its own
   earlier verdicts.

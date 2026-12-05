@@ -47,17 +47,19 @@ Driving the indexer directly (no agent needed):
 
 ```sh
 # index one document into a queryable YAML sibling
-bun run .claude/skills/librarian/scripts/md2yaml.ts docs/guide.md --out docs/guide.yml
+bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts docs/guide.md --out docs/guide.yml
 
 # the gate: reconstruct the markdown from the index and fail on any drift
-bun run .claude/skills/librarian/scripts/md2yaml.ts docs/guide.md --check
+bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts docs/guide.md --check
 ```
+
+`{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
 
 The escape hatch is querying a whole corpus with `jq`, because `--json` emits the same index:
 
 ```sh
 for f in docs/*.md; do
-  bun run .claude/skills/librarian/scripts/md2yaml.ts "$f" --json
+  bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts "$f" --json
 done > corpus.ndjson
 
 # every fenced code block and its language, with the document it came from
@@ -132,7 +134,7 @@ Requirements:
 
 - `git`, for history-preserving moves and inbound-link greps.
 - Subagent support, for partial-misplacement reading on large repos.
-- Index mode only: `bun` for the markdown indexer (`make -C .claude/skills/librarian/scripts install`).
+- Index mode only: `bun` for the markdown indexer (`make -C {SKILLS_ROOT}/librarian/scripts install`).
 
 No mode makes network calls or uses a paid API, beyond index mode's first-run dependency install.
 Audit and init are cheap.

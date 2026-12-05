@@ -40,6 +40,7 @@ flowchart LR
     T["Tool"]:::pipeline
     SG["Size Guideline"]:::rule
     M -- sets --> SG
+    SR["Skills Root"]:::info
     T -- validates --> P
     M -- maintains --> T
     M -- states --> R
@@ -67,6 +68,7 @@ flowchart LR
     SS -- installs --> P
     P -- versioned by --> RT
     SS -- downloads from --> RT
+    SR -- locates --> CS
     classDef people fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -202,6 +204,11 @@ The resulting fix strengthens safeguards against that category of problem.
 The contributing guide's limits on one pull request: by default under 1000 changed lines and under 20 changed files.
 Planned work over either limit splits into a parent issue with sub-issues; a branch that grows past one asks whether to split or continue.
 A repository's own contributing guide may set different limits.
+
+## Skills Root
+
+The absolute parent directory of an installed Canonical Skill, written `{SKILLS_ROOT}` in skill instructions.
+Agents resolve it from the Harness-supplied skill location or the installed `SKILL.md` path, never from a Harness directory name.
 
 ## Theme Construction
 

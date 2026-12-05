@@ -13,9 +13,9 @@ documentation gates, run from the repo root (never `cd`):
 ```bash
 # regenerate the README TOC after editing headings
 uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4 \
-  .claude/skills/cli/README.md
+  skills/cli/README.md
 # must exit 0 (README diagrams: parse, complexity, contrast)
-bunx @jpeakai/remark-lint-slopstopper --mermaid-only .claude/skills/cli/README.md
+bunx @jpeakai/remark-lint-slopstopper --mermaid-only skills/cli/README.md
 ```
 
 Every file must stay **≤ 500 lines** (the `claude_skills/index.md` invariant) and

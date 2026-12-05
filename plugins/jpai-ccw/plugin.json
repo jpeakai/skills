@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "jpai-ccw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Claude Code cloud session setup from jpeak.ai: a versioned setup script for the environment, and a ccw-setup skill that checks and applies per-session state (git author, AWS profiles) and reports when plugins or the pinned setup-script release lag the latest.",
   "author": {
     "name": "jpeak.ai",

@@ -122,6 +122,7 @@ It emits generated siblings and refuses to ship any it cannot reconstruct the or
 
 - Operating manual (modes, authority ladder, audit steps, apply invariants): [SKILL.md](SKILL.md)
 - Universal compliance baseline (required set, locations, naming, ADR-surface presence and agent-file rules): [resources/baseline.md](resources/baseline.md)
+- CONTRIBUTING.md shape, including the default pull request size guideline a repo may override: [resources/contributing_template.md](resources/contributing_template.md)
 - Misplacement smell catalog (M1-M10 whole-doc, P1-P8 within-file): [resources/misplacement_smells.md](resources/misplacement_smells.md)
 - docs/CONVENTIONS.md template + bootstrapping guidance: [resources/conventions_template.md](resources/conventions_template.md)
 - Flavour presets (minimal / standard / rigorous) + graduation triggers: [resources/flavours.md](resources/flavours.md)

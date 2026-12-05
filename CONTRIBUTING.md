@@ -89,6 +89,13 @@ Run the affected skill's `scripts/Makefile` `ci` target when changing its execut
 Live evaluation suites run only when an explicit eval path is supplied.
 They may start billed agent sessions, so routine validation uses the repository's default test paths.
 
+## Keep each pull request reviewable
+
+- Aim for under 1000 changed lines and under 20 changed files per pull request.
+- When planned work would exceed either limit, split it into a parent issue with sub-issues, linked as [docs/TICKETING.md](docs/TICKETING.md#relationships) describes.
+- When a branch grows past either limit, ask whether to split or continue; continuing in one pull request is the maintainer's call.
+- Deliver the sub-issues one pull request at a time, each passing the full [validation](#validate) gate on its own.
+
 ## Submit
 
 Follow [docs/TICKETING.md](docs/TICKETING.md) for issues, branch naming and PR conventions.

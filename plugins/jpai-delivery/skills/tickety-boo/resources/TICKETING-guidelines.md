@@ -24,7 +24,8 @@ Without it, `create` cannot check for duplicates.
 ## Relationships
 
 How tickets depend on each other, how to keep that graph sound, and how to choose the next piece of work.
-Without it, `wip` cannot plan from the backlog when nothing is in flight.
+Link the contributing guide's pull request size rule from here, and say how oversized planned work splits into a parent ticket with sub-tickets.
+Without it, `wip` cannot plan from the backlog when nothing is in flight, and oversized plans or branches have no rule to check against.
 
 ## Works In Progress
 

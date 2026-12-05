@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted · 2026-08-23 |
+| **Status** | Accepted · 2026-08-23 · table clause superseded by ADR-0030 |
 | **Provenance** | user rehearsals, 2026-08-23 — the “answer that is not a decision” series |
-| **Relates to** | extended by ADR-0009, which makes `defer` write a whole ticket |
+| **Relates to** | extended by ADR-0009, which makes `defer` write a whole ticket; partially superseded by ADR-0030 |
 | **Enforced in** | `SKILL.md` step 4.3 row 8 · check 5 · § After the answer 5 · § Never · `tbd-routes.md` · `harnesses/*.md` |
 
 > **Lens** — A new kind of "I can't answer yet" joins the route table with a *what happens next* and a *decision
@@ -33,6 +33,8 @@ them had a surface.
   consequences, and flattening them into "other" loses which one was meant
 - **Unless** — never; this one is unconditional. A harness that cannot present the routes on an option routes to the
   session feed, where they render as a table (ADR-0006).
+  *(The table clause is superseded by [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md):
+  the session feed names the routes in the reply footer. The route family itself is untouched.)*
 
 ### In practice
 

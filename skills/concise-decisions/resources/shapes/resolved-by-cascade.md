@@ -96,15 +96,6 @@ title: {regex: Work$}                # needs a structured form
 
 **Recommendation:** choose A — the one spelling that survives the shell, the file format, and the reader unchanged.
 
-### TBD: answer without deciding
-| Route | What happens next |
-|---|---|
-| `explain: <part>` | Expand it and ask again — say "ADR-RULES was A" if that is the issue. |
-| `show` | Not useful here. |
-| `spike: <question>` | Run all three against the real selector set under the user's shell and report what breaks. |
-| `defer` or `handoff` | Record the seam; the template keeps `/…/` provisionally. |
-| `other: <spelling>` | Render it and ask again. |
-
 Reply … (reply footer, per the template)
 ````
 

@@ -26,7 +26,7 @@ question would be a multi-select.
    combination tier. The answer is one combination.
 
 Everything else — decision sentence, why now, already settled,
-reversibility, compare, recommendation, TBD, answer channel — is unchanged.
+reversibility, compare, recommendation, answer channel — is unchanged.
 
 ## Worked example (generic, abridged)
 
@@ -83,15 +83,6 @@ W and X are mutually exclusive (one formula). Y and Z compose with either.
 | C | toolchain, or browser + attribute removal | no | build + commit |
 
 **Recommendation:** choose A …
-
-### TBD: answer without deciding
-| Route | What happens next |
-|---|---|
-| `explain: <part>` | … |
-| `show` | Not useful here — the commands are the artifact. |
-| `spike: <question>` | Create the tap and time a cold install on this machine. |
-| `defer` or `handoff` | Ship C now (no new repository); revisit the formula when a client install happens. |
-| `other: <channels>` | e.g. an installer package or a version manager; render the combination and ask again. |
 
 Reply … (reply footer, per the template)
 ````

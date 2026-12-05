@@ -81,13 +81,6 @@ The last rule needs a defined behaviour, and choosing B means choosing one: `abs
 
 **Recommendation:** choose A …
 
-### TBD: answer without deciding
-| Route | What happens next |
-|---|---|
-| `spike: <question>` | Prototype the mapping against the real state file and report how many items map to a named value. |
-| `defer` or `handoff` | Same effect as A but recorded as a seam: "capture revisited after profiles ship". |
-| … | … |
-
 Your reasoning becomes ADR-CAPTURE's Why.
 
 ```text

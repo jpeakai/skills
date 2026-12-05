@@ -52,9 +52,10 @@ Repeat until no material ambiguity remains:
    inventory. An item a recorded decision answers is **already decided**:
    apply it, cite the record, drop it from the queue — never ask it. An item
    a recorded *lens* answers is a pragmatic-default candidate for step 3.
-   Then pick the single remaining question whose answer resolves the *most*
-   downstream ambiguities. Knowing the data shape often resolves naming,
-   validation, and storage at once — ask that.
+   Then **narrow** and **research** (sections below) so only the residue the
+   user owns is left. Then pick the single remaining question whose answer
+   resolves the *most* downstream ambiguities. Knowing the data shape often
+   resolves naming, validation, and storage at once — ask that.
 3. **Resolve it yourself if you can.** See *Pragmatic default* below. If all
    four criteria hold, pick it, state it in one line, move on. The user's
    attention is more expensive than your deliberation.
@@ -81,10 +82,39 @@ finding; silence is not):
 | 1 | The work's ADR surface (`docs/adrs/`, `docs/adr/`, `ADRs.md`, `decisions/`) and its `CLAUDE.md`/`AGENTS.md` lenses | binding decisions and the reasoning to reuse |
 | 2 | The plan, spec, or gap-analysis file being refined: its Decisions section, `<!-- DECISION -->` / `<!-- ASSUMPTION -->` / `<!-- DEFERRED -->` markers | decisions made in-flight, and seams already cut |
 | 3 | The user's prior feedback this session, and persisted memory | how this user decides, here and now |
-| 4 | Knowledge bases reachable through tools (issue tracker, wiki, docs search) — search the decision's own nouns | decisions recorded outside the repo |
+| 4 | Knowledge bases reachable through tools (issue tracker incl. closed PR bodies, wiki, docs search) — search the decision's own nouns | decisions recorded outside the repo |
+| 5 | Planning files the history removed (`ISSUES.md`, `TODO.md`, `docs/plans/`), searched through git history | working decisions that outlived their file |
 
 Searching is cheaper than asking. A question whose answer was sitting in a
 record is the failure this skill exists to prevent.
+
+## Narrow before you frame
+
+A record is applied to the options, not only cited. Before ranking:
+
+- **Drop every option an accepted record forbids**, and name the record in
+  `Already settled`. Never offer an option that violates one.
+- **Classify each item as subject or process.** Subject is what the user owns.
+  Process is bookkeeping: where records live, whether to accept them, file
+  placement. Settle process items by precedent and state them in one line.
+- **Settle sub-choices that established precedents agree on** yourself, in one
+  line each.
+- Only the residue is ranked. If two applicable records or precedents
+  conflict, that conflict is the question.
+
+## Research before you frame
+
+Options are chosen from evidence gathered for this decision, never from memory.
+
+- **Verify each precedent at its source** before citing it, and cite a record
+  only after reading it in this session.
+- **Simulate each candidate on the user's real data** where it can be run.
+- **A visual subject is rendered before it is recommended.** Colours, layouts,
+  diagrams and rendered output get one artifact per option, in final context,
+  at a real path the user can open — then choose the recommendation. Never
+  frame a visual decision as text or value tables.
+- Show what was found: `Already settled` carries a `Researched:` line after
+  `Checked:`; "nothing external bears on this" is a valid finding.
 
 ## Step 4 — composing the question
 
@@ -119,15 +149,27 @@ surface**. Build it in this order:
    |---|---------|-------------------|
    | 1 | Decision to make | one complete sentence: the choice and its operating constraints |
    | 2 | Why decide this now | blocked work; downstream cascade; **why this one first** — the other open questions it outranks; what is *outside* this decision |
-   | 3 | Already settled | `Checked:` the decision records searched; the prior decisions that bear on this and *why they do not answer it* |
+   | 3 | Already settled | `Checked:` the records searched; `Researched:` the sources read; what records removed; *why they do not answer it* |
    | 4 | Reversibility | low / high / asymmetric, honestly, with affected surfaces |
    | 5 | Options | 2–3 real ones; title carries `(Recommended)`; **complete** preview on the user's real data; `Pros:` and `Cons:` on separate lines |
    | 6 | Compare | one table with domain-specific columns |
    | 7 | Recommendation | the option and one sentence of why |
-   | 8 | TBD routes | the answers that are not decisions: `explain`, `show`, `spike`, `defer`/`handoff` (+ `other`, `task`) — [resources/tbd-routes.md](resources/tbd-routes.md) |
+   | 8 | TBD routes | named in the footer's route line, never tabled per question — [resources/tbd-routes.md](resources/tbd-routes.md) |
    | 9 | Answer channel | one surface that captures option **and** reasoning; says what the reasoning becomes |
 
-4. **Run the five-question check** as the user, seeing only the answer
+4. **Run the adversarial pass, then the five-question check.** First, as
+   yourself, challenge the options and the premise. Any "no" sends you back to
+   narrowing or research, not to rewording:
+
+   1. Are these actually the best options worthy of the user's consideration?
+   2. Does this question even need to be asked, given the existing records as
+      a value system?
+   3. Has a reasonable amount of due diligence researched the options?
+   4. Are the question and options framed with enough information that someone
+      coming in cold can follow the decision being asked?
+   5. Is the question's premise verified rather than assumed?
+
+   Then run the five-question check as the user, seeing only the answer
    surface, cold. All five must be yes; if any is no, fix the question — do
    not ask it. The wording is the user's own:
 
@@ -196,6 +238,19 @@ surface**. Build it in this order:
    and re-asks; `task` hands over the prerequisite work.
 6. Re-rank (step 6). Ask the next question only if one is still needed.
 
+### Replies that are not answers
+
+- **A follow-up question** about the pending decision: answer it, then show
+  the same options re-ranked. A new candidate only replaces a weaker option
+  that it beats; the set never grows past three.
+- **"Too much at once"**: the decision is compound. Split it into atomic
+  decisions, re-rank them, and ask the one that cascades furthest, with the
+  full anatomy. Never resend the same decision in fewer words.
+- **A complaint about the question** rejects it. Find the cause (scope,
+  premise, options, missing evidence), fix it through narrowing, research or
+  splitting, and ask a *different* decision. Never re-ask a decision the user
+  rejected this session. A complaint about one unclear part is `explain`.
+
 ## Pragmatic default — when to skip the question
 
 This is distinct from *already decided*: a decision record that answers the
@@ -241,6 +296,11 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 | Padding to three options when two are real | wastes the frame |
 | Asking before cascading | the previous answer may already have resolved it |
 | Treating "graceful degradation" as an option | a silent fallback is a Type 2 failure, not a choice |
+| Offering an option a record forbids, or asking a process item | the record was checked but not applied |
+| Recommending a visual option before rendering it, or asking it as text | the rendering can overturn the guess; check 1 fails |
+| Citing a precedent from memory | research after framing cannot add the option it missed |
+| Appending options in reply to a follow-up | the set widens when it should narrow |
+| Resending a rejected or "too much" question in fewer words | the decision is unchanged, so the answer will be too |
 
 ## Resources
 
@@ -254,7 +314,7 @@ learns about how to ask becomes an ADR **and** a change to this file or a
 | File | Load when |
 |------|-----------|
 | [resources/question-template.md](resources/question-template.md) | composing any question |
-| [resources/tbd-routes.md](resources/tbd-routes.md) | composing section 8, or acting on a TBD answer |
+| [resources/tbd-routes.md](resources/tbd-routes.md) | composing the route line, or acting on a TBD answer |
 | `resources/shapes/*.md` | one per question, chosen in step 4.1 |
 | `resources/harnesses/*.md` | one per session, chosen in step 4.2 |
 | The work's own decision records (role, resolved per *Decision records* above) | step 2, every loop — before ranking, never after asking |

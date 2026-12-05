@@ -31,9 +31,9 @@ answer*).
 
 - **The non-decision label is the visible word `TBD`**, never a bare letter
   (`T` read as a fourth option in rehearsal).
-- **TBD routes render as a table** with "what happens next" per route,
-  between the recommendation and the reply footer. In this adapter the
-  table *is* the route preview card.
+- **TBD routes are named in the reply footer's route line.** No question
+  carries a per-route table; [../tbd-routes.md](../tbd-routes.md) defines
+  what each route does.
 - **Recommendation in the option title** (`B (Recommended): …`) — in a feed
   there is no "first option" ordering cue, so the title is the only place the
   eye finds it.

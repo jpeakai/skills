@@ -38,6 +38,8 @@ flowchart LR
     SS["Setup Script"]:::rule
     RT["Release Tag"]:::record
     T["Tool"]:::pipeline
+    SG["Size Guideline"]:::rule
+    M -- sets --> SG
     T -- validates --> P
     M -- maintains --> T
     M -- states --> R
@@ -194,6 +196,12 @@ The public decoder and registry APIs resolve those choices into a saved Design P
 
 Review feedback supported by evidence and worth acting on within the pull request's intent.
 The resulting fix strengthens safeguards against that category of problem.
+
+## Size Guideline
+
+The contributing guide's limits on one pull request: by default under 1000 changed lines and under 20 changed files.
+Work over either limit splits into a parent issue with sub-issues, each delivered as its own pull request.
+A repository's own contributing guide may set different limits.
 
 ## Theme Construction
 

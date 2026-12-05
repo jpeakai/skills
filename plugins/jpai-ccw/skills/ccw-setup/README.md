@@ -158,6 +158,12 @@ The setup script cannot read saved variables, so the session finishes what it st
 <summary>Complete flow, including the release check</summary>
 
 ```mermaid
+---
+config:
+  themeVariables:
+    textColor: '#010101'
+    edgeLabelBackground: '#ffffff'
+---
 flowchart TB
     T["Tag ccw/vX.Y.Z"]:::input --> D["Stub downloads<br/>cloud-setup.sh"]:::process
     D --> C["Install plugins<br/>and AWS CLI"]:::process

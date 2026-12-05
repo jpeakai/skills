@@ -139,7 +139,9 @@ supports, which it contests, and which it does not yet cover.
   DOI 10.1037/0003-066X.50.5.364.
 - **For:** edge cases put to the user surfaced considerations they had not anticipated. Li et al. 2023,
   [2310.11589](https://arxiv.org/abs/2310.11589).
-- **Open:** no ADR yet. A lens recorded from a gut call may be a rationalisation; the `Unless` clause is the guard.
+- **Decision, 2026-12-06:** "gut call" is not accepted as an answer. It swaps justifiable reasoning for tacit
+  heuristics, and the user who carries the liability must be able to articulate why (ADR-0034). The `Unless` clause
+  guards against a rationalised lens.
 
 ### Lenses inferred by the agent (SKILL.md § After the answer)
 

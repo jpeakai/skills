@@ -5,6 +5,7 @@ import sys
 from contextlib import redirect_stdout
 
 from .commands.dispatch import dispatch
+from .commands.version_plugin import PARTS
 from .config import resolve_root
 
 
@@ -25,6 +26,13 @@ def build_parser() -> argparse.ArgumentParser:
     tag.add_argument("--push", action="store_true")
     tag.add_argument("--dry-run", action="store_true")
     tag.add_argument("--remote", default="origin")
+    bump = commands.add_parser(
+        "version", parents=[common], help="increment a plugin version from origin/main"
+    )
+    bump.add_argument("part", choices=PARTS)
+    bump.add_argument("plugin")
+    bump.add_argument("--commit", action="store_true", help="commit the three manifests")
+    bump.add_argument("--push", action="store_true", help="commit, then push the branch")
     return parser
 
 

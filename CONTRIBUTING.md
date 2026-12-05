@@ -55,15 +55,21 @@ Calculate one increment for the complete PR relative to that version; do not inc
 Use the highest required increment for each affected plugin.
 Changes to shipped skill instructions count when they alter agent behaviour.
 Unchanged plugins retain their versions.
-Update all three manifests for each affected plugin in the PR:
+Apply each affected plugin's increment with the version command:
 
-- `plugins/<plugin>/.claude-plugin/plugin.json`
-- `plugins/<plugin>/.codex-plugin/plugin.json`
-- `plugins/<plugin>/plugin.json`
+```sh
+uv run --project tools/plugin-ci plugin-ci version <major|minor|patch> <plugin> [--commit | --push]
+```
+
+It reads the base version from a freshly fetched `origin/main`, writes the result to the plugin's three manifests and runs `validate`.
+Repeat runs give the same version, so rerunning after more commits never bumps twice.
+Add `--commit` to commit the manifests, or `--push` to commit and push the PR branch; a failed validation commits nothing.
 
 The PR description must state each affected plugin's base version, proposed version and semantic reason, or explain why no increment is needed.
 Reviewers check that assessment against the current base before merge.
-Version selection is a contributor and review responsibility; automation publishes mirrors and tags but does not choose or increment versions.
+Version selection is a contributor and review responsibility.
+The version command applies the chosen increment.
+The main-branch workflow publishes mirrors and tags but never chooses versions.
 
 ## Validate
 

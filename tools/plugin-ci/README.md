@@ -10,6 +10,7 @@ uv run --locked --project tools/plugin-ci plugin-ci sync --check
 uv run --locked --project tools/plugin-ci plugin-ci validate
 uv run --locked --project tools/plugin-ci plugin-ci check-worktree
 uv run --locked --project tools/plugin-ci plugin-ci tag --dry-run
+uv run --locked --project tools/plugin-ci plugin-ci version minor jpai-essentials
 ```
 
 Set `--project-dir /path/to/repository` before or after a subcommand, or set `PLUGIN_CI_PROJECT_DIR`.
@@ -30,6 +31,12 @@ The Tool's tests also enforce marketplace publication constraints.
 `tag --push` creates and pushes missing annotated version tags from the Claude plugin manifests.
 Existing tags remain unchanged.
 These publication commands mutate Git state and are invoked by the main-branch workflow after validation.
+
+`version <major|minor|patch> <plugin>` fetches `origin/main`, increments the plugin's version found there and writes it to all three manifests.
+Repeat runs on one branch give the same version, because the base is always `origin/main`.
+It then runs `validate` and returns its status on failure, committing and pushing nothing.
+`--commit` commits only the three manifests; `--push` also commits, then pushes the current branch, and refuses `main`.
+Unknown plugin names fail and list the plugins in `plugins/composition.yaml`.
 
 Run the complete local gate:
 

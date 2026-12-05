@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from . import plugin_mirrors, sync_plugins, tag_plugins, validate_plugins
+from . import plugin_mirrors, sync_plugins, tag_plugins, validate_plugins, version_plugin
 
 
 def dispatch(args: argparse.Namespace, root: Path) -> int:
@@ -13,6 +13,8 @@ def dispatch(args: argparse.Namespace, root: Path) -> int:
         return validate_plugins.validate(root)
     if args.command == "tag":
         return tag_plugins.tag(root, args.push, args.dry_run, args.remote)
+    if args.command == "version":
+        return version_plugin.version(root, args.part, args.plugin, args.commit, args.push)
     if args.command == "commit":
         plugin_mirrors.commit_mirrors(root, args.push)
     else:

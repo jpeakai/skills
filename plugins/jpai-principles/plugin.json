@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jpai-principles",
+  "version": "0.1.0",
+  "description": "Portable engineering principles from jpeak.ai: small decision lenses packaged as principle-* skills that apply in any repository without its decision history. Ships principle-idioms-over-idiosyncrasies (prefer language idioms and mature tooling over bespoke tooling) and principle-escalators-not-stairs (stated requirements are mandatory, never silently downgraded).",
+  "author": {
+    "name": "jpeak.ai",
+    "url": "https://github.com/jpeakai"
+  },
+  "homepage": "https://github.com/jpeakai/skills",
+  "repository": "https://github.com/jpeakai/skills",
+  "license": "MIT",
+  "keywords": [
+    "principles",
+    "decisions",
+    "requirements",
+    "idioms"
+  ]
+}

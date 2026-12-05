@@ -5,13 +5,14 @@ Each directory under `skills/` is one skill: a `SKILL.md` carrying YAML frontmat
 
 Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md), [documentation conventions](docs/CONVENTIONS.md), the [glossary](GLOSSARY.md), and the [repository decisions](adrs/index.md).
 
-The skills are published as three installable plugins, so you take the pack you want rather than all of them:
+The skills are published as four installable plugins, so you take the pack you want rather than all of them:
 
 | Plugin | For | Contains |
 |---|---|---|
 | [`jpai-essentials`](plugins/jpai-essentials) | Documentation and diagrams | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` |
 | [`jpai-delivery`](plugins/jpai-delivery) | Review feedback, decisions and ticketing | `snr-pr`, `concise-decisions`, `tickety-boo` |
 | [`jpai-ccw`](plugins/jpai-ccw) | Claude Code cloud session setup | `ccw-setup` |
+| [`jpai-principles`](plugins/jpai-principles) | Portable engineering principles | `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` |
 
 `jpai-essentials` ships the `tool_coach` PreToolUse hook.
 
@@ -29,6 +30,7 @@ The other three routes give you finer control, down to a single skill.
 /plugin install jpai-essentials@jpeakai
 /plugin install jpai-delivery@jpeakai
 /plugin install jpai-ccw@jpeakai
+/plugin install jpai-principles@jpeakai
 ```
 
 To update, refresh the marketplace, then update each pack you installed:
@@ -131,6 +133,8 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 | [`gooddocs`](skills/gooddocs) | essentials | Documentation quality in three modes: audit docs against the reality of the code, write or improve them, or restructure one for readability |
 | [`librarian`](skills/librarian) | essentials | Repo documentation organisation: ensures the canonical document set exists and every doc lives where its content says it belongs |
 | [`mermaidjs-diagrams`](skills/mermaidjs-diagrams) | essentials | Renders and analyses Mermaid diagrams in markdown, enforcing visual complexity limits and WCAG colour-contrast requirements |
+| [`principle-escalators-not-stairs`](skills/principle-escalators-not-stairs) | principles | Treats every stated requirement as mandatory and fails loudly instead of silently downgrading it to an optional, fallback or skipped path |
+| [`principle-idioms-over-idiosyncrasies`](skills/principle-idioms-over-idiosyncrasies) | principles | Prefers the language's idioms, then mature community tooling, and writes bespoke tooling only as a last resort |
 | [`richdocs`](skills/richdocs) | essentials | Source-backed systems discovery in Markdown, live HTML, or inline HTML; rich companions for existing documents |
 | [`tickety-boo`](skills/tickety-boo) | both | Follows a repo's `TICKETING.md` to create tickets, report the current user's work in progress, and clean up finished work |
 

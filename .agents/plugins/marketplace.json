@@ -36,6 +36,17 @@
         "installation": "AVAILABLE"
       },
       "category": "Developer Tools"
+    },
+    {
+      "name": "jpai-principles",
+      "source": {
+        "source": "local",
+        "path": "./plugins/jpai-principles"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
     }
   ]
 }

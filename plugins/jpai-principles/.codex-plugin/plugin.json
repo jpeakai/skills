@@ -1,0 +1,22 @@
+{
+  "name": "jpai-principles",
+  "version": "0.1.0",
+  "description": "Portable engineering principles from jpeak.ai: small decision lenses packaged as principle-* skills that apply in any repository without its decision history. Ships principle-idioms-over-idiosyncrasies (prefer language idioms and mature tooling over bespoke tooling) and principle-escalators-not-stairs (stated requirements are mandatory, never silently downgraded).",
+  "author": {
+    "name": "jpeak.ai",
+    "url": "https://github.com/jpeakai"
+  },
+  "homepage": "https://github.com/jpeakai/skills",
+  "repository": "https://github.com/jpeakai/skills",
+  "license": "MIT",
+  "keywords": ["principles", "decisions", "requirements", "idioms"],
+  "skills": "./skills",
+  "interface": {
+    "displayName": "jpeak.ai Principles",
+    "shortDescription": "Portable decision lenses packaged as principle skills",
+    "longDescription": "Small, portable engineering principles. Each principle-* skill states one reusable lens as given, we prefer, because and unless, so an agent can apply it in any repository without that repository's decision history. principle-idioms-over-idiosyncrasies prefers less code in the language's own idioms, then mature community tooling, and bespoke tooling only after a state-of-the-art review. principle-escalators-not-stairs treats stated requirements as mandatory and fails loudly rather than silently downgrading them to optional, fallback or skip-with-warning paths.",
+    "developerName": "jpeak.ai",
+    "category": "Developer Tools",
+    "capabilities": ["principles", "decisions", "requirements", "idioms"]
+  }
+}

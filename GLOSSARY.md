@@ -41,6 +41,8 @@ flowchart LR
     SG["Size Guideline"]:::rule
     M -- sets --> SG
     SR["Skills Root"]:::info
+    PR["Principle"]:::rule
+    PR -- packaged as --> CS
     T -- validates --> P
     M -- maintains --> T
     M -- states --> R
@@ -147,6 +149,11 @@ A consumer uses it when a project has no profile of its own.
 
 Kiro's installable form of a Plugin, recognised by the Agent Plugins `plugin.json` at the pack root.
 A Power carries skills but not hooks, so Kiro hook wiring ships in `kiro-conf/`.
+
+## Principle
+
+A Canonical Skill named `principle-*` that states one portable lens as given, we prefer, because and unless.
+It carries no project history, so it applies in any repository; that repository's own Decision Records take precedence.
 
 ## Registry Component
 

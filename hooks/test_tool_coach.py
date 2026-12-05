@@ -181,9 +181,12 @@ def test_write_inside_the_project_is_allowed(root: Path) -> None:
         ("uv run python - <<'EOF'\nprint(1)\nEOF", "no-python-stdin", "uv run python - <<'EOF'"),
         ("python3 tmp/task.py", "no-bare-python", "python3"),
         ("PYTHONPATH=src uv run -m pkg", "no-pythonpath", "PYTHONPATH="),
+        ("perl -pi -e 's/a/b/' x.txt", "no-perl-inline", "perl -pi -e"),
+        ("perl - <<'EOF'\nprint 1;\nEOF", "no-perl-stdin", "perl -"),
+        ("./fix.pl", "no-bare-perl", "./fix.pl"),
     ],
 )
-def test_python_denials_name_the_rule_and_carry_the_preflight(
+def test_interpreter_denials_name_the_rule_and_carry_the_preflight(
     command: str, rule: str, matched: str, root: Path
 ) -> None:
     # Command literals are split so writing this file does not trip the hook.
@@ -194,6 +197,35 @@ def test_python_denials_name_the_rule_and_carry_the_preflight(
     assert "uv run --no-project tmp/<task-name>.py" in reason
     for name in tool_coach.CACHE_ENV:
         assert name in reason
+
+
+REFLECTION = "does this code probably belong as a repeatable, version-controlled automation"
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "uv run python -c 'print(1)'",
+        "uv run python - <<'EOF'\nprint(1)\nEOF",
+        "python3 tmp/task.py",
+        "perl -pi -e 's/a/b/' x.txt",
+        "perl - <<'EOF'\nprint 1;\nEOF",
+        "./fix.pl",
+    ],
+)
+def test_script_denials_ask_whether_the_script_belongs_in_the_project(
+    command: str, root: Path
+) -> None:
+    reason = decide(command, root)
+    assert reason is not None
+    assert REFLECTION in reason
+
+
+def test_every_rule_that_mentions_a_script_asks_the_reflection() -> None:
+    # Category safeguard: a new script rule without the question fails here.
+    for rule in SHIPPED_RULES:
+        mentions_script = "script" in rule["message"].lower()
+        assert (REFLECTION in rule["message"]) == mentions_script, rule["name"]
 
 
 def test_an_out_of_project_cache_argument_carries_the_preflight(root: Path) -> None:
@@ -387,6 +419,117 @@ def test_stdin_lookalikes_are_left_alone(command: str, root: Path) -> None:
     assert decide(command, root) is None
 
 
+# -- Perl -----------------------------------------------------------------
+def denied_by(command: str) -> str | None:
+    """The name of the pattern rule a command trips, or None."""
+    hit = tool_coach.match_rule(tool_coach.strip_heredocs(command), SHIPPED_RULES)
+    return hit[0]["name"] if hit else None
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "perl -e 'print 1'",
+        "perl -E 'say 1'",
+        "perl -pe 's/a/b/' notes.txt",
+        "perl -ne 'print if /x/' notes.txt",
+        "perl -lne 'print' notes.txt",
+        "perl -pi -e 's/a/b/' notes.txt",
+        "perl -i.bak -pe 's/a/b/' notes.txt",
+        "perl -0777 -ne 'print' notes.txt",
+        "perl -Mstrict -we 'print 1'",
+        "perl -e'print 1'",
+        "/usr/bin/perl -e 'print 1'",
+        "perl5.36 -e 'print 1'",
+        "sudo perl -pi -e 's/a/b/' /etc/hosts",
+        "env LC_ALL=C perl -ne 'print' notes.txt",
+        "ls && perl -e 'print 1'",
+        "cat notes.txt | perl -pe 's/a/b/'",
+        "find . -name '*.txt' | xargs -0 perl -pi -e 's/a/b/'",
+        "find . -name '*.txt' -exec perl -pi -e 's/a/b/' {} +",
+        "echo $(perl -e 'print 1')",
+    ],
+)
+def test_inline_perl_is_redirected(command: str, root: Path) -> None:
+    assert denied_by(command) == "no-perl-inline"
+    reason = decide(command, root)
+    assert reason is not None
+    assert "inline Perl snippet" in reason
+    assert "Edit tool" in reason
+    assert "uv run tmp/<descriptive_name>.py" in reason
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "perl - < tmp/snippet.txt",
+        "perl -",
+        "perl -w - notes.txt",
+        "perl < tmp/snippet.txt",
+        "perl <<'EOF'\nprint 1;\nEOF",
+        "perl - <<EOF\nprint 1;\nEOF",
+        "perl <<< 'print 1'",
+        "perl /dev/stdin <<EOF\nprint 1;\nEOF",
+        "cat tmp/snippet.txt | perl",
+        "curl -s https://example.com/x | perl",
+        "cat tmp/snippet.txt | perl -",
+        "perl",
+    ],
+)
+def test_stdin_fed_perl_is_redirected(command: str, root: Path) -> None:
+    assert denied_by(command) == "no-perl-stdin"
+    reason = decide(command, root)
+    assert reason is not None
+    assert "Perl code fed in on stdin" in reason
+    assert "Edit tool" in reason
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "perl tmp/fix.pl",
+        "perl -w tmp/fix.pl notes.txt",
+        "perl Makefile.PL",
+        "perl -v",
+        "./fix.pl notes.txt",
+        "tmp/fix.pl",
+        "fix.pl",
+        "sudo ./fix.pl",
+        "ls; ./fix.pl",
+        "/opt/perlbrew/perls/perl-5.38.0/bin/perl tmp/fix.pl",
+        "perl tmp/fix.pl < tmp/input.txt",
+    ],
+)
+def test_perl_and_pl_scripts_are_redirected(command: str, root: Path) -> None:
+    assert denied_by(command) == "no-bare-perl"
+    reason = decide(command, root)
+    assert reason is not None
+    assert "`.pl` script" in reason
+    assert "uv run tmp/<descriptive_name>.py" in reason
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "grep perl notes.txt",
+        "grep -rn perl -e x docs/",
+        "ls perl-scripts/",
+        "cat notes/perl.md",
+        "cat tmp/fix.pl",
+        "git log --grep perl",
+        "ls /opt/perlbrew/perls/perl-5.38.0/bin",
+        "echo /opt/perlbrew/bin/perl",
+        "which perl",
+        "perldoc -f open",
+        "brew install perl",
+        "ls notes.plist",
+        "cat > notes.md <<'EOF'\nperl -pi -e 's/a/b/' x\nEOF",
+    ],
+)
+def test_perl_lookalikes_are_left_alone(command: str, root: Path) -> None:
+    assert decide(command, root) is None
+
+
 def test_structural_checks_win_over_pattern_rules(root: Path) -> None:
     reason = decide("python3 x.py && rm x.py", root)
     assert reason is not None
@@ -408,6 +551,9 @@ def test_shipped_rules_all_compile() -> None:
         "no-python-dash-c",
         "no-python-stdin",
         "no-bare-python",
+        "no-perl-inline",
+        "no-perl-stdin",
+        "no-bare-perl",
         "no-pythonpath",
         "no-timeout-binary",
     ]

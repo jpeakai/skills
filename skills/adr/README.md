@@ -59,7 +59,7 @@ Use **Back to graph** to return with the selected node still highlighted.
 
 ```mermaid
 flowchart LR
-    F["Find the surface"] --> A["Audit: 8 checks"]
+    F["Find the surface"] --> A["Audit: 9 checks, then Tension"]
     S["Setup"] --> A
     M["Migrate"] --> A
     R["Render okf-yaml"] --> A
@@ -83,6 +83,7 @@ flowchart TD
     REC --> IMM["immutable<br/>git history"]
     REC --> REL["relations<br/>targets resolve"]
     REC --> SUP["superseded<br/>marked both ways"]
+    REC --> ACC["accepted<br/>no Proposed records"]
     BUN["okf-yaml bundle"] --> FRE["fresh<br/>matches a build"]
     AG["AGENTS.md"] --> WIR["wiring<br/>link + ask line"]
     IDX["Index"] --> COV["index<br/>covers every log"]
@@ -90,7 +91,7 @@ flowchart TD
     classDef source fill:#f1f5f9,stroke:#64748b,color:#1e293b
     classDef check fill:#047857,stroke:#fff,color:#fff
     class REC,BUN,AG,IDX source
-    class SCH,IDS,IMM,REL,SUP,FRE,WIR,COV check
+    class SCH,IDS,IMM,REL,SUP,ACC,FRE,WIR,COV check
 ```
 
 The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.md#audit-mode).

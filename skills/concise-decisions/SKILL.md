@@ -112,6 +112,24 @@ the pragmatic-default test. A repository record or the user's own feedback
 outranks a principle when they disagree; name the conflict in `Already
 settled`. When no principle skill is installed, `Checked:` says so.
 
+**Due diligence audits the Value System.** Records and principles together
+are the Value System, and every search of them is an audit. Flag two things,
+once per turn, above any question:
+
+- **ProposedNotAccepted:** a record whose Status is Proposed. It is not a lens
+  yet: it settles nothing, filters nothing and does not count toward the
+  pragmatic default. Name each one with its path and remind the user,
+  verbatim:
+
+  > AI can not be held liable for the acceptance of these decisions.
+  > Please read and explicitly Approve or amend the Decision.
+
+- **Tension:** two Accepted records or principles with competing decisions
+  (*Narrow before you frame*).
+
+Never hunt for Gaps across the Value System. A Gap exists only against the
+specific ambiguity being resolved, and the question's `Gap:` line names it.
+
 Searching is cheaper than asking. A question whose answer was sitting in a
 record is the failure this skill exists to prevent.
 
@@ -290,10 +308,10 @@ surface**. Build it in this order:
    not ask again: infer the lens from the briefing (the pros the user
    accepted, the cons they tolerated), state it in one line — "recording the
    why as: *given X, we prefer Y over Z because …* — correct me if that is
-   wrong" — and mark the record `<!-- LENS: unconfirmed -->` until the user
-   confirms or edits it. A statement in passing, not a second question.
-3. Record decision + reasoning where decisions live for this work. The
-   reasoning is written as a **lens in four clauses**:
+   wrong". A statement in passing, not a second question.
+3. Record decision + reasoning where decisions live for this work, with
+   Status **Proposed**. The reasoning is written as a **lens in four
+   clauses**:
 
    | Clause | Holds |
    |---|---|
@@ -306,6 +324,16 @@ surface**. Build it in this order:
    says what it depended on, so a later run cannot tell when it stopped
    applying. Name the rejected alternative — a preference with no `over` is
    the rule restated.
+
+   Then give the user the record's path, say it is Proposed, and remind
+   them, verbatim:
+
+   > AI can not be held liable for the acceptance of these decisions.
+   > Please read and explicitly Approve or amend the Decision.
+
+   Never set it to Accepted yourself. The answer already counts as the
+   user's feedback for this session's cascade; the written record becomes
+   a lens for later runs only once the user accepts it.
 4. State which other ambiguities cascaded resolved and how each was applied
    — by the choice, or by the lens alone.
 5. If the answer was a TBD route, act per
@@ -365,6 +393,7 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 |--------------|--------------|
 | Several questions in one turn, or a multi-question wizard | answer 1 cannot cascade into 2–n |
 | Asking what a decision record already answers | the record was there to be read; check 3 fails and the user's attention was spent for nothing |
+| Treating a Proposed record as a lens, or setting a record Accepted yourself | only a human accepts a decision; the human carries the liability |
 | Grading your own draft as the cold reader | you cannot forget your context; gaps are filled from memory — step 4.4 |
 | Multi-select | a subset can be chosen but not *why* per option — use permutations |
 | Any picker, single- or multi-select, with no free text on the chosen option | the choice is captured and the reasoning is lost — check 4 fails |

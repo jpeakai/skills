@@ -33,8 +33,7 @@ them had a surface.
   consequences, and flattening them into "other" loses which one was meant
 - **Unless** — never; this one is unconditional. A harness that cannot present the routes on an option routes to the
   session feed, where they render as a table (ADR-0006).
-  *(The table clause is superseded by [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md):
-  the session feed names the routes in the reply footer. The route family itself is untouched.)*
+  *(Table clause superseded by [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md).)*
 
 ### In practice
 

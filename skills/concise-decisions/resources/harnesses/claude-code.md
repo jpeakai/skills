@@ -55,8 +55,8 @@ AskUserQuestion({ questions: [{              // exactly ONE question — never 2
 - **Annotations are the reasoning.** When the result arrives, copy the
   annotation on the selected option verbatim into the decision record's Why.
   An option selected **without** an annotation is the missing-why case:
-  infer the lens from the briefing, state it in passing, mark it
-  unconfirmed (SKILL.md *After the answer*). A selected TBD option's
+  infer the lens from the briefing, state it in passing, and record it as
+  Proposed like every record (SKILL.md *After the answer*). A selected TBD option's
   annotation names the route; act per [../tbd-routes.md](../tbd-routes.md).
 - **Free text is the contract, not a courtesy.** A picker whose selected
   option cannot carry free text is not this adapter — route to

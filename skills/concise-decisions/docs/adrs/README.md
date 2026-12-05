@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all thirty-seven; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all thirty-nine; open a file only when you need its argument.
 
 ## Index
 
@@ -112,12 +112,17 @@ re-deriving the trade-off. The list below is all thirty-seven; open a file only 
   *Two lenses pointing opposite ways mean the value system is in tension; flag it and queue resolving it.*
 - **[0037](0037-a-lens-in-a-new-context-is-flagged-for-review.md) — A lens in a new context is flagged for review**
   *A lens holds while its Given describes the situation and its Unless has not triggered; otherwise flag it.*
+- **[0038](0038-due-diligence-audits-the-value-system.md) — Due diligence audits the Value System**
+  *Every record search flags ProposedNotAccepted records and Tension; a Gap is raised only for the ambiguity at hand.*
+- **[0039](0039-recorded-decisions-start-proposed.md) — Recorded decisions start Proposed**
+  *The agent writes the record; only the human who carries the liability accepts it.*
 
-All thirty-seven are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
-the table clause of ADR-0003, per the partial-supersession mechanism in *Adding an ADR* below; no ADR has been
-superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0037 extend earlier
-records without superseding any clause. Dates and provenance live in each file's metadata table. The literature that
-corroborates or contests these records lives in [../research.md](../research.md).
+ADR-0001 to ADR-0037 are **Accepted**. ADR-0038 and ADR-0039 are **Proposed** until the maintainer accepts them.
+ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes the table clause of ADR-0003, per
+the partial-supersession mechanism in *Adding an ADR* below; no ADR has been superseded whole, and no ADR's argument has
+been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0039 extend earlier records without superseding any clause.
+Dates and provenance live in each file's metadata table. The literature that corroborates or contests these records
+lives in [../research.md](../research.md).
 
 ## Compliance map
 
@@ -164,6 +169,8 @@ they say what that ADR's `In practice` clauses require.
 | 0035 | `SKILL.md` step 4.4 · `resources/fresh-reviewer.md` · `question-template.md` Recommendation line |
 | 0036 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
 | 0037 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
+| 0038 | `SKILL.md` § Decision records · § Never |
+| 0039 | `SKILL.md` § After the answer 2–3 · § Never |
 
 ## Adding an ADR
 

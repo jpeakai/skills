@@ -67,6 +67,7 @@ It exits 1 on any 🔴 finding, so the same command gates CI.
 
 | Check | 🔴 when | 🟡 when |
 |---|---|---|
+| `accepted` | a record is Proposed: no human has explicitly Accepted it (ProposedNotAccepted) | |
 | `schema` | an `okf-yaml` record fails its schema (the bundle's own `record.schema.json` wins); a markdown record has no Status, decision statement or reasoning | |
 | `fresh` | an `okf-yaml` generated file is missing or differs from a fresh build | a `.md` in the bundle has no `.yml` source |
 | `ids` | a number is used twice, the sequence has a gap, or a record sits in a misnumbered file | |
@@ -80,7 +81,15 @@ It exits 1 on any 🔴 finding, so the same command gates CI.
 The argument of a record is everything except its Status and Relates to lines and partial-supersession markers, so marking a record superseded is never an edit.
 For `okf-yaml` it is the title, the four lens fields and the consequences.
 
-Present the script's table as the report, then offer the fix for each row.
+Then run the Tension pass, which needs reading, not parsing.
+Read the lens of every Accepted record, from the index when it carries them.
+Two records whose preferences compete for the same subject are in Tension: report each pair as a 🔴 `tension` row.
+Name both records and the subject they compete over; resolving it is a new record that supersedes one or both.
+Do not search for Gaps: a Gap exists only against a specific open question.
+
+Present the script's table, with the Tension rows added, as the report, then offer the fix for each row.
+Every `accepted` row carries its coaching line; repeat it to the user verbatim.
+An agent never sets a record to Accepted: only a human does, after reading it.
 Fixes are setup, migrate or render operations, or edits the maintainer makes to a source record.
 Never rewrite an accepted record to clear an `immutable` finding: the remedy is a revert, or a new record that supersedes it.
 

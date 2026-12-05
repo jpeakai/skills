@@ -24,8 +24,8 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
 The user's single reply carries the option letter (or a route name) and the
 reasoning. A binary folds its sub-choice into line 1 ("picking B, also name
 <x|y|z>"). A letter with no why is the missing-why case: infer the lens from
-the briefing, state it in passing, mark it unconfirmed (SKILL.md *After the
-answer*).
+the briefing, state it in passing, and record it as Proposed like every record
+(SKILL.md *After the answer*).
 
 ## Rules specific to this adapter
 

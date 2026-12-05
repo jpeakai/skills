@@ -102,6 +102,7 @@ The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.
 - Operating manual (modes, discovery, the check table, setup and migrate steps): [SKILL.md](SKILL.md)
 - Preferred shape of one record, for each layout: [resources/adr_template.md](resources/adr_template.md)
 - What a decision record captures: [resources/adr_decision_theory.md](resources/adr_decision_theory.md)
+- How the Value System stays compliant: [resources/adr_compliance_theory.md](resources/adr_compliance_theory.md)
 - The named `okf-yaml` convention (schema, relation vocabulary, finding table, migration): [resources/adr_okf_yaml.md](resources/adr_okf_yaml.md)
   - The contract: [`resources/okf_yaml/record.schema.json`](resources/okf_yaml/record.schema.json)
   - A worked bundle, doubling as the golden fixture: [`resources/okf_yaml/example/`](resources/okf_yaml/example)

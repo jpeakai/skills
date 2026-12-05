@@ -16,6 +16,8 @@ Resources (read on first use):
   Load for setup, for migrate, and when audit reports a record missing a part.
 - [resources/adr_decision_theory.md](resources/adr_decision_theory.md): what a decision record captures (Facts, Value System, Lens, Decisional Balance, the Regulating Condition).
   Load with the template when authoring or migrating records.
+- [resources/adr_compliance_theory.md](resources/adr_compliance_theory.md): how the Value System stays compliant (Proposed and Accepted, Tension, Gap, supersession through Given and Unless).
+  Load for audit.
 - [resources/adr_okf_yaml.md](resources/adr_okf_yaml.md): the named `okf-yaml` convention: record schema, relation vocabulary, bundle layout, finding table, migration and verification gate.
   Load whenever `okf-yaml` or `okf-yml` is named, declared in `docs/CONVENTIONS.md`, or observed.
   Accept either spelling; write `okf-yaml` in everything the skill emits.

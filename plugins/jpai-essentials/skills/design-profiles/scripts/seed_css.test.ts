@@ -138,15 +138,15 @@ main { max-width: var(--measure); }`;
 	});
 });
 
-describe("Mermaid 12 (DT-018)", () => {
+describe("Mermaid 12 (DT-018, DT-022, DT-023)", () => {
 	const keys: string[] = JSON.parse(
 		readFileSync(
-			join(SCRIPTS_DIR, "testdata/mermaid-12.4.1-base-keys.json"),
+			join(SCRIPTS_DIR, "testdata/mermaid-12.4-colour-keys.json"),
 			"utf8",
 		),
 	).keys;
 	const theme = read_theme(build_theme(":root { --primary: #3366cc; }").css);
-	test("sets every colour variable of the base theme, as hex", () => {
+	test("sets every colour variable of the base and redux themes, as hex", () => {
 		for (const mode of ["light", "dark"] as const)
 			for (const key of keys) {
 				const value = theme[mode][`mermaid-${key}`];
@@ -156,7 +156,11 @@ describe("Mermaid 12 (DT-018)", () => {
 			}
 	});
 	test("pins theme, look and layout, and carries the palette in the cycle's place", () => {
+		// base in both modes: the only theme that paints no colour of its own in a fence.
 		expect(theme.light["mermaid-theme"]).toBe("base");
+		expect(theme.dark["mermaid-theme"]).toBe("base");
+		expect(theme.light["mermaid-dropShadow"]).toBe("none");
+		expect(theme.dark["mermaid-nodeShadow"]).toBe("false");
 		expect(theme.light["mermaid-look"]).toBe("neo");
 		expect(theme.dark["mermaid-layout"]).toBe("elk");
 		expect(theme.dark["mermaid-darkMode"]).toBe("true");
@@ -170,7 +174,18 @@ describe("Mermaid 12 (DT-018)", () => {
 				theme.light[`mermaid-cScale${i}`],
 			);
 		}
-		expect(theme.light["mermaid-borderColorArray"].split(",")).toHaveLength(12);
+		for (const mode of ["light", "dark"] as const) {
+			// A fence's frontmatter drops arrays, so the profile sets none (DT-023).
+			expect(theme[mode]["mermaid-borderColorArray"]).toBeUndefined();
+			expect(theme[mode]["mermaid-bkgColorArray"]).toBeUndefined();
+			for (let i = 1; i <= 10; i++) {
+				const nn = String(i).padStart(2, "0");
+				// The root at the primary-subtle alpha, 0.16 (0x29).
+				expect(theme[mode][`mermaid-groupTint-${nn}`]).toBe(
+					`${parse_colour(theme[mode][`categorical-${nn}`]).hex}29`,
+				);
+			}
+		}
 		expect(theme.light["mermaid-xyChart-plotColorPalette"].split(",")[1]).toBe(
 			theme.light["mermaid-cScale1"],
 		);

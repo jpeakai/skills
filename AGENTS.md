@@ -29,6 +29,8 @@
 - Every canonical skill has a concise human overview in `README.md`.
   Include an always-visible Mermaid overview and a more detailed diagram inside `<details>`.
   Keep README guidance distinct from the runtime instructions in `SKILL.md`.
+- Keep `SKILL.md` to the runtime path.
+  Put troubleshooting and environment recovery in a skill resource, extend the existing one, and link it from `SKILL.md` in one line.
 - Every `plugins/<name>/README.md` follows the same overview and diagram format.
   Maintain it alongside plugin composition and link to its included skill READMEs.
 - Keep examples generic under the [agnostic skill](skills/agnostic/SKILL.md).

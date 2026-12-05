@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-12-02 |
+| **Status** | Accepted, 2026-12-02; superseded in part |
 | **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02; Mermaid 12.0.0 (2026-09-10) release notes and theming docs, read through 12.4.1 |
-| **Relates to** | DT-016 (categorical colour is general), DT-017 (every surface painted), DT-020 (Node 22.12 or later) |
+| **Relates to** | DT-016 (categorical colour is general), DT-017 (every surface painted), DT-020 (Node 22.12 or later); superseded in part by DT-022 (the redux colour themes replace `base`); its `base` theme restored by DT-023 |
 | **Enforced in** | `scripts/profiles.ts`, consumers' Mermaid pins |
 
 ## Decision

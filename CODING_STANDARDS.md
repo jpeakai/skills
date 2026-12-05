@@ -49,6 +49,8 @@ Do not add consumer dependencies to the repository's development environment to 
 Use each skill's existing Bun and TypeScript configuration.
 Keep browser assets separate from Python generators that assemble them.
 Do not duplicate a published tool's implementation inside a skill.
+Tests read the shipped asset they cover in place; never copy a shipped file into test data, where it drifts.
+CLI help names each placeholder in capitals, such as `NAME,NAME,...`, and says what the value stands for.
 
 ## Shell
 

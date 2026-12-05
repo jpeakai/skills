@@ -36,7 +36,7 @@ process!`.
 |------------------|-------|--------|
 | `npm ERR! ... EPERM`, `EACCES`, `Cannot read ... /_cacache` | `NPM_CACHE_PERMISSION` | Point `NPM_CONFIG_CACHE` at a task-local dir and retry. Never `sudo`, never `--unsafe-perm`. |
 | `ENOTFOUND`, `ETIMEDOUT`, `EAI_AGAIN`, `getaddrinfo`, `network is unreachable` | `NETWORK_UNREACHABLE` | No registry. Use an already-installed `mmdc`/browser, or declare the render blocked and ship the fences unrendered (GitHub/GitLab render them natively). |
-| `MachPortRendezvous`, `bootstrap_check_in`, `Permission denied (1100)`, `Operation not permitted` at spawn | `SANDBOX_DENIED` | The sandbox denied the browser a required OS facility. **Stop retrying locally** — re-run the render (only the render) in a browser-capable execution class. |
+| `MachPortRendezvous`, `mach-register`, `bootstrap_check_in`, `SIGTRAP` at launch, `Permission denied (1100)`, `Operation not permitted` at spawn | `SANDBOX_DENIED` | The sandbox denied the browser a required OS facility. Take the next route in [Render inside a restricted sandbox](#render-inside-a-restricted-sandbox). |
 | `Could not find Chrome`, `Could not find browser`, `chrome-headless-shell` not found, `Browser was not found at the configured executablePath`, `Failed to launch the browser process` | `BROWSER_MISSING` | Resolve an already-installed Chromium and pass it via `PUPPETEER_EXECUTABLE_PATH`. If no browser exists anywhere, **unset** `PUPPETEER_SKIP_DOWNLOAD` and let Puppeteer fetch one. |
 | `Parse error`, `Syntax error in text`, `UnknownDiagramError`, `No diagram type detected` | `DIAGRAM_SYNTAX` | The only class that means *edit the diagram*. stderr names the offending fence. |
 
@@ -51,6 +51,25 @@ and do **not** guess at a diagram edit.
 - **Pointing Puppeteer at a fresh empty cache directory** to "fix" discovery
   makes `BROWSER_MISSING` permanent. The renderer needs a usable executable,
   not a particular cache layout.
+
+## Render inside a restricted sandbox
+
+Agent harnesses often sandbox commands, and a macOS sandbox commonly denies what multi-process Chromium needs.
+Detect the restriction before launching anything, then take the first route that works, trying each once:
+
+1. **Launch headless Chromium directly**, with the renderer the project or this skill provides.
+2. **Relaunch the headless shell with `--single-process`.**
+   Signs are `CODEX_SANDBOX=seatbelt` or a similar sandbox variable, a Chromium abort or `SIGTRAP` at startup, or a `mach-register` denial.
+   Multi-process Chromium registers a Mach rendezvous service so its child processes can exchange ports; one process needs none.
+   A full Chrome application still aborts, because it also needs macOS launch services.
+   Point the renderer at Playwright's `chrome-headless-shell` (under its browser cache, for example `~/Library/Caches/ms-playwright/chromium_headless_shell-*/`) and pass `--single-process` in the launch arguments.
+   For `mmdc`, pass a Puppeteer config file with `-p` whose `args` include `--single-process` and whose `executablePath` is the headless shell.
+3. **Use the harness's own browser tool**, if it provides one.
+4. **Request to run only the render outside the sandbox**, where the harness offers approval, with a one-line justification.
+5. **Run every check that needs no browser** when no route renders, and report the renders as unverified, naming each route tried and its evidence line.
+
+Report which route verified the renders.
+Never claim a render from a route that did not produce decodable artifacts.
 
 ## The ladder, in order
 

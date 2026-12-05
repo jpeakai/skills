@@ -1,7 +1,7 @@
 ---
 name: principle-escalators-not-stairs
 description: "Ensure every stated user requirement is treated as mandatory to be implemented correctly BEFORE considering designing graceful degradation paths. Invoke this during planning. Review a plan or implementation for requirement erosion — where explicit requirements have been silently downgraded to optional/fallback/skip-with-warning patterns."
-user-invokable: true
+user-invocable: true
 ---
 
 # Escalators, Not Expensive Stairs

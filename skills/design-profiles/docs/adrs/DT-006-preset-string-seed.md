@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted, 2026-12-02 |
+| **Status** | Accepted, 2026-12-02; superseded in part |
 | **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only |
-| **Relates to** | DT-002 (seed in, theme out), DT-014 (the walk over a preset's chart ramp) |
+| **Relates to** | DT-002 (seed in, theme out), DT-014 (the walk); superseded in part by DT-027 (the chart ramp no longer seeds the walk) |
 | **Enforced in** | `scripts/shadcn.ts`, `scripts/shadcn_profile.ts` |
 
 ## Decision

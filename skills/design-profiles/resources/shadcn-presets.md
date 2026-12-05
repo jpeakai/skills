@@ -37,28 +37,17 @@ The seed's header comment records the code and its decoded options.
 Edit the seed like any other: every stated value stays verbatim, and anything the preset lacks is derived (DT-004, DT-005).
 The extensions shadcn lacks, such as `--link`, are always derived from the stated fill and grounds.
 
-## Ten palettes from the preset's chart ramp
+## The preset's chart ramp stays in shadcn
 
-A mode that states all of `--chart-1` to `--chart-5` seeds the Golden Walk from its own ramp instead of from `--primary`.
-For each mode, with `chart-1` at `(L₀, C₀, h₀)` and the golden angle `g = 360 / φ²`:
-
-```text
-root i:        (L₀, C₀, h₀ + i × g)                 for i = 0 … 9
-offset j:      ΔLⱼ = Lⱼ − L₀,  ΔCⱼ = Cⱼ − C₀,  Δhⱼ = shortest signed angle from h₀ to hⱼ
-shade j of i:  (L₀ + ΔLⱼ,  max(0, C₀ + ΔCⱼ),  h₀ + i × g + Δhⱼ)
-```
-
-Each colour is fitted to sRGB by reducing chroma only (DT-009).
-These absolute offsets replace the ratio recipe one-colour seeds use (DT-015).
-The preset's own `--chart-1` to `--chart-5` stay as stated; `--palette-01-1` to `-5` are the walk's fitted versions of them.
-An achromatic ramp stays achromatic; a hue rotation cannot create chroma from grey.
-Hue separation is not a contrast or colour-vision guarantee; `build` reports colour-vision separation as information (DT-008).
+The preset's `--chart-1` to `--chart-5` stay as stated, and only shadcn/ui components read them (DT-027).
+The Golden Walk still starts from the preset's `--primary`, so the ten roots and their shades are brand-led, like any other seed (DT-014, DT-015).
+`build` reports colour-vision separation as information (DT-008).
 
 | Output | Variables |
 |---|---|
 | Ten categorical roots | `--categorical-01` to `--categorical-10` |
 | Ten five-shade ramps | `--palette-01-1` to `--palette-10-5` |
-| shadcn's chart ramp | `--chart-1` to `--chart-5`, stated by the preset |
+| shadcn's chart ramp | `--chart-1` to `--chart-5`, stated by the preset and read only by shadcn/ui |
 | A container's ramp | `data-chart-palette="03"` points `--chart-1` to `-5` at `--palette-03-1` to `-5` |
 
 Use categorical roots for unordered groups and a root's shades for members, tones or bands within one category (DT-016).

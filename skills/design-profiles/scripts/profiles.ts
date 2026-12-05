@@ -57,22 +57,25 @@ export const DEFAULTS = {
 	"target.link": [4.5, "DT-012 (WCAG 2.2 SC 1.4.3)"],
 	"alpha.primary-subtle": [0.16, "DT-012"],
 	"ratio.secondary-chroma": [0.444, "DT-012 (Material 3 chroma 16/36)"],
-	// The ratios Material 3's secondaryContainer step (0.07) and the hover step past it (0.12) give on the default page.
+	// The ratios Material 3's secondaryContainer step (0.07) gives on the default page.
 	"separation.selected.dark": [1.14, "DT-012 (Material 3 secondaryContainer)"],
 	"separation.selected.light": [1.24, "DT-012 (Material 3 secondaryContainer)"],
-	"separation.accent.dark": [
-		1.31,
-		"DT-007 (the hover tint, one step past selected)",
-	],
-	"separation.accent.light": [
-		1.45,
-		"DT-007 (the hover tint, one step past selected)",
-	],
+	// Hover stays one step past selected, so a hovered item never looks selected.
+	"separation.accent.dark": [1.31, "DT-012 (hover, one step past selected)"],
+	"separation.accent.light": [1.45, "DT-012 (hover, one step past selected)"],
 	"hue.destructive": [25, "DT-013"],
 	"hue.status-warning": [75, "DT-013"],
 	"hue.status-good": [148, "DT-013"],
 	"chroma.status": [0.18, "DT-013"],
 	"target.status": [4.5, "DT-013 (WCAG 2.2 SC 1.4.3)"],
+	"start.status": [
+		0.6,
+		"DT-013 (search start, between the modes' AA thresholds)",
+	],
+	"diverging.light.near": [0.88, "DT-026"],
+	"diverging.light.far": [0.42, "DT-026"],
+	"diverging.dark.near": [0.3, "DT-026"],
+	"diverging.dark.far": [0.82, "DT-026"],
 	"walk.angle": [GOLDEN_ANGLE, "DT-014"],
 	"walk.roots": [ROOTS, "DT-014"],
 	"shade.ratios": ["teal 300 to 800", "DT-015"],
@@ -496,7 +499,6 @@ export class Curator {
 	>();
 	accent: Record<Mode, LCH> = { light: [0, 0, 0], dark: [0, 0, 0] };
 	private reads: Set<string> | null = null;
-	private walk_raw: Record<Mode, LCH[]> = { light: [], dark: [] };
 
 	constructor(seed: Seed) {
 		this.seed = seed;
@@ -765,11 +767,15 @@ export class Curator {
 			}
 			throw new Error("error: unsolvable: faint-foreground");
 		});
-		this.set("border", (m) => ({
-			hex:
+		// shadcn/ui: a solid light border, a translucent dark one (DT-011).
+		this.set("border", (m) => {
+			const tint =
 				this.hex("foreground", m).slice(0, 7) +
-				byte(this.d("alpha.border") * 255),
-		}));
+				byte(this.d("alpha.border") * 255);
+			return {
+				hex: m === "light" ? composite(tint, this.hex("background", m)) : tint,
+			};
+		});
 		this.same("input", "border-strong");
 	}
 
@@ -850,10 +856,11 @@ export class Curator {
 
 	/** Secondary, selected, accent and ring (DT-012). */
 	secondary(): void {
-		const [brandL, brandC, hue] = this.accent.light;
-		// A brand-tinted surface: the nearest step from the page, toward text, reaching a separation ratio (DT-010's rule).
+		// A brand-tinted surface from each mode's own fill: the nearest step from the page,
+		// toward text, reaching a separation ratio (DT-010's rule).
 		const tint = (m: Mode, target: number): Derived => {
 			this.reads?.add("primary");
+			const [, brandC, hue] = this.accent[m];
 			const chroma = brandC * this.d("ratio.secondary-chroma");
 			const page = this.reference(m);
 			const ground = this.hex("background", m).slice(0, 7);
@@ -877,6 +884,7 @@ export class Curator {
 			),
 		);
 		this.same("secondary", "selected");
+		// Hover is one step past selected, so the two states stay distinct (DT-012).
 		this.set("accent", (m) =>
 			tint(
 				m,
@@ -885,18 +893,8 @@ export class Curator {
 				),
 			),
 		);
-		this.set("ring", (m) => {
-			this.reads?.add("primary");
-			return Curator.of(
-				this.solve(
-					hue,
-					brandC,
-					brandL,
-					this.on_all_grounds(m, this.d("target.graphic")),
-					"ring",
-				),
-			);
-		});
+		// shadcn/ui sets the ring per mode and pairs border-ring with it (DT-012).
+		this.same("ring", "primary-border");
 		this.same("secondary-foreground", "foreground");
 		this.same("accent-foreground", "foreground");
 	}
@@ -913,7 +911,7 @@ export class Curator {
 					this.solve(
 						this.d(key),
 						this.d("chroma.status"),
-						0.6,
+						this.d("start.status"),
 						this.on_all_grounds(m, this.d("target.status")),
 						role,
 					),
@@ -942,67 +940,28 @@ export class Curator {
 			this.same(role, source);
 	}
 
-	/** True when a mode states shadcn's whole chart ramp, as a preset seed does (DT-006). */
-	chart_ramp(mode: Mode): LCH[] | null {
-		const ramp = [1, 2, 3, 4, 5].map((j) =>
-			this.stated_value(`chart-${j}`, mode),
-		);
-		if (ramp.some((v) => !v?.lch)) return null;
-		return ramp.map((v) => this.cut(v?.lch));
-	}
-
-	/** The Golden Walk (DT-014) and each root's five shades (DT-015, DT-006). */
+	/**
+	 * The Golden Walk (DT-014) and each root's five shades (DT-015), always from the brand fill.
+	 * A stated chart-1 to chart-5 stays verbatim and changes only those variables (DT-027).
+	 */
 	walk(): void {
 		const angle = this.d("walk.angle");
-		const ramps = {
-			light: this.chart_ramp("light"),
-			dark: this.chart_ramp("dark"),
-		};
 		for (let i = 0; i < ROOTS; i++) {
 			const nn = pad(i + 1);
 			this.set(`categorical-${nn}`, (m) => {
-				const ramp = ramps[m];
-				let source: LCH;
-				let exact = true;
-				if (ramp) {
-					for (let j = 1; j <= 5; j++) this.reads?.add(`chart-${j}`);
-					source = ramp[0];
-				} else {
-					source = this.lch("primary", m);
-					exact = this.get("primary", m).exact ?? false;
-				}
+				const source = this.lch("primary", m);
+				const exact = this.get("primary", m).exact ?? false;
 				this.d("walk.roots");
 				const raw: LCH = [source[0], source[1], mod360(source[2] + i * angle)];
-				this.walk_raw[m][i] = raw;
 				return Curator.of(fit_srgb(raw), exact);
 			});
 			this.same(`palette-${nn}-1`, `categorical-${nn}`);
 			for (let j = 1; j < 5; j++)
 				this.set(`palette-${nn}-${j + 1}`, (m) => {
-					const ramp = ramps[m];
 					const root = this.lch(`categorical-${nn}`, m);
 					// Coordinates converted from a stated sRGB colour are written as hex, so
 					// theme.css is the same under Node and Bun (their float maths differ).
 					const exact = this.get(`categorical-${nn}`, m).exact ?? false;
-					if (ramp) {
-						// A preset's own ramp: its absolute offsets on every root (DT-006).
-						const base = this.get(`categorical-${nn}`, m).stated
-							? root
-							: this.walk_raw[m][i];
-						const [dL, dC, dh] = [
-							ramp[j][0] - ramp[0][0],
-							ramp[j][1] - ramp[0][1],
-							mod360(ramp[j][2] - ramp[0][2] + 180) - 180,
-						];
-						return Curator.of(
-							fit_srgb([
-								round(base[0] + dL, 6),
-								Math.max(0, round(base[1] + dC, 6)),
-								round(mod360(base[2] + dh), 6),
-							]),
-							exact,
-						);
-					}
 					this.reads?.add("param:shade.ratios");
 					const [scaleL, scaleC, dh] = SHADE_RATIOS[j];
 					return Curator.of(
@@ -1058,7 +1017,10 @@ export class Curator {
 			);
 	}
 	ramp(m: Mode, hue: number, chroma: number, count: number, i: number): string {
-		const [lo, hi] = m === "light" ? [0.88, 0.42] : [0.3, 0.82];
+		const [lo, hi] =
+			m === "light"
+				? [this.d("diverging.light.near"), this.d("diverging.light.far")]
+				: [this.d("diverging.dark.near"), this.d("diverging.dark.far")];
 		const L = lo + (hi - lo) * (i / (count - 1));
 		return hex_of([L, Math.min(max_chroma(L, hue), chroma), hue]);
 	}

@@ -559,17 +559,17 @@
   --popover-foreground: #dddddd;
   --primary: oklch(0.801 0.109 295.159);
   --primary-foreground: var(--background);
-  --secondary: oklch(0.2400423075928247 0.058164 295.044);
+  --secondary: oklch(0.2380423075928247 0.048396 295.159);
   --secondary-foreground: #dddddd;
   --muted: oklch(0.27904230759282467 6.449978247799518e-9 89.87556274615181);
   --muted-foreground: #adadad;
-  --accent: oklch(0.2860423075928247 0.058164 295.044);
+  --accent: oklch(0.2880423075928247 0.048396 295.159);
   --accent-foreground: #dddddd;
   --destructive: oklch(0.6749999999999999 0.18 25);
   --destructive-foreground: #000000;
   --border: #3d3d3d;
   --input: oklch(0.5530423075928247 6.449978247799518e-9 89.87556274615181);
-  --ring: oklch(0.5650000000000001 0.131 295.044);
+  --ring: oklch(0.801 0.109 295.159);
   --chart-1: #c3affd;
   --chart-2: #9982ce;
   --chart-3: #7d68a4;
@@ -579,17 +579,17 @@
   --sidebar-foreground: #dddddd;
   --sidebar-primary: oklch(0.801 0.109 295.159);
   --sidebar-primary-foreground: #101010;
-  --sidebar-accent: oklch(0.2400423075928247 0.058164 295.044);
+  --sidebar-accent: oklch(0.2380423075928247 0.048396 295.159);
   --sidebar-accent-foreground: #dddddd;
   --sidebar-border: #3d3d3d;
-  --sidebar-ring: oklch(0.5650000000000001 0.131 295.044);
+  --sidebar-ring: oklch(0.801 0.109 295.159);
   /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
   --link: oklch(0.801 0.109 295.159);
   --faint-foreground: oklch(0.6530423075928247 6.449978247799518e-9 89.87556274615181);
   --primary-subtle: #2d2a36;
   --primary-border: oklch(0.801 0.109 295.159);
   --border-strong: oklch(0.5530423075928247 6.449978247799518e-9 89.87556274615181);
-  --selected: oklch(0.2400423075928247 0.058164 295.044);
+  --selected: oklch(0.2380423075928247 0.048396 295.159);
   /* status colours (DT-013) */
   --status-warning: oklch(0.6599999999999999 0.13930356502532962 75);
   --status-good: oklch(0.635 0.18 148);
@@ -705,7 +705,7 @@
   --cytoscape-node-background-color: #2d2a36;
   --cytoscape-node-border-color: #c3b0fd;
   --cytoscape-node-color: #dddddd;
-  --cytoscape-node-alt-background-color: #221938;
+  --cytoscape-node-alt-background-color: #211a33;
   --cytoscape-edge-line-color: #727272;
   --cytoscape-edge-target-arrow-color: #727272;
   --cytoscape-edge-color: #adadad;
@@ -713,8 +713,8 @@
   --cytoscape-compound-background-color: #292929;
   --cytoscape-compound-border-color: #3d3d3d;
   --cytoscape-compound-color: #dddddd;
-  --cytoscape-selected-border-color: #7c64ba;
-  --cytoscape-selected-background-color: #221938;
+  --cytoscape-selected-border-color: #c3b0fd;
+  --cytoscape-selected-background-color: #211a33;
   /* deckgl canvas (DT-017) */
   --deckgl-background: rgb(16 16 16 / 1);
   --deckgl-ink: rgb(173 173 173 / 1);
@@ -787,11 +787,11 @@
   --mermaid-quadrant1Fill: #2d2a36;
   --mermaid-activeTaskBkgColor: #2d2a36;
   --mermaid-usecaseBkg: #2d2a36;
-  --mermaid-secondaryColor: #221938;
-  --mermaid-activationBkgColor: #221938;
-  --mermaid-commitLabelBackground: #221938;
-  --mermaid-quadrant2Fill: #221938;
-  --mermaid-secondBkg: #221938;
+  --mermaid-secondaryColor: #211a33;
+  --mermaid-activationBkgColor: #211a33;
+  --mermaid-commitLabelBackground: #211a33;
+  --mermaid-quadrant2Fill: #211a33;
+  --mermaid-secondBkg: #211a33;
   --mermaid-tertiaryColor: #292929;
   --mermaid-labelBackground: #292929;
   --mermaid-clusterBkg: #292929;
@@ -872,9 +872,9 @@
   --mermaid-activeTaskBorderColor: #c3b0fd;
   --mermaid-border1: #c3b0fd;
   --mermaid-gradientStart: #c3b0fd;
-  --mermaid-secondaryBorderColor: #7c64ba;
-  --mermaid-activationBorderColor: #7c64ba;
-  --mermaid-gradientStop: #7c64ba;
+  --mermaid-secondaryBorderColor: #c3b0fd;
+  --mermaid-activationBorderColor: #c3b0fd;
+  --mermaid-gradientStop: #c3b0fd;
   --mermaid-tertiaryBorderColor: #727272;
   --mermaid-border2: #727272;
   --mermaid-clusterBorder: #727272;

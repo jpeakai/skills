@@ -1,7 +1,8 @@
 # principle-escalators-not-stairs
 
 The `escalators-not-stairs` skill, carried verbatim from its original.
-Its runtime text is unchanged except two frontmatter lines: `name` must match this directory, and the original's `user-invokable` key is spelled `user-invocable`, the key harnesses recognise.
+Its runtime text differs in two frontmatter lines only.
+`name` must match this directory, and the original's `user-invokable` key is spelled `user-invocable`, the key harnesses recognise.
 
 ## Use it
 

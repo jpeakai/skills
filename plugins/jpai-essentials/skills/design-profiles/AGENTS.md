@@ -14,7 +14,7 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | File | Role |
 |------|------|
 | `SKILL.md` | agent operating manual: route by intent, commands, the seed, rules |
-| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018 and DT-022 to DT-024), contrast and colour-vision reports, and the CLI |
+| `scripts/profiles.ts` | colour maths, the `Curator` (every derivation, DT-009 to DT-018, DT-022 to DT-024, DT-026 and DT-027), contrast and colour-vision reports, and the CLI |
 | `scripts/construction.ts` | the seed → theme construction from a build's lineage (each Value's `inputs`): per-mode built colours and the grouped Sankey. richdocs vendors it with the other runtime modules; keep its JSON shape stable |
 | `scripts/seed_css.ts` | seed.css parser and theme.css writer (DT-002, DT-003); `build_theme` runs one build in memory |
 | `scripts/profile_resolver.ts` | the five-tier lookup, `.default-profile`, and `read_theme`, the theme.css reader consumers port (DT-001) |

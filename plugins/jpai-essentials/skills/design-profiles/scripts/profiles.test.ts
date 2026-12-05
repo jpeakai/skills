@@ -205,11 +205,17 @@ describe("neutrals and borders (DT-010, DT-011)", () => {
 			);
 		}
 	});
-	test("border is the foreground at 14% alpha; border-strong and input are an opaque grey at 3:1", () => {
+	test("border is the foreground at 14% alpha, solid in light and translucent in dark; border-strong and input are an opaque grey at 3:1", () => {
+		expect(hex(one, "border", "light")).toBe(
+			composite(
+				`${hex(one, "foreground", "light")}24`,
+				hex(one, "background", "light"),
+			),
+		);
+		expect(hex(one, "border", "dark")).toBe(
+			`${hex(one, "foreground", "dark")}24`,
+		);
 		for (const mode of ["light", "dark"] as const) {
-			expect(hex(one, "border", mode)).toBe(
-				`${hex(one, "foreground", mode)}24`,
-			);
 			const strong = hex(one, "border-strong", mode);
 			expect(oklch_of(strong)[1]).toBeLessThan(1e-6);
 			for (const g of GROUNDS)
@@ -354,7 +360,12 @@ describe("stated values (DT-003, DT-005)", () => {
 	});
 	test("values derived after a stated one derive from it", () => {
 		expect(hex(seed, "card-foreground", "dark")).toBe("#eeeeee");
-		expect(hex(seed, "border", "light")).toBe("#11111124");
+		expect(hex(seed, "border", "dark")).toBe(
+			`${hex(seed, "foreground", "dark")}24`,
+		);
+		expect(hex(seed, "border", "light")).toBe(
+			composite("#11111124", hex(seed, "background", "light")),
+		);
 		const root = oklch_of("#00aa88");
 		const shade = seed.values.light.get("palette-02-3")?.lch ?? [0, 0, 0];
 		expect(shade[0]).toBeCloseTo(root[0] * SHADE_RATIOS[2][0], 12);

@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Proposed, 2026-12-02 |
-| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting |
+| **Status** | Accepted, 2026-12-06 |
+| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting. Issue #63 (B3), 2026-12-06: the search start, reviewed on rendered status text for all five shipped brands |
 | **Relates to** | DT-008 (maximise contrast), DT-009 (OKLCH) |
 | **Enforced in** | `scripts/profiles.ts` |
 
@@ -24,6 +24,13 @@ Danger, warning and success carry meaning by convention, independent of the bran
 | `status-good` (success) | 148 | Primer success 148.0, Tailwind green-600 149.2 |
 
 Chroma is capped at 0.18 (Material 3 error is 0.178); lightness is solved to 4.5:1 on every ground.
+
+The search starts at lightness 0.6 (`start.status`) and takes the nearest lightness that passes.
+0.6 fails in both modes on every shipped brand.
+Each colour therefore lands at the weakest contrast that passes AA, 4.5 to 4.6:1.
+Any start between the light result (about 0.55) and the dark result (about 0.61) gives the same colours.
+0.6 also sits between Tailwind red-600 (0.577) and green-600 (0.627).
+
 Status colours are never categorical slots, and colour never carries a status alone: a label goes with it.
 Over status hues taken from the brand walk.
 

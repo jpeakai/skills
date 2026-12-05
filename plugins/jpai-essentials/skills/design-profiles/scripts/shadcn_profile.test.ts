@@ -7,7 +7,7 @@ import {
 	hex_of,
 	mod360,
 	parse_colour,
-	round,
+	SHADE_RATIOS,
 	SCRIPTS_DIR,
 } from "./profiles.ts";
 import { build_theme, parse_seed_css } from "./seed_css.ts";
@@ -45,34 +45,32 @@ describe("a preset resolves to a seed.css of stated values (DT-006)", () => {
 		);
 		for (const [name] of same) expect(seed.dark[name]).toBeUndefined();
 	});
-	test("rebuilds offline: chart-1 to chart-5 stay stated and seed the walk", () => {
+	test("rebuilds offline: chart-1 to chart-5 stay stated; the walk is brand-led (DT-027)", () => {
 		const built = build_theme(text);
 		const values = built.curator.values;
-		expect(values.light.get("chart-2")?.css).toBe("oklch(0.704 0.14 182.503)");
+		for (const mode of ["light", "dark"] as const)
+			for (let j = 1; j <= 5; j++)
+				expect(values[mode].get(`chart-${j}`)?.css).toBe(
+					snapshot.cssVars[mode][`chart-${j}`],
+				);
 		expect(values.dark.get("border")?.css).toBe("oklch(1 0 0 / 10%)");
-		const ramp = [1, 2, 3, 4, 5].map(
-			(j) =>
-				parse_colour(snapshot.cssVars.light[`chart-${j}`]).lch ?? [0, 0, 0],
-		);
-		const [L1, C1, h1] = ramp[0];
+		const [L1, C1, h1] = parse_colour(snapshot.cssVars.light.primary).lch ?? [
+			0, 0, 0,
+		];
 		for (const i of [0, 3, 9]) {
 			const nn = String(i + 1).padStart(2, "0");
-			expect(values.light.get(`categorical-${nn}`)?.hex).toBe(
-				hex_of(fit_srgb([L1, C1, mod360(h1 + i * GOLDEN_ANGLE)])),
-			);
+			const root = fit_srgb([L1, C1, mod360(h1 + i * GOLDEN_ANGLE)]);
+			expect(values.light.get(`categorical-${nn}`)?.hex).toBe(hex_of(root));
 			for (let j = 1; j < 5; j++) {
-				const offset = [
-					ramp[j][0] - L1,
-					ramp[j][1] - C1,
-					mod360(ramp[j][2] - h1 + 180) - 180,
-				];
-				const expected = fit_srgb([
-					round(L1 + offset[0], 6),
-					Math.max(0, round(C1 + offset[1], 6)),
-					round(mod360(h1 + i * GOLDEN_ANGLE + offset[2]), 6),
-				]);
+				const [scaleL, scaleC, dh] = SHADE_RATIOS[j];
 				expect(values.light.get(`palette-${nn}-${j + 1}`)?.hex).toBe(
-					hex_of(expected),
+					hex_of(
+						fit_srgb([
+							root[0] * scaleL,
+							root[1] * scaleC,
+							mod360(root[2] + dh),
+						]),
+					),
 				);
 			}
 		}

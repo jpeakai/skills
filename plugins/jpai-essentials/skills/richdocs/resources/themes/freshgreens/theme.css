@@ -20,7 +20,7 @@
   --accent-foreground: oklch(0.06999999999999995 0 0);
   --destructive: oklch(0.5449999999999999 0.18 25);
   --destructive-foreground: #ffffff;
-  --border: #01010124;
+  --border: #d3d3d3;
   --input: oklch(0.62 0 0);
   --ring: oklch(0.608 0.15001379847526553 123.43);
   --chart-1: oklch(0.783 0.155 123.43);
@@ -34,7 +34,7 @@
   --sidebar-primary-foreground: #000000;
   --sidebar-accent: oklch(0.894 0.06882 123.43);
   --sidebar-accent-foreground: oklch(0.06999999999999995 0 0);
-  --sidebar-border: #01010124;
+  --sidebar-border: #d3d3d3;
   --sidebar-ring: oklch(0.608 0.15001379847526553 123.43);
   /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
   --link: oklch(0.513 0.12662569284439085 123.43);
@@ -165,7 +165,7 @@
   --cytoscape-edge-color: #333333;
   --cytoscape-edge-text-background-color: #f5f5f5;
   --cytoscape-compound-background-color: #eaeaea;
-  --cytoscape-compound-border-color: #c9c9c9;
+  --cytoscape-compound-border-color: #d3d3d3;
   --cytoscape-compound-color: #010101;
   --cytoscape-selected-border-color: #719000;
   --cytoscape-selected-background-color: #d3e4b2;
@@ -190,7 +190,7 @@
   --drawio-vertex-strokeColor: #868686;
   --drawio-vertex-fontColor: #010101;
   --drawio-container-fillColor: #eaeaea;
-  --drawio-container-strokeColor: #c9c9c9;
+  --drawio-container-strokeColor: #d3d3d3;
   --drawio-container-fontColor: #010101;
   --drawio-edge-strokeColor: #868686;
   --drawio-edge-fontColor: #333333;
@@ -559,17 +559,17 @@
   --popover-foreground: oklch(1 0 0);
   --primary: oklch(0.74 0.13 123.251);
   --primary-foreground: #000000;
-  --secondary: oklch(0.217 0.05423270463943482 123.43);
+  --secondary: oklch(0.217 0.05411895513534547 123.251);
   --secondary-foreground: oklch(1 0 0);
   --muted: oklch(0.267 0 0);
   --muted-foreground: oklch(0.8 0 0);
-  --accent: oklch(0.267 0.06631488800048828 123.43);
+  --accent: oklch(0.268 0.05772 123.251);
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.665 0.18 25);
   --destructive-foreground: #000000;
   --border: #ffffff24;
   --input: oklch(0.54 0 0);
-  --ring: oklch(0.783 0.155 123.43);
+  --ring: oklch(0.74 0.13 123.251);
   --chart-1: oklch(0.74 0.13 123.251);
   --chart-2: oklch(0.6093099415204678 0.13188405797101452 124.683);
   --chart-3: oklch(0.519298245614035 0.11115942028985507 126.884);
@@ -579,17 +579,17 @@
   --sidebar-foreground: oklch(1 0 0);
   --sidebar-primary: oklch(0.74 0.13 123.251);
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: oklch(0.217 0.05423270463943482 123.43);
+  --sidebar-accent: oklch(0.217 0.05411895513534547 123.251);
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: #ffffff24;
-  --sidebar-ring: oklch(0.783 0.155 123.43);
+  --sidebar-ring: oklch(0.74 0.13 123.251);
   /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
   --link: oklch(0.74 0.13 123.251);
   --faint-foreground: oklch(0.64 0 0);
   --primary-subtle: #222717;
   --primary-border: oklch(0.74 0.13 123.251);
   --border-strong: oklch(0.54 0 0);
-  --selected: oklch(0.217 0.05423270463943482 123.43);
+  --selected: oklch(0.217 0.05411895513534547 123.251);
   /* status colours (DT-013) */
   --status-warning: oklch(0.65 0.1371961057186127 75);
   --status-good: oklch(0.625 0.18 148);
@@ -713,7 +713,7 @@
   --cytoscape-compound-background-color: #262626;
   --cytoscape-compound-border-color: #454545;
   --cytoscape-compound-color: #ffffff;
-  --cytoscape-selected-border-color: #a5c84d;
+  --cytoscape-selected-border-color: #9bb856;
   --cytoscape-selected-background-color: #151e00;
   /* deckgl canvas (DT-017) */
   --deckgl-background: rgb(11 11 11 / 1);
@@ -872,9 +872,9 @@
   --mermaid-activeTaskBorderColor: #9bb856;
   --mermaid-border1: #9bb856;
   --mermaid-gradientStart: #9bb856;
-  --mermaid-secondaryBorderColor: #a5c84d;
-  --mermaid-activationBorderColor: #a5c84d;
-  --mermaid-gradientStop: #a5c84d;
+  --mermaid-secondaryBorderColor: #9bb856;
+  --mermaid-activationBorderColor: #9bb856;
+  --mermaid-gradientStop: #9bb856;
   --mermaid-tertiaryBorderColor: #6f6f6f;
   --mermaid-border2: #6f6f6f;
   --mermaid-clusterBorder: #6f6f6f;

@@ -2,9 +2,9 @@
  *
  * The adapter (shadcn.ts) resolves a preset code through the network. This
  * module turns that snapshot into stated values, offline: every registry
- * colour, alpha, font and radius. The preset's chart-1 to chart-5 stay stated,
- * and curation walks ten roots from each mode's chart-1 with the ramp's absolute
- * offsets (profiles.ts `walk`). Rebuilds then need neither network nor packages.
+ * colour, alpha, font and radius. The preset's chart-1 to chart-5 stay stated
+ * for shadcn/ui alone; the walk stays brand-led (DT-027). Rebuilds then need
+ * neither network nor packages.
  */
 import {
 	MODES,

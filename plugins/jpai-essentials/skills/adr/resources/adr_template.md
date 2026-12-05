@@ -10,6 +10,10 @@ This template is the rung-3 default for repos that have not chosen.
 It is also the recommendation when a repo asks what good looks like.
 Never rewrite an accepted ADR to fit this shape.
 
+A new record starts as `Proposed`.
+Only a human sets it to `Accepted`, after reading it; until then audit reports it as ProposedNotAccepted.
+The `Accepted, YYYY-MM-DD` rows below show a record after that acceptance.
+
 What a decision *is* (Facts, Value System, Lens, Decisional Balance, the Regulating Condition) lives in [adr_decision_theory.md](adr_decision_theory.md).
 This file only owns the shape of one record.
 The shape of a whole machine-readable *bundle* (records authored as YAML, markdown generated) is the named `okf-yaml` convention in [adr_okf_yaml.md](adr_okf_yaml.md).
@@ -147,6 +151,7 @@ Four properties, and an audit can check each one:
 Structure only, per the skill's own boundary (SKILL.md, "never judge reasoning"):
 
 - **Audit** reports a **structural** finding against a record that carries no `Status`, no decision statement, or no reasoning.
+- **Audit** reports every `Proposed` record as ProposedNotAccepted, a 🔴 finding, until a human accepts it.
   It names this template as the recommended shape.
   It never reports that the reasoning is *weak*, which is a content judgement.
 - **Setup** writes the matching layout block with every new surface.

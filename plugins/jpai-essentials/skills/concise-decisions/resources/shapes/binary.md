@@ -79,14 +79,18 @@ The last rule needs a defined behaviour, and choosing B means choosing one: `abs
 **Pros:** Fastest first profile; nothing to memorise.
 **Cons:** A heuristic with a defined failure mode; cannot infer title selectors.
 
-**Recommendation:** choose A …
+### Lens alignment
 
-### TBD: answer without deciding
-| Route | What happens next |
-|---|---|
-| `spike: <question>` | Prototype the mapping against the real state file and report how many items map to a named value. |
-| `defer` or `handoff` | Same effect as A but recorded as a seam: "capture revisited after profiles ship". |
-| … | … |
+| Lens or record | A | B |
+|---|---|---|
+| Strict-verification decision: never snap to a near value | fits | fits only if unmappable items fail |
+| Group-by-identifier decision: no title selectors | fits | breaks: capture infers titles |
+
+**Gap:** none: the lenses decide it.
+
+**Tension:** none.
+
+**Recommendation:** choose A …
 
 Your reasoning becomes ADR-CAPTURE's Why.
 

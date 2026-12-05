@@ -22,7 +22,7 @@
 | Why this one first | <the other open questions still queued, and why this answer resolves or narrows more of them than any of those would> |
 | Outside this decision | <things that look related but are independent and will be asked separately> |
 
-**Already settled:** Checked <the decision records searched: e.g. `docs/adrs/`, `CLAUDE.md`, `plan.md` Decisions, the tracker>. <prior decision(s)> fixed <what>; <why that does not answer this question — the constraint it left open, or the constraints it made compete>. <If nothing bears on it, say "nothing recorded bears on this". If a prior decision is assumed rather than recorded, say so and name `explain` as the route to reopen it.>
+**Already settled:** Checked <the decision records searched: e.g. `docs/adrs/`, `CLAUDE.md`, `plan.md` Decisions, removed planning files in git history, the tracker and closed PRs, installed `principle-*` skills>. Researched <the precedents read at their source and the real-data simulations run, with what each showed — or "nothing external bears on this">. <prior decision(s)> fixed <what>, and removed <the options or sub-choices it rules out>; <why that does not answer this question — the constraint it left open, or the constraints it made compete>. <If nothing bears on it, say "nothing recorded bears on this". If a prior decision is assumed rather than recorded, say so and name `explain` as the route to reopen it.>
 
 **Reversibility:** <low | high | asymmetric> — <affected surfaces and the cost of changing later, in one line>.
 
@@ -61,18 +61,18 @@
 | B: <short> | … | … | … | … |
 | C: <short> | … | … | … | … |
 
-**Recommendation:** choose <B>. <One sentence of why.>
+### Lens alignment
 
-### TBD: answer without deciding
+| Lens or record | A | B | C |
+|---|---|---|---|
+| <record path or `principle-*` name: its rule in a few words> | <fits \| breaks \| silent> | <…> | <…> |
+| <next applicable lens> | <…> | <…> | <…> |
 
-| Route | What happens next |
-|---|---|
-| `explain: <part>` | Revise <the likely unclear part> and ask this decision again. |
-| `show` | <One complete artifact per option> — or "not useful for this decision". |
-| `spike: <question>` | <The concrete experiment on the user's real data>, timeboxed to <box>; the learning is recorded, then re-asked. |
-| `defer` or `handoff` | Log this whole question and the recommendation as a backlog ticket (<backend>); record the scope seam; continue with <B> as a provisional assumption <where work must proceed>. |
-| `other: <description>` | Render it at the same level of detail and ask again. |
-| `task: <what>` | <The prerequisite work>, then ask again with what it revealed. |
+**Gap:** <the part of this decision no lens speaks to, which your reasoning will become — or "none: the lenses decide it">.
+
+**Tension:** <lenses that conflict with each other, and lenses whose `Given` no longer holds or whose `Unless` has triggered, each with what changed — or "none">.
+
+**Recommendation:** choose <B>. <One sentence of why that cites the alignment rows or the gap that decide it.> <When unsure: "I'm unsure; this hinges on <claim>.">
 
 <ANSWER CHANNEL — bound by the harness adapter. Session feed: the reply footer below. Structured picker: the picker call, with the footer's semantics.>
 
@@ -89,6 +89,8 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
 - **Real data or nothing.** The preview is the user's own command, names,
   paths, data set. Collect it before composing; a placeholder preview fails
   the first check.
+- **Visual subjects link rendered artifacts.** Each option's preview links
+  its rendering at a real path; a table of colour values is not a preview.
 - **`Checked:` is not optional.** `Already settled` opens with the decision
   records that were actually searched (SKILL.md *Decision records*). It is
   how the user verifies check 3 without redoing the search; a line that
@@ -97,12 +99,26 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
   open questions this one outranks, in one line — that is check 2's
   "worthy of my attention".
 - **One decision per message.** Cascade and re-rank before choosing the next.
+- **The recommendation shows its alignment.** Every lens the record search
+  found that bears on the options gets a row: a record, a `principle-*` skill,
+  or the user's prior feedback, each named so the user can open it. Cells say
+  `fits`, `breaks` or `silent`, with a few words when the reason is not
+  obvious. The recommended option is the one the rows favour; if it is not,
+  the Recommendation names the lens it overrules and the evidence. A decision
+  no lens touches says so in `Gap:` — that is where the framework is missing a
+  lens, and the user's reasoning fills it.
+- **`Tension:` is the coherence check.** Two lenses pointing opposite ways,
+  or a lens evaluated in a new context, means the value system needs
+  attention. Name each one and what changed; the decision to resolve it is
+  queued and ranked like any other.
 - **Recommendation twice**: in the option title and in the Recommendation
   line. Recommended option goes first where the harness orders options.
 - **Labelled context, not prose.** `Decision to make`, `Why decide this now`,
   `Already settled`, `Reversibility` stay as visible labels — they are what
   the user scans for.
 - **Separate Pros/Cons lines** under every preview; never a blended paragraph.
+  A Con names the cost or risk and, where the option has one, how it would be
+  managed — the user is accepting that risk, not you.
 - **Say what the reasoning becomes** ("becomes <DECISION-ID>'s Why", "is the
   lens reused for every future <class> question").
 - **The reasoning is recorded as a four-clause lens** — `Given` the context,

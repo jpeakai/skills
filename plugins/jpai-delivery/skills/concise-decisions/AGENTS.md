@@ -28,6 +28,7 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 | `SKILL.md` | Agent operating manual: the loop, step-4 composition with shape/harness routing, five-question check, never-table | **yes** |
 | `resources/question-template.md` | The nine-section template, filling rules, variant summary | **yes**, composing |
 | `resources/tbd-routes.md` | The non-decision answer family and what each route does next | **yes**, section 8 |
+| `resources/fresh-reviewer.md` | Reviewer brief and verdict handling for step 4.4 | **yes**, every draft |
 | `resources/shapes/exclusive-choice.md` | Baseline shape; worked generic example | **yes**, 1 per question |
 | `resources/shapes/subset-as-permutations.md` | Composing options: atomic table first, combinations as options | **yes**, 1 per question |
 | `resources/shapes/binary.md` | Two options; sub-choice in the reply footer | **yes**, 1 per question |
@@ -41,6 +42,8 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 | `docs/adrs/README.md` | ADR index: Lens per decision, plus the **compliance map** | no |
 | `docs/adrs/TEMPLATE.md` | The ADR file shape and its filling rules | no |
 | `docs/adrs/NNNN-*.md` | One decision each | no |
+| `docs/research.md` | Peer-reviewed evidence for and against each rule | no |
+| `evals/` | NotFailure evals run by pytest-xharness-eval; never published | no |
 
 ## Architecture principles
 

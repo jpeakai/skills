@@ -90,17 +90,18 @@ mytool apply -- bundle=com.example.editor index=1 maximize -- 'app="Browser" tit
 | B | 1 | each `--match` | exact mirror | ordered-flag coupling |
 | C | 1 | each manual `--` | invented keys | fights the parser |
 
-**Recommendation:** choose B — the only option where the CLI grammar *is* the saved-profile grammar.
+### Lens alignment
 
-### TBD: answer without deciding
+| Lens or record | A | B | C |
+|---|---|---|---|
+| ADR-0003: standard-library flag parser only | fits | fits | breaks: fights the parser |
+| `principle-idioms-over-idiosyncrasies`: stay in the toolchain's idioms | breaks: a second grammar | fits | breaks: invented keys |
 
-| Route | What happens next |
-|---|---|
-| `explain: <part>` | Revise the unclear part and ask again. |
-| `show` | One complete command plus its dry-run output per grammar. |
-| `spike: <question>` | Parse all three against the real rule set (30 min, one script) and report what breaks. |
-| `defer` or `handoff` | Log this question and the recommendation as a ticket (`gh issue`); record the seam; continue with B provisionally. |
-| `other: <syntax>` | Render it at the same depth and ask again. |
+**Gap:** whether flag order may carry meaning. No lens speaks to it, so your reasoning becomes that lens.
+
+**Tension:** none.
+
+**Recommendation:** choose B — the only option both lenses accept, and the CLI grammar *is* the saved-profile grammar.
 
 Your reasoning becomes ADR-RULES's Why.
 

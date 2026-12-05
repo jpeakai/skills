@@ -22,8 +22,8 @@ path, a key name, or a one-line default, that value is the complete preview.
 Say so in the body ("low stakes, so each option's path is its preview").
 
 Every other section stays: decision sentence, why now, already settled,
-reversibility, pros/cons per option, compare, recommendation, TBD, answer
-channel.
+reversibility, pros/cons per option, compare, recommendation, answer
+channel with its route line.
 
 ## The failure this shape exists to prevent
 
@@ -94,16 +94,18 @@ $MYTOOL_HOME/profiles/office.yaml
 | B | awkward | no | no | yes |
 | C | yes | yes | yes | no |
 
-**Recommendation:** choose C — A plus two overrides, at little cost.
+### Lens alignment
 
-### TBD: answer without deciding
-| Route | What happens next |
-|---|---|
-| `explain: <part>` | Expand the platform or environment-variable behaviour and ask again. |
-| `show` | Not useful for a path-only decision. |
-| `spike: <question>` | Inspect the user's other dotfiles-managed CLIs and report their actual rules. |
-| `defer` or `handoff` | Use C provisionally; record the seam. |
-| `other: <chain>` | Render the proposed order and ask again. |
+| Lens or record | A | B | C |
+|---|---|---|---|
+| File-format decision: the YAML library | silent | silent | silent |
+| `principle-idioms-over-idiosyncrasies`: follow the platform's convention | breaks off Linux | fits | fits |
+
+**Gap:** where this user keeps CLI configs. The dotfiles habit is observed, not recorded.
+
+**Tension:** none.
+
+**Recommendation:** choose C — A plus two overrides, at little cost.
 
 Your reasoning — a phrase like "dotfiles over platform convention" — becomes the lens reused for every future path/config question.
 

@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all twenty; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all thirty-nine; open a file only when you need its argument.
 
 ## Index
 
@@ -70,10 +70,59 @@ re-deriving the trade-off. The list below is all twenty; open a file only when y
 - **[0020](0020-the-adr-log-is-the-only-knowledge-store.md) — The ADR log is the only knowledge store; there is no
   adjudications ledger**
   *One store, or none. Write the ruling where the rule lives, or do not write it.*
+- **[0021](0021-ask-only-what-records-and-precedents-leave-open.md) — Ask only what records and precedents leave
+  open**
+  *Never offer an option a record forbids, and never ask what precedent settles. The question is the residue.*
+- **[0022](0022-the-search-includes-removed-planning-files.md) — The record search includes planning files the
+  history removed**
+  *A decision does not stop being recorded because its file was deleted.*
+- **[0023](0023-research-before-the-options-are-fixed.md) — Research before the options are fixed**
+  *Verify precedents and simulate on real data before fixing options, and show what was found.*
+- **[0024](0024-render-then-recommend.md) — A visual decision is rendered before it is recommended**
+  *When the subject is something to look at, look at it first.*
+- **[0025](0025-adversarial-pass-before-sending.md) — An adversarial pass runs before the five-question check**
+  *Every option must earn the user's attention, and the premise must be verified, not assumed.*
+- **[0026](0026-follow-ups-re-rank-never-append.md) — A follow-up question re-ranks the options; it never appends to
+  them**
+  *A follow-up narrows the decision; a new candidate enters only by replacing a weaker one.*
+- **[0027](0027-too-much-means-split-not-shorten.md) — "Too much at once" means split the decision, not shorten the
+  briefing**
+  *Focus is scope, never compression.*
+- **[0028](0028-a-rejected-question-is-never-re-asked.md) — A rejected question is never re-asked**
+  *Change what is being decided, never only its wording.*
+- **[0029](0029-the-picker-other-option-carries-the-tbd-routes.md) — In the picker, the `Other:` option carries the
+  TBD routes**
+  *One slot for every answer that is not a listed option keeps room for three real options.*
+- **[0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md) — The TBD routes are named in the reply
+  footer, not tabled in every question**
+  *A route the user rarely takes does not earn a section in every question.*
+- **[0031](0031-installed-principles-are-the-portable-value-system.md) — Installed principle skills are the portable
+  value system**
+  *Where no record speaks, the installed principles do; a specific record wins any disagreement.*
+- **[0032](0032-a-fresh-context-reviewer-grades-the-draft.md) — A fresh-context reviewer grades the draft**
+  *The drafter cannot read its own question cold; a reader without its context runs both gates.*
+- **[0033](0033-the-recommendation-shows-its-lens-alignment.md) — The recommendation shows its lens alignment**
+  *A recommendation is evidence the lenses were applied; show each lens against each option and name the gap.*
+- **[0034](0034-the-user-owns-the-decision.md) — The user owns the decision and its liability**
+  *The skill helps the user own a decision: it lays out values, costs, risks and their management, and never
+  chooses what to value.*
+- **[0035](0035-lateral-probes-extend-the-adversarial-pass.md) — Lateral probes extend the adversarial pass**
+  *Challenge the question, the options and the recommendation from the angles the literature found missing.*
+- **[0036](0036-lenses-in-conflict-are-raised-to-be-resolved.md) — Lenses in conflict are raised to be resolved**
+  *Two lenses pointing opposite ways mean the value system is in tension; flag it and queue resolving it.*
+- **[0037](0037-a-lens-in-a-new-context-is-flagged-for-review.md) — A lens in a new context is flagged for review**
+  *A lens holds while its Given describes the situation and its Unless has not triggered; otherwise flag it.*
+- **[0038](0038-due-diligence-audits-the-value-system.md) — Due diligence audits the Value System**
+  *Every record search flags ProposedNotAccepted records and Tension; a Gap is raised only for the ambiguity at hand.*
+- **[0039](0039-recorded-decisions-start-proposed.md) — Recorded decisions start Proposed**
+  *The agent writes the record; only the human who carries the liability accepts it.*
 
-All twenty are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, per the partial-supersession
-mechanism in *Adding an ADR* below; no ADR has been superseded whole, and no ADR's argument has been rewritten. Dates
-and provenance live in each file's metadata table.
+All thirty-nine are **Accepted**.
+ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes the table clause of ADR-0003, per
+the partial-supersession mechanism in *Adding an ADR* below; no ADR has been superseded whole, and no ADR's argument has
+been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0039 extend earlier records without superseding any clause.
+Dates and provenance live in each file's metadata table. The literature that corroborates or contests these records
+lives in [../research.md](../research.md).
 
 ## Compliance map
 
@@ -103,6 +152,25 @@ they say what that ADR's `In practice` clauses require.
 | 0018 | `SKILL.md` § Resources |
 | 0019 | `SKILL.md` step 4.3 row 2 · check 2 · `question-template.md` § Why decide this now |
 | 0020 | `SKILL.md` § Resources · § Decision records row 3 |
+| 0021 | `SKILL.md` step 2 · § Narrow before you frame · § Never |
+| 0022 | `SKILL.md` § Decision records |
+| 0023 | `SKILL.md` § Research before you frame · `question-template.md` § Already settled |
+| 0024 | `SKILL.md` § Research before you frame · § Never · `tbd-routes.md` § The routes |
+| 0025 | `SKILL.md` step 4.4 |
+| 0026 | `SKILL.md` § After the answer · § Never |
+| 0027 | `SKILL.md` § After the answer · § Never |
+| 0028 | `SKILL.md` § After the answer · § Never |
+| 0029 | `harnesses/claude-code.md` · `tbd-routes.md` § Presenting the routes |
+| 0030 | `SKILL.md` step 4.3 row 8 · `question-template.md` · `tbd-routes.md` · `harnesses/session-feed.md` · `shapes/*.md` |
+| 0031 | `SKILL.md` § Decision records · § Narrow before you frame · § Pragmatic default · § Never |
+| 0032 | `SKILL.md` step 4.4 · § Resources · § Never · `resources/fresh-reviewer.md` |
+| 0033 | `SKILL.md` step 4.3 row 7 · `question-template.md` · `shapes/*.md` · `resources/fresh-reviewer.md` |
+| 0034 | `SKILL.md` § Who owns the decision · `question-template.md` § Filling rules |
+| 0035 | `SKILL.md` step 4.4 · `resources/fresh-reviewer.md` · `question-template.md` Recommendation line |
+| 0036 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
+| 0037 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
+| 0038 | `SKILL.md` § Decision records · § Never |
+| 0039 | `SKILL.md` § After the answer 2–3 · § Never |
 
 ## Adding an ADR
 

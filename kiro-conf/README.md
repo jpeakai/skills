@@ -21,8 +21,11 @@ The skills reach the built-in agent too; the `jpai` profile adds the command all
 
 ## Assumptions
 
-- **Hook commands run from the workspace root.** The command uses the relative path `.claude/hooks/tool_coach.py`.
-- **Approval stays with Kiro.** A PreToolUse hook cannot block a call that `--trust-all-tools` already approved.
-- **Kiro's workspace is the git root.** Kiro resolves `.kiro/` at the enclosing repository, so the project must be its own repo.
+- **Hook commands run from the workspace root.**
+  The command uses the relative path `.claude/hooks/tool_coach.py`.
+- **Approval stays with Kiro.**
+  A PreToolUse hook cannot block a call that `--trust-all-tools` already approved.
+- **Kiro's workspace is the git root.**
+  Kiro resolves `.kiro/` at the enclosing repository, so the project must be its own repo.
 
 Packs installed as Kiro powers carry skills only; see the root [README](../README.md#kiro).

@@ -23,7 +23,15 @@ Its `--check` flag reports drift without writing.
 Canonical development caches and evaluation suites are excluded from plugin mirrors.
 Missing canonical inputs fail even when other mirrors were successfully regenerated.
 
-`validate` checks mirror freshness, composition, manifests, hook wiring, skill frontmatter and marketplaces.
+`validate` checks:
+
+- mirror freshness
+- composition
+- manifests
+- hook wiring
+- skill frontmatter
+- marketplaces
+
 The Tool's tests also enforce marketplace publication constraints.
 
 `check-worktree` permits generated mirror changes but rejects uncommitted authored files.

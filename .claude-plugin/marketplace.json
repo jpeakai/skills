@@ -18,6 +18,10 @@
     {
       "name": "jpai-ccw",
       "source": "./plugins/jpai-ccw"
+    },
+    {
+      "name": "jpai-principles",
+      "source": "./plugins/jpai-principles"
     }
   ]
 }

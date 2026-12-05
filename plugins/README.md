@@ -10,6 +10,7 @@ See [Editing](#editing) before changing a file in this directory.
 | [`jpai-essentials`](jpai-essentials/README.md) | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` | yes |
 | [`jpai-delivery`](jpai-delivery/README.md) | `snr-pr`, `concise-decisions`, `tickety-boo` | no |
 | [`jpai-ccw`](jpai-ccw/README.md) | `ccw-setup` | no |
+| [`jpai-principles`](jpai-principles/README.md) | `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` | no |
 
 The decision, review-feedback and ticketing skills are in both packs deliberately.
 Each supports documentation and delivery work.

@@ -39,7 +39,7 @@ Both paths create the same three things.
 ```sh
 aws cloudformation deploy \
   --stack-name claude-cloud-worker \
-  --template-file skills/ccw-setup/scripts/ccw-aws-stack.yaml \
+  --template-file {SKILLS_ROOT}/ccw-setup/scripts/ccw-aws-stack.yaml \
   --capabilities CAPABILITY_NAMED_IAM
 
 aws cloudformation describe-stacks --stack-name claude-cloud-worker \
@@ -47,6 +47,8 @@ aws cloudformation describe-stacks --stack-name claude-cloud-worker \
 
 aws iam create-access-key --user-name claude-cloud-worker
 ```
+
+`{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
 
 For the admin role, add these to the deploy command:
 

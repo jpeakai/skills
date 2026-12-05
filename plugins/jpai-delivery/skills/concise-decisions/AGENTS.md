@@ -106,6 +106,6 @@ be hand-edited on every new decision, which is how the two fall out of step.
   repo-relative links.
 - **A markdown table row cannot fold.** A cell holding a quotation or a full condition measured 248 characters in a
   candidate ADR layout. Tables are for short values; sentence-shaped content goes in bullets.
-- **The installed copy under `~/.claude/skills/` or a project's `.claude/skills/` can be stale.** Seen 2026-08-24: a
+- **The installed copy under `{SKILLS_ROOT}/concise-decisions/` can be stale.** Seen 2026-08-24: a
   `/concise-decisions` invocation loaded a pre-rewrite `SKILL.md` with no `docs/` and no shapes. Symptom: the skill
   behaves like an older version of itself. Check the loaded copy before trusting a run as evidence.

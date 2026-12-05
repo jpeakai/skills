@@ -14,7 +14,6 @@ The skill identifies missing conventions rather than inventing them.
 
 - `create` checks for duplicates before filing.
 - `wip` gathers the current user's issues, PRs, branches and worktrees, then considers backlog work when none is active.
-- A plan whose estimate exceeds the repository's pull request size rule proposes sub-issues; a branch that grows past it asks whether to split or continue.
 - `cleanup` prepares a plan and asks once before closing tickets or removing branches and worktrees.
 
 ## Repository-led workflow
@@ -26,7 +25,6 @@ flowchart LR
     A --> T["Create or match ticket"]:::output
     A --> W["Report current work"]:::output
     A --> P["Plan and confirm cleanup"]:::output
-    A --> Z["Flag oversized work"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef output fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
@@ -39,12 +37,6 @@ Every route uses local conventions and the documented current-user identity.
 <summary>Complete routing and stopping conditions</summary>
 
 ```mermaid
----
-config:
-  themeVariables:
-    textColor: '#010101'
-    edgeLabelBackground: '#ffffff'
----
 flowchart LR
     R["Read root or docs/TICKETING.md"]:::input --> E{"Present and sufficient?"}:::process
     E -->|no| S["Report missing conventions"]:::rule
@@ -54,8 +46,6 @@ flowchart LR
     D --> T["Match existing or create ticket"]:::output
     C -->|wip| W["Gather issues, PRs, branches and worktrees"]:::process
     W --> B["Report active work or ready backlog"]:::output
-    C -->|plan or grow| Z["Compare with PR size rule"]:::process
-    Z -->|over a limit| U["Ask: split into sub-issues or continue"]:::output
     C -->|cleanup| F["Compare finished work with remote default branch"]:::process
     F --> P["Prepare policy-based cleanup plan"]:::process
     P --> A["Ask once for approval"]:::rule
@@ -73,7 +63,6 @@ flowchart LR
 - A root `TICKETING.md` or `docs/TICKETING.md` is required.
 - Conflicting identity sources stop the workflow until resolved.
 - A missing documented step is reported before dependent work proceeds.
-- Work over the size rule is never split without asking; the user may continue in one pull request.
 - Cleanup uses the remote default branch as evidence and never forces removal.
 
 ## Reference

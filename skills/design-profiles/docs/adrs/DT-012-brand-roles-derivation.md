@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| **Status** | Proposed, 2026-12-02 |
-| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting |
-| **Relates to** | DT-004 (one colour is a complete seed), DT-008 (maximise contrast), DT-009 (OKLCH) |
+| **Status** | Accepted, 2026-12-06 |
+| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting. Issue #63 (B1, B4), 2026-12-06: the maintainer's lens, follow shadcn/ui's defaults and put tasteful brand colour on accents such as focus rings, decided `ring` and the per-mode tints on rendered comparisons. An `accent` equal to `selected` was rendered and rejected, because a hovered menu item then looked selected |
+| **Relates to** | DT-004 (one colour is a complete seed), DT-007 (shadcn's vocabulary and meanings), DT-008 (maximise contrast), DT-009 (OKLCH), DT-010 (separation ratios) |
 | **Enforced in** | `scripts/profiles.ts` |
 
 ## Decision
@@ -14,6 +14,9 @@
 #### Given
 
 The seed's colour is the brand fill, `--primary`, and every interactive and brand-tinted role must derive from it.
+shadcn/ui's defaults are the baseline consumers expect: `ring` is set per mode, and components pair `focus-visible:border-ring` with the ring.
+shadcn sets `accent` equal to `secondary`, but a menu can show a selected item and a hovered item at once.
+WCAG 2.2 asks 3:1 of a focus indicator against adjacent colours (SC 1.4.11).
 
 #### We prefer
 
@@ -23,20 +26,25 @@ The seed's colour is the brand fill, `--primary`, and every interactive and bran
 | `primary` from a bare hue | the hue's cusp: the lightness and chroma of its most colourful in-gamut point, then solved as above | the purest colour the hue offers |
 | dark `primary` | solved the same way when only the light fill is stated | |
 | `primary-foreground` | black or white, whichever has more contrast on the fill | |
+| `primary-border` | each mode's own fill, lightness solved to 3:1 on every ground | a brand edge visible as a shape (SC 1.4.11) |
 | `link` | the fill's hue, lightness solved to 4.5:1 on every ground | AA text (SC 1.4.3) |
 | `primary-subtle` | the fill at 16% alpha over `background`, baked opaque | a brand wash light enough for text |
-| `secondary` and `selected` | the brand hue at 44% of its chroma, stepped from the page toward text to the separation ratio a 0.07 lightness step gives on the default page (1.14:1 dark, 1.24:1 light); `accent` steps on to 1.31:1 dark, 1.45:1 light | Material 3: secondary chroma 16/36 of primary, `secondaryContainer` 0.068 L from its surface. A ratio, not an offset, so the step stays visible on a black page (DT-010) |
-| `ring` | the selected border, drawn with a `background` gap | |
+| `secondary` and `selected` | each mode's own fill hue at 44% of its chroma, stepped from the page toward text to the separation ratio a 0.07 lightness step gives on the default page (1.14:1 dark, 1.24:1 light) | Material 3: secondary chroma 16/36 of primary, `secondaryContainer` 0.068 L from its surface. A ratio, not an offset, so the step stays visible on a black page (DT-010) |
+| `accent` | the `selected` tint stepped on to 1.31:1 dark, 1.45:1 light | hover must stay distinct from selection; shadcn's `accent` equal to `secondary` made a hovered menu item look selected in review |
+| `ring` | the same as `primary-border` | shadcn/ui sets `ring` per mode and draws the focused border in it; brand colour makes the ring a tasteful accent |
 
 Over fixed lightness for the brand roles, or a second required colour.
+Over shadcn's neutral `ring`, an `accent` equal to `selected`, or tints taken from the light fill in both modes.
 
 #### Because
 
 Solving lightness and holding hue keeps the brand's identity while guaranteeing contrast.
+Following shadcn's behaviour with brand-coloured accents gives consumers familiar components that still carry the brand.
 
 #### Unless
 
 A brand states any of these roles (DT-005); its value holds and later roles derive from it.
+The contrast rule wins wherever brand colour on an accent would fail its target, such as the ring's 3:1.
 
 ## Consequences
 

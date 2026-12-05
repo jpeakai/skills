@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Proposed, 2026-12-02 |
 | **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting; the Golden Walk is the core extension design-profiles adds over a shadcn theme |
-| **Relates to** | DT-006 (a preset's chart ramp), DT-009 (OKLCH), DT-015 (the shades of each root), DT-016 (categorical colour is general) |
+| **Relates to** | DT-027 (a stated chart ramp stays in shadcn and never seeds the walk), DT-009 (OKLCH), DT-015 (the shades of each root), DT-016 (categorical colour is general) |
 | **Enforced in** | `scripts/profiles.ts`, `scripts/shadcn_profile.ts` |
 
 ## Decision

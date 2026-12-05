@@ -20,7 +20,7 @@
   --accent-foreground: oklch(0.06999999999999995 0 0);
   --destructive: oklch(0.5449999999999999 0.18 25);
   --destructive-foreground: #ffffff;
-  --border: #01010124;
+  --border: #d3d3d3;
   --input: oklch(0.62 0 0);
   --ring: oklch(0.5468 0.1278 156.8111);
   --chart-1: oklch(0.5468 0.1278 156.8111);
@@ -34,7 +34,7 @@
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: oklch(0.892 0.0567432 156.8111);
   --sidebar-accent-foreground: oklch(0.06999999999999995 0 0);
-  --sidebar-border: #01010124;
+  --sidebar-border: #d3d3d3;
   --sidebar-ring: oklch(0.5468 0.1278 156.8111);
   /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
   --link: oklch(0.5067999999999999 0.12118349075317383 156.8111);
@@ -165,7 +165,7 @@
   --cytoscape-edge-color: #333333;
   --cytoscape-edge-text-background-color: #f5f5f5;
   --cytoscape-compound-background-color: #eaeaea;
-  --cytoscape-compound-border-color: #c9c9c9;
+  --cytoscape-compound-border-color: #d3d3d3;
   --cytoscape-compound-color: #010101;
   --cytoscape-selected-border-color: #0b8651;
   --cytoscape-selected-background-color: #bee7cc;
@@ -190,7 +190,7 @@
   --drawio-vertex-strokeColor: #868686;
   --drawio-vertex-fontColor: #010101;
   --drawio-container-fillColor: #eaeaea;
-  --drawio-container-strokeColor: #c9c9c9;
+  --drawio-container-strokeColor: #d3d3d3;
   --drawio-container-fontColor: #010101;
   --drawio-edge-strokeColor: #868686;
   --drawio-edge-fontColor: #333333;
@@ -559,17 +559,17 @@
   --popover-foreground: oklch(1 0 0);
   --primary: oklch(0.812 0.233 148.405);
   --primary-foreground: #000000;
-  --secondary: oklch(0.216 0.05214952826499939 156.8111);
+  --secondary: oklch(0.215 0.06224663257598877 148.405);
   --secondary-foreground: oklch(1 0 0);
   --muted: oklch(0.267 0 0);
   --muted-foreground: oklch(0.8 0 0);
-  --accent: oklch(0.265 0.0567432 156.8111);
+  --accent: oklch(0.265 0.07634199261665345 148.405);
   --accent-foreground: oklch(1 0 0);
   --destructive: oklch(0.665 0.18 25);
   --destructive-foreground: #000000;
   --border: #ffffff24;
   --input: oklch(0.54 0 0);
-  --ring: oklch(0.5468 0.1278 156.8111);
+  --ring: oklch(0.812 0.23263410329818723 148.405);
   --chart-1: oklch(0.812 0.232587 148.405);
   --chart-2: oklch(0.6685941520467836 0.184848 149.837);
   --chart-3: oklch(0.5698245614035088 0.149781 152.038);
@@ -579,17 +579,17 @@
   --sidebar-foreground: oklch(1 0 0);
   --sidebar-primary: oklch(0.812 0.233 148.405);
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: oklch(0.216 0.05214952826499939 156.8111);
+  --sidebar-accent: oklch(0.215 0.06224663257598877 148.405);
   --sidebar-accent-foreground: oklch(1 0 0);
   --sidebar-border: #ffffff24;
-  --sidebar-ring: oklch(0.5468 0.1278 156.8111);
+  --sidebar-ring: oklch(0.812 0.23263410329818723 148.405);
   /* extensions in shadcn grammar (DT-007, DT-010 to DT-012) */
   --link: oklch(0.812 0.23263410329818723 148.405);
   --faint-foreground: oklch(0.64 0 0);
   --primary-subtle: #092f19;
   --primary-border: oklch(0.812 0.23263410329818723 148.405);
   --border-strong: oklch(0.54 0 0);
-  --selected: oklch(0.216 0.05214952826499939 156.8111);
+  --selected: oklch(0.215 0.06224663257598877 148.405);
   /* status colours (DT-013) */
   --status-warning: oklch(0.65 0.1371961057186127 75);
   --status-good: oklch(0.625 0.18 148);
@@ -705,7 +705,7 @@
   --cytoscape-node-background-color: #092f19;
   --cytoscape-node-border-color: #00e862;
   --cytoscape-node-color: #ffffff;
-  --cytoscape-node-alt-background-color: #00210f;
+  --cytoscape-node-alt-background-color: #002107;
   --cytoscape-edge-line-color: #6f6f6f;
   --cytoscape-edge-target-arrow-color: #6f6f6f;
   --cytoscape-edge-color: #bebebe;
@@ -713,8 +713,8 @@
   --cytoscape-compound-background-color: #262626;
   --cytoscape-compound-border-color: #454545;
   --cytoscape-compound-color: #ffffff;
-  --cytoscape-selected-border-color: #0b8651;
-  --cytoscape-selected-background-color: #00210f;
+  --cytoscape-selected-border-color: #00e862;
+  --cytoscape-selected-background-color: #002107;
   /* deckgl canvas (DT-017) */
   --deckgl-background: rgb(11 11 11 / 1);
   --deckgl-ink: rgb(190 190 190 / 1);
@@ -787,11 +787,11 @@
   --mermaid-quadrant1Fill: #092f19;
   --mermaid-activeTaskBkgColor: #092f19;
   --mermaid-usecaseBkg: #092f19;
-  --mermaid-secondaryColor: #00210f;
-  --mermaid-activationBkgColor: #00210f;
-  --mermaid-commitLabelBackground: #00210f;
-  --mermaid-quadrant2Fill: #00210f;
-  --mermaid-secondBkg: #00210f;
+  --mermaid-secondaryColor: #002107;
+  --mermaid-activationBkgColor: #002107;
+  --mermaid-commitLabelBackground: #002107;
+  --mermaid-quadrant2Fill: #002107;
+  --mermaid-secondBkg: #002107;
   --mermaid-tertiaryColor: #262626;
   --mermaid-labelBackground: #262626;
   --mermaid-clusterBkg: #262626;
@@ -872,9 +872,9 @@
   --mermaid-activeTaskBorderColor: #00e862;
   --mermaid-border1: #00e862;
   --mermaid-gradientStart: #00e862;
-  --mermaid-secondaryBorderColor: #0b8651;
-  --mermaid-activationBorderColor: #0b8651;
-  --mermaid-gradientStop: #0b8651;
+  --mermaid-secondaryBorderColor: #00e862;
+  --mermaid-activationBorderColor: #00e862;
+  --mermaid-gradientStop: #00e862;
   --mermaid-tertiaryBorderColor: #6f6f6f;
   --mermaid-border2: #6f6f6f;
   --mermaid-clusterBorder: #6f6f6f;

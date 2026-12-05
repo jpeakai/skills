@@ -70,6 +70,8 @@
 
 **Gap:** <the part of this decision no lens speaks to, which your reasoning will become — or "none: the lenses decide it">.
 
+**Tension:** <lenses that conflict with each other, and lenses whose `Given` no longer holds or whose `Unless` has triggered, each with what changed — or "none">.
+
 **Recommendation:** choose <B>. <One sentence of why that cites the alignment rows or the gap that decide it.> <When unsure: "I'm unsure; this hinges on <claim>.">
 
 <ANSWER CHANNEL — bound by the harness adapter. Session feed: the reply footer below. Structured picker: the picker call, with the footer's semantics.>
@@ -105,6 +107,10 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
   the Recommendation names the lens it overrules and the evidence. A decision
   no lens touches says so in `Gap:` — that is where the framework is missing a
   lens, and the user's reasoning fills it.
+- **`Tension:` is the coherence check.** Two lenses pointing opposite ways,
+  or a lens evaluated in a new context, means the value system needs
+  attention. Name each one and what changed; the decision to resolve it is
+  queued and ranked like any other.
 - **Recommendation twice**: in the option title and in the Recommendation
   line. Recommended option goes first where the harness orders options.
 - **Labelled context, not prose.** `Decision to make`, `Why decide this now`,

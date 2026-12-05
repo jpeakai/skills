@@ -99,6 +99,8 @@ mytool apply -- bundle=com.example.editor index=1 maximize -- 'app="Browser" tit
 
 **Gap:** whether flag order may carry meaning. No lens speaks to it, so your reasoning becomes that lens.
 
+**Tension:** none.
+
 **Recommendation:** choose B — the only option both lenses accept, and the CLI grammar *is* the saved-profile grammar.
 
 Your reasoning becomes ADR-RULES's Why.

@@ -88,6 +88,8 @@ The last rule needs a defined behaviour, and choosing B means choosing one: `abs
 
 **Gap:** none: the lenses decide it.
 
+**Tension:** none.
+
 **Recommendation:** choose A …
 
 Your reasoning becomes ADR-CAPTURE's Why.

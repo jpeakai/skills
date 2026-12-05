@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all thirty-five; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all thirty-seven; open a file only when you need its argument.
 
 ## Index
 
@@ -108,10 +108,14 @@ re-deriving the trade-off. The list below is all thirty-five; open a file only w
   chooses what to value.*
 - **[0035](0035-lateral-probes-extend-the-adversarial-pass.md) — Lateral probes extend the adversarial pass**
   *Challenge the question, the options and the recommendation from the angles the literature found missing.*
+- **[0036](0036-lenses-in-conflict-are-raised-to-be-resolved.md) — Lenses in conflict are raised to be resolved**
+  *Two lenses pointing opposite ways mean the value system is in tension; flag it and queue resolving it.*
+- **[0037](0037-a-lens-in-a-new-context-is-flagged-for-review.md) — A lens in a new context is flagged for review**
+  *A lens holds while its Given describes the situation and its Unless has not triggered; otherwise flag it.*
 
-All thirty-five are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
+All thirty-seven are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
 the table clause of ADR-0003, per the partial-supersession mechanism in *Adding an ADR* below; no ADR has been
-superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0035 extend earlier
+superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0037 extend earlier
 records without superseding any clause. Dates and provenance live in each file's metadata table. The literature that
 corroborates or contests these records lives in [../research.md](../research.md).
 
@@ -158,6 +162,8 @@ they say what that ADR's `In practice` clauses require.
 | 0033 | `SKILL.md` step 4.3 row 7 · `question-template.md` · `shapes/*.md` · `resources/fresh-reviewer.md` |
 | 0034 | `SKILL.md` § Who owns the decision · `question-template.md` § Filling rules |
 | 0035 | `SKILL.md` step 4.4 · `resources/fresh-reviewer.md` · `question-template.md` Recommendation line |
+| 0036 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
+| 0037 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
 
 ## Adding an ADR
 

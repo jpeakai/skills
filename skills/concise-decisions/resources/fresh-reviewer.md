@@ -46,8 +46,9 @@ Part B: five-question check, as the user, from this surface alone. Do not read t
 For each of A1 to A15 and B1 to B5, answer yes or no with one line of evidence:
 a quotation from the question, or a record path.
 Then check the lens alignment: open each lens it cites and confirm the lens exists and says what its row claims;
-search for applicable lenses it omits; confirm the recommended option is the one the rows favour, or that the
-Recommendation names the lens it overrules. Report each mismatch with the lens path.
+search for applicable lenses it omits; check that each lens's Given still holds and its Unless has not triggered,
+and that no two cited lenses conflict without being named in Tension; confirm the recommended option is the one
+the rows favour, or that the Recommendation names the lens it overrules. Report each mismatch with the lens path.
 
 <THE DRAFTED QUESTION, VERBATIM>
 ````

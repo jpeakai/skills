@@ -91,6 +91,8 @@ W and X are mutually exclusive (one formula). Y and Z compose with either.
 
 **Gap:** which client audiences to serve. Both lenses accept every channel, so your reasoning decides.
 
+**Tension:** none.
+
 **Recommendation:** choose A …
 
 Reply … (reply footer, per the template)

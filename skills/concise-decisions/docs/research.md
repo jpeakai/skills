@@ -151,6 +151,9 @@ supports, which it contests, and which it does not yet cover.
 
 ## No evidence yet
 
+- **Lenses in conflict are raised (ADR-0036).** Derived from the maintainer's decision theory; not yet sourced here.
+- **A lens in a new context is flagged (ADR-0037).** Related: preferences change and can be shaped, so treating them
+  as fixed is unsafe. Carroll et al. 2024, [2405.17713](https://arxiv.org/abs/2405.17713).
 - **Installed principles are the value system (ADR-0031).** Chosen by the maintainer; no study tests portable lenses.
 - **The briefing is scanned, not read (ADR-0015).** Plausible from reading research, not yet sourced here.
 - **A rejected question is never re-asked (ADR-0028).** Derived from practice.

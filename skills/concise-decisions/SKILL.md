@@ -129,6 +129,18 @@ A record is applied to the options, not only cited. Before ranking:
   placement. Settle process items by precedent and state them in one line.
 - **Settle sub-choices that established precedents agree on** yourself, in one
   line each.
+- **Check each lens's context.** A lens holds only while its `Given` still
+  describes the situation and its `Unless` has not triggered. Compare them
+  with the context now: scale, time, resources, and what has changed in the
+  field since the record was made. A lens in a new context settles nothing
+  and filters nothing until the user reviews it; flag it in `Tension:`.
+- **Check the lenses for coherence.** When two applicable lenses (records,
+  principles or the user's feedback) point opposite ways, the value system is
+  in tension. For this question the specific source still wins over a
+  principle; between two records or two principles nothing wins by default.
+  Either way, flag it in `Tension:` and queue resolving it as its own
+  decision. It usually outranks the question that exposed it, because
+  resolving it settles every later question of its kind.
 - Only the residue is ranked. If two applicable records or precedents
   conflict, that conflict is the question.
 

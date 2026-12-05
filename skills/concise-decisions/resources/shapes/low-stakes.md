@@ -103,6 +103,8 @@ $MYTOOL_HOME/profiles/office.yaml
 
 **Gap:** where this user keeps CLI configs. The dotfiles habit is observed, not recorded.
 
+**Tension:** none.
+
 **Recommendation:** choose C — A plus two overrides, at little cost.
 
 Your reasoning — a phrase like "dotfiles over platform convention" — becomes the lens reused for every future path/config question.

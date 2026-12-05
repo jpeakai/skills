@@ -34,6 +34,9 @@ Each parallel worker then repeats the same walk.
 The hook is stateless, so every relevant denial carries the preflight rather than only the first.
 Set `"preflight": true` on a pattern rule to attach it.
 
+Every rule whose message mentions a script also asks the model whether that script belongs as a repeatable, version-controlled automation for the project rather than a one-off file under `tmp/`.
+Set `"reflect": true` on such a rule to attach the question; a test fails when a script rule lacks it.
+
 ```mermaid
 flowchart LR
     T["Tool call<br/>Bash / file tools / AskUserQuestion"]:::input

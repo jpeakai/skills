@@ -90,7 +90,16 @@ mytool apply -- bundle=com.example.editor index=1 maximize -- 'app="Browser" tit
 | B | 1 | each `--match` | exact mirror | ordered-flag coupling |
 | C | 1 | each manual `--` | invented keys | fights the parser |
 
-**Recommendation:** choose B — the only option where the CLI grammar *is* the saved-profile grammar.
+### Lens alignment
+
+| Lens or record | A | B | C |
+|---|---|---|---|
+| ADR-0003: standard-library flag parser only | fits | fits | breaks: fights the parser |
+| `principle-idioms-over-idiosyncrasies`: stay in the toolchain's idioms | breaks: a second grammar | fits | breaks: invented keys |
+
+**Gap:** whether flag order may carry meaning. No lens speaks to it, so your reasoning becomes that lens.
+
+**Recommendation:** choose B — the only option both lenses accept, and the CLI grammar *is* the saved-profile grammar.
 
 Your reasoning becomes ADR-RULES's Why.
 

@@ -34,7 +34,10 @@ Part B: five-question check, as the user, from this surface alone. Do not read t
   B5. Can I give an answer that is not a decision without aborting?
 
 For each of the ten, answer yes or no with one line of evidence: a quotation from the question, or a record path.
-Then name the single claim that, if false, would flip the recommendation, and say whether you could verify it.
+Then check the lens alignment: open each lens it cites and confirm the lens exists and says what its row claims;
+search for applicable lenses it omits; confirm the recommended option is the one the rows favour, or that the
+Recommendation names the lens it overrules. Report each mismatch with the lens path.
+Finally name the single claim that, if false, would flip the recommendation, and say whether you could verify it.
 
 <THE DRAFTED QUESTION, VERBATIM>
 ````
@@ -45,6 +48,8 @@ Then name the single claim that, if false, would flip the recommendation, and sa
 - **A "no" in Part A:** go back to narrowing or research, not to rewording.
 - **A "no" in Part B:** fix the question, then spawn a new reviewer for the revision. Never send a reviewer its own
   earlier verdicts.
+- **A lens alignment mismatch:** a missing, misquoted or omitted lens means the record search was not done; go back
+  to step 2, not to rewording.
 - **An unverifiable flip claim:** verify it yourself, or name it as an assumption in `Already settled`.
 - **A verdict you disagree with:** you may overrule it only with evidence the reviewer lacked. State the overruling
   in one line above the question.

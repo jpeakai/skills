@@ -94,6 +94,15 @@ $MYTOOL_HOME/profiles/office.yaml
 | B | awkward | no | no | yes |
 | C | yes | yes | yes | no |
 
+### Lens alignment
+
+| Lens or record | A | B | C |
+|---|---|---|---|
+| File-format decision: the YAML library | silent | silent | silent |
+| `principle-idioms-over-idiosyncrasies`: follow the platform's convention | breaks off Linux | fits | fits |
+
+**Gap:** where this user keeps CLI configs. The dotfiles habit is observed, not recorded.
+
 **Recommendation:** choose C — A plus two overrides, at little cost.
 
 Your reasoning — a phrase like "dotfiles over platform convention" — becomes the lens reused for every future path/config question.

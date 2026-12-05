@@ -94,6 +94,15 @@ title: {regex: Work$}                # needs a structured form
 | B | `~` expansion | no | no |
 | C | inner quotes for spaces | yes | no |
 
+### Lens alignment
+
+| Lens or record | A | B | C |
+|---|---|---|---|
+| ADR-RULES lens: the CLI grammar mirrors the saved file | fits | breaks | fits |
+| `principle-escalators-not-stairs`: no silent rewrite of input | fits when quoted | breaks: `~` expands | fits |
+
+**Gap:** whether the marker needs a flag of its own. No lens covers it.
+
 **Recommendation:** choose A — the one spelling that survives the shell, the file format, and the reader unchanged.
 
 Reply … (reply footer, per the template)

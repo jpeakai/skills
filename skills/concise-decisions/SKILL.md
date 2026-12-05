@@ -172,7 +172,7 @@ surface**. Build it in this order:
    | 4 | Reversibility | low / high / asymmetric, honestly, with affected surfaces |
    | 5 | Options | 2–3 real ones; title carries `(Recommended)`; **complete** preview on the user's real data; `Pros:` and `Cons:` on separate lines |
    | 6 | Compare | one table with domain-specific columns |
-   | 7 | Recommendation | the option and one sentence of why |
+   | 7 | Recommendation | lens alignment: each lens against each option, then the gap; the option and why |
    | 8 | TBD routes | named in the footer's route line, never tabled per question — [resources/tbd-routes.md](resources/tbd-routes.md) |
    | 9 | Answer channel | one surface that captures option **and** reasoning; says what the reasoning becomes |
 

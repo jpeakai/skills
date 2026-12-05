@@ -42,6 +42,7 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 | `docs/adrs/README.md` | ADR index: Lens per decision, plus the **compliance map** | no |
 | `docs/adrs/TEMPLATE.md` | The ADR file shape and its filling rules | no |
 | `docs/adrs/NNNN-*.md` | One decision each | no |
+| `docs/research.md` | Peer-reviewed evidence for and against each rule | no |
 
 ## Architecture principles
 

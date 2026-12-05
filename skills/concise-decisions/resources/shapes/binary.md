@@ -79,6 +79,15 @@ The last rule needs a defined behaviour, and choosing B means choosing one: `abs
 **Pros:** Fastest first profile; nothing to memorise.
 **Cons:** A heuristic with a defined failure mode; cannot infer title selectors.
 
+### Lens alignment
+
+| Lens or record | A | B |
+|---|---|---|
+| Strict-verification decision: never snap to a near value | fits | fits only if unmappable items fail |
+| Group-by-identifier decision: no title selectors | fits | breaks: capture infers titles |
+
+**Gap:** none: the lenses decide it.
+
 **Recommendation:** choose A …
 
 Your reasoning becomes ADR-CAPTURE's Why.

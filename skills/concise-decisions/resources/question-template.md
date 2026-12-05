@@ -61,7 +61,16 @@
 | B: <short> | … | … | … | … |
 | C: <short> | … | … | … | … |
 
-**Recommendation:** choose <B>. <One sentence of why.>
+### Lens alignment
+
+| Lens or record | A | B | C |
+|---|---|---|---|
+| <record path or `principle-*` name: its rule in a few words> | <fits \| breaks \| silent> | <…> | <…> |
+| <next applicable lens> | <…> | <…> | <…> |
+
+**Gap:** <the part of this decision no lens speaks to, which your reasoning will become — or "none: the lenses decide it">.
+
+**Recommendation:** choose <B>. <One sentence of why that cites the alignment rows or the gap that decide it.>
 
 <ANSWER CHANNEL — bound by the harness adapter. Session feed: the reply footer below. Structured picker: the picker call, with the footer's semantics.>
 
@@ -88,6 +97,14 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
   open questions this one outranks, in one line — that is check 2's
   "worthy of my attention".
 - **One decision per message.** Cascade and re-rank before choosing the next.
+- **The recommendation shows its alignment.** Every lens the record search
+  found that bears on the options gets a row: a record, a `principle-*` skill,
+  or the user's prior feedback, each named so the user can open it. Cells say
+  `fits`, `breaks` or `silent`, with a few words when the reason is not
+  obvious. The recommended option is the one the rows favour; if it is not,
+  the Recommendation names the lens it overrules and the evidence. A decision
+  no lens touches says so in `Gap:` — that is where the framework is missing a
+  lens, and the user's reasoning fills it.
 - **Recommendation twice**: in the option title and in the Recommendation
   line. Recommended option goes first where the harness orders options.
 - **Labelled context, not prose.** `Decision to make`, `Why decide this now`,

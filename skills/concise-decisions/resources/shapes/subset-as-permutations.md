@@ -82,6 +82,15 @@ W and X are mutually exclusive (one formula). Y and Z compose with either.
 | B | manager + toolchain download | yes | checksum bump |
 | C | toolchain, or browser + attribute removal | no | build + commit |
 
+### Lens alignment
+
+| Lens or record | A | B | C |
+|---|---|---|---|
+| No-daemon decision: no signing certificate | fits | fits | fits |
+| Static-build decision: cross-compile from `make` | fits | fits | fits |
+
+**Gap:** which client audiences to serve. Both lenses accept every channel, so your reasoning decides.
+
 **Recommendation:** choose A …
 
 Reply … (reply footer, per the template)

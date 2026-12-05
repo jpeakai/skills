@@ -38,14 +38,16 @@ Driving the audit directly, for example as a CI step (exit 1 on any 🔴 finding
 
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
-  skills/adr/scripts/adr_audit.py .
+  {SKILLS_ROOT}/adr/scripts/adr_audit.py .
 ```
+
+`{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
 
 The escape hatch is the JSON form, for picking findings out with `jq`:
 
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
-  skills/adr/scripts/adr_audit.py . --json \
+  {SKILLS_ROOT}/adr/scripts/adr_audit.py . --json \
   | jq -r '.findings[] | select(.severity == "🔴") | "\(.check)\t\(.where)"'
 ```
 

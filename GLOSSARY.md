@@ -38,6 +38,7 @@ flowchart LR
     SS["Setup Script"]:::rule
     RT["Release Tag"]:::record
     T["Tool"]:::pipeline
+    SR["Skills Root"]:::info
     T -- validates --> P
     M -- maintains --> T
     M -- states --> R
@@ -65,6 +66,7 @@ flowchart LR
     SS -- installs --> P
     P -- versioned by --> RT
     SS -- downloads from --> RT
+    SR -- locates --> CS
     classDef people fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -194,6 +196,11 @@ The public decoder and registry APIs resolve those choices into a saved Design P
 
 Review feedback supported by evidence and worth acting on within the pull request's intent.
 The resulting fix strengthens safeguards against that category of problem.
+
+## Skills Root
+
+The absolute parent directory of an installed Canonical Skill, written `{SKILLS_ROOT}` in skill instructions.
+Agents resolve it from the Harness-supplied skill location or the installed `SKILL.md` path, never from a Harness directory name.
 
 ## Theme Construction
 

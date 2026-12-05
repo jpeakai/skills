@@ -35,6 +35,16 @@ The ADR surface is one document of the core set, and this skill only checks that
 What happens inside it (record shape, setup, layout migration, the `okf-yaml` convention, compliance) belongs to the `adr` skill.
 Point at `/adr setup` for a missing surface and `/adr audit` for one that may not comply; never load that skill's files.
 
+## Resolve the skill location
+
+This skill works across Claude, Codex and Kiro.
+`{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `librarian/` directory.
+Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
+Verify that `{SKILLS_ROOT}/librarian/SKILL.md` exists before running the indexer.
+Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
+Keep the working directory at the target repository root.
+Do not infer the installation location from the harness name or assume a repository-local installation.
+
 ## Mode selection
 
 - `audit` (default, bare `/librarian`): discover the dialect, inventory, report a shelving plan.
@@ -191,7 +201,7 @@ Read [resources/structured_siblings.md](resources/structured_siblings.md) first:
 3. **Generate.** For indexed-markdown, one index per document:
 
    ```sh
-   bun run .claude/skills/librarian/scripts/md2yaml.ts <doc.md> --out <doc.yml>
+   bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts <doc.md> --out <doc.yml>
    ```
 
    `--json` emits the same index for `jq` instead of `yq`; `--check` reconstructs the markdown and exits non-zero on any drift.

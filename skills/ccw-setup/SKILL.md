@@ -11,12 +11,22 @@ The environment's setup script runs once per cached snapshot and cannot read the
 This skill applies what only a running session can.
 See [resources/cloud-setup.md](resources/cloud-setup.md) for the event model, the two environments and the release steps.
 
+## Resolve the skill location
+
+This skill works across Claude, Codex and Kiro.
+`{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `ccw-setup/` directory.
+Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
+Verify that `{SKILLS_ROOT}/ccw-setup/SKILL.md` exists before running the check.
+Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
+Keep the working directory at the target repository root.
+Do not infer the installation location from the harness name or assume a repository-local installation.
+
 ## Run
 
 Default to `fix`, unless the user asked only to check.
 
 ```sh
-uv run --no-project <skill>/scripts/ccw_check.py [check ...] [--fix] [--json]
+uv run --no-project {SKILLS_ROOT}/ccw-setup/scripts/ccw_check.py [check ...] [--fix] [--json]
 ```
 
 - **Checks:** `git-identity`, `aws-profiles` and `versions`. Name none to run all three.

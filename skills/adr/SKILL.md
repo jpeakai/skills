@@ -23,12 +23,22 @@ Resources (read on first use):
 - `resources/learned/adjudications.md`: prior user rulings on the conventions above.
   Treat each as decided; do not re-raise a finding it rejects, and append a new ruling in the same session it is made.
 
-Scripts run from this skill's base directory, shown here as `<skill>`:
+Run the scripts by their installed path, resolved as [Resolve the skill location](#resolve-the-skill-location) describes:
 
 ```sh
-uv run --no-project --with PyYAML --with Jinja2 --with jsonschema <skill>/scripts/adr_audit.py [repo] [--surface PATH ...] [--json]
-uv run --no-project --with PyYAML --with Jinja2 --with jsonschema <skill>/scripts/okf_render.py <bundle-dir>
+uv run --no-project --with PyYAML --with Jinja2 --with jsonschema {SKILLS_ROOT}/adr/scripts/adr_audit.py [repo] [--surface PATH ...] [--json]
+uv run --no-project --with PyYAML --with Jinja2 --with jsonschema {SKILLS_ROOT}/adr/scripts/okf_render.py <bundle-dir>
 ```
+
+## Resolve the skill location
+
+This skill works across Claude, Codex and Kiro.
+`{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `adr/` directory.
+Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
+Verify that `{SKILLS_ROOT}/adr/SKILL.md` exists before running its scripts.
+Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
+Keep the working directory at the target repository root.
+Do not infer the installation location from the harness name or assume a repository-local installation.
 
 ## Mode selection
 

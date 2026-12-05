@@ -52,7 +52,7 @@ The artifacts are in the skill and are copied into the adopting repo:
 
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
-  <skill>/scripts/okf_render.py <bundle-dir>
+  {SKILLS_ROOT}/adr/scripts/okf_render.py <bundle-dir>
 ```
 
 Flags:

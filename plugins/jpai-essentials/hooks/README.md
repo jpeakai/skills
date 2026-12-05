@@ -15,10 +15,10 @@ A plain "permission denied" teaches nothing and invites the model to retry near-
 | No deletions | structural | Bash |
 | No out-of-project scratch space | structural | Bash, Write, Edit, NotebookEdit, Read |
 | One question at a time, recommendation first, an `Other:` option, notes on every option | structural | AskUserQuestion |
-| Tool-choice coaching (inline `-c` snippets, interpreters fed code on stdin, bare interpreters, manual `PYTHONPATH`, the `timeout` binary) | pattern rules in `tool_coach_rules.json` | Bash |
+| Tool-choice coaching (inline Python `-c` and Perl `-e` snippets, interpreters fed code on stdin, bare interpreters and `.pl` scripts, manual `PYTHONPATH`, the `timeout` binary) | pattern rules in `tool_coach_rules.json` | Bash |
 
 Every denial opens with the rule it applied and the exact command line or path that tripped it.
-A Python rule or an out-of-project path in a Bash command also appends the **preflight**: one complete, project-local setup for the next retry.
+A Python or Perl rule, or an out-of-project path, in a Bash command also appends the **preflight**: one complete, project-local setup for the next retry.
 
 - **Setup:** directory creation and environment exports keep temporary files and package caches under `node_modules/.cache/`.
   Paths are absolute, and the syntax follows `$SHELL` (fish gets `set -gx`).
@@ -33,6 +33,9 @@ Without it a model fixes the one restriction it was told about and hits the next
 Each parallel worker then repeats the same walk.
 The hook is stateless, so every relevant denial carries the preflight rather than only the first.
 Set `"preflight": true` on a pattern rule to attach it.
+
+Every rule whose message mentions a script ends by asking whether that script belongs as a repeatable, version-controlled automation for the project rather than a one-off file under `tmp/`.
+A test fails when a script rule's message lacks the question.
 
 ```mermaid
 flowchart LR

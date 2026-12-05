@@ -19,10 +19,10 @@
     "checks in tool_coach.py, which parses the command's argv so it also catches",
     "the wrapped, absolute-path and pipeline forms a regex would miss.",
     "",
-    "Order matters: put more-specific patterns above broader ones (the inline-snippet",
-    "and stdin rules must precede the bare-interpreter rule). Heredoc stripping keeps",
-    "the line that opens the heredoc, so `python - <<EOF` is still visible to the",
-    "stdin rule. Edit this file freely - no code",
+    "Order matters: put more-specific patterns above broader ones (for Python and",
+    "Perl alike, the inline-snippet and stdin rules must precede the bare-interpreter",
+    "rule). Heredoc stripping keeps the line that opens the heredoc, so",
+    "`python - <<EOF` is still visible to the stdin rule. Edit this file freely - no code",
     "change needed. Patterns are Python `re` syntax."
   ],
   "rules": [
@@ -30,19 +30,37 @@
       "name": "no-python-dash-c",
       "preflight": true,
       "pattern": "\\bpython3?\\b[^\\n;&|]*\\s-c(?:\\b|=|$)",
-      "message": "An inline -c snippet. Ad-hoc inline code leaves no auditable trace of what ran. Instead, write a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) and run it with `uv run tmp/<descriptive_name>.py`. Treat the script as a named artifact you can re-read, diff and re-run. This applies to every variant, including the ones wrapped in `uv run`."
+      "message": "An inline -c snippet. Ad-hoc inline code leaves no auditable trace of what ran. Instead, write a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) and run it with `uv run tmp/<descriptive_name>.py`. Treat the script as a named artifact you can re-read, diff and re-run. This applies to every variant, including the ones wrapped in `uv run`. Before writing that script, reflect: does this code probably belong as a repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the project already keeps under version control) rather than a one-off file under tmp/? If it does, add it there and run it through the project's entry point."
     },
     {
       "name": "no-python-stdin",
       "preflight": true,
       "pattern": "(?:\\bpython3?(?:\\.\\d+)?(?:\\s+-[A-Za-z]+)*\\s*(?:(?<=\\s)-(?=\\s|$|[;&|)<])|<|/dev/stdin\\b)|\\buv\\s+run\\b[^\\n;&|]*?\\spython3?(?:\\.\\d+)?\\s*(?=$|[\\n;&|)])|\\buv\\s+run(?:\\s+--?[\\w-]+(?:=\\S+|\\s+(?!-)[^\\s;&|<]+)?)*\\s+-(?=\\s|$|[;&|)<]))",
-      "message": "Python code fed in on stdin (a heredoc, a here-string, a `<` redirect, a pipe, a bare `-` or /dev/stdin). Code piped into an interpreter leaves no auditable trace of what ran, exactly like an inline -c snippet. Instead, write the code to a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) with the Write tool and run it with `uv run tmp/<descriptive_name>.py`. If the heredoc is DATA for a script rather than code, keep it and feed it to the script file: `uv run tmp/<descriptive_name>.py <<'EOF'`. This applies to every variant, including `uv run -` and the ones with uv flags before the interpreter."
+      "message": "Python code fed in on stdin (a heredoc, a here-string, a `<` redirect, a pipe, a bare `-` or /dev/stdin). Code piped into an interpreter leaves no auditable trace of what ran, exactly like an inline -c snippet. Instead, write the code to a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) with the Write tool and run it with `uv run tmp/<descriptive_name>.py`. If the heredoc is DATA for a script rather than code, keep it and feed it to the script file: `uv run tmp/<descriptive_name>.py <<'EOF'`. This applies to every variant, including `uv run -` and the ones with uv flags before the interpreter. Before writing that script, reflect: does this code probably belong as a repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the project already keeps under version control) rather than a one-off file under tmp/? If it does, add it there and run it through the project's entry point."
     },
     {
       "name": "no-bare-python",
       "preflight": true,
       "pattern": "(?:^|[\\n;&|()]|&&|\\|\\|)\\s*(?:sudo\\s+)?(?:[\\w./-]*/)?python3?\\b",
-      "message": "A direct interpreter invocation. This environment standardizes on uv so the correct virtualenv is always active. Run a module with `uv run -m <pkg.module>`, a script with `uv run <script.py>`, or for a subproject `uv run --directory <subproject> ...`. Re-run through uv rather than calling the interpreter directly."
+      "message": "A direct interpreter invocation. This environment standardizes on uv so the correct virtualenv is always active. Run a module with `uv run -m <pkg.module>`, a script with `uv run <script.py>`, or for a subproject `uv run --directory <subproject> ...`. Re-run through uv rather than calling the interpreter directly. Before writing that script, reflect: does this code probably belong as a repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the project already keeps under version control) rather than a one-off file under tmp/? If it does, add it there and run it through the project's entry point."
+    },
+    {
+      "name": "no-perl-inline",
+      "preflight": true,
+      "pattern": "(?:^|[\\n;&|()`]|&&|\\|\\||\\s-exec(?:dir)?\\s)\\s*(?:(?:sudo|env|exec|command|nice|time)\\s+|xargs(?:\\s+-\\S+)*\\s+|\\w+=\\S*\\s+)*(?:[\\w./~-]*/)?perl(?:5(?:\\.\\d+)*)?(?=\\s|$|[;&|)<>`])(?:\\s+-[^\\s;&|<>]*)*?\\s+-[A-Za-z0-9]*[eE](?=\\s|$|['\"])",
+      "message": "An inline Perl snippet (-e, -E, or a switch cluster ending in e such as -ne, -pe, -lne or -pi -e). Ad-hoc inline code leaves no auditable trace of what ran. For an in-place text edit, use the dedicated Edit tool instead of `perl -pi -e`. For anything else, write a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) and run it with `uv run tmp/<descriptive_name>.py`. Treat the script as a named artifact you can re-read, diff and re-run. This applies to every variant, including the ones run through xargs or find -exec. Before writing that script, reflect: does this code probably belong as a repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the project already keeps under version control) rather than a one-off file under tmp/? If it does, add it there and run it through the project's entry point."
+    },
+    {
+      "name": "no-perl-stdin",
+      "preflight": true,
+      "pattern": "(?:^|[\\n;&|()`]|&&|\\|\\||\\s-exec(?:dir)?\\s)\\s*(?:(?:sudo|env|exec|command|nice|time)\\s+|xargs(?:\\s+-\\S+)*\\s+|\\w+=\\S*\\s+)*(?:[\\w./~-]*/)?perl(?:5(?:\\.\\d+)*)?(?=\\s|$|[;&|)<>`])(?:(?:\\s+-[^\\s;&|<>]*)*?\\s*(?:(?<=\\s)-(?=\\s|$|[;&|)<>])|<|/dev/stdin\\b)|\\s*(?=$|[\\n;&|)`]))",
+      "message": "Perl code fed in on stdin (a heredoc, a here-string, a `<` redirect, a pipe, a bare `-` or /dev/stdin). Code piped into an interpreter leaves no auditable trace of what ran, exactly like an inline -e snippet. For an in-place text edit, use the dedicated Edit tool. For anything else, write the code to a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) with the Write tool and run it with `uv run tmp/<descriptive_name>.py`. If the heredoc is DATA rather than code, feed it to that script file: `uv run tmp/<descriptive_name>.py <<'EOF'`. Before writing that script, reflect: does this code probably belong as a repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the project already keeps under version control) rather than a one-off file under tmp/? If it does, add it there and run it through the project's entry point."
+    },
+    {
+      "name": "no-bare-perl",
+      "preflight": true,
+      "pattern": "(?:^|[\\n;&|()`]|&&|\\|\\||\\s-exec(?:dir)?\\s)\\s*(?:(?:sudo|env|exec|command|nice|time)\\s+|xargs(?:\\s+-\\S+)*\\s+|\\w+=\\S*\\s+)*(?:[\\w./~-]*/)?(?:perl(?:5(?:\\.\\d+)*)?|[\\w.+-]+\\.pl)(?=\\s|$|[;&|)<>`])",
+      "message": "A Perl interpreter or `.pl` script invocation. This environment standardizes on named Python scripts run through uv, so every script is auditable and runs in the managed environment. For an in-place text edit, use the dedicated Edit tool. For anything else, write a real script FILE under tmp/ (for example tmp/<descriptive_name>.py) and run it with `uv run tmp/<descriptive_name>.py`. Re-run through uv rather than calling Perl or a `.pl` script directly. Before writing that script, reflect: does this code probably belong as a repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the project already keeps under version control) rather than a one-off file under tmp/? If it does, add it there and run it through the project's entry point."
     },
     {
       "name": "no-pythonpath",

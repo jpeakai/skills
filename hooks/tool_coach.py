@@ -165,12 +165,6 @@ Why: scratch files under a system temp root or an out-of-project scratchpad cann
 
 tmp/ is already gitignored, so nothing scratch will be committed."""
 
-SCRIPT_REFLECTION = """\
-Before writing that script, reflect: if you are writing a script, does this code probably belong as a \
-repeatable, version-controlled automation for the project (a Makefile target, or a script or tool the \
-project already keeps under version control) rather than a one-off file under tmp/? If it does, add it \
-there and run it through the project's entry point. If it is genuinely one-off, tmp/ is the right place."""
-
 QUESTION_GUIDANCE = """\
 Ask the user one question at a time, and let every answer carry its reasoning.
 
@@ -598,8 +592,6 @@ def decide(payload: dict, rules: list[dict], root: Path) -> str | None:
                 f"Blocked by rule `{rule.get('name', 'unnamed')}`, which matched `{matched}` in:\n"
                 f"    {line}\n\n{rule['message']}"
             )
-            if rule.get("reflect"):
-                reason = f"{reason}\n\n{SCRIPT_REFLECTION}"
             return f"{reason}\n\n{preflight(root)}" if rule.get("preflight") else reason
 
     elif tool in TOOLS_WITH_PATHS:

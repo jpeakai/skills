@@ -199,6 +199,9 @@ def test_interpreter_denials_name_the_rule_and_carry_the_preflight(
         assert name in reason
 
 
+REFLECTION = "does this code probably belong as a repeatable, version-controlled automation"
+
+
 @pytest.mark.parametrize(
     "command",
     [
@@ -215,23 +218,14 @@ def test_script_denials_ask_whether_the_script_belongs_in_the_project(
 ) -> None:
     reason = decide(command, root)
     assert reason is not None
-    assert tool_coach.SCRIPT_REFLECTION in reason
-    # The question comes before the setup block so it is read first.
-    assert reason.index(tool_coach.SCRIPT_REFLECTION) < reason.index("UV_CACHE_DIR")
+    assert REFLECTION in reason
 
 
-def test_every_rule_that_mentions_a_script_carries_the_reflection() -> None:
-    # Category safeguard: a new script rule without the flag fails here.
+def test_every_rule_that_mentions_a_script_asks_the_reflection() -> None:
+    # Category safeguard: a new script rule without the question fails here.
     for rule in SHIPPED_RULES:
         mentions_script = "script" in rule["message"].lower()
-        assert bool(rule.get("reflect")) == mentions_script, rule["name"]
-
-
-def test_non_script_denials_skip_the_reflection(root: Path) -> None:
-    for command in ("PYTHONPATH=src uv run -m pkg", "time" + "out 5 make test"):
-        reason = decide(command, root)
-        assert reason is not None
-        assert tool_coach.SCRIPT_REFLECTION not in reason
+        assert (REFLECTION in rule["message"]) == mentions_script, rule["name"]
 
 
 def test_an_out_of_project_cache_argument_carries_the_preflight(root: Path) -> None:

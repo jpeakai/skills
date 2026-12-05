@@ -25,7 +25,8 @@ Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) before writing code.
 ## Keep each pull request reviewable
 
 - Aim for under 1000 changed lines and under 20 changed files per pull request.
-- Split larger work into a parent issue with sub-issues.
+- When planned work would exceed either limit, split it into a parent issue with sub-issues.
+- When a branch grows past either limit, ask whether to split or continue; continuing is the maintainer's call.
 - Deliver the sub-issues one pull request at a time, each passing the full gate on its own.
 
 ## Submit

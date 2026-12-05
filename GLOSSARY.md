@@ -200,7 +200,7 @@ The resulting fix strengthens safeguards against that category of problem.
 ## Size Guideline
 
 The contributing guide's limits on one pull request: by default under 1000 changed lines and under 20 changed files.
-Work over either limit splits into a parent issue with sub-issues, each delivered as its own pull request.
+Planned work over either limit splits into a parent issue with sub-issues; a branch that grows past one asks whether to split or continue.
 A repository's own contributing guide may set different limits.
 
 ## Theme Construction

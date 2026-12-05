@@ -86,8 +86,9 @@ An issue is **ready** when every issue it is blocked by is CLOSED.
 To choose the next piece of work, take the ready issues in dependency order (topological order of the DAG).
 Among ready issues, prefer the one blocking the most open work, then issues labelled `bug` before those labelled `enhancement`, then the highest demand, then the lowest issue number.
 
-Before starting an issue, estimate its size against the [pull request size rule](../CONTRIBUTING.md#keep-each-pull-request-reviewable).
-When it would exceed either limit, propose sub-issues under it as their parent, ordered with `blocked by` links, before writing code.
+The [pull request size rule](../CONTRIBUTING.md#keep-each-pull-request-reviewable) applies when planning and while changing a branch, never as an upfront estimate of every issue.
+When a plan's estimate exceeds either limit, propose sub-issues under the issue as their parent, ordered with `blocked by` links.
+When a branch grows past either limit, ask whether to split the remaining work or continue in the same pull request.
 
 ## Works In Progress (WIP)
 

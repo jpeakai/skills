@@ -1,6 +1,6 @@
 ---
 name: tickety-boo
-description: "Follow a repo's own ticketing conventions from its TICKETING.md (or docs/TICKETING.md), and recommend any sections it lacks. Use when creating a ticket or issue (deduplicating against existing ones), when asking what work is in flight for the current user (assigned issues, draft and ready PRs, branches, git worktrees), or when cleaning up finished work (closing issues whose PR merged, deleting merged branches and worktrees). Also use before starting work on a ticket: size it against the repo's pull request size rule and propose sub-issues when it is too big for one PR. Invoke as /tickety-boo create {description}, /tickety-boo wip, or /tickety-boo cleanup."
+description: "Follow a repo's own ticketing conventions from its TICKETING.md (or docs/TICKETING.md), and recommend any sections it lacks. Use when creating a ticket or issue (deduplicating against existing ones), when asking what work is in flight for the current user (assigned issues, draft and ready PRs, branches, git worktrees), or when cleaning up finished work (closing issues whose PR merged, deleting merged branches and worktrees). Also use when planning a ticket whose estimated change exceeds the repo's pull request size rule, or when a branch grows past that rule. Invoke as /tickety-boo create {description}, /tickety-boo wip, or /tickety-boo cleanup."
 argument-hint: "create <issue description> | wip | cleanup"
 user-invocable: true
 ---
@@ -39,17 +39,19 @@ When there are no open PRs and no branches of active development, look at the ba
 Follow `TICKETING.md` for how issues relate (for example blocked-by links forming a dependency graph) and for how to choose what comes next.
 Report the issues ready to start, in that order, with what each one unblocks.
 
-## Before starting a ticket
+## Pull request size
 
-Size every ticket before any code is written for it, whether the user names it or `wip` proposed it.
+The repo's pull request size rule is the one `TICKETING.md` links to, else the size section of its `CONTRIBUTING.md`.
+Never estimate a ticket's size on its own account; the rule applies only in the two moments below.
+If the repo states no rule, skip both.
 
-1. Find the repo's pull request size rule: the one `TICKETING.md` links to, else the size section of the repo's `CONTRIBUTING.md`.
-   If neither states one, say so and ask, rather than assuming limits.
-2. Estimate the changed lines and changed files the ticket needs, and show both against the rule's limits.
-3. Within every limit: proceed.
-4. Over any limit: propose sub-issues under the ticket as their parent, each small enough for one pull request.
-   Order them with blocked-by links, filed the way `TICKETING.md` creates tickets and links relationships.
-   Ask once before filing them, and start no code until the split is agreed.
+- **Planning out the work:** when the plan's estimate exceeds a limit, show the estimate against the rule.
+  Propose sub-issues under the ticket as their parent, each small enough for one pull request.
+  Order them with blocked-by links, filed the way `TICKETING.md` creates tickets and links relationships.
+  Ask once before filing them.
+- **While changing a branch:** when its diff against the default branch grows past a limit, stop and ask once.
+  Offer to split the remaining work into sub-issues, or to continue in the same pull request.
+  Continuing is the user's call for the scenario at hand; do not ask again for that branch.
 
 ## `cleanup`
 

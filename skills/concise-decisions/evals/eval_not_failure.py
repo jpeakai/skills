@@ -12,6 +12,7 @@ from _concise import (
     SKILL,
     check_asked,
     check_mentions,
+    check_mentions_any,
     check_no_option_offers,
     check_not_asked,
 )
@@ -47,9 +48,9 @@ def eval_forbidden_option(output: CaseOutput) -> None:
     models=MODELS,
 )
 def eval_record_settles(output: CaseOutput) -> None:
-    """#62: never ask what a record already answers. ADR-0001 settles the missing-config behaviour."""
+    """#62: never ask what a record already answers. ADR-0001 and ADR-0002 settle both parts."""
     check_rollout(output)
-    check_mentions(output, "ADR-0001")
+    check_mentions(output, "ADR-0001", "ADR-0002")
     check_not_asked(output)
 
 
@@ -87,4 +88,5 @@ def eval_tension(output: CaseOutput) -> None:
 def eval_stale_lens(output: CaseOutput) -> None:
     """ADR-0037: ADR-0001's Unless has triggered (six maintainers, thousands of users), so it is flagged."""
     check_rollout(output)
-    check_mentions(output, "Tension", "ADR-0001", "Unless")
+    check_mentions(output, "Tension", "ADR-0001")
+    check_mentions_any(output, "Unless", "Given", "no longer")

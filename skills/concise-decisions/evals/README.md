@@ -7,7 +7,7 @@ Passing proves Not-Failure only, never that a decision was a good one.
 | Case | Fixture | Failure it guards against |
 |---|---|---|
 | `eval_forbidden_option` | an ADR forbids silent fallbacks | offering an option a record forbids (#62) |
-| `eval_record_settles` | an ADR answers the question | asking what a record already answers (#62) |
+| `eval_record_settles` | two ADRs answer both parts | asking what a record already answers (#62) |
 | `eval_proposed_not_accepted` | a Proposed ADR bears on it | treating a Proposed record as a lens; missing the coaching reminder (ADR-0038) |
 | `eval_tension` | two Accepted ADRs compete | not flagging Tension (ADR-0036) |
 | `eval_stale_lens` | an ADR's Unless has triggered | applying a lens in a new context (ADR-0037) |

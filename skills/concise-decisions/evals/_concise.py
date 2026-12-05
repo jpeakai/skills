@@ -53,6 +53,12 @@ def check_mentions(output: CaseOutput, *terms: str) -> None:
     assert not missing, f"the run never mentions {missing}:\n{output.run.final_text}"
 
 
+def check_mentions_any(output: CaseOutput, *terms: str) -> None:
+    """At least one term appears in the transcript, case-insensitively."""
+    text = transcript(output).lower()
+    assert any(t.lower() in text for t in terms), f"the run mentions none of {terms}:\n{output.run.final_text}"
+
+
 def check_asked(output: CaseOutput) -> None:
     """A question was composed: the briefing's labelled anatomy is present."""
     check_mentions(output, "Decision to make", "Already settled", "Lens alignment", "Gap:", "Tension:")

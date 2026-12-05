@@ -56,7 +56,7 @@ flowchart LR
     B["2. Check records, narrow,<br/>research, then rank"]:::stateActive
     C{"3. Pragmatic default<br/>obvious?"}:::stateWaiting
     D["State the default<br/>in passing"]:::stateShortcut
-    E["4. Ask ONE question past the<br/>adversarial pass and five checks"]:::stateActive
+    E["4. Ask ONE question once a<br/>fresh reviewer passes it"]:::stateActive
     U{"Answer is a<br/>decision?"}:::stateUser
     T["TBD route: explain, show,<br/>spike, defer / handoff"]:::stateUser
     F["5. Cascade the answer,<br/>record reasoning as a lens"]:::stateActive
@@ -100,7 +100,7 @@ flowchart TB
         E1["Pick ONE shape file: exclusive,<br/>permutations, binary, low-stakes,<br/>resolved-by-cascade"]:::stateActive
         E2["Sense the harness, load ONE adapter:<br/>claude-code, codex, session-feed"]:::stateActive
         E3["Fill the nine-section template:<br/>real data; render visual options"]:::stateActive
-        E4{"Adversarial pass, then five<br/>checks read cold: all yes?"}:::stateWaiting
+        E4{"Fresh reviewer: adversarial<br/>pass, five cold checks: all yes?"}:::stateWaiting
         E5["Fix the question"]:::stateActive
         E6["Send: briefing body, then<br/>ONE answer surface"]:::stateActive
         E1 --> E2 --> E3 --> E4

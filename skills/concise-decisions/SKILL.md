@@ -176,9 +176,15 @@ surface**. Build it in this order:
    | 8 | TBD routes | named in the footer's route line, never tabled per question — [resources/tbd-routes.md](resources/tbd-routes.md) |
    | 9 | Answer channel | one surface that captures option **and** reasoning; says what the reasoning becomes |
 
-4. **Run the adversarial pass, then the five-question check.** First, as
-   yourself, challenge the options and the premise. Any "no" sends you back to
-   narrowing or research, not to rewording:
+4. **Hand the draft to a fresh-context reviewer.** You cannot read your own
+   question cold. Spawn one subagent per draft, give it only the question as
+   the user will see it, and act on its verdicts per
+   [resources/fresh-reviewer.md](resources/fresh-reviewer.md). It runs two
+   passes. A "no" in the first sends you back to narrowing or research; a "no"
+   in the second means fix the question and review the revision afresh.
+
+   The adversarial pass challenges the options and the premise, with the
+   repository's records in reach:
 
    1. Are these actually the best options worthy of the user's consideration?
    2. Does this question even need to be asked, given the existing records as
@@ -188,9 +194,9 @@ surface**. Build it in this order:
       coming in cold can follow the decision being asked?
    5. Is the question's premise verified rather than assumed?
 
-   Then run the five-question check as the user, seeing only the answer
-   surface, cold. All five must be yes; if any is no, fix the question — do
-   not ask it. The wording is the user's own:
+   The five-question check reads as the user, seeing only the answer surface,
+   cold. All five must be yes; if any is no, fix the question — do not ask it.
+   The wording is the user's own:
 
    1. Can I make an **informed decision** from what is presented?
    2. Do I understand why **this** question is being asked **now** — why it is
@@ -305,6 +311,7 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 |--------------|--------------|
 | Several questions in one turn, or a multi-question wizard | answer 1 cannot cascade into 2–n |
 | Asking what a decision record already answers | the record was there to be read; check 3 fails and the user's attention was spent for nothing |
+| Grading your own draft as the cold reader | you cannot forget your context; gaps are filled from memory — step 4.4 |
 | Multi-select | a subset can be chosen but not *why* per option — use permutations |
 | Any picker, single- or multi-select, with no free text on the chosen option | the choice is captured and the reasoning is lost — check 4 fails |
 | Picker or option list with no briefing | reasoning crammed into labels, truncated |
@@ -335,6 +342,7 @@ learns about how to ask becomes an ADR **and** a change to this file or a
 |------|-----------|
 | [resources/question-template.md](resources/question-template.md) | composing any question |
 | [resources/tbd-routes.md](resources/tbd-routes.md) | composing the route line, or acting on a TBD answer |
+| [resources/fresh-reviewer.md](resources/fresh-reviewer.md) | step 4.4, every drafted question |
 | `resources/shapes/*.md` | one per question, chosen in step 4.1 |
 | `resources/harnesses/*.md` | one per session, chosen in step 4.2 |
 | The work's own decision records (role, resolved per *Decision records* above) | step 2, every loop — before ranking, never after asking |

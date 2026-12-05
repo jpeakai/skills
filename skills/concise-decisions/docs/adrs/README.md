@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all thirty-one; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all thirty-two; open a file only when you need its argument.
 
 ## Index
 
@@ -99,10 +99,12 @@ re-deriving the trade-off. The list below is all thirty-one; open a file only wh
 - **[0031](0031-installed-principles-are-the-portable-value-system.md) — Installed principle skills are the portable
   value system**
   *Where no record speaks, the installed principles do; a specific record wins any disagreement.*
+- **[0032](0032-a-fresh-context-reviewer-grades-the-draft.md) — A fresh-context reviewer grades the draft**
+  *The drafter cannot read its own question cold; a reader without its context runs both gates.*
 
-All thirty-one are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
+All thirty-two are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
 the table clause of ADR-0003, per the partial-supersession mechanism in *Adding an ADR* below; no ADR has been
-superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 extend earlier
+superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029, ADR-0031 and ADR-0032 extend earlier
 records without superseding any clause. Dates and provenance live in each file's metadata table.
 
 ## Compliance map
@@ -144,6 +146,7 @@ they say what that ADR's `In practice` clauses require.
 | 0029 | `harnesses/claude-code.md` · `tbd-routes.md` § Presenting the routes |
 | 0030 | `SKILL.md` step 4.3 row 8 · `question-template.md` · `tbd-routes.md` · `harnesses/session-feed.md` · `shapes/*.md` |
 | 0031 | `SKILL.md` § Decision records · § Narrow before you frame · § Pragmatic default · § Never |
+| 0032 | `SKILL.md` step 4.4 · § Resources · § Never · `resources/fresh-reviewer.md` |
 
 ## Adding an ADR
 

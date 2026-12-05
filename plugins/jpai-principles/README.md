@@ -39,7 +39,7 @@ A repository's own decision records take precedence where they disagree.
 
 | Skill | Purpose |
 |---|---|
-| [principle-escalators-not-stairs](skills/principle-escalators-not-stairs/README.md) | Treat stated requirements as mandatory; fail loudly instead of silently degrading. |
+| [principle-escalators-not-stairs](skills/principle-escalators-not-stairs/README.md) | Ensures every stated user requirement is treated as mandatory and implemented correctly before any graceful degradation path is considered. |
 | [principle-idioms-over-idiosyncrasies](skills/principle-idioms-over-idiosyncrasies/README.md) | Prefer language idioms, then mature tooling, and bespoke tooling only as a last resort. |
 
 ## Use and maintenance

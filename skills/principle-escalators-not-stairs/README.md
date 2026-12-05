@@ -1,8 +1,7 @@
 # principle-escalators-not-stairs
 
-A portable principle for requirement integrity.
-It keeps an agent from quietly turning a stated requirement into an optional, fallback or skip-with-warning path.
-Other skills refer to it by its short name, `escalators-not-stairs`.
+The `escalators-not-stairs` skill, carried verbatim from its original.
+Its runtime text is unchanged except the frontmatter `name`, which must match this directory.
 
 ## Use it
 
@@ -10,11 +9,11 @@ Other skills refer to it by its short name, `escalators-not-stairs`.
 /principle-escalators-not-stairs
 ```
 
-- Agents load it while planning, implementing or reviewing work against explicit requirements.
-- Invoke it directly to audit a plan or diff for requirement erosion.
+- Invoke it during planning, as the original says.
+- Use it to review a plan or implementation for requirement erosion.
 - It needs no repository decision history, so it applies in any codebase.
 
-## The two outcomes
+## The escalator is the requirement
 
 ```mermaid
 ---
@@ -24,18 +23,19 @@ config:
     edgeLabelBackground: '#ffffff'
 ---
 flowchart LR
-    R["Stated requirement"]:::input --> M["Implemented<br/>and verified"]:::success
-    R --> F["Fails loudly<br/>with a clear error"]:::success
-    R -.->|never silently| S["Optional, fallback<br/>or skipped"]:::forbidden
+    R["Stated requirement"]:::input --> E["Escalator: the requirement<br/>implemented correctly"]:::success
+    R --> S["Expensive stairs:<br/>graceful degradation"]:::forbidden
+    S --> N["Not a failure,<br/>not success"]:::forbidden
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef success fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
     classDef forbidden fill:#b91c1c,stroke:#fca5a5,color:#fff,stroke-width:2px
 ```
 
-A crash that names the missing requirement is an honest signal; a silent downgrade is not.
+Only the escalator is success.
+Stairs that still reach the top are the Type 2 failure the skill exists to prevent.
 
 <details>
-<summary>Where requirement erosion is caught</summary>
+<summary>The wrong feedback signal and the right one</summary>
 
 ```mermaid
 ---
@@ -45,33 +45,32 @@ config:
     edgeLabelBackground: '#ffffff'
 ---
 flowchart TB
-    R["Stated requirement"]:::input --> P["Plan the path<br/>that meets it"]:::process
-    P --> Q{"Looks genuinely<br/>optional?"}:::process
-    Q -->|yes| A["Ask the user"]:::rule
-    A -->|confirmed optional| D["Degradation path<br/>by request"]:::success
-    A -->|mandatory| I
-    Q -->|no| I["Implement; import<br/>dependencies directly"]:::process
-    I --> C{"Requirement met?"}:::process
-    C -->|yes| V["Report success<br/>against the requirement"]:::success
-    C -->|no| E["Raise and report<br/>the unmet requirement"]:::success
-    I -.->|erosion| X["Skip, fallback or<br/>swallowed error"]:::forbidden
+    R["Stated requirement"]:::input --> P["Plan and implement"]:::process
+    P --> W{"Did the user fail<br/>to reach the top?"}:::forbidden
+    W -->|no| D["Declared done:<br/>silent Type 2 failure"]:::forbidden
+    P --> C{"Is the requirement<br/>implemented correctly?"}:::process
+    C -->|yes| V["Success"]:::success
+    C -->|no| B["Keep building<br/>the escalator"]:::process
+    B --> P
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
-    classDef rule fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
     classDef success fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
     classDef forbidden fill:#b91c1c,stroke:#fca5a5,color:#fff,stroke-width:2px
 ```
 
-Only the user can make a requirement optional.
+The red question is the signal the original rejects: "Not a Failure" != "Success".
 
 </details>
 
-## Why the name
+## In the original's words
 
-An escalator that breaks becomes a staircase, and people still reach the top.
-Nobody reports a failure, yet the escalator was the requirement.
-Not a failure is not success.
+> "The failure mode of an escalator is a set of stairs".
+>
+> However, LLMs are often "building very expensive stairs".
+
+- Graceful degradation is not applied to interpreting user requirements, or to implementing them.
+- Be a helpful and correct assistant, not a helpful but incorrect one.
 
 ## Reference
 
-- [Operating instructions](SKILL.md)
+- [Operating instructions](SKILL.md), the original text.

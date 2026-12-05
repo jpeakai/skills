@@ -133,7 +133,7 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 | [`gooddocs`](skills/gooddocs) | essentials | Documentation quality in three modes: audit docs against the reality of the code, write or improve them, or restructure one for readability |
 | [`librarian`](skills/librarian) | essentials | Repo documentation organisation: ensures the canonical document set exists and every doc lives where its content says it belongs |
 | [`mermaidjs-diagrams`](skills/mermaidjs-diagrams) | essentials | Renders and analyses Mermaid diagrams in markdown, enforcing visual complexity limits and WCAG colour-contrast requirements |
-| [`principle-escalators-not-stairs`](skills/principle-escalators-not-stairs) | principles | Treats every stated requirement as mandatory and fails loudly instead of silently downgrading it to an optional, fallback or skipped path |
+| [`principle-escalators-not-stairs`](skills/principle-escalators-not-stairs) | principles | Ensures every stated user requirement is treated as mandatory and implemented correctly before any graceful degradation path is considered |
 | [`principle-idioms-over-idiosyncrasies`](skills/principle-idioms-over-idiosyncrasies) | principles | Prefers the language's idioms, then mature community tooling, and writes bespoke tooling only as a last resort |
 | [`richdocs`](skills/richdocs) | essentials | Source-backed systems discovery in Markdown, live HTML, or inline HTML; rich companions for existing documents |
 | [`tickety-boo`](skills/tickety-boo) | both | Follows a repo's `TICKETING.md` to create tickets, report the current user's work in progress, and clean up finished work |

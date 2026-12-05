@@ -39,6 +39,15 @@ If exactly one ambiguity is open **and** it passes the pragmatic-default test
 below, state the default and move on. Otherwise run the loop — even for one
 question, the question itself still follows step 4 in full.
 
+## Resolve the skill location
+
+This skill works across Claude, Codex and Kiro. `{SKILLS_ROOT}` is a placeholder for the absolute directory containing
+this installed skill's `concise-decisions/` directory. Determine it from the skill location supplied by the active
+harness or the resolved path of this `SKILL.md`. Verify that `{SKILLS_ROOT}/concise-decisions/SKILL.md` exists before
+reading the `principle-*` skills installed beside it. Substitute the resolved absolute path for `{SKILLS_ROOT}`, and
+never pass the placeholder literally to a shell. Do not infer the installation location from the harness name or
+assume a repository-local installation.
+
 ## The loop
 
 Repeat until no material ambiguity remains:
@@ -84,6 +93,13 @@ finding; silence is not):
 | 3 | The user's prior feedback this session, and persisted memory | how this user decides, here and now |
 | 4 | Knowledge bases reachable through tools (issue tracker incl. closed PR bodies, wiki, docs search) — search the decision's own nouns | decisions recorded outside the repo |
 | 5 | Planning files the history removed (`ISSUES.md`, `TODO.md`, `docs/plans/`), searched through git history | working decisions that outlived their file |
+| 6 | Installed principle skills: `principle-*` in the harness's skill list, or `{SKILLS_ROOT}/principle-*/SKILL.md` | portable lenses: the value system where no record speaks |
+
+**Principles are lenses, not decisions.** A principle never settles an item
+outright. It filters options (step *Narrow*) and counts as a recorded lens in
+the pragmatic-default test. A repository record or the user's own feedback
+outranks a principle when they disagree; name the conflict in `Already
+settled`. When no principle skill is installed, `Checked:` says so.
 
 Searching is cheaper than asking. A question whose answer was sitting in a
 record is the failure this skill exists to prevent.
@@ -94,6 +110,9 @@ A record is applied to the options, not only cited. Before ranking:
 
 - **Drop every option an accepted record forbids**, and name the record in
   `Already settled`. Never offer an option that violates one.
+- **Drop every option an applicable principle forbids**, unless a repository
+  record or the user explicitly allows it; name the principle in `Already
+  settled`. Read the principle's `Unless` before applying it.
 - **Classify each item as subject or process.** Subject is what the user owns.
   Process is bookkeeping: where records live, whether to accept them, file
   placement. Settle process items by precedent and state them in one line.
@@ -260,12 +279,13 @@ yourself when **all four** hold:
 
 - An established convention in the surrounding code, framework, or ecosystem
   already points to one answer.
-- The user's prior feedback, memory, or a recorded lens (reasoning from a
-  *different* decision) points the same way.
+- The user's prior feedback, memory, a recorded lens (reasoning from a
+  *different* decision), or an installed `principle-*` skill points the same
+  way.
 - The decision is **easily reversible** — a rename, a flag flip — not a
   schema, a public API, or a serialised data shape.
 - Picking wrong cannot cause a Type 2 failure (code that looks correct but
-  silently misses the requirement; see `escalators-not-stairs`).
+  silently misses the requirement; see `principle-escalators-not-stairs`).
 
 If any is missing, ask. When you skip, state the default in one line in
 passing — that is a statement, not a question, and the only legitimately
@@ -296,7 +316,7 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 | Padding to three options when two are real | wastes the frame |
 | Asking before cascading | the previous answer may already have resolved it |
 | Treating "graceful degradation" as an option | a silent fallback is a Type 2 failure, not a choice |
-| Offering an option a record forbids, or asking a process item | the record was checked but not applied |
+| Offering an option a record or principle forbids, or asking a process item | the record was checked but not applied |
 | Recommending a visual option before rendering it, or asking it as text | the rendering can overturn the guess; check 1 fails |
 | Citing a precedent from memory | research after framing cannot add the option it missed |
 | Appending options in reply to a follow-up | the set widens when it should narrow |
@@ -321,9 +341,12 @@ learns about how to ask becomes an ADR **and** a change to this file or a
 
 ## Relationship to other skills
 
-- `escalators-not-stairs` — the requirement-integrity guardrail. This skill
-  asks *which* requirement to implement; that one ensures no option silently
-  weakens a stated requirement.
+- `principle-escalators-not-stairs` — the requirement-integrity guardrail.
+  This skill asks *which* requirement to implement; that one ensures no
+  option silently weakens a stated requirement.
+- `principle-*` skills in general — portable lenses read as decision-record
+  backend 6. They narrow options and feed the pragmatic default; repository
+  records outrank them.
 - Planning skills with an iterative refinement phase use this loop verbatim
   for their decision questions; this skill owns the question contract, they
   own what a `defer`/`spike`/`show` answer does to their documents.

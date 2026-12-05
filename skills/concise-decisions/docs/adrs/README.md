@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all thirty; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all thirty-one; open a file only when you need its argument.
 
 ## Index
 
@@ -96,11 +96,14 @@ re-deriving the trade-off. The list below is all thirty; open a file only when y
 - **[0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md) — The TBD routes are named in the reply
   footer, not tabled in every question**
   *A route the user rarely takes does not earn a section in every question.*
+- **[0031](0031-installed-principles-are-the-portable-value-system.md) — Installed principle skills are the portable
+  value system**
+  *Where no record speaks, the installed principles do; a specific record wins any disagreement.*
 
-All thirty are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
+All thirty-one are **Accepted**. ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes
 the table clause of ADR-0003, per the partial-supersession mechanism in *Adding an ADR* below; no ADR has been
-superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 extend earlier records without
-superseding any clause. Dates and provenance live in each file's metadata table.
+superseded whole, and no ADR's argument has been rewritten. ADR-0021 to ADR-0029 and ADR-0031 extend earlier
+records without superseding any clause. Dates and provenance live in each file's metadata table.
 
 ## Compliance map
 
@@ -140,6 +143,7 @@ they say what that ADR's `In practice` clauses require.
 | 0028 | `SKILL.md` § After the answer · § Never |
 | 0029 | `harnesses/claude-code.md` · `tbd-routes.md` § Presenting the routes |
 | 0030 | `SKILL.md` step 4.3 row 8 · `question-template.md` · `tbd-routes.md` · `harnesses/session-feed.md` · `shapes/*.md` |
+| 0031 | `SKILL.md` § Decision records · § Narrow before you frame · § Pragmatic default · § Never |
 
 ## Adding an ADR
 

@@ -1,8 +1,10 @@
 # TypeScript run directly by Node 22.18+ (type stripping) and Bun (DT-020).
 # Bun runs the development gates; the runtime needs no install step.
+# The standard is CODING_STANDARDS.md: width 120, warnings fail, strict types,
+# 90 percent coverage per file and cognitive complexity capped at 15 (biome.json).
 SRC = profiles.ts profile_resolver.ts seed_css.ts construction.ts shadcn_profile.ts shadcn.ts
 TEST_SRC = profiles.test.ts construction.test.ts profile_resolver.test.ts seed_css.test.ts shadcn_profile.test.ts shadcn.test.ts
-BIOME = bunx --bun @biomejs/biome
+BIOME = bunx --bun @biomejs/biome@2.6.10
 
 .PHONY: all ci fix format format-check lint lint-fix typecheck node-check test test-cov
 all: ci

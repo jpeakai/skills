@@ -21,7 +21,10 @@ def test_numbers_hierarchy_and_restarts_children() -> None:
 
 
 def test_preserves_examples_frontmatter_and_heading_format() -> None:
-    source = "---\ntitle: Example\n---\nGuide\n=====\n\n~~~markdown\n# Example\n```plotly\n{}\n```\n~~~\n\n## 7.2 Setup ##\n## 2026 outlook\n"
+    source = (
+        "---\ntitle: Example\n---\nGuide\n=====\n\n"
+        "~~~markdown\n# Example\n```plotly\n{}\n```\n~~~\n\n## 7.2 Setup ##\n## 2026 outlook\n"
+    )
     expected = (
         source.replace("Guide\n", "1\\. Guide\n")
         .replace("7.2 Setup", "1.1 Setup")
@@ -47,9 +50,7 @@ def test_rejects_unheaded_and_shared_fenced_visuals(kind: str) -> None:
 
 
 def test_child_sections_have_their_own_visual_budget() -> None:
-    source = (
-        "# Guide\n## Flow\n```mermaid\nflowchart LR\n```\n## Cost\n```plotly\n{}\n```\n"
-    )
+    source = "# Guide\n## Flow\n```mermaid\nflowchart LR\n```\n## Cost\n```plotly\n{}\n```\n"
     assert structure.prepare(source)[1] == []
 
 
@@ -86,9 +87,7 @@ def test_quoted_and_list_headings_preserve_container_markers() -> None:
     )
 
 
-def test_cli_checks_without_writing_and_fixes_idempotently(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_checks_without_writing_and_fixes_idempotently(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     doc = tmp_path / "guide.md"
     doc.write_text("# Guide\n## Chart\n![Chart](chart.svg)\n", encoding="utf-8")
     assert structure.main([str(doc)]) == 1
@@ -101,9 +100,7 @@ def test_cli_checks_without_writing_and_fixes_idempotently(
     assert doc.read_text() == expected
 
 
-def test_cli_retains_invalid_visuals_for_agent_to_fix(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_retains_invalid_visuals_for_agent_to_fix(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     doc = tmp_path / "guide.md"
     doc.write_text("# Guide\n![a](a.svg) ![b](b.svg)\n", encoding="utf-8")
     assert structure.main([str(doc), "--fix-headings"]) == 1
@@ -113,10 +110,7 @@ def test_cli_retains_invalid_visuals_for_agent_to_fix(
 
 def test_skipped_depths_do_not_duplicate_sibling_numbers() -> None:
     source = "# Guide\n### First\n## Second\n### Child\n"
-    assert (
-        structure.prepare(source)[0]
-        == "# 1. Guide\n### 1.1 First\n## 1.2 Second\n### 1.2.1 Child\n"
-    )
+    assert structure.prepare(source)[0] == "# 1. Guide\n### 1.1 First\n## 1.2 Second\n### 1.2.1 Child\n"
 
 
 def test_empty_heading_stays_a_heading() -> None:

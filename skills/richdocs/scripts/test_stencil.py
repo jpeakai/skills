@@ -142,9 +142,7 @@ def test_cli_search_hit_and_miss(capsys: pytest.CaptureFixture[str]) -> None:
     assert "no stencils match" in capsys.readouterr().err
 
 
-def test_cli_extract_stdout_and_file(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_extract_stdout_and_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _run(["extract", "mxgraph.aws4/lambda", "--color", "#ED7100"])
     assert "<svg" in capsys.readouterr().out
     out_file = tmp_path / "sub" / "lambda.svg"
@@ -171,18 +169,14 @@ def test_cli_grid(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert "6 stencils" in capsys.readouterr().out
 
 
-def test_cli_grid_no_match_exits_1(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_grid_no_match_exits_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as excinfo:
         _run(["grid", "zzz-nope-zzz", "--out", str(tmp_path / "g.svg")])
     assert excinfo.value.code == 1
     assert "no stencils match" in capsys.readouterr().err
 
 
-def test_main_dispatches(
-    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_main_dispatches(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "argv", ["stencil.py", "packs"])
     stencil.main()
     assert "mxgraph.aws4" in capsys.readouterr().out

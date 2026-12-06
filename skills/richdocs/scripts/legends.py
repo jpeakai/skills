@@ -18,13 +18,14 @@ from markdown_it import MarkdownIt
 LEGEND = re.compile(r"legend(?:[2-9]|[1-9][0-9]+)?$")
 POSITION = {"orientation": "v", "xref": "paper", "xanchor": "left", "yanchor": "top"}
 
+LEGEND_PLACEMENT = (
+    "keep visible=true and set orientation=v, xref=paper, x between 1.02 and 3, "
+    "xanchor=left, y between 0 and 1, yanchor=top"
+)
+
 
 def _number_between(value: object, lower: float, upper: float) -> bool:
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and lower <= value <= upper
-    )
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and lower <= value <= upper
 
 
 def _right_side(value: object) -> bool:
@@ -45,16 +46,10 @@ def _payload_errors(payload: object) -> list[str]:
     if layout.get("showlegend") is not True:
         return ["layout.showlegend must be true so the chart legend is visible"]
     names = {"legend"} | {key for key in layout if LEGEND.fullmatch(key)}
-    for trace in (
-        payload.get("data", []) if isinstance(payload.get("data", []), list) else []
-    ):
+    for trace in payload.get("data", []) if isinstance(payload.get("data", []), list) else []:
         if isinstance(trace, dict) and isinstance(trace.get("legend"), str):
             names.add(trace["legend"])
-    return [
-        f"layout.{name}: keep visible=true and set orientation=v, xref=paper, x between 1.02 and 3, xanchor=left, y between 0 and 1, yanchor=top"
-        for name in sorted(names)
-        if not _right_side(layout.get(name))
-    ]
+    return [f"layout.{name}: {LEGEND_PLACEMENT}" for name in sorted(names) if not _right_side(layout.get(name))]
 
 
 def check(source: str) -> list[str]:

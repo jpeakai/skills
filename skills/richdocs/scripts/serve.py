@@ -77,9 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_PORT,
         help=f"Port to bind (default: {DEFAULT_PORT})",
     )
-    parser.add_argument(
-        "--open", action="store_true", help="Open the served URL in the default browser"
-    )
+    parser.add_argument("--open", action="store_true", help="Open the served URL in the default browser")
     return parser
 
 
@@ -108,9 +106,7 @@ def main(
         raise SystemExit(1) from err
 
     url = f"http://{BIND_HOST}:{args.port}/"
-    print(
-        f"Serving {directory.resolve()} at {url} (Cache-Control: no-store; Ctrl-C to stop)"
-    )
+    print(f"Serving {directory.resolve()} at {url} (Cache-Control: no-store; Ctrl-C to stop)")
     if args.open:
         opener(url)
 

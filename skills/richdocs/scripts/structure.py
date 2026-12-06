@@ -59,9 +59,7 @@ def _next_heading_number(depth: int, stack: list[tuple[int, int]]) -> str:
     return ".".join(str(entry[1]) for entry in stack)
 
 
-def _number_heading(
-    line: str, token: Token, content: str, stack: list[tuple[int, int]]
-) -> str:
+def _number_heading(line: str, token: Token, content: str, stack: list[tuple[int, int]]) -> str:
     depth = int(token.tag[1:])
     number = _next_heading_number(depth, stack)
     separator = " "
@@ -74,13 +72,7 @@ def _number_heading(
     else:
         start = line.index(content.splitlines()[0])
     spacing = " " if start and line[start - 1] == "#" else ""
-    return (
-        line[:start]
-        + spacing
-        + number
-        + separator
-        + NUMBER.sub("", line[start:], count=1)
-    )
+    return line[:start] + spacing + number + separator + NUMBER.sub("", line[start:], count=1)
 
 
 def _count_visuals(token: Token) -> int:
@@ -118,19 +110,16 @@ def prepare(source: str) -> tuple[str, list[str]]:
         if token.type == "heading_open" and token.map is not None:
             heading_line = token.map[0]
             visual_count = 0
-            lines[heading_line] = _number_heading(
-                lines[heading_line], token, tokens[index + 1].content, stack
-            )
+            lines[heading_line] = _number_heading(lines[heading_line], token, tokens[index + 1].content, stack)
             continue
         for _ in range(_count_visuals(token)):
             line_number = token.map[0] + 1 if token.map else 1
             if heading_line is None:
-                errors.append(
-                    f"line {line_number}: visual needs its own descriptive heading before it"
-                )
+                errors.append(f"line {line_number}: visual needs its own descriptive heading before it")
             elif visual_count:
                 errors.append(
-                    f"line {line_number}: visual needs its own heading; section at line {heading_line + 1} already has a visual"
+                    f"line {line_number}: visual needs its own heading; "
+                    f"section at line {heading_line + 1} already has a visual"
                 )
             visual_count += 1
     return "".join(lines), errors
@@ -152,9 +141,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.fix_headings:
                 args.document.write_text(numbered, encoding="utf-8")
             else:
-                errors.insert(
-                    0, "heading numbers need updating; run with --fix-headings"
-                )
+                errors.insert(0, "heading numbers need updating; run with --fix-headings")
     except (OSError, UnicodeError) as failure:
         print(f"{args.document}: {failure}", file=sys.stderr)
         return 2

@@ -21,6 +21,7 @@ IGNORED = {
     "evals",
     ".coverage",
     ".mypy_cache",
+    ".complexipy_cache",
 }
 
 

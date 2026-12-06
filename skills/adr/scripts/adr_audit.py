@@ -129,9 +129,7 @@ def discover(repo: Path) -> list[Surface]:
     found: list[Surface] = []
     for here, dirnames, filenames in repo.walk():
         dirnames[:] = sorted(
-            d
-            for d in dirnames
-            if d not in SKIP_DIRS and not d.startswith(".") and not (here / d / ".git").exists()
+            d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".") and not (here / d / ".git").exists()
         )
         candidates = [here / d for d in dirnames if d.lower() in SURFACE_DIRS]
         candidates += [here / f for f in sorted(filenames) if f in SURFACE_LOGS]
@@ -225,7 +223,7 @@ def parse_okf(name: str, text: str, where: str) -> Record:
         argument=json.dumps(argument, sort_keys=True, default=str),
         text=text,
         where=where,
-        prefix=rid.split("-")[0] if "-" in rid else "",
+        prefix=rid.split("-", maxsplit=1)[0] if "-" in rid else "",
         relations=[{"relation": e["relation"], "target": e["target"]} for e in data.get("relates_to") or []],
     )
 
@@ -299,8 +297,7 @@ def check_structure(surface: Surface, records: list[Record], repo: Path) -> list
         loaded = okf_render.load(bundle)
         errors = okf_render.validate(loaded, schema if schema.is_file() else okf_render.DEFAULT_SCHEMA)
         return [
-            Finding("schema", RED, str(surface.path), e, "fix the .yml record, never the generated .md")
-            for e in errors
+            Finding("schema", RED, str(surface.path), e, "fix the .yml record, never the generated .md") for e in errors
         ]
     out = []
     for record in records:
@@ -483,112 +480,133 @@ def mentions(record: Record, prefixes: set[str]) -> set[tuple[str, int]]:
     return found
 
 
-def check_relations(surface: Surface, records: list[Record], repo: Path) -> list[Finding]:
+def _okf_relations(records: list[Record]) -> list[Finding]:
     by_id = {r.id: r for r in records}
-    out = []
+    return [
+        Finding(
+            "relations",
+            RED,
+            record.where,
+            f"{record.id} {edge['relation']} {edge['target']}, which does not exist",
+            "fix the target in the .yml record",
+        )
+        for record in records
+        for edge in record.relations
+        if edge["target"] not in by_id
+    ]
+
+
+def _dangling_mentions(record: Record, prefixes: set[str], numbers: set[int]) -> list[Finding]:
+    return [
+        Finding(
+            "relations",
+            RED,
+            record.where,
+            f"{record.id} mentions {prefix}-{number}, which does not exist",
+            "correct the reference",
+        )
+        for prefix, number in sorted(mentions(record, prefixes))
+        if number not in numbers
+    ]
+
+
+def _dangling_links(record: Record, surface: Surface, repo: Path) -> list[Finding]:
+    return [
+        Finding(
+            "relations",
+            RED,
+            record.where,
+            f"{record.id} links {target}, which does not exist",
+            "correct the link",
+        )
+        for target in re.findall(r"\]\((\d+-[^)#\s]+\.md)", record.text)
+        if not (repo / surface.path / target).is_file()
+    ]
+
+
+def check_relations(surface: Surface, records: list[Record], repo: Path) -> list[Finding]:
     if surface.layout == "okf-yaml":
-        for record in records:
-            for edge in record.relations:
-                if edge["target"] not in by_id:
-                    out.append(
-                        Finding(
-                            "relations",
-                            RED,
-                            record.where,
-                            f"{record.id} {edge['relation']} {edge['target']}, which does not exist",
-                            "fix the target in the .yml record",
-                        )
-                    )
-        return out
+        return _okf_relations(records)
     numbers = {r.number for r in records}
     prefixes = {r.prefix for r in records if r.prefix}
+    out = []
     for record in records:
-        for prefix, number in sorted(mentions(record, prefixes)):
-            if number not in numbers:
-                out.append(
-                    Finding(
-                        "relations",
-                        RED,
-                        record.where,
-                        f"{record.id} mentions {prefix}-{number}, which does not exist",
-                        "correct the reference",
-                    )
-                )
+        out += _dangling_mentions(record, prefixes, numbers)
         if surface.layout == "files":
-            for target in re.findall(r"\]\((\d+-[^)#\s]+\.md)", record.text):
-                if not (repo / surface.path / target).is_file():
-                    out.append(
-                        Finding(
-                            "relations",
-                            RED,
-                            record.where,
-                            f"{record.id} links {target}, which does not exist",
-                            "correct the link",
-                        )
-                    )
+            out += _dangling_links(record, surface, repo)
+    return out
+
+
+def _unmarked(old: Record, new: Record) -> Finding:
+    return Finding(
+        "superseded",
+        RED,
+        old.where,
+        f"{new.id} supersedes {old.id}, but {old.id} is not marked superseded",
+        f"set {old.id}'s status to superseded, pointing at {new.id}",
+    )
+
+
+def _no_successor(record: Record, fix: str) -> Finding:
+    return Finding("superseded", RED, record.where, f"{record.id} is superseded but names no successor", fix)
+
+
+def _okf_unmarked(record: Record, by_id: dict[str, Record]) -> list[Finding]:
+    out = []
+    for edge in record.relations:
+        target = by_id.get(edge["target"])
+        if edge["relation"] != "supersedes" or target is None:
+            continue
+        back = {(e["relation"], e["target"]) for e in target.relations}
+        if target.status != "superseded" or ("superseded_by", record.id) not in back:
+            out.append(_unmarked(target, record))
+    return out
+
+
+def _okf_supersession(records: list[Record]) -> list[Finding]:
+    by_id = {r.id: r for r in records}
+    out = []
+    for record in records:
+        out += _okf_unmarked(record, by_id)
+        if record.status == "superseded" and not any(e["relation"] == "superseded_by" for e in record.relations):
+            out.append(_no_successor(record, "add a superseded_by relation to the record that replaced it"))
+    return out
+
+
+def _superseded_targets(record: Record, prefixes: set[str], by_number: dict[int, Record]) -> list[Record]:
+    """Every record this one's `supersedes` lines name, in the order they are named."""
+    return [
+        old
+        for match in re.finditer(r"(?i)\bsupersedes\b([^\n]*)", record.text)
+        for prefix in prefixes
+        for num in re.findall(rf"\b{re.escape(prefix)}-?0*(\d+)\b", match[1])
+        if (old := by_number.get(int(num))) is not None
+    ]
+
+
+def _markdown_supersession(records: list[Record]) -> list[Finding]:
+    by_number = {r.number: r for r in records}
+    prefixes = {r.prefix for r in records if r.prefix}
+    out = []
+    for record in records:
+        out += [
+            _unmarked(old, record)
+            for old in _superseded_targets(record, prefixes, by_number)
+            if old is not record and "superseded" not in old.status
+        ]
+        if "superseded" in record.status and not any(n in by_number for _, n in mentions(record, prefixes)):
+            out.append(_no_successor(record, "name the record that replaced it in the Status or Relates to row"))
     return out
 
 
 def check_supersession(surface: Surface, records: list[Record]) -> list[Finding]:
-    by_id = {r.id: r for r in records}
-    by_number = {r.number: r for r in records}
-    out = []
-
-    def unmarked(old: Record, new: Record) -> Finding:
-        return Finding(
-            "superseded",
-            RED,
-            old.where,
-            f"{new.id} supersedes {old.id}, but {old.id} is not marked superseded",
-            f"set {old.id}'s status to superseded, pointing at {new.id}",
-        )
-
     if surface.layout == "okf-yaml":
-        for record in records:
-            for edge in record.relations:
-                target = by_id.get(edge["target"])
-                if edge["relation"] == "supersedes" and target is not None:
-                    back = {(e["relation"], e["target"]) for e in target.relations}
-                    if target.status != "superseded" or ("superseded_by", record.id) not in back:
-                        out.append(unmarked(target, record))
-            if record.status == "superseded" and not any(
-                e["relation"] == "superseded_by" for e in record.relations
-            ):
-                out.append(
-                    Finding(
-                        "superseded",
-                        RED,
-                        record.where,
-                        f"{record.id} is superseded but names no successor",
-                        "add a superseded_by relation to the record that replaced it",
-                    )
-                )
-        return out
-    prefixes = {r.prefix for r in records if r.prefix}
-    for record in records:
-        for match in re.finditer(r"(?i)\bsupersedes\b([^\n]*)", record.text):
-            for prefix in prefixes:
-                for num in re.findall(rf"\b{re.escape(prefix)}-?0*(\d+)\b", match[1]):
-                    old = by_number.get(int(num))
-                    if old is not None and old is not record and "superseded" not in old.status:
-                        out.append(unmarked(old, record))
-        if "superseded" in record.status and not any(n in by_number for _, n in mentions(record, prefixes)):
-            out.append(
-                Finding(
-                    "superseded",
-                    RED,
-                    record.where,
-                    f"{record.id} is superseded but names no successor",
-                    "name the record that replaced it in the Status or Relates to row",
-                )
-            )
-    return out
+        return _okf_supersession(records)
+    return _markdown_supersession(records)
 
 
 def check_wiring(repo: Path, root: Surface) -> list[Finding]:
-    texts = {
-        name: (repo / name).read_text(encoding="utf-8") for name in AGENT_FILES if (repo / name).is_file()
-    }
+    texts = {name: (repo / name).read_text(encoding="utf-8") for name in AGENT_FILES if (repo / name).is_file()}
     if not texts:
         return [
             Finding(
@@ -634,42 +652,52 @@ def index_file(repo: Path, surface: Surface) -> Path | None:
     return None
 
 
-def check_index(repo: Path, surfaces: list[Surface], records: dict[Surface, list[Record]]) -> list[Finding]:
-    out = []
-    root, scoped = surfaces[0], surfaces[1:]
+def _scoped_coverage(repo: Path, root: Surface, scoped: list[Surface]) -> list[Finding]:
+    """The root index must link every scoped log."""
     index = index_file(repo, root)
-    if scoped:
-        text = index.read_text(encoding="utf-8") if index else ""
-        for surface in scoped:
-            base = index.parent if index else repo / root.path
-            rel = (repo / surface.path).relative_to(base, walk_up=True).as_posix()
-            if rel not in text and surface.path.as_posix() not in text:
-                out.append(
-                    Finding(
-                        "index",
-                        RED,
-                        str(index.relative_to(repo)) if index else str(root.path),
-                        f"the root index does not cover the scoped log {surface.path}",
-                        f"link {surface.path} from the root index",
-                    )
+    text = index.read_text(encoding="utf-8") if index else ""
+    base = index.parent if index else repo / root.path
+    where = str(index.relative_to(repo)) if index else str(root.path)
+    out = []
+    for surface in scoped:
+        rel = (repo / surface.path).relative_to(base, walk_up=True).as_posix()
+        if rel not in text and surface.path.as_posix() not in text:
+            out.append(
+                Finding(
+                    "index",
+                    RED,
+                    where,
+                    f"the root index does not cover the scoped log {surface.path}",
+                    f"link {surface.path} from the root index",
                 )
+            )
+    return out
+
+
+def _listing(repo: Path, surface: Surface, records: list[Record]) -> list[Finding]:
+    """A file-per-decision index must list every record file."""
+    index = index_file(repo, surface)
+    if surface.layout != "files" or index is None:
+        return []
+    text = index.read_text(encoding="utf-8")
+    return [
+        Finding(
+            "index",
+            RED,
+            str(index.relative_to(repo)),
+            f"the index does not list {name}",
+            f"add {name} to the index",
+        )
+        for name in (Path(record.where).name for record in records)
+        if name not in text
+    ]
+
+
+def check_index(repo: Path, surfaces: list[Surface], records: dict[Surface, list[Record]]) -> list[Finding]:
+    root, scoped = surfaces[0], surfaces[1:]
+    out = _scoped_coverage(repo, root, scoped) if scoped else []
     for surface in surfaces:
-        index = index_file(repo, surface)
-        if surface.layout != "files" or index is None:
-            continue
-        text = index.read_text(encoding="utf-8")
-        for record in records[surface]:
-            name = Path(record.where).name
-            if name not in text:
-                out.append(
-                    Finding(
-                        "index",
-                        RED,
-                        str(index.relative_to(repo)),
-                        f"the index does not list {name}",
-                        f"add {name} to the index",
-                    )
-                )
+        out += _listing(repo, surface, records[surface])
     return out
 
 
@@ -737,9 +765,7 @@ def report(result: dict[str, Any]) -> str:
         return "\n".join([*lines, "", "Compliant: no findings."])
     lines += ["", "| # | Check | Where | Finding | Operation | Severity |", "|---|---|---|---|---|---|"]
     for i, f in enumerate(findings, 1):
-        lines.append(
-            f"| {i} | {f['check']} | `{f['where']}` | {f['finding']} | {f['operation']} | {f['severity']} |"
-        )
+        lines.append(f"| {i} | {f['check']} | `{f['where']}` | {f['finding']} | {f['operation']} | {f['severity']} |")
     return "\n".join(lines)
 
 

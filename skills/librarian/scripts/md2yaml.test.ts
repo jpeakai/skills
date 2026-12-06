@@ -16,8 +16,6 @@ import {
 
 /** Safe accessors: a section may be absent, and content may be a scalar. */
 const blocks = (s?: Section): Block[] => (Array.isArray(s?.content) ? s.content : []);
-const sub = (s: Section | undefined, ...keys: string[]): Section | undefined =>
-  keys.reduce<Section | undefined>((acc, k) => acc?.sections?.find((c) => c.key === k), s);
 
 /** Round-tripping is the contract; assert it on every fixture. */
 const exact = (md: string): void => expect(roundTripReport(md)).toBeNull();
@@ -262,7 +260,9 @@ describe("edge cases", () => {
 
   test("roundTripReport names the differing line", () => {
     const doc = index("# T\n\nBody.\n");
-    doc.sections[0]!.heading = "Changed";
+    const [first] = doc.sections;
+    if (!first) throw new Error("index produced no section for a document with a heading");
+    first.heading = "Changed";
     expect(toMarkdown(doc)).toContain("# Changed");
   });
 });

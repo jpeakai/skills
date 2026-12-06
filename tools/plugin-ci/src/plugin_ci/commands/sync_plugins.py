@@ -22,6 +22,9 @@ IGNORED = {
     ".coverage",
     ".mypy_cache",
     ".complexipy_cache",
+    # A skill's quality gate includes the repository's make/ fragments, so it is
+    # a maintenance tool: installed skills need only their runtime scripts.
+    "Makefile",
 }
 
 
@@ -51,6 +54,14 @@ def tree_differs(src: Path, dst: Path, repo: Path) -> list[str]:
         f"{path.relative_to(repo)} must not be published"
         for path in sorted(dst.rglob("evals"))
         if path.is_dir()
+    ]
+    # An excluded file already in a plugin, such as a skill Makefile, is stale too.
+    diffs += [
+        f"{path.relative_to(repo)} must not be published"
+        for path in sorted(dst.rglob("*"))
+        if path.is_file()
+        and is_ignored(relative := path.relative_to(dst))
+        and "evals" not in relative.parts
     ]
     src_files, dst_files = source_files(src), source_files(dst)
     for missing in sorted(src_files - dst_files):

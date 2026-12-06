@@ -21,13 +21,13 @@ The language tables distinguish observed enforcement from gaps; this document do
 
 | Tenet | Observed enforcement or gap |
 |---|---|
-| Autoformatting | Tool and skill Makefiles run `ruff format --check` |
-| Strict linting | Tool and skill Makefiles run `ruff check`; Tools enable broad error, import, modernization and correctness rules |
-| Strict typing | Tool subprojects and the ADR skill run strict mypy |
-| Coverage | Tool subprojects and the ADR skill enforce at least 90 percent coverage; root hook tests have no threshold |
+| Autoformatting | Tool Makefiles and the shared skill fragment [make/python.mk](make/README.md) run `ruff format --check` at width 120 |
+| Strict linting | Tools and `make/ruff.toml` enable broad error, import, modernization and correctness rules (E, F, I, UP, B, SIM, PL, RUF) |
+| Strict typing | Tool subprojects and `make/python.mk` run strict mypy on every non-test module |
+| Coverage | Tool subprojects and `make/python.mk` enforce at least 90 percent coverage, per module for skills; root hook tests have no threshold |
 | Real dependencies | ADR audit tests use real temporary Git repositories; no repository-wide mock prohibition is mechanically enforced |
 | Behavioral tests | Publication and hook suites check observable contracts; review remains responsible for test quality |
-| Complexity | Tools and Richdocs enforce cognitive complexity at most 15 per function with their local `pyproject.toml` |
+| Complexity | Tools and `make/python.mk` enforce cognitive complexity at most 15 per function |
 
 Repository Tools own their dependencies and lockfiles under [tools/](tools/README.md).
 The root [pyproject.toml](pyproject.toml) owns hook tests and evaluation dependencies.
@@ -38,15 +38,15 @@ Do not add consumer dependencies to the repository's development environment to 
 
 | Tenet | Observed enforcement or gap |
 |---|---|
-| Autoformatting | Skill Makefiles run Biome with skill-local configuration |
-| Strict linting | Biome recommended rules are configured locally; strictest-rule and warning policy remain gaps |
-| Strict typing | Skill `tsconfig.json` files enable `strict`; JavaScript assets have no uniform strict type-check gate |
-| Coverage | Librarian Makefile uses Bun's `--coverage-threshold=0.90`; other scopes keep their existing gates |
+| Autoformatting | The shared skill fragment [make/bun-ts.mk](make/README.md) runs Biome with `make/biome.json` at width 120 |
+| Strict linting | Skill gates run Biome recommended rules with `--error-on-warnings`; `web/richdocs-ui` has no lint gate yet |
+| Strict typing | Skill gates run `tsc --strict --noUncheckedIndexedAccess`; JavaScript assets have no uniform strict type-check gate |
+| Coverage | Skill gates use Bun's per-file `--coverage-threshold=0.90`; `web/richdocs-ui` has no threshold yet |
 | Real dependencies | Bun suites exercise real modules and DOM fixtures; no universal mock ban is mechanically enforced |
 | Behavioral tests | Scoped Bun suites and review check behavior; no universal automatic tautology detector is configured |
-| Complexity | No uniform complexity cap is declared in the skill-local Biome configurations |
+| Complexity | Skill gates cap Biome `noExcessiveCognitiveComplexity` at 15 |
 
-Use each skill's existing Bun and TypeScript configuration.
+Skill gates take their rules from [make/](make/README.md); a skill keeps only its `tsconfig.json` module settings.
 Keep browser assets separate from Python generators that assemble them.
 Do not duplicate a published tool's implementation inside a skill.
 Tests read the shipped asset they cover in place; never copy a shipped file into test data, where it drifts.
@@ -57,7 +57,7 @@ CLI help names each placeholder in capitals, such as `NAME,NAME,...`, and says w
 | Tenet | Observed enforcement or gap |
 |---|---|
 | Autoformatting | No shell formatter gate is declared |
-| Strict linting | No repository-wide ShellCheck gate is declared |
+| Strict linting | No repository-wide ShellCheck gate is declared; `make/shell.mk` parses skill scripts with `bash -n` |
 | Strict typing | No static shell type-check gate is declared |
 | Coverage | No shell coverage threshold is declared |
 | Real dependencies | Harness installation scripts use isolated real installs; routine test runs do not invoke them |

@@ -177,7 +177,7 @@ external data file at refresh time. See `resources/rich-blocks.md`.
 ## For maintainers
 
 Design rationale, ADR log, and gotchas: [`AGENTS.md`](AGENTS.md). Dev loop:
-`make -C {SKILLS_ROOT}/richdocs/scripts fix ci`.
+`make -C skills/richdocs/scripts fix ci` from a repository checkout.
 
 Python scripts and tests must keep each function at cognitive complexity 15 or below.
-The `lint` and `ci` targets enforce this with Complexipy, configured in `scripts/pyproject.toml`.
+The `lint` and `ci` targets enforce this with Complexipy, set once for every skill in the repository's `make/python.mk`.

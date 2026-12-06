@@ -61,7 +61,11 @@ tools-ci:
 #
 # An empty discovery is a failure, not a pass: every one of these Makefiles
 # disappearing should be loud rather than quietly green.
-SKILL_GATES := $(patsubst %/Makefile,%,$(shell grep -lE '^ci:' skills/*/scripts/Makefile 2>/dev/null))
+#
+# `make -n ci` asks Make itself, because `ci` comes from the shared make/gate.mk
+# include rather than a literal `ci:` line in the skill Makefile.
+SKILL_GATES := $(patsubst %/Makefile,%,$(foreach m,$(wildcard skills/*/scripts/Makefile),\
+	$(if $(shell $(MAKE) -s -n -C $(dir $(m)) ci >/dev/null 2>&1 && echo y),$(m))))
 
 skills-ci:
 	@test -n "$(SKILL_GATES)" || { \
@@ -91,7 +95,7 @@ ui-ci:
 # Gate root documentation and canonical skill README diagrams once.
 # Plugin mirrors and vendored references remain outside the authored corpus.
 DOCS := README.md CONTRIBUTING.md CODING_STANDARDS.md GLOSSARY.md AGENTS.md \
-        docs/CONVENTIONS.md plugins/README.md hooks/README.md kiro-conf/README.md web/richdocs-ui/README.md $(wildcard rules/*.md) \
+        docs/CONVENTIONS.md make/README.md plugins/README.md hooks/README.md kiro-conf/README.md web/richdocs-ui/README.md $(wildcard rules/*.md) \
         tools/README.md tools/AGENTS.md $(wildcard tools/*/README.md) $(wildcard tools/*/AGENTS.md)
 SKILL_READMES := $(wildcard skills/*/README.md)
 PLUGIN_READMES := $(wildcard plugins/*/README.md)

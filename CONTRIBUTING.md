@@ -82,6 +82,7 @@ make adr-ci
 ```
 
 Run the affected skill's `scripts/Makefile` `ci` target when changing its executable code.
+Skill gates share one standard from [make/](make/README.md); change rules and thresholds there, never in a skill.
 `make skills-ci` runs every opted-in skill gate.
 `make ci` requires authored files to be committed and permits regenerated plugin changes.
 `make harness-ci` clones HEAD into isolated harness installs; it verifies committed changes and depends on both external CLIs.

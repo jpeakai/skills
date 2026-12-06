@@ -70,9 +70,7 @@ def filter_ids(
     return ids
 
 
-def close_matches(
-    stencils: dict[str, dict[str, Any]], missing_id: str, n: int = 5
-) -> list[str]:
+def close_matches(stencils: dict[str, dict[str, Any]], missing_id: str, n: int = 5) -> list[str]:
     """Up to n suggestions for an unknown id: substring hits first, then difflib."""
     substr = filter_ids(stencils, term=missing_id, limit=n)
     if len(substr) >= n:
@@ -85,9 +83,7 @@ def close_matches(
     return seen[:n]
 
 
-def build_svg(
-    entry: dict[str, Any], *, color: str | None = None, size: float | None = None
-) -> str:
+def build_svg(entry: dict[str, Any], *, color: str | None = None, size: float | None = None) -> str:
     """Wrap a stored stencil fragment into a standalone SVG document."""
     w = float(entry["w"])
     h = float(entry["h"])
@@ -124,11 +120,7 @@ def build_grid_svg(
             frag = frag.replace("currentColor", color)
         scale = GRID_ICON / max(w, h)
         x = (i % cols) * GRID_CELL + (GRID_CELL - w * scale) / 2
-        y = (
-            (i // cols) * GRID_CELL
-            + (GRID_CELL - GRID_ICON) / 2
-            + (GRID_ICON - h * scale) / 2
-        )
+        y = (i // cols) * GRID_CELL + (GRID_CELL - GRID_ICON) / 2 + (GRID_ICON - h * scale) / 2
         label = escape(sid.split("/", 1)[-1])
         lx = (i % cols) * GRID_CELL + GRID_CELL / 2
         ly = (i // cols) * GRID_CELL + GRID_CELL - 12
@@ -215,9 +207,7 @@ def build_parser() -> argparse.ArgumentParser:
 
         return _print_help
 
-    parser = argparse.ArgumentParser(
-        prog="stencil.py", description="Browse/extract vendored draw.io stencil SVGs."
-    )
+    parser = argparse.ArgumentParser(prog="stencil.py", description="Browse/extract vendored draw.io stencil SVGs.")
     parser.add_argument(
         "--zip",
         default=str(DEFAULT_ZIP),
@@ -234,36 +224,24 @@ def build_parser() -> argparse.ArgumentParser:
     list_p.add_argument("--limit", type=int, help="Limit to first N ids")
     list_p.set_defaults(func=cmd_list)
 
-    search_p = sub.add_parser(
-        "search", help="Case-insensitive substring search on stencil ids"
-    )
+    search_p = sub.add_parser("search", help="Case-insensitive substring search on stencil ids")
     search_p.add_argument("term", help="Substring to match")
     search_p.add_argument("--pack", help="Filter to one pack prefix")
     search_p.add_argument("--limit", type=int, help="Limit to first N hits")
     search_p.set_defaults(func=cmd_search)
 
-    extract_p = sub.add_parser(
-        "extract", help="Emit a standalone SVG for one stencil id"
-    )
+    extract_p = sub.add_parser("extract", help="Emit a standalone SVG for one stencil id")
     extract_p.add_argument("id", help='Stencil id, e.g. "mxgraph.aws4/lambda"')
-    extract_p.add_argument(
-        "--color", help="Replace currentColor with this value (e.g. '#ED7100')"
-    )
-    extract_p.add_argument(
-        "--size", type=float, help="Output width in px (height scales proportionally)"
-    )
+    extract_p.add_argument("--color", help="Replace currentColor with this value (e.g. '#ED7100')")
+    extract_p.add_argument("--size", type=float, help="Output width in px (height scales proportionally)")
     extract_p.add_argument("--out", help="Write to this file instead of stdout")
     extract_p.set_defaults(func=cmd_extract)
 
-    grid_p = sub.add_parser(
-        "grid", help="Composite matching stencils into one contact-sheet SVG"
-    )
+    grid_p = sub.add_parser("grid", help="Composite matching stencils into one contact-sheet SVG")
     grid_p.add_argument("term", help="Substring (or pack prefix) to match")
     grid_p.add_argument("--out", required=True, help="Output SVG file")
     grid_p.add_argument("--color", help="Replace currentColor with this value")
-    grid_p.add_argument(
-        "--limit", type=int, default=24, help="Max stencils in the sheet (default: 24)"
-    )
+    grid_p.add_argument("--limit", type=int, default=24, help="Max stencils in the sheet (default: 24)")
     grid_p.set_defaults(func=cmd_grid)
 
     return parser

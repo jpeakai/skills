@@ -11,9 +11,9 @@ import importlib
 
 import pytest
 
+import ccw_check
+
 
 @pytest.fixture(scope="session", autouse=True)
 def _reload_for_coverage() -> None:
-    import ccw_check
-
     importlib.reload(ccw_check)

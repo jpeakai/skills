@@ -120,34 +120,33 @@ def wanted_profile(profile: str, env: Mapping[str, str], present: bool) -> dict[
     return wanted
 
 
+def _check_profile(config: configparser.ConfigParser, profile: str, env: Mapping[str, str], fix: bool) -> Result:
+    """Compare one AWS profile with the environment; with fix, set the stale keys in config."""
+    section = f"profile {profile}"
+    name = f"aws-profiles {profile}"
+    present = config.has_section(section)
+    wanted = wanted_profile(profile, env, present)
+    if not wanted:
+        reason = "no saved variables to compare" if present else "not configured in this environment"
+        return Result(name, SKIP, reason)
+    current = dict(config[section]) if present else {}
+    stale = sorted(k for k, v in wanted.items() if current.get(k) != v)
+    if not stale:
+        return Result(name, OK, "matches the environment")
+    if not fix:
+        return Result(name, DRIFT, "differs on " + ", ".join(stale))
+    if not present:
+        config.add_section(section)
+    for key in stale:
+        config[section][key] = wanted[key]
+    return Result(name, FIXED, "set " + ", ".join(stale))
+
+
 def check_aws_profiles(env: Mapping[str, str], fix: bool) -> list[Result]:
     path = aws_config_path(env)
     config = _read_config(path)
-    results = []
-    changed = False
-    for profile in PROFILE_VARS:
-        section = f"profile {profile}"
-        name = f"aws-profiles {profile}"
-        present = config.has_section(section)
-        wanted = wanted_profile(profile, env, present)
-        if not wanted:
-            reason = "no saved variables to compare" if present else "not configured in this environment"
-            results.append(Result(name, SKIP, reason))
-            continue
-        current = dict(config[section]) if config.has_section(section) else {}
-        stale = sorted(k for k, v in wanted.items() if current.get(k) != v)
-        if not stale:
-            results.append(Result(name, OK, "matches the environment"))
-        elif fix:
-            if not config.has_section(section):
-                config.add_section(section)
-            for key in stale:
-                config[section][key] = wanted[key]
-            changed = True
-            results.append(Result(name, FIXED, "set " + ", ".join(stale)))
-        else:
-            results.append(Result(name, DRIFT, "differs on " + ", ".join(stale)))
-    if changed:
+    results = [_check_profile(config, profile, env, fix) for profile in PROFILE_VARS]
+    if any(result.status == FIXED for result in results):
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("w", encoding="utf-8") as handle:
             config.write(handle)
@@ -182,9 +181,7 @@ def read_release(env: Mapping[str, str]) -> dict[str, str]:
 
 
 def curl_fetch(url: str) -> str | None:
-    out = subprocess.run(
-        ["curl", "-fsSL", "--max-time", "20", url], capture_output=True, text=True, check=False
-    )
+    out = subprocess.run(["curl", "-fsSL", "--max-time", "20", url], capture_output=True, text=True, check=False)
     return out.stdout if out.returncode == 0 else None
 
 
@@ -262,9 +259,7 @@ def run_checks(
 
 
 def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("checks", nargs="*", metavar="check", help=f"any of: {', '.join(CHECKS)}")
     parser.add_argument("--fix", action="store_true", help="apply what a check can apply")
     parser.add_argument("--json", action="store_true", help="print results as JSON")

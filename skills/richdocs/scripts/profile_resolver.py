@@ -84,9 +84,7 @@ def resolve_profile(
         if path.is_file():
             return path
     listing = "\n".join(f"  {p}" for p in tried)
-    raise ProfileError(
-        f"error: design profile '{chosen}' (from {source}) resolves nowhere. Tried:\n{listing}"
-    )
+    raise ProfileError(f"error: design profile '{chosen}' (from {source}) resolves nowhere. Tried:\n{listing}")
 
 
 # ── theme.css reader ────────────────────────────────────────────────────────

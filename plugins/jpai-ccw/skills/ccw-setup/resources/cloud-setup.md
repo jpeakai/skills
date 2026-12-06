@@ -22,6 +22,21 @@
 - **`scripts/cloud-setup.sh`:** installs the plugins and the AWS CLI, writes the AWS profiles, and records the release in `/etc/ccw/release`.
   A failed plugin install is logged, not fatal.
 
+## Default plugins
+
+The repository holds the default plugin list, so every environment converges on it at its next fresh snapshot.
+The list:
+
+- **`jpai-essentials`:** general skills.
+- **`jpai-ccw`:** this skill.
+- **`jpai-principles`:** portable engineering principles.
+
+How an environment follows the list:
+
+- **Leave `CCW_PLUGINS` unset to follow the default.** An environment that exports it overrides the default and stops following it.
+- **The `versions` check uses the same list.** A test keeps `ccw_check.py` and `cloud-setup.sh` in step.
+- **A new default plugin needs a new `ccw/` release.** The list lives in `cloud-setup.sh`, so each environment takes it by bumping `CCW_RELEASE`.
+
 ## Two environments
 
 Each environment carries its own copy of the stub.

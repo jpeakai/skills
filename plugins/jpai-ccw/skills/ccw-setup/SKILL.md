@@ -39,7 +39,7 @@ uv run --no-project {SKILLS_ROOT}/ccw-setup/scripts/ccw_check.py [check ...] [--
 |---|---|---|
 | `git-identity` | Global `author.name` and `author.email` only | `CCW_GIT_AUTHOR_NAME`, then `CCW_GIT_AUTHOR_EMAIL` or `CLAUDE_CODE_USER_EMAIL` |
 | `aws-profiles` | `role_arn`, `credential_source`, `region`, `external_id` | `CCW_ROLE_ARN`, `CCW_ADMIN_ROLE_ARN`, `CCW_ADMIN_EXTERNAL_ID`, `CCW_AWS_REGION` |
-| `versions` | Never applies | Latest plugin manifests and `ccw/v*` tags, against the release the setup script recorded |
+| `versions` | Never applies | Latest manifests of the default plugins and `ccw/v*` tags, against the release the setup script recorded |
 
 - **The committer is never changed.** It stays the session's signing identity, so commit signatures remain valid.
 - **Secrets are never printed.** Results name the keys that changed, not their values.

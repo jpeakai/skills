@@ -11,6 +11,8 @@ set -euo pipefail
 export CCW_RELEASE="ccw/v0.1.0"
 # Change this date to rebuild the cached snapshot when only a plugin was released.
 export CCW_CACHE_BUST="2026-01-01"
+# Optional. Leave unset to install the release's default plugin list:
+# export CCW_PLUGINS="jpai-essentials jpai-ccw jpai-principles"
 
 export CCW_AWS_REGION="us-east-1"
 export CCW_ROLE_ARN="arn:aws:iam::111122223333:role/ExampleWorker"

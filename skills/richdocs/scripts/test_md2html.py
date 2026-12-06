@@ -67,15 +67,11 @@ def _args(doc: Path, out: Path, **overrides: object) -> Namespace:
 
 
 def _page(theme: md2html.Theme, markdown: str | None = None) -> str:
-    return md2html.build_html(
-        build_id="B", title="T", source="doc.md", theme=theme, markdown=markdown
-    )
+    return md2html.build_html(build_id="B", title="T", source="doc.md", theme=theme, markdown=markdown)
 
 
 def _bundle_start(html: str) -> int:
-    return html.index(
-        md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8"))
-    )
+    return html.index(md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")))
 
 
 # ── Pure helpers ────────────────────────────────────────────────────────────
@@ -170,7 +166,7 @@ def test_css_hex_converts_theme_css_colours(text: str, expected: str) -> None:
 @pytest.mark.parametrize("text", ["base", '"Inter", sans-serif', "8px", "hsl(0 0% 0%)"])
 def test_css_hex_refuses_what_is_not_a_theme_css_colour(text: str) -> None:
     assert not md2html.is_colour(text)
-    with pytest.raises(ValueError, match="not a theme.css colour"):
+    with pytest.raises(ValueError, match=r"not a theme\.css colour"):
         md2html.css_hex(text)
 
 
@@ -192,9 +188,7 @@ def test_lint_config_names_each_brand_card(name: str) -> None:
     modes = profile_resolver.read_theme(theme.css)
     plugin, options = md2html.lint_canvas_config(theme)["plugins"][0]
     assert Path(plugin).is_file()
-    assert options["options"]["canvas"] == {
-        mode: md2html.css_hex(modes[mode]["card"]) for mode in ("light", "dark")
-    }
+    assert options["options"]["canvas"] == {mode: md2html.css_hex(modes[mode]["card"]) for mode in ("light", "dark")}
 
 
 def test_lint_config_crashes_on_a_theme_without_a_card() -> None:
@@ -248,9 +242,7 @@ def test_sidebar_and_zoom_ship_inside_the_bundle(theme: md2html.Theme) -> None:
 
 
 @pytest.mark.parametrize("inline", [False, True])
-def test_every_output_mode_ships_the_sidebar_shell(
-    inline: bool, theme: md2html.Theme
-) -> None:
+def test_every_output_mode_ships_the_sidebar_shell(inline: bool, theme: md2html.Theme) -> None:
     """The sidebar is generated, never post-processed, in both output modes."""
     html = _page(theme, "# A\n## B\n### C\n" if inline else None)
     assert '<nav id="rd-toc" aria-label="Contents">' in html
@@ -291,9 +283,7 @@ def test_inline_page_embeds_the_markdown_safely(theme: md2html.Theme) -> None:
     # No raw </script> from embedded payloads may appear before the real closer.
     # The bundle is set aside first: React's DOM code holds an unclosed
     # "<script" string literal, which opens no tag.
-    page = html.replace(
-        md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")), ""
-    )
+    page = html.replace(md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")), "")
     assert page.count("</script>") == page.count("<script")
     assert "</script" not in html[_bundle_start(html) :].split("</script>", 1)[0]
 
@@ -317,9 +307,7 @@ def test_theme_css_follows_the_bundle_css_with_dark_on_data_theme() -> None:
     css = md2html.page_css(THEME_CSS)
     assert ":root[data-theme=dark] {\n  --background: #000000;" in css
     assert ".dark {" not in css
-    assert html.index(
-        md2html.VIEWER_BUNDLE_CSS.read_text(encoding="utf-8")
-    ) < html.index(css)
+    assert html.index(md2html.VIEWER_BUNDLE_CSS.read_text(encoding="utf-8")) < html.index(css)
     # The webfont @import is the first rule of its own <style>, so it applies.
     assert "<style>" + css in html
 
@@ -327,25 +315,18 @@ def test_theme_css_follows_the_bundle_css_with_dark_on_data_theme() -> None:
 def test_assembled_html_inlines_every_asset(theme: md2html.Theme) -> None:
     html = _page(theme)
     assert md2html.VIEWER_BUNDLE_CSS.read_text(encoding="utf-8") in html
-    assert (
-        md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8"))
-        in html
-    )
+    assert md2html._script_safe(md2html.VIEWER_BUNDLE_JS.read_text(encoding="utf-8")) in html
     assert '<script type="application/json" id="rd-config">' in html
 
 
 # ── Named themes ────────────────────────────────────────────────────────────
 def test_available_themes_are_the_prebuilt_theme_css_files() -> None:
     themes = md2html.available_themes()
-    assert themes == sorted(
-        ["fernline", "freshgreens", "locomotif", "osakanights", "v2ai"]
-    )
+    assert themes == sorted(["fernline", "freshgreens", "locomotif", "osakanights", "v2ai"])
     for name in themes:
         folder = md2html.THEMES_DIR / name
         # theme.css, and the seed.css it was built from for the showcase (RD-024).
-        assert sorted(p.name for p in folder.iterdir()) == ["seed.css", "theme.css"], (
-            name
-        )
+        assert sorted(p.name for p in folder.iterdir()) == ["seed.css", "theme.css"], name
 
 
 def test_every_built_in_theme_carries_what_the_viewer_reads() -> None:
@@ -369,9 +350,7 @@ def test_every_built_in_theme_carries_what_the_viewer_reads() -> None:
             ):
                 assert key in vars_, f"{name}/{mode} has no --{key}"
             for surface in ("plotly", "cytoscape", "deckgl", "mermaid"):
-                assert profile_resolver.surface(vars_, surface), (
-                    f"{name}/{mode} has no {surface}"
-                )
+                assert profile_resolver.surface(vars_, surface), f"{name}/{mode} has no {surface}"
 
 
 def test_themes_are_real_files_not_symlinks() -> None:
@@ -413,9 +392,7 @@ def test_project_only_theme_is_discoverable_and_loadable(tmp_path: Path) -> None
     names = md2html.available_themes(project_dir=tmp_path)
     assert "projectbrand" in names  # project-only theme surfaces
     assert "osakanights" in names  # built-ins still present
-    assert (
-        md2html.load_theme("projectbrand", project_dir=tmp_path).name == "projectbrand"
-    )
+    assert md2html.load_theme("projectbrand", project_dir=tmp_path).name == "projectbrand"
 
 
 def test_missing_override_dir_leaves_only_builtins(tmp_path: Path) -> None:
@@ -443,15 +420,11 @@ def test_load_theme_refuses_retired_css_variables(tmp_path: Path) -> None:
 def test_no_shipped_css_reads_retired_variables() -> None:
     """Nothing defines `--rd-*` any more, so no built-in theme or asset may read one."""
     skill = Path(__file__).resolve().parent.parent
-    sources = [
-        p
-        for p in sorted(skill.glob("assets/*.*"))
-        if p.suffix in {".css", ".html", ".js"}
-    ] + sorted(skill.glob("resources/themes/*/theme*.css"))
+    sources = [p for p in sorted(skill.glob("assets/*.*")) if p.suffix in {".css", ".html", ".js"}] + sorted(
+        skill.glob("resources/themes/*/theme*.css")
+    )
     offenders = [
-        str(p.relative_to(skill))
-        for p in sources
-        if md2html.LEGACY_CSS_VAR.search(p.read_text(encoding="utf-8"))
+        str(p.relative_to(skill)) for p in sources if md2html.LEGACY_CSS_VAR.search(p.read_text(encoding="utf-8"))
     ]
     assert offenders == []
 
@@ -466,14 +439,12 @@ def _store_profile(root: Path, name: str = "brand") -> Path:
 
 def test_resolve_theme_precedence(tmp_path: Path) -> None:
     project, home = tmp_path / "project", tmp_path / "home"
-    kw = {"project": project, "home": home}
+    kw = {"roots": md2html.ThemeRoots(project=project, home=home)}
     # Nothing asked for and no default profile: the default brand.
     fallback = md2html.resolve_theme(**kw)
     assert (fallback.name, fallback.kind) == ("osakanights", "theme")
     _store_profile(project)
-    (project / ".design-profiles" / ".default-profile").write_text(
-        "brand\n", encoding="utf-8"
-    )
+    (project / ".design-profiles" / ".default-profile").write_text("brand\n", encoding="utf-8")
     default = md2html.resolve_theme(**kw)
     assert (default.name, default.kind) == ("brand", "profile")
     # An explicit theme is a choice the default profile never overrides.
@@ -496,9 +467,7 @@ def test_theme_css_missing_file_exits_1(doc: Path, tmp_path: Path) -> None:
 # ── Output writers ──────────────────────────────────────────────────────────
 def test_write_page_multi_file(doc: Path, tmp_path: Path, theme: md2html.Theme) -> None:
     out_dir = tmp_path / "out"
-    html_path = md2html.write_page(
-        doc, out_dir, theme, inline=False, title="My Doc", build_id="B123"
-    )
+    html_path = md2html.write_page(doc, out_dir, theme, md2html.PageSpec(title="My Doc", build_id="B123"))
     assert html_path == out_dir / "mydoc.html"
     assert sorted(p.name for p in out_dir.iterdir()) == ["mydoc.html", "mydoc.md"]
     assert (out_dir / "mydoc.md").read_text(encoding="utf-8") == DOC_MD
@@ -509,9 +478,7 @@ def test_write_page_multi_file(doc: Path, tmp_path: Path, theme: md2html.Theme) 
 
 def test_write_page_inline(doc: Path, tmp_path: Path, theme: md2html.Theme) -> None:
     out_dir = tmp_path / "out"
-    html_path = md2html.write_page(
-        doc, out_dir, theme, inline=True, title="T", build_id="B"
-    )
+    html_path = md2html.write_page(doc, out_dir, theme, md2html.PageSpec(title="T", build_id="B", inline=True))
     html = html_path.read_text(encoding="utf-8")
     assert "window.__DOC_MD__ = " in html
     assert "graph LR" in html
@@ -522,9 +489,7 @@ def test_write_page_same_dir_source(tmp_path: Path, theme: md2html.Theme) -> Non
     """Doc already living in the out dir must not be copied onto itself."""
     doc = tmp_path / "inplace.md"
     doc.write_text("# hi\n", encoding="utf-8")
-    html_path = md2html.write_page(
-        doc, tmp_path, theme, inline=False, title="T", build_id="B"
-    )
+    html_path = md2html.write_page(doc, tmp_path, theme, md2html.PageSpec(title="T", build_id="B"))
     assert html_path.is_file()
     assert doc.read_text(encoding="utf-8") == "# hi\n"
 
@@ -546,9 +511,7 @@ def test_two_themed_docs_in_one_dir_keep_their_own_brand(tmp_path: Path) -> None
 
 
 # ── main() ──────────────────────────────────────────────────────────────────
-def test_main_multi_prints_worktree_report(
-    doc: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_multi_prints_worktree_report(doc: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out_dir = tmp_path / "out"
     md2html.main(_args(doc, out_dir))
     out = capsys.readouterr().out
@@ -562,15 +525,11 @@ def test_main_multi_prints_worktree_report(
     assert "Fraunces" in (out_dir / "mydoc.html").read_text(encoding="utf-8")
 
 
-def test_main_inline(
-    doc: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_inline(doc: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     out_dir = tmp_path / "out"
     md2html.main(_args(doc, out_dir, inline=True, title="Custom"))
     assert "self-contained" in capsys.readouterr().out
-    assert "<title>Custom</title>" in (out_dir / "mydoc.html").read_text(
-        encoding="utf-8"
-    )
+    assert "<title>Custom</title>" in (out_dir / "mydoc.html").read_text(encoding="utf-8")
 
 
 def test_main_renders_with_a_profile_and_says_so(
@@ -589,9 +548,7 @@ def test_main_renders_with_a_profile_and_says_so(
     assert 't = "dark";' in html
 
 
-def test_main_theme_css_renders_with_that_file(
-    doc: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_theme_css_renders_with_that_file(doc: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     css = tmp_path / "brand" / "theme.css"
     css.parent.mkdir()
     css.write_text(THEME_CSS, encoding="utf-8")
@@ -601,9 +558,7 @@ def test_main_theme_css_renders_with_that_file(
     assert ":root[data-theme=dark] {\n  --background: #000000;" in html
 
 
-def test_main_missing_doc_exits_1(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_missing_doc_exits_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as excinfo:
         md2html.main(_args(tmp_path / "nope.md", tmp_path))
     assert excinfo.value.code == 1
@@ -626,9 +581,7 @@ def test_build_parser_defaults() -> None:
 # ── Worktree-aware output report ────────────────────────────────────────────
 def test_git_context_reports_worktree_root_and_branch(tmp_path: Path) -> None:
     subprocess.run(["git", "-C", str(tmp_path), "init", "-q"], check=True)
-    subprocess.run(
-        ["git", "-C", str(tmp_path), "checkout", "-q", "-b", "feature-x"], check=True
-    )
+    subprocess.run(["git", "-C", str(tmp_path), "checkout", "-q", "-b", "feature-x"], check=True)
     # A real worktree has at least one commit; an unborn branch has no resolvable
     # HEAD, so seed an identity + empty commit to mirror the live case.
     subprocess.run(
@@ -670,9 +623,7 @@ def test_output_report_has_slug_absolute_paths_and_serve_commands(
     out.mkdir()
     html = out / "a.html"
     html.write_text("x", encoding="utf-8")
-    report = output_report(
-        source=source, html_path=html, extras=[out / "a.md"], slug="a", mode_note="test"
-    )
+    report = output_report(source=source, html_path=html, extras=[out / "a.md"], mode_note="test")
     assert "slug     : a" in report
     assert str(html.resolve()) in report
     assert str(source.resolve()) in report

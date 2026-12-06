@@ -115,8 +115,12 @@ def _byte(x: float) -> str:
     return f"{round(min(1.0, max(0.0, x)) * 255):02x}"
 
 
+SRGB_LINEAR_LIMIT = 0.0031308  # where the sRGB transfer curve leaves its linear segment
+ALPHA_INDEX = 3  # a colour function's fourth comma-separated coordinate is alpha
+
+
 def _to_srgb(c: float) -> float:
-    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+    return c * 12.92 if c <= SRGB_LINEAR_LIMIT else 1.055 * c ** (1 / 2.4) - 0.055
 
 
 def _unit(text: str, scale: float) -> float:
@@ -154,7 +158,7 @@ def css_hex(text: str) -> str:
         raise ValueError(f"{text!r} is not a theme.css colour")
     coords, _, alpha_text = m.group(2).partition("/")
     parts = [p for p in re.split(r"[\s,]+", coords.strip()) if p]
-    alpha = _unit(parts[3] if len(parts) > 3 else (alpha_text.strip() or "1"), 1)
+    alpha = _unit(parts[ALPHA_INDEX] if len(parts) > ALPHA_INDEX else (alpha_text.strip() or "1"), 1)
     if m.group(1) == "oklch":
         hex_ = _oklch_hex(_unit(parts[0], 1), float(parts[1]), float(parts[2]))
     else:
@@ -180,8 +184,7 @@ def check_theme_css(source: Path, css: str) -> str:
     if old:
         raise SystemExit(
             f"error: {source} reads CSS variables retired by RD-013.\n"
-            "       Drop the --rd- prefix:\n         "
-            + "\n         ".join(f"--rd-{v} -> --{v}" for v in old)
+            "       Drop the --rd- prefix:\n         " + "\n         ".join(f"--rd-{v} -> --{v}" for v in old)
         )
     return css
 
@@ -255,9 +258,7 @@ def load_theme(name: str, project_dir: Path = PROJECT_THEMES_DIR) -> Theme:
     )
 
 
-def load_profile(
-    name: str | None, *, project: Path | None = None, home: Path | None = None
-) -> Theme | None:
+def load_profile(name: str | None, *, project: Path | None = None, home: Path | None = None) -> Theme | None:
     """A design profile's theme.css, the `.default-profile` when `name` is None, or None."""
     path = profile_resolver.resolve_profile(name, PROFILE_SKILL, project, home)
     if path is None:
@@ -265,14 +266,20 @@ def load_profile(
     return read_css_file(path, name=path.parent.name, kind="profile")
 
 
+class ThemeRoots(NamedTuple):
+    """Where themes and profiles are looked up: the project, home, and project theme overrides."""
+
+    project: Path | None = None
+    home: Path | None = None
+    themes: Path = PROJECT_THEMES_DIR
+
+
 def resolve_theme(
     *,
     theme_css: str | None = None,
     profile: str | None = None,
     theme: str | None = None,
-    project: Path | None = None,
-    home: Path | None = None,
-    project_dir: Path = PROJECT_THEMES_DIR,
+    roots: ThemeRoots | None = None,
 ) -> Theme:
     """The one theme.css a page renders with.
 
@@ -283,10 +290,11 @@ def resolve_theme(
     if theme_css:
         path = Path(theme_css)
         return read_css_file(path, name=path.parent.name or path.stem, kind="css")
+    roots = roots or ThemeRoots()
     if profile is None and theme:
-        return load_theme(theme, project_dir)
-    found = load_profile(profile, project=project, home=home)
-    return found if found else load_theme(DEFAULT_THEME, project_dir)
+        return load_theme(theme, roots.themes)
+    found = load_profile(profile, project=roots.project, home=roots.home)
+    return found if found else load_theme(DEFAULT_THEME, roots.themes)
 
 
 def lint_canvas_config(theme: Theme) -> dict[str, object]:
@@ -296,27 +304,13 @@ def lint_canvas_config(theme: Theme) -> dict[str, object]:
     """
     modes = theme_vars(theme)
     plugin = (
-        SCRIPT_DIR
-        / "node_modules"
-        / "@jpeakai"
-        / "remark-lint-slopstopper"
-        / "dist"
-        / "src"
-        / "remark"
-        / "plugin.js"
+        SCRIPT_DIR / "node_modules" / "@jpeakai" / "remark-lint-slopstopper" / "dist" / "src" / "remark" / "plugin.js"
     )
     return {
         "plugins": [
             [
                 str(plugin),
-                {
-                    "options": {
-                        "canvas": {
-                            mode: css_hex(modes[mode]["card"])
-                            for mode in ("light", "dark")
-                        }
-                    }
-                },
+                {"options": {"canvas": {mode: css_hex(modes[mode]["card"]) for mode in ("light", "dark")}}},
             ]
         ]
     }
@@ -379,23 +373,15 @@ def build_html(
     `markdown` embeds the document (--inline); without it the page fetches `source`.
     Assets are inlined verbatim; only viewer.html carries placeholders.
     """
-    bootstrap = (
-        f"<script>\nwindow.__DOC_MD__ = {_embed_json(markdown)};\n</script>"
-        if markdown is not None
-        else ""
-    )
+    bootstrap = f"<script>\nwindow.__DOC_MD__ = {_embed_json(markdown)};\n</script>" if markdown is not None else ""
     substitutions = {
         "{{TITLE}}": title,
         "{{DEFAULT_THEME}}": default_mode(theme),
         "{{BOOTSTRAP}}": bootstrap,
         "{{VIEWER_BUNDLE_CSS}}": VIEWER_BUNDLE_CSS.read_text(encoding="utf-8"),
         "{{THEME_CSS}}": _style_safe(page_css(theme.css)),
-        "{{VIEWER_BUNDLE_JS}}": _script_safe(
-            VIEWER_BUNDLE_JS.read_text(encoding="utf-8")
-        ),
-        "{{RD_CONFIG}}": _embed_json(
-            build_config(build_id=build_id, source=source, title=title)
-        ),
+        "{{VIEWER_BUNDLE_JS}}": _script_safe(VIEWER_BUNDLE_JS.read_text(encoding="utf-8")),
+        "{{RD_CONFIG}}": _embed_json(build_config(build_id=build_id, source=source, title=title)),
         "{{CDN_MARKED}}": CDN["marked"],
         "{{CDN_MERMAID}}": CDN["mermaid"],
     }
@@ -406,18 +392,19 @@ def build_html(
 
 
 # ── Output writers ─────────────────────────────────────────────────────────
-def write_page(
-    doc: Path,
-    out_dir: Path,
-    theme: Theme,
-    *,
-    inline: bool,
-    title: str,
-    build_id: str,
-) -> Path:
+class PageSpec(NamedTuple):
+    """How one page is written: its title, build id, and whether the markdown is embedded."""
+
+    title: str
+    build_id: str
+    inline: bool = False
+
+
+def write_page(doc: Path, out_dir: Path, theme: Theme, page: PageSpec) -> Path:
     """Write <out>/<stem>.html, plus a <stem>.md copy in multi-file mode."""
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = doc.stem
+    inline = page.inline
     if not inline:
         md_copy = out_dir / f"{stem}.md"
         if doc.resolve() != md_copy.resolve():
@@ -425,8 +412,8 @@ def write_page(
     html_path = out_dir / f"{stem}.html"
     html_path.write_text(
         build_html(
-            build_id=build_id,
-            title=title,
+            build_id=page.build_id,
+            title=page.title,
             source=doc.name if inline else f"{stem}.md",
             theme=theme,
             markdown=doc.read_text(encoding="utf-8") if inline else None,
@@ -483,11 +470,14 @@ def output_report(
     source: Path,
     html_path: Path,
     extras: list[Path],
-    slug: str,
     mode_note: str,
     port: int = 8642,
 ) -> str:
-    """Human report: slug, worktree dir + branch, ABSOLUTE paths, serve commands."""
+    """Human report: slug, worktree dir + branch, ABSOLUTE paths, serve commands.
+
+    The slug is the page's stem, the shorthand shared by the .md and .html.
+    """
+    slug = html_path.stem
     worktree, branch = git_context(html_path)
     lines = [
         "",
@@ -540,10 +530,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--theme-css",
-        help=(
-            "A theme.css path (such as a design-profiles build) as the theme. "
-            "Wins over --profile and --theme."
-        ),
+        help=("A theme.css path (such as a design-profiles build) as the theme. Wins over --profile and --theme."),
     )
     parser.add_argument("--title", help="Page title (default: doc stem)")
     parser.add_argument(
@@ -569,9 +556,7 @@ def main(args: argparse.Namespace) -> None:
         print(f"error: markdown file not found: {doc}", file=sys.stderr)
         raise SystemExit(1)
 
-    theme = resolve_theme(
-        theme_css=args.theme_css, profile=args.profile, theme=args.theme
-    )
+    theme = resolve_theme(theme_css=args.theme_css, profile=args.profile, theme=args.theme)
 
     if args.lint_config:
         print(json.dumps(lint_canvas_config(theme), indent=2))
@@ -582,16 +567,13 @@ def main(args: argparse.Namespace) -> None:
         doc,
         out_dir,
         theme,
-        inline=args.inline,
-        title=args.title or doc.stem,
-        build_id=make_build_id(),
+        PageSpec(title=args.title or doc.stem, build_id=make_build_id(), inline=args.inline),
     )
     print(
         output_report(
             source=doc,
             html_path=html_path,
             extras=[] if args.inline else [out_dir / f"{doc.stem}.md"],
-            slug=doc.stem,
             mode_note=(
                 "self-contained; opens over file://, CDN network still required"
                 if args.inline

@@ -28,6 +28,12 @@ THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 # --no-project prevents uv from discovering the root pyproject.toml,
 # which would otherwise inject unrelated coverage config and deps.
 UV = uv run --no-project
+RUFF := $(UV) --with ruff==0.17.6 ruff
+# The rule set matches the repository Tools (tools/plugin-ci/pyproject.toml).
+RUFF_CONFIG := --line-length 120 \
+	--config "lint.select = ['E', 'F', 'I', 'UP', 'B', 'SIM', 'PL', 'RUF']" \
+	--config "lint.per-file-ignores = { 'test_*.py' = ['PLR2004'], 'conftest.py' = ['PLR2004'] }" \
+	--config "src = ['$(THIS_DIR)']"
 
 # Isolate pytest from any root pyproject.toml config (addopts, plugins).
 PYTEST_ARGS = -v -c /dev/null --rootdir .
@@ -55,12 +61,12 @@ debug:
 format: format-py
 
 format-py: $(PY_SRC)
-	$(UV) --with ruff ruff format $(PY_SRC)
+	$(RUFF) format $(RUFF_CONFIG) $(PY_SRC)
 
 format-check: format-check-py
 
 format-check-py: $(PY_SRC)
-	$(UV) --with ruff ruff format --check $(PY_SRC)
+	$(RUFF) format --check $(RUFF_CONFIG) $(PY_SRC)
 
 # ── Lint ───────────────────────────────────────────────────────────────────
 
@@ -70,12 +76,12 @@ lint-cognitive: $(PY_SRC) pyproject.toml
 	$(UV) --with complexipy==9.0.0 complexipy --config $(THIS_DIR)pyproject.toml --failed $(PY_SRC)
 
 lint-py: $(PY_SRC)
-	$(UV) --with ruff ruff check --line-length 120 $(PY_SRC)
+	$(RUFF) check $(RUFF_CONFIG) $(PY_SRC)
 
 lint-fix: lint-fix-py lint-cognitive
 
 lint-fix-py: $(PY_SRC)
-	$(UV) --with ruff ruff check --fix --line-length 120 $(PY_SRC)
+	$(RUFF) check --fix $(RUFF_CONFIG) $(PY_SRC)
 
 # ── Typecheck ──────────────────────────────────────────────────────────────
 
@@ -83,7 +89,7 @@ typecheck: typecheck-py
 
 # mypy resolved hermetically via `uv run --with mypy` — no system install assumed.
 typecheck-py: $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS))
-	$(UV) --with mypy mypy $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS)) --ignore-missing-imports --strict
+	$(UV) --with mypy==2.4.1 mypy $(addsuffix .py,$(PY_SCRIPTS) $(PRIVATE_PY_SCRIPTS) $(COPIED_PY_SCRIPTS)) --ignore-missing-imports --strict
 
 # ── Test ───────────────────────────────────────────────────────────────────
 
@@ -114,7 +120,7 @@ fix: format lint-fix
 # Clean up cache and temp files
 clean:
 	rm -f *.pyc
-	rm -rf __pycache__ .pytest_cache .mypy_cache .ruff_cache htmlcov .coverage
+	rm -rf __pycache__ .pytest_cache .mypy_cache .ruff_cache .complexipy_cache htmlcov .coverage
 
 # Show help
 help:

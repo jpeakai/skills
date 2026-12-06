@@ -65,9 +65,7 @@ def test_serve_404_also_no_store(site: Path) -> None:
         httpd.server_close()
 
 
-def test_main_missing_dir_exits_1(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_missing_dir_exits_1(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     args = Namespace(dir=str(tmp_path / "nope"), port=0, open=False)
     with pytest.raises(SystemExit) as excinfo:
         serve.main(args)
@@ -89,9 +87,7 @@ def test_main_busy_port_exits_1(site: Path, capsys: pytest.CaptureFixture[str]) 
         httpd.server_close()
 
 
-def test_main_prints_url_and_opens(
-    site: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_prints_url_and_opens(site: Path, capsys: pytest.CaptureFixture[str]) -> None:
     opened: list[str] = []
     args = Namespace(dir=str(site), port=0, open=True)
     serve.main(args, run=lambda h: None, opener=opened.append)
@@ -100,9 +96,7 @@ def test_main_prints_url_and_opens(
     assert opened == ["http://127.0.0.1:0/"]
 
 
-def test_main_keyboard_interrupt_exits_cleanly(
-    site: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_main_keyboard_interrupt_exits_cleanly(site: Path, capsys: pytest.CaptureFixture[str]) -> None:
     def raise_interrupt(_: ThreadingHTTPServer) -> None:
         raise KeyboardInterrupt
 

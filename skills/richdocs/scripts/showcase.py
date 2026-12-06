@@ -68,6 +68,8 @@ SHOWCASE_BUNDLE_JS = ASSETS_DIR / "showcase.bundle.js"
 # umap-learn; needs network + a model download), never during `make ci`.
 EMB_LOCAL = ASSETS_DIR / "embeddings_umap_local.json"
 EMB_GLOBAL = ASSETS_DIR / "embeddings_umap_global.json"
+LABEL_CHARS = 64  # an embedding point's label keeps this many characters of its text
+STALE_SHOWN = 8  # a stale-theme error names this many differing roles, then counts the rest
 # The design-profiles skill installed beside this one (RD-024): the theme construction
 # Sankey is built at generation time from each brand's seed.css, found beside its theme.css.
 PRODUCER = SCRIPT_DIR.parent.parent / "design-profiles/scripts/profiles.ts"
@@ -176,13 +178,9 @@ ARCHITECTURES: list[Arch] = [
                 2,
                 "Security",
             ),
-            Node(
-                "backend", "FastAPI backend", "mxgraph.gcp2/Cloud Run", 2, 1, "Compute"
-            ),
+            Node("backend", "FastAPI backend", "mxgraph.gcp2/Cloud Run", 2, 1, "Compute"),
             Node("agent", "ADK agent", "mxgraph.gcp2/Cloud Run", 2, 2, "Compute"),
-            Node(
-                "dbt", "dbt sidecar", "mxgraph.gcp2/Container Engine", 2, 3, "Compute"
-            ),
+            Node("dbt", "dbt sidecar", "mxgraph.gcp2/Container Engine", 2, 3, "Compute"),
             Node(
                 "vertex",
                 "Vertex AI Gemini",
@@ -210,9 +208,7 @@ ARCHITECTURES: list[Arch] = [
                 2,
                 "Operations",
             ),
-            Node(
-                "wif", "Workload Identity", "mxgraph.gcp2/Cloud IAM", 4, 3, "Security"
-            ),
+            Node("wif", "Workload Identity", "mxgraph.gcp2/Cloud IAM", 4, 3, "Security"),
         ],
         edges=[
             ("browser", "iap", "https"),
@@ -247,9 +243,7 @@ ARCHITECTURES: list[Arch] = [
         nodes=[
             Node("browser", "User Browser", "mxgraph.aws4/user", 0, 2, "Networking"),
             Node("r53", "Route 53", "mxgraph.aws4/route 53", 1, 0, "Networking"),
-            Node(
-                "acm", "ACM cert", "mxgraph.aws4/certificate manager", 1, 1, "Security"
-            ),
+            Node("acm", "ACM cert", "mxgraph.aws4/certificate manager", 1, 1, "Security"),
             Node("cf", "CloudFront", "mxgraph.aws4/cloudfront", 1, 2, "Networking"),
             Node("edge", "Lambda@Edge auth", "mxgraph.aws4/lambda", 1, 3, "Security"),
             Node("s3", "S3 SPA assets", "mxgraph.aws4/s3", 2, 0, "Storage"),
@@ -356,9 +350,7 @@ def scope_css(css: str, brand: str) -> str:
         selectors, body = block.group(1).strip(), block.group(2).strip()
         if not selectors or not body:
             continue
-        scoped = ", ".join(
-            _scope_selector(s.strip(), prefix) for s in selectors.split(",")
-        )
+        scoped = ", ".join(_scope_selector(s.strip(), prefix) for s in selectors.split(","))
         out.append(f"{scoped} {{ {body} }}")
     return "\n".join(out)
 
@@ -394,9 +386,7 @@ def _parent_of(group: Group, by_id: dict[str, Group]) -> Group:
     """A group's parent, which must exist and hold every cell of the group."""
     parent = by_id.get(group.parent or "")
     if parent is None:
-        raise SystemExit(
-            f"error: unknown parent group {group.parent!r} on {group.id!r}"
-        )
+        raise SystemExit(f"error: unknown parent group {group.parent!r} on {group.id!r}")
     px0, py0, px1, py1 = parent.cells
     x0, y0, x1, y1 = group.cells
     if not (px0 <= x0 <= x1 <= px1 and py0 <= y0 <= y1 <= py1):
@@ -411,9 +401,7 @@ def _group_depths(arch: Arch) -> dict[str, int]:
     depths: dict[str, int] = {}
     for g in arch.groups:
         if g.category is not None and g.category not in CATEGORIES:
-            raise SystemExit(
-                f"error: unknown category {g.category!r} on group {g.id!r}"
-            )
+            raise SystemExit(f"error: unknown category {g.category!r} on group {g.id!r}")
         depth, cur = 0, g
         while cur.parent is not None:
             depth, cur = depth + 1, _parent_of(cur, by_id)
@@ -440,11 +428,7 @@ def _node_groups(arch: Arch, depths: dict[str, int]) -> dict[str, str]:
     """Node id to the innermost group whose cells hold it."""
     owner: dict[str, str] = {}
     for n in arch.nodes:
-        holding = [
-            g
-            for g in arch.groups
-            if g.cells[0] <= n.x <= g.cells[2] and g.cells[1] <= n.y <= g.cells[3]
-        ]
+        holding = [g for g in arch.groups if g.cells[0] <= n.x <= g.cells[2] and g.cells[1] <= n.y <= g.cells[3]]
         if holding:
             owner[n.id] = max(holding, key=lambda g: depths[g.id]).id
     return owner
@@ -568,9 +552,7 @@ def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) ->
     w, h = cols * CELL_W + 2 * PAD, rows * CELL_H + 2 * PAD
     r = ICON / 2
 
-    def port(
-        a: tuple[float, float], b: tuple[float, float]
-    ) -> tuple[float, float, float, float]:
+    def port(a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float, float, float]:
         """Point on a's boundary facing b, plus the outward unit direction. Edges
         leave and arrive on the side that points at the other node, so they never
         stab through the icon's face."""
@@ -583,10 +565,7 @@ def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) ->
         return ax, ay + (r + 7) * s, 0.0, s
 
     # Groups first, outermost first: every container sits under its contents.
-    parts: list[str] = [
-        _group_svg(g, depths[g.id])
-        for g in sorted(arch.groups, key=lambda g: depths[g.id])
-    ]
+    parts: list[str] = [_group_svg(g, depths[g.id]) for g in sorted(arch.groups, key=lambda g: depths[g.id])]
     labels: list[tuple[float, float, str]] = []
 
     # Edges next (they sit UNDER the halos + icons), as smooth curves that depart
@@ -633,9 +612,7 @@ def compose_architecture_svg(arch: Arch, stencils: dict[str, dict[str, Any]]) ->
         slot = CATEGORIES.index(n.category) + 1
         ew, eh = float(entry["w"]), float(entry["h"])
         scale = ICON / max(ew, eh)
-        parts.append(
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 8:.1f}" fill="var(--card)"/>'
-        )
+        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 8:.1f}" fill="var(--card)"/>')
         parts.append(
             f'<g transform="translate({cx - ew * scale / 2:.1f},{cy - eh * scale / 2:.1f}) '
             f'scale({scale:.4f})" color="var(--cat-{slot}, var(--sc-icon))">'
@@ -672,9 +649,7 @@ def _load_embeddings(path: Path) -> dict[str, Any]:
     for p in data.get("points", []):
         p.pop("color", None)
         text = p.get("text", "")
-        p["label"] = (
-            p.get("topic", "") + " · " + (text[:64] + ("…" if len(text) > 64 else ""))
-        )
+        p["label"] = p.get("topic", "") + " · " + (text[:LABEL_CHARS] + ("…" if len(text) > LABEL_CHARS else ""))
     return data
 
 
@@ -704,9 +679,7 @@ def build_construction(seed: Path) -> dict[str, Any]:
         check=False,
     )
     if run.returncode:
-        raise SystemExit(
-            f"error: design-profiles could not build {seed}:\n{run.stderr.strip()}"
-        )
+        raise SystemExit(f"error: design-profiles could not build {seed}:\n{run.stderr.strip()}")
     built: dict[str, Any] = json.loads(run.stdout)
     return built
 
@@ -733,16 +706,12 @@ def brand_construction(theme: Theme) -> dict[str, Any]:
     built = build_construction(seed)
     shipped = brand_values(theme)
     for mode, data in built.items():
-        stale = sorted(
-            role
-            for role, hex_ in data["values"].items()
-            if shipped[mode].get(role) != css_hex(hex_)
-        )
+        stale = sorted(role for role, hex_ in data["values"].items() if shipped[mode].get(role) != css_hex(hex_))
         if stale:
             raise SystemExit(
                 f"error: {theme.path} is stale for its seed.css ({seed}); rebuild "
-                f"with design-profiles. {mode} differs at: {', '.join(stale[:8])}"
-                + (f" and {len(stale) - 8} more" if len(stale) > 8 else "")
+                f"with design-profiles. {mode} differs at: {', '.join(stale[:STALE_SHOWN])}"
+                + (f" and {len(stale) - STALE_SHOWN} more" if len(stale) > STALE_SHOWN else "")
             )
     return built
 
@@ -752,9 +721,7 @@ def brand_constructions(themes: list[Theme]) -> dict[str, Any]:
     return {t.name: brand_construction(t) for t in themes}
 
 
-def build_payload(
-    themes: list[Theme], *, build_id: str, single: bool
-) -> dict[str, object]:
+def build_payload(themes: list[Theme], *, build_id: str, single: bool) -> dict[str, object]:
     """Everything the showcase bundle needs, as one JSON block (RD-007)."""
     stencils = load_stencils(DEFAULT_ZIP)
     return {
@@ -762,11 +729,7 @@ def build_payload(
         "single": single,
         # The gallery opens on the skill's default brand (RD-011), whose own
         # defaultTheme then picks the mode. A gallery without it opens on the first.
-        "defaultBrand": (
-            DEFAULT_THEME
-            if any(t.name == DEFAULT_THEME for t in themes)
-            else themes[0].name
-        ),
+        "defaultBrand": (DEFAULT_THEME if any(t.name == DEFAULT_THEME for t in themes) else themes[0].name),
         "cdn": {
             "mermaid": CDN["mermaid"],
             "cytoscape": CDN["cytoscape"],
@@ -842,9 +805,7 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
         "{{THEME_IMPORTS}}": "\n".join(imports),
         "{{THEME_CSS}}": "\n".join(scoped),
         "{{SHOWCASE_BUNDLE_CSS}}": SHOWCASE_BUNDLE_CSS.read_text(encoding="utf-8"),
-        "{{SHOWCASE_BUNDLE_JS}}": _script_safe(
-            SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")
-        ),
+        "{{SHOWCASE_BUNDLE_JS}}": _script_safe(SHOWCASE_BUNDLE_JS.read_text(encoding="utf-8")),
         "{{PAYLOAD}}": _embed_json(payload),
     }
     out = SHOWCASE_HTML.read_text(encoding="utf-8")
@@ -857,10 +818,7 @@ def build_html(themes: list[Theme], *, build_id: str, single: bool) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="showcase.py",
-        description=(
-            "Generate a theme showcase: every brand, the brands you name, or one "
-            "brand alone."
-        ),
+        description=("Generate a theme showcase: every brand, the brands you name, or one brand alone."),
     )
     parser.add_argument(
         "--theme",
@@ -895,10 +853,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--all",
         action="store_true",
-        help=(
-            "Add every installed theme, so each profile sits beside the theme of "
-            "the same name."
-        ),
+        help=("Add every installed theme, so each profile sits beside the theme of the same name."),
     )
     parser.add_argument(
         "--out",
@@ -955,13 +910,7 @@ def output_stem(themes: list[Theme], args: argparse.Namespace) -> str:
     """`showcase` or `showcase-profiles` for a gallery, else the brands shown."""
     seeds = getattr(args, "seed_css", [])
     if args.all or not (args.theme or args.profile or seeds):
-        return (
-            "showcase-compare"
-            if seeds
-            else "showcase-profiles"
-            if args.profile
-            else "showcase"
-        )
+        return "showcase-compare" if seeds else "showcase-profiles" if args.profile else "showcase"
     return "showcase-" + "-".join(t.name.replace(" ", "-") for t in themes)
 
 
@@ -975,11 +924,7 @@ def main(args: argparse.Namespace) -> None:
         build_html(themes, build_id=make_build_id(), single=single),
         encoding="utf-8",
     )
-    which = (
-        themes[0].name
-        if single
-        else f"{len(themes)} brands: " + ", ".join(t.name for t in themes)
-    )
+    which = themes[0].name if single else f"{len(themes)} brands: " + ", ".join(t.name for t in themes)
     print(f"wrote {path} ({which})")
     print("note: self-contained apart from pinned CDN libs — serve it or open it.")
 

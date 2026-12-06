@@ -1,4 +1,6 @@
 # Makefile for the mermaidjs-diagrams skill scripts (TypeScript on Bun).
+# The standard is CODING_STANDARDS.md: width 120, warnings fail, strict types,
+# 90 percent coverage per file and cognitive complexity capped at 15 (biome.json).
 # Run from the repository root: make -C skills/mermaidjs-diagrams/scripts <target>
 
 # ── Source ─────────────────────────────────────────────────────────────────
@@ -24,7 +26,7 @@ THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 # findings are warnings; only errors produce a non-zero exit. That silently
 # masks lint regressions in CI. `--error-on-warnings` promotes any warning
 # to a non-zero exit code so the instrumentation is loud.
-BIOME = bunx --bun @biomejs/biome
+BIOME = bunx --bun @biomejs/biome@2.6.10
 BIOME_FLAGS = --error-on-warnings
 
 .PHONY: all help format format-check lint lint-fix typecheck test test-cov install-ts ci fix cli-demo
@@ -61,39 +63,9 @@ typecheck:
 test:
 	bun test --cwd $(THIS_DIR)
 
-# test-cov enforces a 90% coverage floor on both function and line coverage.
-# Bun's bunfig `coverageThreshold` key enforces per file, so we parse the
-# "All files" row of the text reporter and fail the target ourselves.
-#
-# CRITICAL: the `bun test | tee` pipeline needs `set -o pipefail`; without
-# it `$?` captures tee's exit code (always 0), not bun's, so failing tests
-# silently pass. Every shell line in this recipe runs in ONE sub-shell
-# (backslash continuation), so the `set -o pipefail` at the top applies to
-# the whole recipe.
-COVERAGE_THRESHOLD = 90
-SHELL := /bin/bash
+# test-cov enforces the 90 percent floor on every file, functions and lines.
 test-cov:
-	@set -o pipefail; \
-	bun test --cwd $(THIS_DIR) --coverage 2>&1 | tee $(THIS_DIR)tmp-cov.log; \
-	bun_status=$$?; \
-	line="$$(grep '^All files' $(THIS_DIR)tmp-cov.log || true)"; \
-	funcs=$$(printf '%s' "$$line" | awk -F'|' '{gsub(/ /,""); print $$2}'); \
-	lines=$$(printf '%s' "$$line" | awk -F'|' '{gsub(/ /,""); print $$3}'); \
-	rm -f $(THIS_DIR)tmp-cov.log; \
-	if [ $$bun_status -ne 0 ]; then \
-		printf "\n[FAIL] test-cov: bun test exited %s (failing tests)\n" "$$bun_status" >&2; \
-		exit $$bun_status; \
-	fi; \
-	if [ -z "$$funcs" ] || [ -z "$$lines" ]; then \
-		printf "\n[FAIL] test-cov: could not parse coverage totals from bun output\n" >&2; \
-		exit 1; \
-	fi; \
-	if awk -v f="$$funcs" -v l="$$lines" -v t=$(COVERAGE_THRESHOLD) 'BEGIN { exit (f+0 < t || l+0 < t) ? 1 : 0 }'; then \
-		printf "\n[PASS] test-cov: funcs=%s%% lines=%s%% (threshold %s%%)\n" "$$funcs" "$$lines" "$(COVERAGE_THRESHOLD)"; \
-	else \
-		printf "\n[FAIL] test-cov: coverage below %s%% -- funcs=%s%% lines=%s%%\n" "$(COVERAGE_THRESHOLD)" "$$funcs" "$$lines" >&2; \
-		exit 1; \
-	fi
+	bun test --cwd $(THIS_DIR) --coverage --coverage-threshold=0.90
 
 # ── Install / Misc ─────────────────────────────────────────────────────────
 

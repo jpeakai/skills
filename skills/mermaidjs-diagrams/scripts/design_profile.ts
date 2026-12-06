@@ -104,17 +104,25 @@ export const resolveProfile = (name: string | null, skill: string, roots: Roots)
 };
 
 // ── theme.css reader ────────────────────────────────────────────────────────
+/** Nesting state while scanning CSS: parenthesis depth and the open quote, if any. */
+type Scan = { depth: number; quote: string };
+
+/** Advance the scan past one character that is not a top-level separator. */
+const step = (scan: Scan, ch: string | undefined): void => {
+  if (scan.quote) {
+    if (ch === scan.quote) scan.quote = "";
+  } else if (ch === '"' || ch === "'") scan.quote = ch;
+  else if (ch === "(") scan.depth++;
+  else if (ch === ")") scan.depth--;
+};
+
 /** Index of the next separator outside parentheses and quotes, or -1. */
 const next = (text: string, sep: string, from: number): number => {
-  let depth = 0;
-  let quote = "";
+  const scan: Scan = { depth: 0, quote: "" };
   for (let i = from; i < text.length; i++) {
     const ch = text[i];
-    if (quote) quote = ch === quote ? "" : quote;
-    else if (ch === '"' || ch === "'") quote = ch;
-    else if (ch === "(") depth++;
-    else if (ch === ")") depth--;
-    else if (ch === sep && depth === 0) return i;
+    if (!scan.quote && scan.depth === 0 && ch === sep) return i;
+    step(scan, ch);
   }
   return -1;
 };
@@ -357,6 +365,30 @@ const HELP = [
   "  -h, --help             Show this help and exit",
 ].join("\n");
 
+type CliValues = { mode?: string; groups?: string; sequence?: boolean; diagram?: string };
+
+/** Group names from --groups, or the shared defaults group01..group10. */
+const groupNames = (groups: string | undefined): string[] =>
+  groups?.split(",").map((n) => n.trim()) ??
+  Array.from({ length: 10 }, (_, i) => `group${String(i + 1).padStart(2, "0")}`);
+
+/** Every command that reads a loaded theme: all of them except status. */
+const themeCommand = (command: string, theme: ThemeModes, values: CliValues): string => {
+  if (command === "lint-config") return JSON.stringify(lintConfig(theme), null, 2);
+  if (command === "palette") {
+    const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
+    return JSON.stringify(palette(theme, mode), null, 2);
+  }
+  // A fence is drawn in either mode, so its config and group lines take no --mode (DT-024).
+  if (values.mode !== undefined) throw new Error(`${command} takes no --mode: a fence serves both modes`);
+  if (command === "group-styles") {
+    return (values.sequence ? sequenceBoxes : groupStyles)(theme, groupNames(values.groups)).join("\n");
+  }
+  if (values.diagram === undefined)
+    throw new Error("mermaid-config needs --diagram TYPE: the config depends on the diagram type");
+  return JSON.stringify(fenceConfig(theme, values.diagram), null, 2);
+};
+
 export const main = (argv: string[], roots: Roots = { project: process.cwd(), home: homedir() }): string => {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -381,23 +413,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
       ? "profile: compiled osakanights (resources/themes/osakanights/theme.css)"
       : `profile: ${path}`;
   }
-  const theme = loadProfile(path ?? PREBUILT_PROFILE);
-  if (command === "lint-config") return JSON.stringify(lintConfig(theme), null, 2);
-  if (command === "palette") {
-    const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
-    return JSON.stringify(palette(theme, mode), null, 2);
-  }
-  // A fence is drawn in either mode, so its config and group lines take no --mode (DT-024).
-  if (values.mode !== undefined) throw new Error(`${command} takes no --mode: a fence serves both modes`);
-  if (command === "group-styles") {
-    const names =
-      values.groups?.split(",").map((n) => n.trim()) ??
-      Array.from({ length: 10 }, (_, i) => `group${String(i + 1).padStart(2, "0")}`);
-    return (values.sequence ? sequenceBoxes : groupStyles)(theme, names).join("\n");
-  }
-  if (values.diagram === undefined)
-    throw new Error("mermaid-config needs --diagram TYPE: the config depends on the diagram type");
-  return JSON.stringify(fenceConfig(theme, values.diagram), null, 2);
+  return themeCommand(command, loadProfile(path ?? PREBUILT_PROFILE), values);
 };
 
 if (import.meta.main) {

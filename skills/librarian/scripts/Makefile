@@ -8,8 +8,10 @@ TS_SRC = $(addsuffix .ts,$(TS_SCRIPTS)) $(addsuffix .test.ts,$(TS_SCRIPTS))
 # ── Paths ───────────────────────────────────────────────────────────────
 THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
+# The standard is CODING_STANDARDS.md: width 120, warnings fail, strict types,
+# 90 percent coverage and cognitive complexity capped at 15 (biome.json).
 # biome via bunx so it stays out of package.json; --bun pins the runtime.
-BIOME = bunx --bun @biomejs/biome
+BIOME = bunx --bun @biomejs/biome@2.6.10
 
 .PHONY: all help clean install \
         format format-ts format-check format-check-ts \
@@ -28,7 +30,7 @@ format-check-ts: ; $(BIOME) format $(TS_SRC)
 
 # ── Lint ────────────────────────────────────────────────────────────────
 lint: lint-ts
-lint-ts:         ; $(BIOME) lint $(TS_SRC)
+lint-ts:         ; $(BIOME) lint --error-on-warnings $(TS_SRC)
 lint-fix: lint-fix-ts
 lint-fix-ts:     ; $(BIOME) lint --write $(TS_SRC)
 

@@ -111,109 +111,142 @@ export const meta = (node: RootContent, between: (a: Positioned, b: Positioned) 
 const startOf = (n: Positioned): number => n.position?.start.offset ?? 0;
 const endOf = (n: Positioned): number => n.position?.end.offset ?? 0;
 
-export const index = (source: string): Indexed => {
-  const tree = parser.parse(source) as Root;
-  // The slice is the content. mdast only says where it starts and stops.
-  const between = (a: Positioned, b: Positioned): string => source.slice(startOf(a), endOf(b));
-  const slice = (n: Positioned): string => between(n, n);
+/** Shared state while one document's top-level nodes are walked in order. */
+type IndexState = {
+  between: (a: Positioned, b: Positioned) => string;
+  gapAfter: Map<RootContent, number>;
+  open: Map<number, Section>;
+  preamble: Block[];
+  root: Section[];
+};
 
-  let frontmatter: unknown;
-  const root: Section[] = [];
-  // Blocks before any heading. A document whose title lives in frontmatter has
-  // no H1, so this is not an edge case - it is the normal shape for a generated
-  // sibling, and dropping it silently loses the document's opening.
-  const preamble: Block[] = [];
-  const open = new Map<number, Section>();
+/** The deepest open section, or none before the first heading. */
+const deepest = (open: Map<number, Section>): Section | undefined => open.get(Math.max(...[...open.keys()], 0));
 
-  // Blank lines after each top-level node. Normally one; where it is not - two
-  // fences butted together to show a command and its output, or an extra line
-  // before a heading - it must be recorded, because "join everything with a
-  // blank line" silently reformats the document.
+/** A gap of exactly one blank line is the default and stays unrecorded. */
+const unusualGap = (gap: number | undefined): gap is number => gap !== undefined && gap !== 1;
+
+/**
+ * Blank lines after each top-level node. Normally one; where it is not - two
+ * fences butted together to show a command and its output, or an extra line
+ * before a heading - it must be recorded, because "join everything with a
+ * blank line" silently reformats the document.
+ */
+const gapsAfter = (tree: Root, source: string): Map<RootContent, number> => {
   const gapAfter = new Map<RootContent, number>();
   tree.children.forEach((node, i) => {
     const next = tree.children[i + 1];
     if (!next || node.type === "yaml") return;
     gapAfter.set(node, source.slice(endOf(node), startOf(next)).split("\n").length - 2);
   });
+  return gapAfter;
+};
 
-  const push = (node: RootContent): void => {
-    const target = open.get(Math.max(...[...open.keys()], 0));
-    const block: Block = { type: node.type, md: slice(node), ...meta(node, between) };
-    const gap = gapAfter.get(node);
-    if (gap !== undefined && gap !== 1) block.gap = gap;
-    if (!target) {
-      preamble.push(block);
-      return;
-    }
-    if (Array.isArray(target.content)) target.content.push(block);
-    else target.content = [block];
-  };
-
-  for (const node of tree.children) {
-    if (node.type === "yaml") {
-      frontmatter = parseYaml(node.value);
-      continue;
-    }
-    if (node.type === "heading") {
-      const h = node as Heading;
-      for (const d of [...open.keys()]) if (d >= h.depth) open.delete(d);
-      const parent = open.get(Math.max(...[...open.keys()], 0));
-      const key = slug(mdToString(h));
-      // The heading is a slice like everything else, or `### \`build.ts\`` comes
-      // back as `### build.ts`. Only `key` uses the flattened text, because a
-      // slug wants it; anything reconstruction reads must be the slice.
-      const first = h.children[0];
-      const last = h.children[h.children.length - 1];
-      const gap = gapAfter.get(node);
-      const section: Section = {
-        key,
-        // Dotted address, so a query selects a section directly instead of
-        // recursing: .sections[] | select(.path == "problem.symptom")
-        path: parent ? `${parent.path}.${key}` : key,
-        heading: first && last ? between(first, last) : "",
-        depth: h.depth,
-        ...(gap !== undefined && gap !== 1 ? { gap } : {}),
-      };
-      if (parent) {
-        parent.sections = parent.sections ?? [];
-        parent.sections.push(section);
-      } else root.push(section);
-      open.set(h.depth, section);
-      continue;
-    }
-    push(node);
+const pushBlock = (state: IndexState, node: RootContent): void => {
+  const target = deepest(state.open);
+  const block: Block = { type: node.type, md: state.between(node, node), ...meta(node, state.between) };
+  const gap = state.gapAfter.get(node);
+  if (unusualGap(gap)) block.gap = gap;
+  if (!target) {
+    state.preamble.push(block);
+    return;
   }
+  if (Array.isArray(target.content)) target.content.push(block);
+  else target.content = [block];
+};
 
-  // A section holding exactly one paragraph collapses to a plain scalar - the
-  // common case, and it keeps the YAML readable. Only when the block carries no
-  // gap: collapsing to a bare string would throw the gap away, and a shortcut
-  // that discards a field is indistinguishable from a bug.
-  const collapse = (s: Section): void => {
-    const c = s.content as Block[] | undefined;
-    if (c?.length === 1 && c[0]?.type === "paragraph" && c[0]?.gap === undefined) s.content = c[0].md;
-    s.sections?.forEach(collapse);
+const openSection = (state: IndexState, h: Heading): void => {
+  for (const d of [...state.open.keys()]) if (d >= h.depth) state.open.delete(d);
+  const parent = deepest(state.open);
+  const key = slug(mdToString(h));
+  // The heading is a slice like everything else, or `### \`build.ts\`` comes
+  // back as `### build.ts`. Only `key` uses the flattened text, because a
+  // slug wants it; anything reconstruction reads must be the slice.
+  const first = h.children[0];
+  const last = h.children[h.children.length - 1];
+  const gap = state.gapAfter.get(h);
+  const section: Section = {
+    key,
+    // Dotted address, so a query selects a section directly instead of
+    // recursing: .sections[] | select(.path == "problem.symptom")
+    path: parent ? `${parent.path}.${key}` : key,
+    heading: first && last ? state.between(first, last) : "",
+    depth: h.depth,
+    ...(unusualGap(gap) ? { gap } : {}),
   };
-  root.forEach(collapse);
+  if (parent) {
+    parent.sections = parent.sections ?? [];
+    parent.sections.push(section);
+  } else state.root.push(section);
+  state.open.set(h.depth, section);
+};
 
+/**
+ * A section holding exactly one paragraph collapses to a plain scalar - the
+ * common case, and it keeps the YAML readable. Only when the block carries no
+ * gap: collapsing to a bare string would throw the gap away, and a shortcut
+ * that discards a field is indistinguishable from a bug.
+ */
+const collapse = (s: Section): void => {
+  const c = s.content as Block[] | undefined;
+  if (c?.length === 1 && c[0]?.type === "paragraph" && c[0]?.gap === undefined) s.content = c[0].md;
+  s.sections?.forEach(collapse);
+};
+
+/** Newlines after the last block. */
+const trailingLines = (tree: Root, source: string): number => {
   const last = tree.children[tree.children.length - 1];
-  const trailing = last ? (source.slice(endOf(last)).match(/\n/g) ?? []).length : 0;
+  return last ? (source.slice(endOf(last)).match(/\n/g) ?? []).length : 0;
+};
 
-  // The symmetric case: blank lines before the first block, whether the file
-  // opens with them or the frontmatter is followed by more than one.
+/**
+ * The symmetric case: blank lines before the first block, whether the file
+ * opens with them or the frontmatter is followed by more than one.
+ */
+const leadingLines = (tree: Root, source: string): number => {
   const yamlNode = tree.children.find((c) => c.type === "yaml");
   const firstNode = tree.children.find((c) => c.type !== "yaml");
-  const leading = firstNode
-    ? source.slice(yamlNode ? endOf(yamlNode) : 0, startOf(firstNode)).split("\n").length - (yamlNode ? 2 : 1)
-    : 0;
+  if (!firstNode) return 0;
+  const from = yamlNode ? endOf(yamlNode) : 0;
+  return source.slice(from, startOf(firstNode)).split("\n").length - (yamlNode ? 2 : 1);
+};
 
-  const pre =
-    preamble.length === 0
-      ? undefined
-      : preamble.length === 1 && preamble[0]?.type === "paragraph"
-        ? preamble[0].md
-        : preamble;
+/** A lone paragraph before any heading collapses to a scalar, like a section. */
+const preambleValue = (preamble: Block[]): string | Block[] | undefined => {
+  if (preamble.length === 0) return undefined;
+  const only = preamble.length === 1 ? preamble[0] : undefined;
+  return only?.type === "paragraph" ? only.md : preamble;
+};
 
-  return { frontmatter, preamble: pre, sections: root, leading, trailing };
+export const index = (source: string): Indexed => {
+  const tree = parser.parse(source) as Root;
+  // Blocks before any heading. A document whose title lives in frontmatter has
+  // no H1, so this is not an edge case - it is the normal shape for a generated
+  // sibling, and dropping it silently loses the document's opening.
+  const state: IndexState = {
+    // The slice is the content. mdast only says where it starts and stops.
+    between: (a, b) => source.slice(startOf(a), endOf(b)),
+    gapAfter: gapsAfter(tree, source),
+    open: new Map<number, Section>(),
+    preamble: [],
+    root: [],
+  };
+
+  let frontmatter: unknown;
+  for (const node of tree.children) {
+    if (node.type === "yaml") frontmatter = parseYaml(node.value);
+    else if (node.type === "heading") openSection(state, node);
+    else pushBlock(state, node);
+  }
+  state.root.forEach(collapse);
+
+  return {
+    frontmatter,
+    preamble: preambleValue(state.preamble),
+    sections: state.root,
+    leading: leadingLines(tree, source),
+    trailing: trailingLines(tree, source),
+  };
 };
 
 // ── YAML emission (hand-rolled, for block-scalar control) ─────────────────

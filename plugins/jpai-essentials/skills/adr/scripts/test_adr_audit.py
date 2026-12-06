@@ -45,9 +45,7 @@ def record(number: int, title: str, *, status: str = "Accepted, 2026-01-01", rel
 
 def section(number: int, title: str) -> str:
     """The same record as one section of a single-file log: every heading one level deeper."""
-    return "\n".join(
-        "#" + line if line.startswith("#") else line for line in record(number, title).splitlines()
-    )
+    return "\n".join("#" + line if line.startswith("#") else line for line in record(number, title).splitlines())
 
 
 def write(repo: Path, rel: str, text: str) -> None:
@@ -508,9 +506,7 @@ def test_cli_exits_zero_when_compliant(repo: Path, capsys: pytest.CaptureFixture
     assert "ADR audit: 2 records in 1 surfaces" in capsys.readouterr().out
 
 
-def test_cli_exits_one_on_a_red_finding_and_emits_json(
-    repo: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_exits_one_on_a_red_finding_and_emits_json(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     shutil.move(repo / "AGENTS.md", repo / "agents.aside")
     assert run([str(repo), "--json"]) == 1
     assert json.loads(capsys.readouterr().out)["findings"][0]["check"] == "wiring"

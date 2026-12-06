@@ -52,9 +52,7 @@ def test_accepts_right_side_and_preserves_source() -> None:
     ],
 )
 def test_rejects_displaced_legends(changes: dict[str, object]) -> None:
-    assert legends.check(
-        chart({"layout": {"showlegend": True, "legend": RIGHT | changes}})
-    )
+    assert legends.check(chart({"layout": {"showlegend": True, "legend": RIGHT | changes}}))
 
 
 @pytest.mark.parametrize(
@@ -75,12 +73,7 @@ def test_rejects_missing_or_malformed_settings(payload: object) -> None:
 
 @pytest.mark.parametrize("visibility", [None, False, "true", 1])
 def test_legend_visibility_is_explicit(visibility: object) -> None:
-    assert (
-        "showlegend"
-        in legends.check(
-            chart({"layout": {"showlegend": visibility, "legend": RIGHT}})
-        )[0]
-    )
+    assert "showlegend" in legends.check(chart({"layout": {"showlegend": visibility, "legend": RIGHT}}))[0]
 
 
 @pytest.mark.parametrize("name", ["legend", "legend2"])
@@ -112,9 +105,7 @@ def test_bad_json_and_multiple_fences_report_locations() -> None:
     assert "line 5" in errors[1]
 
 
-def test_cli_is_read_only_and_reports_errors(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_cli_is_read_only_and_reports_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     path = tmp_path / "chart.md"
     path.write_text(chart({}))
     before = path.read_bytes()

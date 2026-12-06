@@ -189,41 +189,39 @@ function parseProperties(raw: string): Record<string, string> {
  * Extract every style-bearing directive from a mermaid source. Returns them
  * with 1-based line numbers for reporting.
  */
+const BLOCK_DIRECTIVES: ReadonlyArray<readonly [StyleDirective["kind"], RegExp]> = [
+  ["classDef", CLASSDEF_RE],
+  ["style", STYLE_RE],
+  ["linkStyle", LINKSTYLE_RE],
+];
+
+/** The classDef, style or linkStyle directive a line declares, if any. */
+function blockDirective(line: string, lineNo: number): StyleDirective | undefined {
+  for (const [kind, re] of BLOCK_DIRECTIVES) {
+    const m = re.exec(line);
+    if (m) return { kind, selector: m[1] ?? "", properties: parseProperties(m[2] ?? ""), line: lineNo };
+  }
+  return undefined;
+}
+
+/** Inline `:::className` can occur on any line, so it is scanned separately. */
+function inlineClasses(line: string, lineNo: number): StyleDirective[] {
+  return [...line.matchAll(INLINE_CLASS_RE)].map((inlineMatch) => ({
+    kind: "inlineClass" as const,
+    selector: inlineMatch[1] ?? "",
+    class_name: inlineMatch[2] ?? "",
+    properties: {},
+    line: lineNo,
+  }));
+}
+
 export function extractStyleDirectives(source: string): StyleDirective[] {
   const out: StyleDirective[] = [];
-  const lines = source.split("\n");
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] ?? "";
-    const lineNo = i + 1;
-
-    let m = CLASSDEF_RE.exec(line);
-    if (m) {
-      out.push({ kind: "classDef", selector: m[1] ?? "", properties: parseProperties(m[2] ?? ""), line: lineNo });
-      continue;
-    }
-    m = STYLE_RE.exec(line);
-    if (m) {
-      out.push({ kind: "style", selector: m[1] ?? "", properties: parseProperties(m[2] ?? ""), line: lineNo });
-      continue;
-    }
-    m = LINKSTYLE_RE.exec(line);
-    if (m) {
-      out.push({ kind: "linkStyle", selector: m[1] ?? "", properties: parseProperties(m[2] ?? ""), line: lineNo });
-      continue;
-    }
-
-    // Inline `:::className` can occur on any line — scan separately.
-    for (const inlineMatch of line.matchAll(INLINE_CLASS_RE)) {
-      out.push({
-        kind: "inlineClass",
-        selector: inlineMatch[1] ?? "",
-        class_name: inlineMatch[2] ?? "",
-        properties: {},
-        line: lineNo,
-      });
-    }
-  }
+  source.split("\n").forEach((line, i) => {
+    const directive = blockDirective(line, i + 1);
+    if (directive) out.push(directive);
+    else out.push(...inlineClasses(line, i + 1));
+  });
   return out;
 }
 
@@ -283,16 +281,12 @@ export async function readStdin(stream: ReadableStream<Uint8Array> = Bun.stdin.s
   return chunks.map((c) => decoder.decode(c)).join("");
 }
 
-// `readInput` is the --stdin source, called only when --stdin is given. The CLI
-// reads the process's stdin; tests always inject their input so the batch path
-// runs in-process, under coverage, independent of the test runner's own stdin.
-export async function main(
-  argv: string[] = Bun.argv.slice(2),
-  readInput: () => Promise<string> = readStdin,
-): Promise<number> {
-  let parsed: ReturnType<typeof parseArgs>;
+type CliValues = { json?: boolean; stdin?: boolean; over?: string; color?: boolean; help?: boolean };
+
+/** Parsed CLI arguments, or the exit code for a usage error. */
+function parseCli(argv: string[]): { values: CliValues; positionals: string[] } | number {
   try {
-    parsed = parseArgs({
+    const parsed = parseArgs({
       args: argv,
       options: {
         json: { type: "boolean", default: false },
@@ -304,64 +298,72 @@ export async function main(
       allowPositionals: true,
       strict: true,
     });
+    return { values: parsed.values, positionals: parsed.positionals };
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`error: ${msg}`);
     printHelp();
     return 2;
   }
-  const { values, positionals } = parsed;
+}
 
-  if (values.help) {
-    printHelp();
-    return 0;
+/** Assess every [fg, bg] pair in a JSON batch, or return the usage exit code. */
+function assessBatch(raw: string): ContrastAssessment[] | number {
+  let pairs: unknown;
+  try {
+    pairs = JSON.parse(raw);
+  } catch (err) {
+    console.error(`error: stdin is not valid JSON: ${(err as Error).message}`);
+    return 2;
   }
-
-  // ── stdin mode: JSON array of [fg, bg] pairs in, array of assessments out ──
-  if (values.stdin) {
-    const raw = await readInput();
-    let pairs: unknown;
+  if (!Array.isArray(pairs)) {
+    console.error("error: --stdin expects a JSON array of [fg, bg] pairs");
+    return 2;
+  }
+  const results: ContrastAssessment[] = [];
+  for (const [idx, entry] of pairs.entries()) {
+    if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== "string" || typeof entry[1] !== "string") {
+      console.error(`error: pair ${idx} is not a [string, string] tuple`);
+      return 2;
+    }
     try {
-      pairs = JSON.parse(raw);
+      results.push(wcagAssess(entry[0], entry[1]));
     } catch (err) {
-      console.error(`error: stdin is not valid JSON: ${(err as Error).message}`);
+      console.error(`error: pair ${idx} (${entry[0]} / ${entry[1]}): ${(err as Error).message}`);
       return 2;
     }
-    if (!Array.isArray(pairs)) {
-      console.error("error: --stdin expects a JSON array of [fg, bg] pairs");
-      return 2;
-    }
-
-    const results: ContrastAssessment[] = [];
-    let anyFailure = false;
-    for (const [idx, entry] of pairs.entries()) {
-      if (!Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== "string" || typeof entry[1] !== "string") {
-        console.error(`error: pair ${idx} is not a [string, string] tuple`);
-        return 2;
-      }
-      try {
-        const assessment = wcagAssess(entry[0], entry[1]);
-        results.push(assessment);
-        if (!assessment.passes_aa_normal) anyFailure = true;
-      } catch (err) {
-        console.error(`error: pair ${idx} (${entry[0]} / ${entry[1]}): ${(err as Error).message}`);
-        return 2;
-      }
-    }
-
-    if (values.json) {
-      console.log(JSON.stringify(results, null, 2));
-    } else {
-      for (const a of results) {
-        console.log(formatAssessment(a, Boolean(values.color)));
-        console.log();
-      }
-    }
-    return anyFailure ? 1 : 0;
   }
+  return results;
+}
 
-  // ── Pair mode: positional fg, bg ─────────────────────────────────────────
-  if (positionals.length !== 2) {
+// ── stdin mode: JSON array of [fg, bg] pairs in, array of assessments out ──
+function runBatch(raw: string, values: CliValues): number {
+  const results = assessBatch(raw);
+  if (typeof results === "number") return results;
+  if (values.json) {
+    console.log(JSON.stringify(results, null, 2));
+  } else {
+    for (const a of results) {
+      console.log(formatAssessment(a, Boolean(values.color)));
+      console.log();
+    }
+  }
+  return results.every((a) => a.passes_aa_normal) ? 0 : 1;
+}
+
+// --over <backdrop>: resolve translucency via the two-layer stack —
+// bg composites over the backdrop, then fg composites over that. Lets you
+// score a translucent fill (bg) under a translucent label (fg) on a page.
+function assessPair(fg: string, bg: string, over: string | undefined): ContrastAssessment {
+  if (!over) return wcagAssess(fg, bg);
+  const backdrop = compositeOver(bg, over);
+  return wcagAssess(compositeOver(fg, backdrop), backdrop);
+}
+
+// ── Pair mode: positional fg, bg ─────────────────────────────────────────
+function runPair(positionals: string[], values: CliValues): number {
+  const [fg, bg] = positionals;
+  if (positionals.length !== 2 || fg === undefined || bg === undefined) {
     if (positionals.length === 0) {
       printHelp();
       return 2;
@@ -372,17 +374,7 @@ export async function main(
 
   let assessment: ContrastAssessment;
   try {
-    let fg = positionals[0] ?? "";
-    let bg = positionals[1] ?? "";
-    // --over <backdrop>: resolve translucency via the two-layer stack —
-    // bg composites over the backdrop, then fg composites over that. Lets you
-    // score a translucent fill (bg) under a translucent label (fg) on a page.
-    const over = typeof values.over === "string" ? values.over : undefined;
-    if (over) {
-      bg = compositeOver(bg, over);
-      fg = compositeOver(fg, bg);
-    }
-    assessment = wcagAssess(fg, bg);
+    assessment = assessPair(fg, bg, values.over || undefined);
   } catch (err) {
     console.error(`error: could not parse colors: ${(err as Error).message}`);
     return 2;
@@ -394,6 +386,24 @@ export async function main(
     console.log(formatAssessment(assessment, Boolean(values.color)));
   }
   return assessment.passes_aa_normal ? 0 : 1;
+}
+
+// `readInput` is the --stdin source, called only when --stdin is given. The CLI
+// reads the process's stdin; tests always inject their input so the batch path
+// runs in-process, under coverage, independent of the test runner's own stdin.
+export async function main(
+  argv: string[] = Bun.argv.slice(2),
+  readInput: () => Promise<string> = readStdin,
+): Promise<number> {
+  const parsed = parseCli(argv);
+  if (typeof parsed === "number") return parsed;
+  const { values, positionals } = parsed;
+  if (values.help) {
+    printHelp();
+    return 0;
+  }
+  if (values.stdin) return runBatch(await readInput(), values);
+  return runPair(positionals, values);
 }
 
 // Only run main() when executed directly, not when imported as a library.

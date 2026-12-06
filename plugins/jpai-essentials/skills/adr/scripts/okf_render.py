@@ -318,7 +318,7 @@ def script_json(value: Any) -> str:
     reason: they are literal line terminators to a JavaScript parser.
     """
     text = json.dumps(value, separators=(",", ":"))
-    return text.replace("</", "<\\/").replace(" ", "\\u2028").replace(" ", "\\u2029")
+    return text.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
 def environment(by_id: dict[str, Record], template_dir: Path = TEMPLATE_DIR) -> Environment:
@@ -446,9 +446,7 @@ def build(
 
 
 def main(args: argparse.Namespace) -> int:
-    logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO, format="%(message)s", stream=sys.stderr
-    )
+    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(message)s", stream=sys.stderr)
     try:
         result = render(
             args.directory,
@@ -481,9 +479,7 @@ def main(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("directory", type=Path, help="bundle directory holding the .yml records")
-    parser.add_argument(
-        "--schema", type=Path, default=DEFAULT_SCHEMA, help="record schema (default: the skill's own)"
-    )
+    parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA, help="record schema (default: the skill's own)")
     parser.add_argument(
         "--group-by",
         choices=["tag", "plan_id"],

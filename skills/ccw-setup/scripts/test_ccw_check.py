@@ -12,6 +12,7 @@ exercised against a local git repository and file:// URLs.
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -142,23 +143,33 @@ def published(versions: dict[str, str]) -> ccw_check.Fetch:
     return fetch
 
 
+def test_plugin_list_matches_setup_script_default() -> None:
+    script = (Path(ccw_check.__file__).parent / "cloud-setup.sh").read_text(encoding="utf-8")
+    default = re.search(r'^PLUGINS="\$\{CCW_PLUGINS:-([^}]*)\}"', script, re.MULTILINE)
+    assert default is not None
+    assert tuple(default.group(1).split()) == ccw_check.PLUGINS
+
+
 def test_versions_all_current(env: dict[str, str]) -> None:
-    write_installed(env, {"jpai-essentials": "1.2.0", "jpai-ccw": "0.1.0"})
+    current = {"jpai-essentials": "1.2.0", "jpai-ccw": "0.1.0", "jpai-principles": "0.3.0"}
+    write_installed(env, current)
     Path(env["CCW_RELEASE_FILE"]).write_text("CCW_RELEASE=ccw/v0.1.0\nCCW_CACHE_BUST=2026-01-01\n")
-    fetch = published({"jpai-essentials": "1.2.0", "jpai-ccw": "0.1.0"})
-    got = statuses(ccw_check.check_versions(env, fetch, lambda: ["ccw/v0.1.0"]))
+    got = statuses(ccw_check.check_versions(env, published(current), lambda: ["ccw/v0.1.0"]))
     assert set(got.values()) == {OK}
+    assert "versions jpai-principles" in got
 
 
 def test_versions_report_lag_and_name_the_change(env: dict[str, str]) -> None:
     write_installed(env, {"jpai-essentials": "1.2.0"})
     Path(env["CCW_RELEASE_FILE"]).write_text("CCW_RELEASE=ccw/v0.1.0\n")
-    fetch = published({"jpai-essentials": "1.10.0", "jpai-ccw": "0.2.0"})
+    fetch = published({"jpai-essentials": "1.10.0", "jpai-ccw": "0.2.0", "jpai-principles": "0.3.0"})
     results = ccw_check.check_versions(env, fetch, lambda: ["ccw/v0.1.0", "ccw/v0.10.0", "ccw/v0.2.0"])
     by_check = {r.check: r for r in results}
     assert by_check["versions jpai-essentials"].status == DRIFT
     assert "CCW_CACHE_BUST" in by_check["versions jpai-essentials"].detail
     assert by_check["versions jpai-ccw"].status == DRIFT
+    assert by_check["versions jpai-principles"].status == DRIFT
+    assert "not installed" in by_check["versions jpai-principles"].detail
     assert by_check["versions setup-script"].status == DRIFT
     assert "ccw/v0.10.0" in by_check["versions setup-script"].detail
 

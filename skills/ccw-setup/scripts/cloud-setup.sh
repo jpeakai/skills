@@ -12,13 +12,13 @@
 #   CCW_AWS_REGION      region written to each AWS profile
 #   CCW_ROLE_ARN        role the `ccw` profile assumes
 #   CCW_ADMIN_ROLE_ARN  role the `ccw-admin` profile assumes (its external ID is per session)
-#   CCW_PLUGINS         plugins to install, default "jpai-essentials jpai-ccw"
+#   CCW_PLUGINS         plugins to install, default "jpai-essentials jpai-ccw jpai-principles"
 #   CCW_RELEASE_FILE    where the release is recorded, default /etc/ccw/release
 set -euo pipefail
 
 MARKETPLACE_URL="${CCW_MARKETPLACE_URL:-https://github.com/jpeakai/skills.git}"
 MARKETPLACE="${CCW_MARKETPLACE:-jpeakai}"
-PLUGINS="${CCW_PLUGINS:-jpai-essentials jpai-ccw}"
+PLUGINS="${CCW_PLUGINS:-jpai-essentials jpai-ccw jpai-principles}"
 RELEASE_FILE="${CCW_RELEASE_FILE:-/etc/ccw/release}"
 
 log() { printf 'cloud-setup: %s\n' "$*"; }

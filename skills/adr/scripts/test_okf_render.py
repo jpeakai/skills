@@ -267,9 +267,7 @@ def test_strip_frontmatter_leaves_an_unterminated_block_alone() -> None:
 
 
 def test_repo_tokens_override_the_defaults(bundle: Path) -> None:
-    (bundle / "tokens.json").write_text(
-        json.dumps({"themes": {"light": {"accent": "#ff0000"}}}), encoding="utf-8"
-    )
+    (bundle / "tokens.json").write_text(json.dumps({"themes": {"light": {"accent": "#ff0000"}}}), encoding="utf-8")
     okf_render.render(bundle)
     html = (bundle / "graph.html").read_text(encoding="utf-8")
     match = re.search(r'<script id="token-data" type="application/json">(.*?)</script>', html, re.DOTALL)
@@ -372,9 +370,7 @@ def test_the_shipped_example_matches_its_committed_output(bundle: Path) -> None:
             f"{generated.name} drifted from the committed golden; "
             "re-run okf_render.py over resources/okf_yaml/example if intended"
         )
-    assert json.loads((bundle / "graph.json").read_text()) == json.loads(
-        (EXAMPLE_DIR / "graph.json").read_text()
-    )
+    assert json.loads((bundle / "graph.json").read_text()) == json.loads((EXAMPLE_DIR / "graph.json").read_text())
 
 
 # ── failure paths ───────────────────────────────────────────────────────

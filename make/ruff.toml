@@ -1,0 +1,10 @@
+# The shared Ruff configuration for skill scripts, used by make/python.mk.
+# The rule set matches the repository Tools (tools/plugin-ci/pyproject.toml).
+line-length = 120
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PL", "RUF"]
+
+[lint.per-file-ignores]
+"test_*.py" = ["PLR2004"]
+"conftest.py" = ["PLR2004"]

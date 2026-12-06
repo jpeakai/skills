@@ -21,6 +21,9 @@ IGNORED = {
     "evals",
     ".coverage",
     ".mypy_cache",
+    # A skill's quality gate includes the repository's make/ fragments, so it is
+    # a maintenance tool: installed skills need only their runtime scripts.
+    "Makefile",
 }
 
 

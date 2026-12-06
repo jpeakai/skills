@@ -1,0 +1,87 @@
+# Shared skill gate fragments
+
+Every skill with `scripts/` runs the same quality gate:
+
+```sh
+make -C skills/<skill>/scripts ci
+```
+
+The rules and thresholds live here, once.
+Each skill Makefile includes the fragments for its languages and adds only targets that are genuinely its own.
+The decision is recorded in [ADR-0012](../adrs/0012-shared-skill-make-standard.md).
+
+## Fragments
+
+| File | Provides |
+|---|---|
+| `python.mk` | Ruff format and lint, complexipy, strict mypy, and per-module coverage for every PEP 723 `test_*.py` |
+| `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
+| `shell.mk` | `bash -n` on every `*.sh` |
+| `gate.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites; include it last |
+| `ruff.toml` | The shared Ruff configuration used by `python.mk` |
+| `biome.json` | The shared Biome configuration used by `bun-ts.mk` |
+
+Tool versions are pinned in the fragments: Ruff, mypy and complexipy in `python.mk`, and Biome in `bun-ts.mk`.
+
+## The standard
+
+| Tenet | Python, `python.mk` | TypeScript, `bun-ts.mk` |
+|---|---|---|
+| Formatting drift fails | `ruff format --check`, width 120 | `biome format`, width 120 |
+| Lint warnings fail | `ruff check` with E, F, I, UP, B, SIM, PL and RUF | `biome lint --error-on-warnings`, recommended rules |
+| Strict types | `mypy --strict` on every non-test module | `tsc --strict --noUncheckedIndexedAccess` |
+| Coverage of at least 90 percent | Per module, from each `test_NAME.py` covering `NAME.py` | Per file, from `bun test --coverage-threshold` |
+| Complexity capped at 15 | complexipy cognitive complexity | Biome `noExcessiveCognitiveComplexity` |
+| Tests discovered | Every `test_*.py`, each in its own PEP 723 environment | Every `*.test.ts` |
+
+Shell scripts are parsed with `bash -n`; no shell formatter or linter is part of the standard.
+
+## Include a fragment
+
+A skill Makefile sets `THIS_DIR`, finds `make/` from it, and includes the fragments:
+
+```makefile
+THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+MAKE_DIR := $(abspath $(THIS_DIR)../../../make)
+
+include $(MAKE_DIR)/python.mk
+include $(MAKE_DIR)/gate.mk
+```
+
+`make -C skills/<skill>/scripts ci` then works from any directory, and a bare `make` runs `ci`.
+
+## Configure a fragment
+
+Fragments discover sources by naming convention, so most skills set nothing.
+
+| Variable | Fragment | Purpose |
+|---|---|---|
+| `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML` |
+
+A Python test file must be named after the module it covers: `test_NAME.py` is coverage-gated against `NAME.py`.
+A TypeScript skill keeps its own `tsconfig.json` for module settings; `bun-ts.mk` adds the strict flags.
+
+## Extend a gate
+
+Add a skill-specific check as an ordinary target and append it to a composite list:
+
+```makefile
+.PHONY: node-check
+CI_TARGETS += node-check
+node-check:
+	node $(THIS_DIR)profiles.ts --help > /dev/null
+```
+
+| List | Composite |
+|---|---|
+| `CI_TARGETS` | `ci` |
+| `FIX_TARGETS` | `fix` |
+| `CLEAN_PATHS` | `clean`, relative to `THIS_DIR` |
+
+The lists expand when the composite runs, so an append works before or after the `gate.mk` include.
+Never override a shared threshold, rule set or width in a skill; change it here for every skill at once.
+
+## Publication
+
+Skill Makefiles are maintenance tools.
+Plugin sync leaves every `Makefile` out of `plugins/*/skills/`, because installed skills need only their runtime scripts.

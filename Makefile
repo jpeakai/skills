@@ -120,7 +120,7 @@ codex-setup:
 # from .kiro/skills/, so the canonical skills are copied there too, minus the
 # same build artefacts and evals that sync_plugins.py keeps out of the packs.
 KIRO_EXCLUDES := --exclude README.md
-SKILL_EXCLUDES := $(foreach d,node_modules __pycache__ .venv .mmdc_cache .pytest_cache .ruff_cache .mypy_cache .coverage evals,--exclude $(d))
+SKILL_EXCLUDES := $(foreach d,node_modules __pycache__ .venv .mmdc_cache .pytest_cache .ruff_cache .mypy_cache .complexipy_cache .coverage evals,--exclude $(d))
 
 kiro-setup:
 	rsync -a $(KIRO_EXCLUDES) kiro-conf/ ../.kiro/

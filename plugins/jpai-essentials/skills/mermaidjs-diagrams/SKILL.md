@@ -528,6 +528,5 @@ means the diagram is at fault. See `resources/render_troubleshooting.md`.
 | `scripts/design_profile.ts` | Read the selected design profile (or a bundled theme: osakanights, v2ai) as an `mmdc` config, a categorical palette, or native Slopstopper lint configuration |
 | `scripts/color_contrast.ts` | WCAG + APCA contrast calculator for arbitrary CSS color pairs (ad-hoc / stdin batch) |
 | `resources/themes/` | Bundled design-profiles builds: `osakanights` (the fallback) and `v2ai` |
-| `scripts/Makefile` | `make fix` + `make ci` SDLC loop plus `cli-demo` target showing the profile reader and the pair calculator |
 
 Worked before-and-after diagrams for every Mermaid family live in the published Slopstopper repository's `examples/` folder, beside its [rules reference](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md).

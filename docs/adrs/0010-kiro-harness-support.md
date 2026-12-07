@@ -16,7 +16,7 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0010 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0010: Support Kiro through Agent Plugins manifests and kiro-conf hook wiring
 
 ## Decision
 

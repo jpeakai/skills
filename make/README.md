@@ -8,7 +8,7 @@ make -C skills/<skill>/scripts ci
 
 The rules and thresholds live here, once.
 Each skill Makefile includes the fragments for its languages and adds only targets that are genuinely its own.
-The decision is recorded in [ADR-0012](../adrs/0012-shared-skill-make-standard.md).
+The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-standard.md).
 
 ## Fragments
 

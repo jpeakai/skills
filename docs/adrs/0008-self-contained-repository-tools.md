@@ -14,7 +14,7 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0008 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0008: Organise repository automation as self-contained CLI Tool subprojects
 
 ## Decision
 

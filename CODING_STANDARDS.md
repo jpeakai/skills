@@ -74,6 +74,6 @@ Use one sentence per line where practical and plain punctuation.
 Keep each skill README's overview visible and its detailed diagram collapsed.
 Derive diagram palettes from the Mermaid skill's color references and pass the published Mermaid lint without relaxing gates.
 
-YAML decision sources must validate against [adrs/record.schema.json](adrs/record.schema.json).
-Generated decision views and plugin mirrors are never edited by hand.
+Decision records under [docs/adrs/](docs/adrs/README.md) must pass `make adr-ci`.
+Generated plugin mirrors are never edited by hand.
 Publication constraints are enforced by [tools/plugin-ci/tests/test_publication_contract.py](tools/plugin-ci/tests/test_publication_contract.py).

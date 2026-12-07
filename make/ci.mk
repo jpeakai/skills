@@ -23,7 +23,7 @@ help:
 
 # Network checks (ADR-0015): stale only reports, and audit fails on a published advisory.
 # OFFLINE=1 skips both and says so. AUDIT_IGNORE holds advisory IDs a skill accepts, each with a reason.
-.PHONY: stale audit stale-bun audit-bun
+.PHONY: stale audit stale-bun audit-bun stale-uv audit-uv
 
 CI_TARGETS += stale audit
 CLEAN_PATHS += .audit_cache
@@ -46,6 +46,18 @@ stale-bun:
 
 audit-bun:
 	@bun audit --cwd $(THIS_DIR) $(addprefix --ignore=,$(AUDIT_IGNORE)) || { echo "$(AUDIT_FAILED)"; exit 1; }
+
+# A uv project with a committed uv.lock has its locked dependencies checked.
+ifneq ($(wildcard $(THIS_DIR)uv.lock),)
+STALE_TARGETS += stale-uv
+AUDIT_TARGETS += audit-uv
+endif
+
+stale-uv:
+	-uv tree --project $(THIS_DIR) --locked --outdated --depth 1
+
+audit-uv:
+	@$(UV_AUDIT) --project $(THIS_DIR) --locked $(addprefix --ignore ,$(AUDIT_IGNORE)) || { echo "$(AUDIT_FAILED)"; exit 1; }
 
 ifeq ($(OFFLINE),1)
 stale audit:

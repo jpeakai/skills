@@ -20,16 +20,16 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 
 | File | Provides |
 |---|---|
-| `python.mk` | Ruff format and lint, complexipy, strict mypy and coverage, for PEP 723 skill scripts and uv project Tools |
+| `python.mk` | Ruff format and lint, complexipy, strict mypy and coverage, for PEP 723 scripts and a uv project's `src/` and `tests/` |
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
 | `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
-| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites, the `stale` and `audit` network checks, and the `bun.lock` checks; include it last |
+| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites, the `stale` and `audit` network checks, and the `bun.lock` and `uv.lock` checks; include it last |
 | `ruff.toml` | The shared Ruff configuration used by `python.mk` |
 | `biome.json` | The shared Biome configuration used by `bun-ts.mk` |
 
 Tool versions are pinned in the fragments: Ruff, mypy and complexipy in `python.mk`, and Biome in `bun-ts.mk`.
 The `stale` check reports each pin behind its latest release; [update stale pins and dependencies](#stale-and-audit-checks) here.
-Each language has one fragment; a layout difference is a mode inside it, never a second fragment.
+Each language has one fragment, which finds every layout it supports by naming convention.
 
 ## The standard
 
@@ -38,9 +38,9 @@ Each language has one fragment; a layout difference is a mode inside it, never a
 | Formatting drift fails | `ruff format --check`, width 120 | `biome format`, width 120 |
 | Lint warnings fail | `ruff check` with E, F, I, UP, B, SIM, PL and RUF | `biome lint --error-on-warnings`, recommended rules |
 | Strict types | `mypy --strict` on every non-test module | `tsc --strict --noUncheckedIndexedAccess` |
-| Coverage of at least 90 percent | Per module, from each `test_NAME.py` covering `NAME.py`; per package, with branches, for a Tool | Per file, from `bun test --coverage-threshold` |
+| Coverage of at least 90 percent, with branches | Per module, from each `test_NAME.py` covering `NAME.py`; per package for `src/` | Per file, from `bun test --coverage-threshold` |
 | Complexity capped at 15 | complexipy cognitive complexity | Biome `noExcessiveCognitiveComplexity` |
-| Tests discovered | Every `test_*.py`, each in its own PEP 723 environment; `tests/` for a Tool | Every `*.test.ts` |
+| Tests discovered | Every `test_*.py`, each in its own PEP 723 environment, and a uv project's `tests/` | Every `*.test.ts` |
 
 A skill script runs wherever the skill is installed.
 Its first line names Bash, so it never relies on the caller's shell, such as zsh.
@@ -66,7 +66,7 @@ Fragments discover sources by naming convention, so most skills set nothing.
 
 | Variable | Fragment | Purpose |
 |---|---|---|
-| `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML` |
+| `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML`, or a Tool's own directory |
 | `AUDIT_IGNORE` | `ci.mk` | Advisory IDs the skill accepts, each with a comment giving the reason |
 | `OFFLINE` | `ci.mk` | Set to `1` on the command line to skip the `stale` and `audit` network checks |
 | `SH_SRC` | `shell.mk` | The scripts to check when they are not beside the Makefile, such as package data |
@@ -81,14 +81,14 @@ A Tool includes the same `python.mk` as a skill:
 ```makefile
 THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MAKE_DIR := $(abspath $(THIS_DIR)../../make)
+MYPY_WITH := $(THIS_DIR)
 
 include $(MAKE_DIR)/python.mk
 include $(MAKE_DIR)/ci.mk
 ```
 
-A `pyproject.toml` beside the Makefile switches `python.mk` to project mode.
-It then checks the `src/` package and `tests/` inside the Tool's locked environment, `uv run --locked`.
-The pinned Ruff, mypy and complexipy are layered on top, so Tools and skills run the same versions.
+`python.mk` finds a uv project's `src/` package and `tests/` suite beside the Makefile, as it finds PEP 723 scripts.
+The suite runs in the Tool's locked environment, `uv run --locked`; every other check runs the same pinned tools as a skill.
 
 Ruff runs with `make/ruff.toml` in place of any Tool configuration.
 A Tool's `pyproject.toml` extends that file only so a bare `ruff` run agrees with the gate.
@@ -119,10 +119,10 @@ Point a command at `THIS_DIR` through its own flag, such as `bun --cwd` or `bunx
 
 Every `ci` run ends with two network checks, recorded in [ADR-0015](../docs/adrs/0015-skill-ci-stale-and-audit-checks.md).
 
-| Check | Reports or fails | Python, `python.mk` | TypeScript, `bun-ts.mk` | Any skill with a `bun.lock`, `ci.mk` |
+| Check | Reports or fails | Python, `python.mk` | TypeScript, `bun-ts.mk` | Any `bun.lock` or `uv.lock`, `ci.mk` |
 |---|---|---|---|---|
-| `stale` | Reports, never fails | `uv pip compile` resolves the latest Ruff, mypy and complexipy; `uv tree --outdated` lists a Tool's locked dependencies | `bun info` reads the latest Biome | `bun outdated` lists the skill's dependencies |
-| `audit` | Fails on a published advisory | `uv audit` checks the pinned tools, then every PEP 723 script or a Tool's `uv.lock` | `bun audit` checks the pinned Biome | `bun audit` checks the skill's lockfile |
+| `stale` | Reports, never fails | `uv pip compile` resolves the latest Ruff, mypy and complexipy | `bun info` reads the latest Biome | `bun outdated` or `uv tree --outdated` lists the locked dependencies |
+| `audit` | Fails on a published advisory | `uv audit` checks the pinned tools, then every PEP 723 script | `bun audit` checks the pinned Biome | `bun audit` or `uv audit` checks the lockfile |
 
 A stale pin prompts an update without blocking unrelated work; change the version here once for every skill.
 A published advisory fails `ci`: upgrade the dependency, or run `bun audit fix` for a lockfile.

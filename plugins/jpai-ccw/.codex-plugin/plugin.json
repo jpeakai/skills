@@ -1,6 +1,6 @@
 {
   "name": "jpai-ccw",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Claude Code cloud session setup from jpeak.ai: a versioned setup script for the environment, and a ccw-setup skill that checks and applies per-session state (git author, AWS profiles) and reports when plugins or the pinned setup-script release lag the latest.",
   "author": {
     "name": "jpeak.ai",

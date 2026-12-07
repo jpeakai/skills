@@ -52,6 +52,13 @@ Do not duplicate a published tool's implementation inside a skill.
 Tests read the shipped asset they cover in place; never copy a shipped file into test data, where it drifts.
 CLI help names each placeholder in capitals, such as `NAME,NAME,...`, and says what the value stands for.
 
+## Dependencies
+
+Every skill ci target reports pinned tools and dependencies behind their latest release.
+It fails on a published vulnerability advisory, through `uv audit` and `bun audit` in the [make/](make/README.md#stale-and-audit-checks) fragments.
+[ADR-0015](docs/adrs/0015-skill-ci-stale-and-audit-checks.md) records why a stale pin only reports.
+Accept an advisory only when no fix fits its dependents' version ranges, by ID in the skill Makefile's `AUDIT_IGNORE` with the reason.
+
 ## Shell
 
 | Tenet | Observed enforcement or gap |

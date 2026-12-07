@@ -53,3 +53,22 @@ test-cov-ts:
 
 install-ts:
 	bun install --cwd $(THIS_DIR) --frozen-lockfile
+
+# Network checks, run by the stale and audit composites in ci.mk.
+# Biome stays out of package.json, so audit locks it in a generated project of its own.
+STALE_TARGETS += stale-ts
+AUDIT_TARGETS += audit-ts
+BIOME_AUDIT_DIR = $(AUDIT_CACHE)/biome
+
+.PHONY: stale-ts audit-ts
+
+stale-ts:
+	@name=@biomejs/biome; pinned=$(BIOME_VERSION); \
+		latest=$$(bun info "$$name" version 2>/dev/null); \
+		$(STALE_REPORT)
+
+audit-ts:
+	@mkdir -p $(BIOME_AUDIT_DIR)
+	@printf '{"private": true, "dependencies": {"@biomejs/biome": "%s"}}\n' $(BIOME_VERSION) > $(BIOME_AUDIT_DIR)/package.json
+	@bun install --cwd $(BIOME_AUDIT_DIR) --lockfile-only --silent || { echo "$(AUDIT_FAILED)"; exit 1; }
+	@bun audit --cwd $(BIOME_AUDIT_DIR) $(addprefix --ignore=,$(AUDIT_IGNORE)) || { echo "$(AUDIT_FAILED)"; exit 1; }

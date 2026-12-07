@@ -29,9 +29,7 @@ def write_json(path: Path, value: object) -> None:
 def package(tmp_path: Path) -> Path:
     plugin = tmp_path / "plugins/example"
     plugin.mkdir(parents=True)
-    (tmp_path / "plugins/composition.yaml").write_text(
-        "plugins:\n  example:\n    skills: [example]\n    hooks: true\n"
-    )
+    (tmp_path / "plugins/composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: true\n")
     source = tmp_path / "skills/example"
     source.mkdir(parents=True)
     (source / "SKILL.md").write_text("---\nname: example\n---\nRuntime instructions\n")
@@ -97,9 +95,7 @@ def test_disabled_and_missing_hook_wiring(package: Path) -> None:
     report = Report()
     check_hook_wiring(report, package)
     assert report.failures
-    (package / "plugins/composition.yaml").write_text(
-        "plugins:\n  example:\n    skills: [example]\n    hooks: false\n"
-    )
+    (package / "plugins/composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
     report = Report()
     check_hook_wiring(report, package)
     check_manifests(report, package)
@@ -131,9 +127,7 @@ def test_composition_and_marketplace_failures(package: Path) -> None:
     write_json(
         package / ".agents/plugins/marketplace.json",
         {
-            "plugins": [
-                {"name": "missing", "source": {"path": "missing"}, "policy": {"unsupported": True}}
-            ],
+            "plugins": [{"name": "missing", "source": {"path": "missing"}, "policy": {"unsupported": True}}],
         },
     )
     report = Report()

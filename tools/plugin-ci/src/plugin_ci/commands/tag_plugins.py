@@ -22,9 +22,7 @@ def plugin_versions(repo: Path) -> dict[str, str]:
 
 
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False
-    )
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=False)
 
 
 def tag_exists(repo: Path, tag: str) -> bool:

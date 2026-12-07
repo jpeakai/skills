@@ -28,9 +28,7 @@ def invoke(flags: list[str], repo: Path) -> int:
 
 
 def git(repo: Path, *args: str) -> str:
-    out = subprocess.run(
-        ["git", "-C", str(repo), *GIT_ID, *args], capture_output=True, text=True, check=True
-    )
+    out = subprocess.run(["git", "-C", str(repo), *GIT_ID, *args], capture_output=True, text=True, check=True)
     return out.stdout.strip()
 
 

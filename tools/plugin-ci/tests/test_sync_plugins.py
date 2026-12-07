@@ -9,9 +9,7 @@ from pathlib import Path
 def test_sync_removes_maintenance_files_and_preserves_canonical_sources(tmp_path: Path) -> None:
     plugins = tmp_path / "plugins"
     plugins.mkdir()
-    (plugins / "composition.yaml").write_text(
-        "plugins:\n  example:\n    skills: [example]\n    hooks: false\n"
-    )
+    (plugins / "composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
     source = tmp_path / "skills/example"
     source.mkdir(parents=True)
     (source / "SKILL.md").write_text("Runtime guidance\n")
@@ -54,9 +52,7 @@ def test_sync_removes_maintenance_files_and_preserves_canonical_sources(tmp_path
 def test_sync_removes_a_published_makefile_when_nothing_else_differs(tmp_path: Path) -> None:
     plugins = tmp_path / "plugins"
     plugins.mkdir()
-    (plugins / "composition.yaml").write_text(
-        "plugins:\n  example:\n    skills: [example]\n    hooks: false\n"
-    )
+    (plugins / "composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
     source = tmp_path / "skills/example"
     (source / "scripts").mkdir(parents=True)
     (source / "SKILL.md").write_text("Runtime guidance\n")

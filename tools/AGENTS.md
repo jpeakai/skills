@@ -21,8 +21,11 @@ Resolve the target repository explicitly, through a documented environment varia
 Do not derive a target repository from the installed package location.
 Ship runtime assets as package data and send human diagnostics to standard error.
 
-Every Tool's `make ci` must check formatting, lint, strict types, cognitive complexity and at least 90 percent coverage.
-Keep cognitive complexity thresholds in the Tool's configuration and prefer Complexipy for Python.
+Every Tool's `Makefile` includes the shared fragments from [make/](../make/README.md), as [ADR-0014](../docs/adrs/0014-tools-shared-make-standard.md) records.
+Its `make ci` then checks formatting, lint, strict types, cognitive complexity and at least 90 percent coverage to the same standard as every skill.
+Never set a line width, rule set or threshold in a Tool; change the shared standard in `make/` instead.
+Gate every shipped shell script through `make/shell.mk`.
+
 Test real code and dependencies with temporary files and subprocesses; avoid mocks.
 Keep live external installation checks separate from routine local gates.
 Update root callers and documentation together when changing CLI contracts.

@@ -113,20 +113,14 @@ def check_composition(rep: Report, repo: Path) -> None:
     )
     for plugin, spec in sorted(composition.items()):
         declared = set(spec["skills"])
-        present = {
-            p.name
-            for p in (repo / "plugins" / plugin / "skills").iterdir()
-            if not p.name.startswith(".")
-        }
+        present = {p.name for p in (repo / "plugins" / plugin / "skills").iterdir() if not p.name.startswith(".")}
         rep.check(
             declared == present,
             f"{plugin}: composed skills match declaration",
             f"{declared} vs {present}",
         )
         for name in sorted(declared):
-            rep.check(
-                (repo / "skills" / name).is_dir(), f"{plugin}: canonical skills/{name} exists"
-            )
+            rep.check((repo / "skills" / name).is_dir(), f"{plugin}: canonical skills/{name} exists")
 
 
 def check_hook_wiring(rep: Report, repo: Path) -> None:
@@ -228,9 +222,7 @@ def check_manifests(rep: Report, repo: Path) -> None:
             )
 
         # Codex needs explicit paths; Claude auto-discovers, so only Codex is asserted here.
-        rep.check(
-            xj.get("skills") == "./skills", f"{plugin.name}: Codex skills path", xj.get("skills")
-        )
+        rep.check(xj.get("skills") == "./skills", f"{plugin.name}: Codex skills path", xj.get("skills"))
         if composition.get(plugin.name, {}).get("hooks"):
             rep.check(
                 xj.get("hooks") == f"./hooks/{WIRING_FILE}",
@@ -261,9 +253,7 @@ def check_skills(rep: Report, repo: Path) -> None:
             if not rep.check(skill_md.exists(), f"{rel}/SKILL.md exists"):
                 continue
             name = frontmatter_name(skill_md)
-            rep.check(
-                name == entry.name, f"{rel}: frontmatter name matches directory", f"got {name!r}"
-            )
+            rep.check(name == entry.name, f"{rel}: frontmatter name matches directory", f"got {name!r}")
 
 
 def check_marketplaces(rep: Report, repo: Path) -> None:
@@ -282,9 +272,7 @@ def check_marketplaces(rep: Report, repo: Path) -> None:
     for entry in codex_mp.get("plugins", []):
         codex_names.add(entry["name"])
         src = (repo / entry["source"]["path"]).resolve()
-        rep.check(
-            src.is_dir(), f"Codex marketplace source for {entry['name']}", entry["source"]["path"]
-        )
+        rep.check(src.is_dir(), f"Codex marketplace source for {entry['name']}", entry["source"]["path"])
         # Codex 0.153.x rejects the whole marketplace file on an unknown
         # `authentication` variant, so assert only the accepted keys are used.
         policy = entry.get("policy", {})

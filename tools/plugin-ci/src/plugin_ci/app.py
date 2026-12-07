@@ -18,17 +18,13 @@ def build_parser() -> argparse.ArgumentParser:
     sync.add_argument("--check", action="store_true")
     commands.add_parser("validate", parents=[common], help="validate plugin contracts")
     commands.add_parser("check-worktree", parents=[common], help="require clean authored files")
-    commit = commands.add_parser(
-        "commit", parents=[common], help="commit generated mirrors on main"
-    )
+    commit = commands.add_parser("commit", parents=[common], help="commit generated mirrors on main")
     commit.add_argument("--push", action="store_true")
     tag = commands.add_parser("tag", parents=[common], help="create missing immutable version tags")
     tag.add_argument("--push", action="store_true")
     tag.add_argument("--dry-run", action="store_true")
     tag.add_argument("--remote", default="origin")
-    bump = commands.add_parser(
-        "version", parents=[common], help="increment a plugin version from origin/main"
-    )
+    bump = commands.add_parser("version", parents=[common], help="increment a plugin version from origin/main")
     bump.add_argument("part", choices=PARTS)
     bump.add_argument("plugin")
     bump.add_argument("--commit", action="store_true", help="commit the three manifests")

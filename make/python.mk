@@ -4,6 +4,8 @@
 
 MAKE_DIR ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 
+include $(MAKE_DIR)/python-thresholds.mk
+
 # `--no-project` stops uv discovering the root pyproject.toml.
 UV := uv run --no-project
 # Pinned tools: the stale report compares each pin with its latest release, and audit checks them.
@@ -15,8 +17,6 @@ RUFF := $(UV) --with ruff==$(RUFF_VERSION) ruff
 # Sibling scripts are first-party: resolve src from the skill, not from make/.
 RUFF_CONFIG := --config $(MAKE_DIR)/ruff.toml --config "src = ['$(THIS_DIR)']"
 COMPLEXIPY := $(UV) --with complexipy==$(COMPLEXIPY_VERSION) complexipy
-PY_COMPLEXITY := 15
-PY_COVERAGE := 90
 
 PY_SRC := $(wildcard $(THIS_DIR)*.py)
 PY_TESTS := $(wildcard $(THIS_DIR)test_*.py)

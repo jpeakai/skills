@@ -5,9 +5,7 @@ from pathlib import Path
 
 
 def git(repo: Path, *args: str) -> str:
-    result = subprocess.run(
-        ["git", "-C", str(repo), *args], text=True, capture_output=True, check=False
-    )
+    result = subprocess.run(["git", "-C", str(repo), *args], text=True, capture_output=True, check=False)
     if result.returncode:
         raise RuntimeError(result.stderr.strip())
     return result.stdout
@@ -25,11 +23,7 @@ GENERATED_PATH_PARTS = 4
 
 def is_generated(path: str) -> bool:
     parts = Path(path).parts
-    return (
-        len(parts) >= GENERATED_PATH_PARTS
-        and parts[0] == "plugins"
-        and parts[2] in {"skills", "hooks"}
-    )
+    return len(parts) >= GENERATED_PATH_PARTS and parts[0] == "plugins" and parts[2] in {"skills", "hooks"}
 
 
 def check_worktree(repo: Path) -> list[str]:

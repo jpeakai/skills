@@ -1,7 +1,7 @@
 {
   "name": "jpai-delivery",
   "displayName": "jpeak.ai Delivery",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Delivery workflow from jpeak.ai: PR review feedback filtering and category-level prevention (snr-pr), single-question decision consolidation that self-answers from existing decision records before asking (concise-decisions), and ticketing that follows a repo's own TICKETING.md for tickets, work in progress and cleanup (tickety-boo).",
   "author": {
     "name": "jpeak.ai",

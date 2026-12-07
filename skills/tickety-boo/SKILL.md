@@ -16,11 +16,13 @@ This skill only routes each command to what the file says, and never fills a gap
 1. Read `TICKETING.md` at the repo root, else `docs/TICKETING.md`.
    If neither exists, stop and say so.
 2. Identify the current user exactly as the file documents.
-   If the sources it names disagree, stop and say which said what.
+   If the sources it names disagree, stop and say which said what, unless [troubleshooting](resources/troubleshooting.md) resolves the case.
 3. Compare the file's sections against [resources/TICKETING-guidelines.md](resources/TICKETING-guidelines.md).
    For each section it lacks, recommend adding it and say which command it would unblock.
 4. When the file names a command or script for a step, use it as written.
    When a step is not documented, say so and ask, rather than inventing one.
+5. Run each command yourself and confirm its result; never hand commands back to the user.
+   For agent-session problems, such as identity mismatch or limited CLI writes, see [resources/troubleshooting.md](resources/troubleshooting.md).
 
 ## `create {issue description}`
 

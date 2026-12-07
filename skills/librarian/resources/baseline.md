@@ -38,7 +38,8 @@ Presence alone is not compliance: key documents must reference each other.
 - **README as hub.** A thin root README routes to detailed docs that live near the code they describe.
   Every non-trivial directory earns a `README.md` index (GitHub renders it as the free landing page).
 - **ADR index → every scoped log.** Where ADR logs federate into subtrees, the root index links every scoped log, so a decision is reachable from one entry point.
-- **ADR immutability.** Accepted decisions are never rewritten; a new decision supersedes with a cross-link.
+- **ADR immutability guards against agents.** An agent never rewrites an accepted decision on its own initiative; a new decision supersedes with a cross-link.
+  The Maintainer may amend, merge or remove records to keep the decision set concise.
 
 ## 3. Recognised locations and precedence
 
@@ -69,7 +70,7 @@ Practical split:
   External wikis/drives referenced as canonical are a placement finding.
 - **RFC/proposal trees** (`docs/rfcs/`, `docs/proposals/`) are distinct from ADRs.
   An RFC is a pre-decision discussion artifact (mutable in review).
-  An ADR is a post-decision record (immutable).
+  An ADR is a post-decision record, which an agent never rewrites on its own initiative.
   Keep both roles separate.
 
 ## 5. Agent-file conventions

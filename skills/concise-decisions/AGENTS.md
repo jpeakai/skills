@@ -67,10 +67,11 @@ Lives in [docs/adrs/](docs/adrs/README.md), one file per decision, shaped by
 (The lens / In practice), `Consequences` (Pros / Cons). The index carries every Lens *and* a compliance map of every
 `Enforced in` row, so read it first and self-answer; open a file only for its argument.
 
-Accepted ADRs are immutable in substance — supersede with a new file and a cross-link, never an edit. Supersession may
-be partial: a later ADR can retire one clause and leave the rest standing, recorded in the earlier ADR's Status and
-`Relates to` rows plus a forward marker on the affected bullet, never by rewriting the clause. Reformatting to a new
-template shape is not a change of mind.
+An agent never rewrites an accepted ADR's substance on its own initiative: it supersedes with a new file and a
+cross-link. The Maintainer may amend, merge or remove ADRs to keep the set concise; apply that only on their explicit
+instruction and approval. Supersession may be partial: a later ADR can retire one clause and leave the rest standing,
+recorded in the earlier ADR's Status and `Relates to` rows plus a forward marker on the affected bullet, never by
+rewriting the clause. Reformatting to a new template shape is not a change of mind.
 
 Every lens is listed once, in the [index](docs/adrs/README.md#index), and only there. A second copy here would have to
 be hand-edited on every new decision, which is how the two fall out of step.

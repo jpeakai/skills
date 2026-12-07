@@ -54,6 +54,12 @@ def write(repo: Path, rel: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+@pytest.fixture(autouse=True)
+def _no_enclosing_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep git from finding a repository above tmp_path, as when the temp dir sits inside a checkout."""
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+
+
 def git(repo: Path, *args: str) -> None:
     subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
 
@@ -235,11 +241,31 @@ def test_a_duplicate_number_is_reported(repo: Path) -> None:
     assert len(hits) == 1 and "number 2 is used by 2 records" in hits[0]["finding"]
 
 
-def test_a_gap_in_the_sequence_is_reported(repo: Path) -> None:
+def test_a_new_record_that_skips_numbers_is_reported(repo: Path) -> None:
     write(repo, "adrs/0005-later.md", record(5, "a later one"))
     write(repo, "adrs/README.md", "- 0001-first.md\n- 0002-second.md\n- 0005-later.md\n")
     hits = [f for f in findings(repo) if f["check"] == "ids"]
-    assert len(hits) == 1 and "3, 4" in hits[0]["finding"]
+    assert [h["severity"] for h in hits] == [adr_audit.RED]
+    assert "3, 4" in hits[0]["finding"] and "starting at 3" in hits[0]["operation"]
+
+
+def test_a_gap_the_default_branch_already_holds_is_curation(repo: Path) -> None:
+    write(repo, "adrs/0003-third.md", record(3, "third decision"))
+    write(repo, "adrs/README.md", "- 0001-first.md\n- 0002-second.md\n- 0003-third.md\n")
+    commit(repo, "third")
+    shutil.move(repo / "adrs" / "0002-second.md", repo / "second.aside")
+    write(repo, "adrs/README.md", "- 0001-first.md\n- 0003-third.md\n")
+    commit(repo, "the Maintainer merges ADR-0002 away")
+    assert findings(repo) == []
+
+
+def test_a_gap_without_git_history_asks_for_confirmation(tmp_path: Path) -> None:
+    write(tmp_path, "AGENTS.md", AGENTS)
+    write(tmp_path, "adrs/0001-first.md", record(1, "first decision"))
+    write(tmp_path, "adrs/0003-third.md", record(3, "third decision", relates="ADR-0001"))
+    hits = [f for f in findings(tmp_path) if f["check"] == "ids"]
+    assert [h["severity"] for h in hits] == [adr_audit.YELLOW]
+    assert "confirm the Maintainer" in hits[0]["operation"]
 
 
 def test_an_okf_record_in_a_misnumbered_file_is_reported(bundle_repo: Path) -> None:
@@ -254,12 +280,51 @@ def test_an_okf_record_in_a_misnumbered_file_is_reported(bundle_repo: Path) -> N
 # ── immutable ────────────────────────────────────────────────────────────
 
 
-def test_rewording_an_accepted_record_is_reported(repo: Path) -> None:
+def branch(repo: Path) -> None:
+    """Start a change on its own branch, as an agent's pull request would."""
+    git(repo, "checkout", "-q", "-b", "change")
+
+
+def test_rewording_an_accepted_record_on_a_branch_asks_for_confirmation(repo: Path) -> None:
+    branch(repo)
     path = repo / "adrs" / "0001-first.md"
     path.write_text(path.read_text().replace("X, over Y", "Z, over Y"))
     commit(repo, "reword")
     hits = [f for f in findings(repo) if f["check"] == "immutable"]
-    assert len(hits) == 1 and "ADR-0001 changed its argument" in hits[0]["finding"]
+    assert [h["severity"] for h in hits] == [adr_audit.YELLOW]
+    assert "ADR-0001 changed its argument" in hits[0]["finding"]
+    assert "confirm the Maintainer instructed this amendment" in hits[0]["operation"]
+
+
+def test_curation_never_fails_the_audit(repo: Path) -> None:
+    branch(repo)
+    path = repo / "adrs" / "0001-first.md"
+    path.write_text(path.read_text().replace("X, over Y", "Z, over Y"))
+    shutil.move(repo / "adrs" / "0002-second.md", repo / "second.aside")
+    write(repo, "adrs/README.md", "- 0001-first.md\n")
+    commit(repo, "curate")
+    assert run([str(repo)]) == 0
+    assert {f["severity"] for f in findings(repo)} == {adr_audit.YELLOW}
+
+
+def test_an_amendment_on_the_default_branch_is_approved(repo: Path) -> None:
+    path = repo / "adrs" / "0001-first.md"
+    path.write_text(path.read_text().replace("X, over Y", "Z, over Y"))
+    commit(repo, "the Maintainer amends ADR-0001")
+    assert findings(repo) == []
+
+
+def test_a_branch_is_compared_where_it_left_the_default_branch(repo: Path) -> None:
+    default = subprocess.run(
+        ["git", "-C", str(repo), "branch", "--show-current"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    branch(repo)
+    git(repo, "checkout", "-q", default)
+    path = repo / "adrs" / "0001-first.md"
+    path.write_text(path.read_text().replace("X, over Y", "Z, over Y"))
+    commit(repo, "the Maintainer amends ADR-0001 after the branch started")
+    git(repo, "checkout", "-q", "change")
+    assert findings(repo) == []
 
 
 def test_an_uncommitted_edit_is_caught_too(repo: Path) -> None:
@@ -309,7 +374,8 @@ def test_removing_an_accepted_record_is_reported(repo: Path) -> None:
     shutil.move(repo / "adrs" / "0002-second.md", repo / "second.aside")
     write(repo, "adrs/README.md", "- 0001-first.md\n")
     hits = [f for f in findings(repo) if f["check"] == "immutable"]
-    assert len(hits) == 1 and "has since been removed" in hits[0]["finding"]
+    assert [h["severity"] for h in hits] == [adr_audit.YELLOW]
+    assert "has since been removed" in hits[0]["finding"] and "otherwise restore it" in hits[0]["operation"]
 
 
 def test_editing_an_accepted_okf_lens_is_reported(bundle_repo: Path) -> None:

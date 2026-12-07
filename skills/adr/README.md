@@ -79,8 +79,8 @@ Every mutating mode ends by running the audit, so none is done until the audit p
 ```mermaid
 flowchart TD
     REC["Records"] --> SCH["schema<br/>parts or JSON Schema"]
-    REC --> IDS["ids<br/>no gaps or duplicates"]
-    REC --> IMM["immutable<br/>git history"]
+    REC --> IDS["ids<br/>no duplicates or skips"]
+    REC --> IMM["immutable<br/>since default branch"]
     REC --> REL["relations<br/>targets resolve"]
     REC --> SUP["superseded<br/>marked both ways"]
     REC --> ACC["accepted<br/>no Proposed records"]
@@ -111,7 +111,7 @@ The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.
 Requirements:
 
 - `uv`, which resolves PyYAML, Jinja2 and jsonschema from pypi.org on the first run.
-- `git`, for the immutability check. Without history that check is a 🟡 finding, not a pass.
+- `git`, for the immutability check against the default branch. Without history that check is a 🟡 finding, not a pass.
 
 No mode calls a paid API.
 Audit is read-only; setup, migrate and render write files and should run on a branch.
@@ -121,7 +121,8 @@ Audit is read-only; setup, migrate and render write files and should run on a br
 | Symptom | Cause / fix |
 |---------|-------------|
 | `immutable` flags a record you only marked superseded | The edit touched more than the Status or Relates to row. Move the rest of the change into the new record. |
-| `immutable` flags every record after a reformat | A migration to the template moves text under new headings. Accept the finding as part of that migration, in the same change. |
+| `immutable` flags every record after a reformat | A migration to the template moves text under new headings. The Maintainer confirms it as part of that migration, in the same change. |
+| `immutable` flags an amendment, merge or removal | Curation since the default branch. Keep it only on the Maintainer's explicit instruction and approval; once merged it is no longer reported. |
 | `fresh` flags `graph.html` after copying a bundle | The viewer embeds its directory name. Render the bundle again. |
 | `schema` rejects keys like `lens` or `problem` | The schema dropped them. Delete the keys; the lens fields stay. |
 | Audit finds surfaces inside other repos or test data | It should not: directories with their own `.git` and every `fixtures/` are skipped. Pass `--surface` to name the surfaces explicitly. |

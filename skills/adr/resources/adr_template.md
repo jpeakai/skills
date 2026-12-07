@@ -138,8 +138,9 @@ Four properties, and an audit can check each one:
   The row is an index into the thing being governed, not a specification of it.
 - **`Provenance` is prose.** Name the session, rehearsal, or research that forced the decision.
   Never an id pointing into a companion ledger: the ADR is the whole record, and a second store of the same rulings fragments the log.
-- **The record is immutable in substance.** Reformatting to a new template shape is not a change of mind.
+- **An agent never rewrites the record's substance on its own initiative.** Reformatting to a new template shape is not a change of mind.
   A change of mind is a new ADR that supersedes the old one, with links both ways.
+  The Maintainer curates the decision set and may amend, merge or remove records; an agent applies that only on their explicit instruction and approval.
   Adopting this template across an existing log is a reformat, and it is an APPLY operation, never a silent rewrite.
 - **Supersession may be partial.** A later ADR can retire one clause of an earlier record and leave the rest standing.
   Record that in the earlier record's Status row, its `Relates to` row, and a parenthetical marker on the affected clause, never by rewriting the clause.
@@ -158,4 +159,4 @@ Structure only, per the skill's own boundary (SKILL.md, "never judge reasoning")
   The file-per-decision block becomes `<adr-dir>/TEMPLATE.md`, and the single-file block a closing `## Template` section of `ADRs.md`.
   Setup also records the choice as a Dialect line in `docs/CONVENTIONS.md`.
 - **Migrate** reformats existing records to this shape only on explicit user acceptance, preserving every id, anchor, and inbound `ADR-NNNN` citation.
-  Audit's `immutable` check compares a record's text, so a reformat shows up there; the maintainer accepts it as part of the migration.
+  Audit's `immutable` check compares a record's text with the default branch, so a reformat shows up there as a 🟡 the Maintainer confirms as part of the migration.

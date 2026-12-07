@@ -40,6 +40,9 @@ log = logging.getLogger(__name__)
 RED = "🔴"
 YELLOW = "🟡"
 
+#: Where the Maintainer's approved decisions live, tried in order; the first that resolves wins.
+DEFAULT_BRANCHES = ("origin/HEAD", "origin/main", "origin/master", "main", "master")
+
 #: Directory names that hold one record per file, and file names that hold a whole log.
 SURFACE_DIRS = {"adrs", "adr", "decisions"}
 SURFACE_LOGS = {"ADRs.md", "DECISIONS.md"}
@@ -274,17 +277,30 @@ def read_at(repo: Path, commit: str, surface: Surface) -> dict[str, str]:
     return files
 
 
-def first_accepted(repo: Path, surface: Surface) -> dict[str, tuple[str, Record]] | None:
-    """Each record's argument as it stood in the first commit that showed it accepted."""
-    commits = git(repo, "log", "--reverse", "--format=%H", "--", surface.path.as_posix())
-    if commits is None:
+@dataclass
+class Baseline:
+    """The records as the Maintainer approved them, at one commit."""
+
+    commit: str
+    records: list[Record]
+
+
+def approved(repo: Path, surface: Surface) -> Baseline | None:
+    """The surface where HEAD left the default branch, else at HEAD; None without git history.
+
+    What the default branch holds, the Maintainer approved, curation included.
+    Only the changes since that merge base still need their confirmation.
+    """
+    for ref in DEFAULT_BRANCHES:
+        base = git(repo, "merge-base", "HEAD", ref)
+        if base:
+            break
+    else:
+        base = git(repo, "rev-parse", "HEAD")
+    if not base:
         return None
-    seen: dict[str, tuple[str, Record]] = {}
-    for commit in commits.split():
-        for record in parse(surface, read_at(repo, commit, surface)):
-            if record.id not in seen and "accepted" in record.status:
-                seen[record.id] = (commit[:7], record)
-    return seen
+    commit = base.strip()
+    return Baseline(commit[:7], parse(surface, read_at(repo, commit, surface)))
 
 
 # ── Checks ───────────────────────────────────────────────────────────────
@@ -388,7 +404,7 @@ def check_fresh(surface: Surface, repo: Path) -> list[Finding]:
     return out
 
 
-def check_ids(surface: Surface, records: list[Record]) -> list[Finding]:
+def check_ids(surface: Surface, records: list[Record], baseline: Baseline | None) -> list[Finding]:
     out = []
     numbers: dict[int, list[str]] = {}
     for record in records:
@@ -416,24 +432,46 @@ def check_ids(surface: Surface, records: list[Record]) -> list[Finding]:
                     "give the newer record the next free number; never renumber an accepted one",
                 )
             )
-    if numbers:
-        gaps = sorted(set(range(min(numbers), max(numbers) + 1)) - set(numbers))
-        if gaps:
-            out.append(
+    return out + check_gaps(surface, set(numbers), baseline)
+
+
+def check_gaps(surface: Surface, numbers: set[int], baseline: Baseline | None) -> list[Finding]:
+    """A number skipped by a new record; a gap the default branch already holds was curated, so it passes."""
+    if not numbers:
+        return []
+    gaps = sorted(set(range(min(numbers), max(numbers) + 1)) - numbers)
+    if baseline is None:
+        return (
+            [
                 Finding(
                     "ids",
-                    RED,
+                    YELLOW,
                     str(surface.path),
                     f"numbers missing from the sequence: {', '.join(map(str, gaps))}",
-                    "restore the removed record, marked retired; records are never deleted",
+                    "confirm the Maintainer removed these records; otherwise restore them or renumber the newer record",
                 )
-            )
-    return out
+            ]
+            if gaps
+            else []
+        )
+    approved_max = max((r.number for r in baseline.records), default=0)
+    skipped = [n for n in gaps if n > approved_max]
+    if not skipped:
+        return []
+    return [
+        Finding(
+            "ids",
+            RED,
+            str(surface.path),
+            f"a new record skips numbers: {', '.join(map(str, skipped))}",
+            f"give each new record the next free number, starting at {approved_max + 1}",
+        )
+    ]
 
 
-def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list[Finding]:
-    history = first_accepted(repo, surface)
-    if history is None:
+def check_immutable(surface: Surface, records: list[Record], baseline: Baseline | None) -> list[Finding]:
+    """Accepted records removed or reworded since the default branch; curation the Maintainer must confirm."""
+    if baseline is None:
         return [
             Finding(
                 "immutable",
@@ -445,26 +483,29 @@ def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list
         ]
     current = {r.id: r for r in records}
     out = []
-    for rid, (commit, accepted) in sorted(history.items()):
-        now = current.get(rid)
+    for accepted in sorted(baseline.records, key=lambda r: r.number):
+        if not ("accepted" in accepted.status or "superseded" in accepted.status):
+            continue
+        now = current.get(accepted.id)
         if now is None:
             out.append(
                 Finding(
                     "immutable",
-                    RED,
+                    YELLOW,
                     accepted.where,
-                    f"{rid} was accepted in {commit} and has since been removed",
-                    "restore it; retire or supersede instead of deleting",
+                    f"{accepted.id} was accepted at {baseline.commit} and has since been removed",
+                    "confirm the Maintainer instructed this removal or merge; otherwise restore it",
                 )
             )
         elif now.argument != accepted.argument:
             out.append(
                 Finding(
                     "immutable",
-                    RED,
+                    YELLOW,
                     now.where,
-                    f"{rid} changed its argument after it was accepted in {commit}",
-                    "revert the edit; a change of mind is a new record that supersedes this one",
+                    f"{accepted.id} changed its argument since it was accepted at {baseline.commit}",
+                    "confirm the Maintainer instructed this amendment; otherwise revert it and propose "
+                    "a new record that supersedes this one",
                 )
             )
     return out
@@ -736,8 +777,9 @@ def audit(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
         findings += check_accepted(recs)
         if surface.layout == "okf-yaml":
             findings += check_fresh(surface, repo)
-        findings += check_ids(surface, recs)
-        findings += check_immutable(surface, recs, repo)
+        baseline = approved(repo, surface)
+        findings += check_ids(surface, recs, baseline)
+        findings += check_immutable(surface, recs, baseline)
         findings += check_relations(surface, recs, repo)
         findings += check_supersession(surface, recs)
         findings += check_symmetry(surface, repo)

@@ -46,7 +46,7 @@ This table is the misplacement oracle: content that doesn't match its row's char
 | `CODING_STANDARDS.md` | How code is written: idioms, naming, errors, tests; pointers to linter config | Contributors + Agents | A coding convention is adopted or retired |
 | `AGENTS.md` | Agent invariants + pointers; no restated conventions | Agents | Commands or hard boundaries change |
 | `CLAUDE.md` | Exactly `@AGENTS.md`, nothing else | Claude Code | Never |
-| `ADRs.md` (or `adrs/`) | Immutable accepted decisions + lenses | Both | A binding decision is made |
+| `ADRs.md` (or `adrs/`) | Accepted decisions + lenses, curated by the Maintainer | Both | A binding decision is made |
 | `GLOSSARY.md` | Ubiquitous language: one canonical term per concept | Both | A domain term enters code or conversation |
 | `docs/…` | <one row per subtree> | … | … |
 

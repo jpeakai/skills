@@ -59,7 +59,8 @@
 - **Prose folds at ≤120 characters.** Metadata table rows cannot fold; keep them under 140 by shortening the values.
 - **Bolded keys are the structural index.** The `Given`/`We prefer`/`Because`/`Unless` bullets are meant to be
   machine-extractable — a markdown parser should be able to read or replace them like fields (ADR-0011).
-- **Accepted ADRs are immutable in substance.** Reformatting to a new template shape is not a change of mind; a change
+- **An agent never rewrites an accepted ADR's substance on its own initiative.** The Maintainer may amend, merge or
+  remove ADRs to keep the set concise. Reformatting to a new template shape is not a change of mind; a change
   of mind is a new ADR that supersedes the old one, with links both ways. Supersession may be **partial**: a later ADR
   can retire one clause and leave the rest standing. Record that in the earlier ADR's Status row, its `Relates to`
   row, and a parenthetical marker on the affected bullet. Never by rewriting the clause.

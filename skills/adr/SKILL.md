@@ -1,6 +1,6 @@
 ---
 name: adr
-description: "Architecture decision records: set up an ADR surface, migrate it between layouts, render an okf-yaml bundle, and audit a repo's decisions for compliance. Modes: (1) AUDIT (default): check records parse, the bundle is fresh, ids are stable, accepted records are unedited, relations resolve, supersession is marked both ways, the agent file is wired and the index covers every scoped log, exiting non-zero on a violation so it can gate CI; (2) SETUP: create a surface (single-file ADRs.md, file-per-decision, or okf-yaml) with its template and agent-file link; (3) MIGRATE: move records between layouts, keeping every id; (4) RENDER: regenerate an okf-yaml bundle from its .yml records. Use when asked to set up, check or audit ADRs or decision records, adopt okf-yaml/okf-yml, render an ADR bundle, migrate an ADR log, or on 'adr'. Skip when the ask is where documents live in general, or whether a decision's reasoning is good. Needs uv, and pypi.org on first run."
+description: "Architecture decision records: set up an ADR surface, migrate it between layouts, render an okf-yaml bundle, and audit a repo's decisions for compliance. Modes: (1) AUDIT (default): check records parse, the bundle is fresh, ids are stable, accepted records keep the text the default branch approved, relations resolve, supersession is marked both ways, the agent file is wired and the index covers every scoped log, exiting non-zero on a violation; (2) SETUP: create a surface (single-file ADRs.md, file-per-decision, or okf-yaml) with its template and agent-file link; (3) MIGRATE: move records between layouts, keeping every id; (4) RENDER: regenerate an okf-yaml bundle from its .yml records. Use when asked to set up, check or audit ADRs or decision records, adopt okf-yaml/okf-yml, render an ADR bundle, migrate an ADR log, or on 'adr'. Skip when the ask is where documents live in general, or whether a decision's reasoning is good. Needs uv, and pypi.org on first run."
 argument-hint: "[audit [surface...] | setup [log|files|okf-yaml] | migrate <log|files|okf-yaml> | render <bundle-dir>] (default: audit)"
 user-invocable: true
 ---
@@ -63,15 +63,16 @@ Never impose a layout over a declared or observed one: migrating is a recommenda
 
 Run `adr_audit.py` on the repo root.
 Name the surfaces with `--surface` (root first) only when discovery picks the wrong ones.
-It exits 1 on any 🔴 finding, so the same command gates CI.
+It exits 1 on any 🔴 finding.
+Run it when the skill is invoked, never as a repository-wide gate: a gate would block the curation the Maintainer approves.
 
 | Check | 🔴 when | 🟡 when |
 |---|---|---|
 | `accepted` | a record is Proposed: no human has explicitly Accepted it (ProposedNotAccepted) | |
 | `schema` | an `okf-yaml` record fails its schema (the bundle's own `record.schema.json` wins); a markdown record has no Status, decision statement or reasoning | |
 | `fresh` | an `okf-yaml` generated file is missing or differs from a fresh build | a `.md` in the bundle has no `.yml` source |
-| `ids` | a number is used twice, the sequence has a gap, or a record sits in a misnumbered file | |
-| `immutable` | an accepted record's argument changed, or the record was removed, since the first commit that showed it accepted | the surface has no git history to check |
+| `ids` | a number is used twice, a new record skips numbers, or a record sits in a misnumbered file | the sequence has a gap and there is no git history to tell curation from loss |
+| `immutable` | | an accepted record's argument changed, or the record was removed, since the default branch; or the surface has no git history to check |
 | `relations` | a relation or id mention names a record that does not exist | an `okf-yaml` relation has no inverse on the far record |
 | `superseded` | a superseding record's target is not marked superseded, or a superseded record names no successor | |
 | `wiring` | no root agent file, it never links the root surface, or it has no check-before-you-ask line | |
@@ -80,6 +81,7 @@ It exits 1 on any 🔴 finding, so the same command gates CI.
 
 The argument of a record is everything except its Status and Relates to lines and partial-supersession markers, so marking a record superseded is never an edit.
 For `okf-yaml` it is the title, the four lens fields and the consequences.
+`immutable` and the gap check compare with the merge base of HEAD and the default branch: what that branch holds, the Maintainer approved, so earlier curation never reappears.
 
 Then run the Tension pass, which needs reading, not parsing.
 Read the lens of every Accepted record, from the index when it carries them.
@@ -91,7 +93,9 @@ Present the script's table, with the Tension rows added, as the report, then off
 Every `accepted` row carries its coaching line; repeat it to the user verbatim.
 An agent never sets a record to Accepted: only a human does, after reading it.
 Fixes are setup, migrate or render operations, or edits the maintainer makes to a source record.
-Never rewrite an accepted record to clear an `immutable` finding: the remedy is a revert, or a new record that supersedes it.
+An `immutable` row is curation the Maintainer must confirm.
+Keep it only when the Maintainer explicitly instructed and approved that amendment, merge or removal, and say so in the report.
+Otherwise revert it and propose a new record that supersedes the old one.
 
 ## Setup mode
 
@@ -129,6 +133,7 @@ Fix a failure in the `.yml` record, never in the generated `.md`.
 ## Cross-cutting rules
 
 - **Never judge reasoning.** The only verdicts are missing, malformed, edited after acceptance, unresolved, unmarked, unwired and unindexed.
-- **Accepted means immutable.** A change of mind is a new record that supersedes the old one, with links both ways.
+- **An agent never rewrites an accepted record on its own initiative.** It proposes a new record that supersedes the old one, with links both ways.
+- **The Maintainer curates the decision set.** They may amend, merge or remove records to keep it concise; an agent applies such a change only on their explicit instruction and approval.
 - **Generated files are never hand-edited.** Fix the source record or the template, then render.
 - **Audit is read-only**; setup, migrate and render mutate, and each finishes by running audit.

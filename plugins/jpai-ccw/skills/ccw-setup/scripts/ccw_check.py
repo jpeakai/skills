@@ -32,7 +32,7 @@ from pathlib import Path
 OK, FIXED, DRIFT, SKIP = "ok", "fixed", "drift", "skip"
 
 MARKETPLACE = "jpeakai"
-PLUGINS = ("jpai-essentials", "jpai-ccw")
+PLUGINS = ("jpai-essentials", "jpai-ccw", "jpai-principles")
 DEFAULT_REPO = "https://github.com/jpeakai/skills"
 DEFAULT_RAW_BASE = "https://raw.githubusercontent.com/jpeakai/skills/main"
 DEFAULT_RELEASE_FILE = "/etc/ccw/release"

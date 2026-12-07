@@ -37,7 +37,7 @@ def test_cli_help_and_missing_root(tmp_path: Path) -> None:
     assert help_exit.value.code == 0
     with pytest.raises(SystemExit) as error_exit:
         main(["run", "--project-dir", str(tmp_path)])
-    assert error_exit.value.code == 2  # noqa: PLR2004
+    assert error_exit.value.code == 2
 
 
 def test_real_subprocess_contract(tmp_path: Path) -> None:
@@ -52,7 +52,7 @@ def test_real_subprocess_contract(tmp_path: Path) -> None:
             tmp_path,
             output,
         )
-    assert result == 7  # noqa: PLR2004
+    assert result == 7
     assert output_path.read_text().strip() == str(tmp_path)
 
 

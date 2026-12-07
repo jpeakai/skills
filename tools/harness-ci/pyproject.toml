@@ -15,21 +15,10 @@ harness-ci = "harness_ci.app:main"
 [dependency-groups]
 dev = ["complexipy>=5", "mypy>=1.15", "pytest>=8", "pytest-cov>=6", "ruff>=0.11"]
 
+# Rules and thresholds come from make/python-project.mk and make/ruff.toml.
+# The extend keeps a bare `ruff` run in this directory on the shared configuration.
 [tool.ruff]
-line-length = 120
-
-[tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM", "PL", "RUF"]
-
-[tool.mypy]
-strict = true
+extend = "../../make/ruff.toml"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=harness_ci --cov-report=term-missing --cov-fail-under=90"
-
-[tool.coverage.run]
-branch = true
-
-[tool.complexipy]
-max-complexity-allowed = 15

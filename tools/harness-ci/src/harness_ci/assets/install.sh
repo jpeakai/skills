@@ -32,8 +32,14 @@ DELIVERY_SKILLS=(snr-pr concise-decisions tickety-boo)
 pass=0
 fail=0
 
-ok()   { echo "  ok   $1"; pass=$((pass + 1)); }
-bad()  { echo "  FAIL $1${2:+: $2}"; fail=$((fail + 1)); }
+ok() {
+    echo "  ok   $1"
+    pass=$((pass + 1))
+}
+bad() {
+    echo "  FAIL $1${2:+: $2}"
+    fail=$((fail + 1))
+}
 check() { if [ "$1" = "0" ]; then ok "$2"; else bad "$2" "${3:-}"; fi; }
 
 echo "Sandbox: $SANDBOX"
@@ -98,14 +104,12 @@ for p in "${PLUGINS[@]}"; do
         echo "$details" | grep -qE '^ *Hooks \([1-9][0-9]*\)'
         check $? "$p: hook discovered"
     else
-        echo "$details" | grep -qE '^ *Hooks \([1-9][0-9]*\)'
-        if [ $? -eq 0 ]; then bad "$p: ships no hook" "a hook was discovered"; else ok "$p: ships no hook"; fi
+        if echo "$details" | grep -qE '^ *Hooks \([1-9][0-9]*\)'; then bad "$p: ships no hook" "a hook was discovered"; else ok "$p: ships no hook"; fi
     fi
 done
 
 # Isolation: the sandbox must not have picked up the developer's own plugins.
-echo "$listing" | grep -qE 'ce-|twg|databricks'
-if [ $? -eq 0 ]; then bad "Claude sandbox is isolated" "global plugins leaked in"; else ok "Claude sandbox is isolated from global plugins"; fi
+if echo "$listing" | grep -qE 'ce-|twg|databricks'; then bad "Claude sandbox is isolated" "global plugins leaked in"; else ok "Claude sandbox is isolated from global plugins"; fi
 
 # --------------------------------------------------------------------- Codex
 echo
@@ -142,6 +146,7 @@ done
 # fully resolved path — on macOS $TMPDIR is /var/... while Codex reports the
 # /private/var/... realpath, which would otherwise read as a false leak.
 SANDBOX_REAL="$(cd "$SANDBOX" && pwd -P)"
+# shellcheck disable=SC2016 # the backticks are literal Markdown in Codex's prompt
 leaked="$(echo "$prompt" | grep -oE '`r[0-9]+` = `[^`]*`' | grep -v "$SANDBOX_REAL" || true)"
 if [ -n "$leaked" ]; then
     bad "Codex sandbox is isolated" "external skill roots: $leaked"

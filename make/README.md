@@ -6,15 +6,23 @@ Every skill with `scripts/` runs the same quality checks:
 make -C skills/<skill>/scripts ci
 ```
 
+Every repository Tool runs the same standard:
+
+```sh
+make -C tools/<tool> ci
+```
+
 The rules and thresholds live here, once.
-Each skill Makefile includes the fragments for its languages and adds only targets that are genuinely its own.
-The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-standard.md).
+Each skill or Tool Makefile includes the fragments for its languages and adds only targets that are genuinely its own.
+The decisions are recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-standard.md) for skills and [ADR-0014](../docs/adrs/0014-tools-shared-make-standard.md) for Tools.
 
 ## Fragments
 
 | File | Provides |
 |---|---|
 | `python.mk` | Ruff format and lint, complexipy, strict mypy, and per-module coverage for every PEP 723 `test_*.py` |
+| `python-project.mk` | The same checks for a uv project Tool, run through `uv run --locked`, with coverage over its whole package |
+| `python-thresholds.mk` | The complexity and coverage thresholds that `python.mk` and `python-project.mk` share |
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
 | `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
 | `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites; include it last |
@@ -22,6 +30,7 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 | `biome.json` | The shared Biome configuration used by `bun-ts.mk` |
 
 Tool versions are pinned in the fragments: Ruff, mypy and complexipy in `python.mk`, and Biome in `bun-ts.mk`.
+A Tool pins the same Ruff, mypy and complexipy versions in its `uv.lock`, which `python-project.mk` runs.
 
 ## The standard
 
@@ -59,9 +68,26 @@ Fragments discover sources by naming convention, so most skills set nothing.
 | Variable | Fragment | Purpose |
 |---|---|---|
 | `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML` |
+| `SH_SRC` | `shell.mk` | The scripts to check when they are not beside the Makefile, such as package data |
 
 A Python test file must be named after the module it covers: `test_NAME.py` is held to the coverage threshold for `NAME.py`.
 A TypeScript skill keeps its own `tsconfig.json` for module settings; `bun-ts.mk` adds the strict flags.
+
+## Include a fragment in a Tool
+
+A Tool is a uv project with a `src/` package, `tests/` and a lockfile, so it includes `python-project.mk` instead of `python.mk`:
+
+```makefile
+THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+MAKE_DIR := $(abspath $(THIS_DIR)../../make)
+
+include $(MAKE_DIR)/python-project.mk
+include $(MAKE_DIR)/ci.mk
+```
+
+Ruff runs with `make/ruff.toml` in place of any Tool configuration.
+A Tool's `pyproject.toml` extends that file only so a bare `ruff` run agrees with the gate.
+Tools are never published, so they include the fragments in place and need no copies.
 
 ## Extend a ci target
 
@@ -81,7 +107,7 @@ node-check:
 | `CLEAN_PATHS` | `clean`, relative to `THIS_DIR` |
 
 The lists expand when the composite runs, so an append works before or after the `ci.mk` include.
-Never override a shared threshold, rule set or width in a skill; change it here for every skill at once.
+Never override a shared threshold, rule set or width in a skill or Tool; change it here for every one at once.
 
 ## Publication
 

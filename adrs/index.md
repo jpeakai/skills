@@ -15,7 +15,7 @@
 | [ADR-0009](0009-resolve-skill-paths-across-harnesses.md) | Resolve skill locations through a harness-independent SKILLS_ROOT placeholder | accepted |
 | [ADR-0010](0010-kiro-harness-support.md) | Support Kiro through Agent Plugins manifests and kiro-conf hook wiring | accepted |
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
-| [ADR-0012](0012-shared-skill-make-standard.md) | Skill Makefiles include one shared Make standard from the repository's make directory | proposed |
+| [ADR-0012](0012-shared-skill-make-standard.md) | Skill Makefiles include one shared Make standard from the repository's make directory | accepted |
 # By group
 
 ## design-system

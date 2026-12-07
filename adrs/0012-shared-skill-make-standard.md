@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Skill Makefiles include one shared Make standard from the repository's make directory
 description: Skill Makefiles include make/ fragments directly, and plugins omit them as maintenance tools
 tags: [tooling, quality]
-status: proposed
+status: accepted
 accepted_on: 2026-12-07
 provenance: Maintainer requirement in issue 54 to consolidate repeated skill Makefile targets so that every skill's ci target guarantees the same coding standard whatever the scripting language. Each skill first complied in its own pull request (#86 to
 enforced_in:

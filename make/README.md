@@ -17,11 +17,12 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 | `python.mk` | Ruff format and lint, complexipy, strict mypy, and per-module coverage for every PEP 723 `test_*.py` |
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
 | `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
-| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites; include it last |
+| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites, the `stale` and `audit` network checks, and the `bun.lock` checks; include it last |
 | `ruff.toml` | The shared Ruff configuration used by `python.mk` |
 | `biome.json` | The shared Biome configuration used by `bun-ts.mk` |
 
 Tool versions are pinned in the fragments: Ruff, mypy and complexipy in `python.mk`, and Biome in `bun-ts.mk`.
+The `stale` check reports each pin behind its latest release; [update stale pins and dependencies](#stale-and-audit-checks) here.
 
 ## The standard
 
@@ -59,6 +60,8 @@ Fragments discover sources by naming convention, so most skills set nothing.
 | Variable | Fragment | Purpose |
 |---|---|---|
 | `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML` |
+| `AUDIT_IGNORE` | `ci.mk` | Advisory IDs the skill accepts, each with a comment giving the reason |
+| `OFFLINE` | `ci.mk` | Set to `1` on the command line to skip the `stale` and `audit` network checks |
 
 A Python test file must be named after the module it covers: `test_NAME.py` is held to the coverage threshold for `NAME.py`.
 A TypeScript skill keeps its own `tsconfig.json` for module settings; `bun-ts.mk` adds the strict flags.
@@ -82,6 +85,30 @@ node-check:
 
 The lists expand when the composite runs, so an append works before or after the `ci.mk` include.
 Never override a shared threshold, rule set or width in a skill; change it here for every skill at once.
+
+## Stale and audit checks
+
+Every `ci` run ends with two network checks, recorded in [ADR-0015](../docs/adrs/0015-skill-ci-stale-and-audit-checks.md).
+
+| Check | Reports or fails | Python, `python.mk` | TypeScript, `bun-ts.mk` | Any skill with a `bun.lock`, `ci.mk` |
+|---|---|---|---|---|
+| `stale` | Reports, never fails | `uv pip compile` resolves the latest Ruff, mypy and complexipy | `bun info` reads the latest Biome | `bun outdated` lists the skill's dependencies |
+| `audit` | Fails on a published advisory | `uv audit --script` checks every PEP 723 script and the pinned tools | `bun audit` checks the pinned Biome | `bun audit` checks the skill's lockfile |
+
+A stale pin prompts an update without blocking unrelated work; change the version here once for every skill.
+A published advisory fails `ci`: upgrade the dependency, or run `bun audit fix` for a lockfile.
+Sometimes no fixed release fits the dependents' version ranges.
+Then add the advisory ID to `AUDIT_IGNORE` in the skill Makefile with the reason, and remove it once a fix is in range:
+
+```makefile
+# Advisories with no fix inside their dependents' ranges (ADR-0015); remove each once one is.
+# example-parser 1.2.0 is pinned exactly by example-linter, which reads only local files.
+AUDIT_IGNORE += GHSA-xxxx-xxxx-xxxx
+```
+
+Both checks need the registry and advisory services.
+Without network access, run `make -C skills/<skill>/scripts ci OFFLINE=1`; both checks then print that they were skipped.
+An unreachable advisory service otherwise fails `audit`, so a green `ci` always includes a completed audit.
 
 ## Publication
 

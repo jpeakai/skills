@@ -21,8 +21,8 @@ typecheck-ts test-ts test-cov-ts build dev: install-ts
 .PHONY: build dev
 CI_TARGETS += build
 build:
-	cd $(THIS_DIR) && bunx --bun vite build
-	cd $(THIS_DIR) && bunx --bun vite build --mode showcase
+	bunx --cwd $(THIS_DIR) --bun vite build
+	bunx --cwd $(THIS_DIR) --bun vite build --mode showcase
 
 dev:
-	cd $(THIS_DIR) && bunx --bun vite --host 127.0.0.1 --port 4174
+	bunx --cwd $(THIS_DIR) --bun vite --host 127.0.0.1 --port 4174

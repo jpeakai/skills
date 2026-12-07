@@ -12,7 +12,7 @@ Consult it before creating, moving or renaming documentation.
 - Skill documentation: `skills/<name>/README.md` is a concise human overview with dual-density Mermaid diagrams (explicitly requested).
 - Plugin documentation: `plugins/<name>/README.md` uses the same overview format and links its included skills (explicitly requested).
 - Agent files: `AGENTS.md` is canonical; its sibling `CLAUDE.md` contains only `@AGENTS.md` (explicitly requested).
-- Root ADR surface: `okf-yaml` in `adrs/NNNN-slug.yml`, rendered into Markdown, an index and a graph viewer (explicitly requested).
+- Root ADR surface: file-per-decision in `docs/adrs/NNNN-slug.md`, shaped by `docs/adrs/TEMPLATE.md` and indexed by `docs/adrs/README.md` (explicitly requested, ADR-0013).
 - Scoped decisions: existing skill-local logs remain in their current layout and retain accepted arguments (observed).
 - Design-profiles decisions: file-per-decision in `skills/design-profiles/docs/adrs/DT-NNN-slug.md`, indexed by its `README.md`.
   Fully superseded records leave the tree.
@@ -23,15 +23,9 @@ Consult it before creating, moving or renaming documentation.
 - Richdocs decisions: file-per-decision in `skills/richdocs/docs/adrs/RD-NNN-slug.md`, indexed by its `README.md`.
   Fully superseded records leave the tree.
   The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).
-- ADR links: use relative links between bundle files and to scoped decision logs.
+- ADR links: use relative links between decision records and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
-- Generated ADR paths:
-  - `adrs/NNNN-*.md`
-  - `adrs/index.md`
-  - `adrs/graph.md`
-  - `adrs/graph.json`
-  - `adrs/graph.html`
-- ADR regeneration: `make adrs`; validation and freshness: `make adr-ci`.
+- ADR validation: `make adr-ci`.
 - Documentation audits use Slopstopper's standalone CLI with explicit file scope and native remark configuration when needed.
 - Glossary: root `GLOSSARY.md`, alphabetical H2 terms and a relationship diagram (standard default).
 - Coding standards: root `CODING_STANDARDS.md`, seven baseline tenets mapped to observed tools and explicit enforcement gaps (standard default).
@@ -50,7 +44,7 @@ Consult it before creating, moving or renaming documentation.
 | `CLAUDE.md` | Import of sibling agent instructions | Claude Code | Import convention changes |
 | `GLOSSARY.md` | Canonical domain vocabulary | Everyone | New terms appear |
 | `docs/TICKETING.md` | Ticketing system and issue workflow | Contributors and agents | Ticket conventions change |
-| `adrs/` | Root decision sources, templates and generated views | Everyone | A binding decision is recorded |
+| `docs/adrs/` | Root decision records, their template and index | Everyone | A binding decision is recorded |
 | `docs/CONVENTIONS.md` | Documentation dialect and placement | Everyone | Documentation layout changes |
 | `skills/*/README.md` | Human skill overviews and workflow diagrams | Skill consumers | Skill behavior changes |
 | `skills/*/AGENTS.md` | Scoped maintainer instructions and existing decision logs | Agents | Scoped maintenance rules change |

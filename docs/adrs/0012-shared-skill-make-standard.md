@@ -15,7 +15,7 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-12-07T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0012 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0012: Skill Makefiles include one shared Make standard from the repository's make directory
 
 ## Decision
 

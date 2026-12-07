@@ -15,7 +15,7 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-11-03T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0004 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0004: Name consumer-facing colour roles with shadcn's vocabulary
 
 ## Decision
 

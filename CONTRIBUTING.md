@@ -24,7 +24,7 @@ See [plugins/README.md](plugins/README.md#editing) for the source-to-plugin work
 
 Update each affected skill's README when its behavior changes.
 Keep examples generic and link new documentation from an existing entry point.
-Record binding repository decisions in [adrs/](adrs/index.md), then run `make adrs` and `make adr-ci`.
+Record binding repository decisions in [docs/adrs/](docs/adrs/README.md), then run `make adr-ci`.
 
 ## Choose plugin versions
 

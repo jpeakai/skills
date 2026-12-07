@@ -2,7 +2,7 @@
 paths:
   - "**/README.md"
   - "**/CONTRIBUTING.md"
-  - "adrs/*.yml"
+  - "docs/adrs/*.md"
 ---
 
 # Never write a number the tooling already reports

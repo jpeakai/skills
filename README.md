@@ -3,7 +3,7 @@
 Agent skills published by [jpeak.ai](https://github.com/jpeakai).
 Each directory under `skills/` is one skill: a `SKILL.md` carrying YAML frontmatter, plus whatever resources, scripts and templates it needs.
 
-Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md), [documentation conventions](docs/CONVENTIONS.md), the [glossary](GLOSSARY.md), and the [repository decisions](adrs/index.md).
+Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md), [documentation conventions](docs/CONVENTIONS.md), the [glossary](GLOSSARY.md), and the [repository decisions](docs/adrs/README.md).
 
 The skills are published as four installable plugins, so you take the pack you want rather than all of them:
 

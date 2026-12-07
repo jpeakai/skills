@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Declare standard documentation and render root decisions from YAML
 description: Standard documentation dialect with a generated root decision bundle
 tags: [documentation]
-status: accepted
+status: accepted, superseded in part by ADR-0013
 accepted_on: 2026-10-26
 provenance: Explicit maintainer requirements for repository agent files, skill overviews and documentation conventions.
 enforced_in:
@@ -14,7 +14,11 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-10-26T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0003 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0003: Declare standard documentation and render root decisions from YAML
+
+## Relates to
+
+- Superseded in part by [ADR-0013](0013-markdown-root-decisions.md) (the okf-yaml bundle clause; root decisions are Markdown files in docs/adrs/.)
 
 ## Decision
 

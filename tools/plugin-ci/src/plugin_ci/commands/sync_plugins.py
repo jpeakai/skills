@@ -16,13 +16,10 @@ IGNORED = {
     "node_modules",
     "__pycache__",
     ".venv",
-    ".mmdc_cache",
-    ".pytest_cache",
-    ".ruff_cache",
+    # Every tool cache a ci run leaves, such as .ruff_cache, matching .gitignore.
+    ".*_cache",
     "evals",
     ".coverage",
-    ".mypy_cache",
-    ".complexipy_cache",
     # Maintenance tools: installed skills need only their runtime scripts. A skill
     # Makefile includes the repository's make/ fragments, and tests run only there.
     "Makefile",

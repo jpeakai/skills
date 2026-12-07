@@ -22,30 +22,12 @@ help:
 	@echo "audit - fail on a published vulnerability advisory: $(AUDIT_TARGETS)"
 
 # Network checks (ADR-0015): stale only reports, and audit fails on a published advisory.
+# uv.mk and bun.mk append to STALE_TARGETS and AUDIT_TARGETS.
 # OFFLINE=1 skips both and says so. AUDIT_IGNORE holds advisory IDs a skill accepts, each with a reason.
-.PHONY: stale audit stale-bun audit-bun
+.PHONY: stale audit
 
 CI_TARGETS += stale audit
-CLEAN_PATHS += .audit_cache
-AUDIT_CACHE = $(THIS_DIR).audit_cache
-UV_AUDIT := uv audit --preview-features audit-command
 AUDIT_FAILED = $@ failed: fix or list each advisory above in AUDIT_IGNORE, or set OFFLINE=1 when offline
-# One report line from the shell variables name, pinned and latest; an empty latest means no answer.
-STALE_REPORT = if [ -z "$$latest" ]; then echo "$@: $$name: could not reach the registry"; \
-	elif [ "$$latest" = "$$pinned" ]; then echo "$@: $$name $$pinned is current"; \
-	else echo "$@: $$name $$pinned is stale, latest is $$latest"; fi
-
-# A skill with a committed bun.lock has its own package.json dependencies checked.
-ifneq ($(wildcard $(THIS_DIR)bun.lock),)
-STALE_TARGETS += stale-bun
-AUDIT_TARGETS += audit-bun
-endif
-
-stale-bun:
-	-bun outdated --cwd $(THIS_DIR)
-
-audit-bun:
-	@bun audit --cwd $(THIS_DIR) $(addprefix --ignore=,$(AUDIT_IGNORE)) || { echo "$(AUDIT_FAILED)"; exit 1; }
 
 ifeq ($(OFFLINE),1)
 stale audit:

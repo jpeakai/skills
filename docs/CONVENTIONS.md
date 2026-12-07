@@ -25,7 +25,6 @@ Consult it before creating, moving or renaming documentation.
   The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).
 - ADR links: use relative links between decision records and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
-- ADR validation: `make adr-ci`.
 - Documentation audits use Slopstopper's standalone CLI with explicit file scope and native remark configuration when needed.
 - Glossary: root `GLOSSARY.md`, alphabetical H2 terms and a relationship diagram (standard default).
 - Coding standards: root `CODING_STANDARDS.md`, seven baseline tenets mapped to observed tools and explicit enforcement gaps (standard default).

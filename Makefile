@@ -1,4 +1,4 @@
-.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adr-ci ui-ci profile-themes codex-setup kiro-setup
+.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci ui-ci profile-themes codex-setup kiro-setup
 
 # Regenerate everything that is generated. Safe to run at any time.
 fix: profile-themes
@@ -24,9 +24,6 @@ profile-themes:
 		cp $(PREBUILT_STORE)/$$n/theme.css skills/mermaidjs-diagrams/resources/themes/$$n/theme.css || exit 1; \
 	done
 
-adr-ci:
-	uv run --no-project skills/adr/scripts/adr_audit.py .
-
 # Validate regenerated plugins while requiring authored files to be committed.
 # The main-branch publication workflow owns generated plugin commits.
 ci: fix
@@ -34,7 +31,6 @@ ci: fix
 	uv run --project tools/plugin-ci plugin-ci validate
 	uv run pytest
 	$(MAKE) tools-ci
-	$(MAKE) adr-ci
 	$(MAKE) docs-ci
 	$(MAKE) skills-ci
 	$(MAKE) ui-ci

@@ -15,7 +15,7 @@ plugin-ci = "plugin_ci.app:main"
 [dependency-groups]
 dev = ["complexipy>=5", "mypy>=1.15", "pytest>=8", "pytest-cov>=6", "ruff>=0.11"]
 
-# Rules and thresholds come from make/python-project.mk and make/ruff.toml.
+# Rules, thresholds and tool pins come from make/python.mk and make/ruff.toml.
 # The extend keeps a bare `ruff` run in this directory on the shared configuration.
 [tool.ruff]
 extend = "../../make/ruff.toml"

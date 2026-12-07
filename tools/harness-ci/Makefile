@@ -1,11 +1,13 @@
 # The harness-ci quality checks take every rule and threshold from make/ (see make/README.md).
 THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MAKE_DIR := $(abspath $(THIS_DIR)../../make)
+# mypy resolves imports against the installed Tool and its dependencies.
+MYPY_WITH := $(THIS_DIR)
 
 # The install test ships as package data rather than beside the Makefile.
 SH_SRC := $(THIS_DIR)src/harness_ci/assets/install.sh
 
-include $(MAKE_DIR)/python-project.mk
+include $(MAKE_DIR)/python.mk
 include $(MAKE_DIR)/shell.mk
 include $(MAKE_DIR)/ci.mk
 

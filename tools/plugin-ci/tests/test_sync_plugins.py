@@ -49,6 +49,34 @@ def test_sync_removes_maintenance_files_and_preserves_canonical_sources(tmp_path
     assert run("--check").returncode == 0
 
 
+def test_sync_never_publishes_a_tool_cache_left_by_a_skill_ci_run(tmp_path: Path) -> None:
+    plugins = tmp_path / "plugins"
+    plugins.mkdir()
+    (plugins / "composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
+    source = tmp_path / "skills/example"
+    (source / "scripts").mkdir(parents=True)
+    (source / "SKILL.md").write_text("Runtime guidance\n")
+    (source / "scripts/tool.py").write_text("print()\n")
+    destination = plugins / "example/skills/example"
+    shutil.copytree(source, destination)
+    caches = (".ruff_cache/CACHEDIR.TAG", ".future_cache/state.json")
+    for relative in caches:
+        (source / "scripts" / relative).parent.mkdir(parents=True)
+        (source / "scripts" / relative).write_text("{}\n")
+
+    def run(*args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-m", "plugin_ci", "--project-dir", str(tmp_path), "sync", *args],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+
+    assert run("--check").returncode == 0
+    assert run().returncode == 0
+    assert not [relative for relative in caches if (destination / "scripts" / relative).exists()]
+
+
 def test_sync_removes_a_published_makefile_when_nothing_else_differs(tmp_path: Path) -> None:
     plugins = tmp_path / "plugins"
     plugins.mkdir()

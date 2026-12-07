@@ -108,7 +108,7 @@ Plugin, skill and AWS profile names shorten it to `ccw`.
 ## Decision Record
 
 A decision and its reasoning captured in the root [ADR surface](docs/adrs/README.md) or an existing scoped decision log.
-An accepted argument remains immutable; a later Decision Record can supersede it.
+The [adr skill](skills/adr/SKILL.md) holds the rules for who may change one and how.
 
 ## Design Profile
 

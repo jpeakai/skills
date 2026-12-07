@@ -39,7 +39,9 @@
 ## Decisions and checks
 
 - Author repository decisions as `docs/adrs/NNNN-slug.md` using [docs/adrs/TEMPLATE.md](docs/adrs/TEMPLATE.md).
-  Accepted arguments are immutable; record a changed decision through supersession and reciprocal relations.
+  Never edit, remove or renumber an accepted record on your own initiative, so requirements cannot erode.
+  Propose a change as a new superseding record with reciprocal relations.
+  The Maintainer curates the decision set and may amend, merge or remove records; apply such a change only on their explicit instruction and approval.
   Add each record to [docs/adrs/README.md](docs/adrs/README.md) in the same change.
 - Run `uv run --project tools/plugin-ci plugin-ci validate` and `uv run pytest` after composition or publication changes.
 - Maintain repository CLI subprojects under `tools/` following [tools/AGENTS.md](tools/AGENTS.md).
@@ -47,7 +49,6 @@
 - Run `make docs-ci` after authored documentation changes.
   It includes every canonical skill README and checks Mermaid parsing, complexity and contrast.
 - Run the affected skill's `scripts/Makefile` gate when changing its executable code.
-  Run `make adr-ci` for repository decision changes.
 - `make ci` expects committed authored files and permits regenerated plugin changes.
   During uncommitted work, run its applicable component checks and report their actual results.
 - Before the first commit in a cloud session, rename an assigned `claude/*` branch to the [ticketing convention](docs/TICKETING.md#works-in-progress-wip).

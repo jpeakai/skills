@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "The Biome every bun-ts.mk check runs, pinned here and locked in bun.lock",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10"
+  }
+}

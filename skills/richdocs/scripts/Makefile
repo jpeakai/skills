@@ -5,6 +5,7 @@ THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MAKE_DIR := $(abspath $(THIS_DIR)../../../make)
 
 include $(MAKE_DIR)/python.mk
+include $(MAKE_DIR)/bun.mk
 include $(MAKE_DIR)/ci.mk
 
 # Advisories with no fix inside their dependents' ranges (ADR-0015); remove each once one is.

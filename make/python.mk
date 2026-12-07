@@ -11,18 +11,14 @@ MAKE_DIR ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 PY_COMPLEXITY := 15
 PY_COVERAGE := 90
 
-# Pinned tools: the stale report compares each pin with its latest release, and audit checks them.
-RUFF_VERSION := 0.17.6
-MYPY_VERSION := 2.4.1
-COMPLEXIPY_VERSION := 9.0.0
-PY_TOOL_PINS := ruff==$(RUFF_VERSION) mypy==$(MYPY_VERSION) complexipy==$(COMPLEXIPY_VERSION)
-
-# `--no-project` stops uv discovering the root pyproject.toml.
-UV := uv run --no-project
-RUFF := $(UV) --with ruff==$(RUFF_VERSION) ruff
+# Ruff, mypy and complexipy are pinned in make/pyproject.toml and locked in make/uv.lock.
+PY_TOOLS := uv run --locked --project $(MAKE_DIR)
+RUFF := $(PY_TOOLS) ruff
 RUFF_CONFIG := --config $(MAKE_DIR)/ruff.toml --config "src = ['$(THIS_DIR)', '$(THIS_DIR)src']"
-COMPLEXIPY := $(UV) --with complexipy==$(COMPLEXIPY_VERSION) complexipy
-MYPY := $(UV) --with mypy==$(MYPY_VERSION) $(addprefix --with ,$(MYPY_WITH)) mypy
+COMPLEXIPY := $(PY_TOOLS) complexipy
+MYPY := $(PY_TOOLS) $(addprefix --with ,$(MYPY_WITH)) mypy
+# `--no-project` stops uv discovering the root pyproject.toml for a PEP 723 script.
+UV := uv run --no-project
 
 PY_SCRIPTS := $(wildcard $(THIS_DIR)*.py)
 PY_TESTS := $(wildcard $(THIS_DIR)test_*.py)
@@ -88,29 +84,8 @@ $(PY_SUITE_TARGETS):
 $(PY_SUITE_COV_TARGETS):
 	uv run --locked --project $(THIS_DIR) pytest $(PY_SUITE) --cov=$(PY_PACKAGE) $(PYTEST_COV_ARGS)
 
-# Network checks, run by the stale and audit composites in ci.mk.
-STALE_TARGETS += stale-py
-AUDIT_TARGETS += audit-py
-PY_TOOLS_SCRIPT = $(AUDIT_CACHE)/py-tools.py
-
-.PHONY: stale-py audit-py
-
-# uv resolves each tool's latest release; a stale pin is reported, never failed.
-stale-py:
-	@for pin in $(PY_TOOL_PINS); do \
-		name=$${pin%%==*}; pinned=$${pin##*==}; \
-		latest=$$(echo "$$name" | uv pip compile --no-deps --no-header --no-annotate --quiet - 2>/dev/null | sed 's/.*==//'); \
-		$(STALE_REPORT); \
-	done
-
-# The pinned tools as a generated PEP 723 script, then every PEP 723 script's dependencies.
-audit-py:
-	@mkdir -p $(AUDIT_CACHE)
-	@printf '# /// script\n# requires-python = ">=3.12"\n# dependencies = [%s]\n# ///\n' '$(foreach pin,$(PY_TOOL_PINS),"$(pin)",)' > $(PY_TOOLS_SCRIPT)
-	@for f in $(PY_TOOLS_SCRIPT) $(PY_SCRIPTS); do \
-		grep -q '^# /// script' "$$f" || continue; \
-		echo "audit-py: $$f"; \
-		$(UV_AUDIT) --script "$$f" $(addprefix --ignore ,$(AUDIT_IGNORE)) || { echo "$(AUDIT_FAILED)"; exit 1; }; \
-	done
+# Network checks on the pinned tools, any uv.lock and every PEP 723 script.
+UV_PROJECTS += $(MAKE_DIR)/
+include $(MAKE_DIR)/uv.mk
 
 CLEAN_PATHS += __pycache__ .pytest_cache .mypy_cache .ruff_cache .complexipy_cache .coverage htmlcov

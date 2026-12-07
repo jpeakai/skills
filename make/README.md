@@ -23,13 +23,21 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 | `python.mk` | Ruff format and lint, complexipy, strict mypy and coverage, for PEP 723 scripts and a uv project's `src/` and `tests/` |
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
 | `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
-| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites, the `stale` and `audit` network checks, and the `bun.lock` and `uv.lock` checks; include it last |
+| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites, and the `stale` and `audit` composites; include it last |
+| `uv.mk` | `stale` and `audit` for a `uv.lock` and every PEP 723 script; `python.mk` includes it |
+| `bun.mk` | `stale` and `audit` for a `bun.lock`; `bun-ts.mk` includes it, and a Makefile without TypeScript includes it directly |
+| `pyproject.toml`, `uv.lock` | The pinned Ruff, mypy and complexipy that `python.mk` runs |
+| `package.json`, `bun.lock` | The pinned Biome that `bun-ts.mk` runs |
 | `ruff.toml` | The shared Ruff configuration used by `python.mk` |
 | `biome.json` | The shared Biome configuration used by `bun-ts.mk` |
 
-Tool versions are pinned in the fragments: Ruff, mypy and complexipy in `python.mk`, and Biome in `bun-ts.mk`.
+Tool versions are pinned in native manifests here and locked: the Python tools in `pyproject.toml` and `uv.lock`, and Biome in `package.json` and `bun.lock`.
 The `stale` check reports each pin behind its latest release; [update stale pins and dependencies](#stale-and-audit-checks) here.
+
 Each language has one fragment, which finds every layout it supports by naming convention.
+Each package manager has one fragment for its `stale` and `audit` checks.
+`ci.mk` holds only composites, never a language or package manager command.
+Declare every pinned tool in its package manager's own manifest and lockfile, so native commands check it; never generate a manifest at run time.
 
 ## The standard
 
@@ -67,7 +75,7 @@ Fragments discover sources by naming convention, so most skills set nothing.
 | Variable | Fragment | Purpose |
 |---|---|---|
 | `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML`, or a Tool's own directory |
-| `AUDIT_IGNORE` | `ci.mk` | Advisory IDs the skill accepts, each with a comment giving the reason |
+| `AUDIT_IGNORE` | `uv.mk`, `bun.mk` | Advisory IDs the skill accepts, each with a comment giving the reason |
 | `OFFLINE` | `ci.mk` | Set to `1` on the command line to skip the `stale` and `audit` network checks |
 | `SH_SRC` | `shell.mk` | The scripts to check when they are not beside the Makefile, such as package data |
 
@@ -119,12 +127,13 @@ Point a command at `THIS_DIR` through its own flag, such as `bun --cwd` or `bunx
 
 Every `ci` run ends with two network checks, recorded in [ADR-0015](../docs/adrs/0015-skill-ci-stale-and-audit-checks.md).
 
-| Check | Reports or fails | Python, `python.mk` | TypeScript, `bun-ts.mk` | Any `bun.lock` or `uv.lock`, `ci.mk` |
-|---|---|---|---|---|
-| `stale` | Reports, never fails | `uv pip compile` resolves the latest Ruff, mypy and complexipy | `bun info` reads the latest Biome | `bun outdated` or `uv tree --outdated` lists the locked dependencies |
-| `audit` | Fails on a published advisory | `uv audit` checks the pinned tools, then every PEP 723 script | `bun audit` checks the pinned Biome | `bun audit` or `uv audit` checks the lockfile |
+| Check | Reports or fails | `uv.mk` | `bun.mk` |
+|---|---|---|---|
+| `stale` | Reports, never fails | `uv tree --outdated` for `make/uv.lock` and any `uv.lock` beside the Makefile | `bun outdated` for `make/bun.lock` and any `bun.lock` beside the Makefile |
+| `audit` | Fails on a published advisory | `uv audit` for each `uv.lock` and every PEP 723 script | `bun audit` for each `bun.lock` |
 
-A stale pin prompts an update without blocking unrelated work; change the version here once for every skill.
+A stale pin prompts an update without blocking unrelated work.
+Update a shared tool here once for every skill: `uv lock --upgrade --project make`, or edit `make/package.json` and run `bun install --cwd make`.
 A published advisory fails `ci`: upgrade the dependency, or run `bun audit fix` for a lockfile.
 Sometimes no fixed release fits the dependents' version ranges.
 Then add the advisory ID to `AUDIT_IGNORE` in the skill Makefile with the reason, and remove it once a fix is in range:

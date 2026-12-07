@@ -16,7 +16,7 @@ IGNORED = {
     "node_modules",
     "__pycache__",
     ".venv",
-    # Every tool cache a ci run leaves, such as .audit_cache, matching .gitignore.
+    # Every tool cache a ci run leaves, such as .ruff_cache, matching .gitignore.
     ".*_cache",
     "evals",
     ".coverage",

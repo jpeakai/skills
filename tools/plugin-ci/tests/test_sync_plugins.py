@@ -59,7 +59,7 @@ def test_sync_never_publishes_a_tool_cache_left_by_a_skill_ci_run(tmp_path: Path
     (source / "scripts/tool.py").write_text("print()\n")
     destination = plugins / "example/skills/example"
     shutil.copytree(source, destination)
-    caches = (".audit_cache/py-tools.py", ".future_cache/state.json")
+    caches = (".ruff_cache/CACHEDIR.TAG", ".future_cache/state.json")
     for relative in caches:
         (source / "scripts" / relative).parent.mkdir(parents=True)
         (source / "scripts" / relative).write_text("{}\n")

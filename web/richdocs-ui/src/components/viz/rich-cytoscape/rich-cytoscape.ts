@@ -6,13 +6,13 @@
 // controller without importing it. Cytoscape paints a canvas and cannot read CSS
 // variables, so every colour arrives through the theme and the graph palette.
 
-import type { Core, CytoscapeOptions, StylesheetJson } from 'cytoscape';
-import { graphStyle, parseCytoscapeBlock, type CytoscapeBlock } from './graph';
-import { categorySlots, graphPaletteFrom, type GraphPalette, type GraphTheme } from './palette';
-import './rich-cytoscape.css';
+import type { Core, CytoscapeOptions, StylesheetJson } from "cytoscape";
+import { graphStyle, parseCytoscapeBlock, type CytoscapeBlock } from "./graph";
+import { categorySlots, graphPaletteFrom, type GraphPalette, type GraphTheme } from "./palette";
+import "./rich-cytoscape.css";
 
-export * from './graph';
-export * from './palette';
+export * from "./graph";
+export * from "./palette";
 
 /** What docs/diagram-zoom needs to open a graph full screen. */
 export interface ZoomableGraph {
@@ -29,7 +29,7 @@ export interface CytoscapeRendererOptions {
 
 /** A viz/rich-canvas renderer, plus graphOf() for docs/diagram-zoom. */
 export interface CytoscapeRenderer {
-  readonly kind: 'cytoscape';
+  readonly kind: "cytoscape";
   parse(raw: unknown): CytoscapeBlock;
   render(el: HTMLElement, block: CytoscapeBlock, theme: GraphTheme): void;
   dispose(el: HTMLElement): void;
@@ -49,10 +49,10 @@ export function cytoscapeRenderer(
   };
 
   return {
-    kind: 'cytoscape',
+    kind: "cytoscape",
     parse: parseCytoscapeBlock,
     render(el, block, theme) {
-      el.classList.add('rich-cytoscape');
+      el.classList.add("rich-cytoscape");
       el.style.height = `${block.height}px`;
       teardown(el);
       const style = graphStyle(theme, paletteOf(theme), categorySlots(block.categories));
@@ -66,21 +66,21 @@ export function cytoscapeRenderer(
         boxSelectionEnabled: false,
       });
       graphs.set(el, { cy, style });
-      if (!el.querySelector('.diagram-zoom-expand')) {
-        const expand = document.createElement('button');
-        expand.type = 'button';
-        expand.className = 'diagram-zoom-expand';
-        expand.textContent = options.expandLabel ?? 'Full screen';
-        expand.setAttribute('aria-label', 'Open this graph full screen');
+      if (!el.querySelector(".diagram-zoom-expand")) {
+        const expand = document.createElement("button");
+        expand.type = "button";
+        expand.className = "diagram-zoom-expand";
+        expand.textContent = options.expandLabel ?? "Full screen";
+        expand.setAttribute("aria-label", "Open this graph full screen");
         el.appendChild(expand);
       }
-      cy.on('mouseover', 'node', (e) => {
-        e.target.addClass('rich-cytoscape-hover');
-        e.target.connectedEdges().addClass('rich-cytoscape-hover');
+      cy.on("mouseover", "node", (e) => {
+        e.target.addClass("rich-cytoscape-hover");
+        e.target.connectedEdges().addClass("rich-cytoscape-hover");
       });
-      cy.on('mouseout', 'node', (e) => {
-        e.target.removeClass('rich-cytoscape-hover');
-        e.target.connectedEdges().removeClass('rich-cytoscape-hover');
+      cy.on("mouseout", "node", (e) => {
+        e.target.removeClass("rich-cytoscape-hover");
+        e.target.connectedEdges().removeClass("rich-cytoscape-hover");
       });
       cy.fit(undefined, 20);
     },

@@ -108,6 +108,7 @@ node-check:
 
 The lists expand when the composite runs, so an append works before or after the `ci.mk` include.
 Never override a shared threshold, rule set or width in a skill or Tool; change it here for every one at once.
+Point a command at `THIS_DIR` through its own flag, such as `bun --cwd` or `bunx --cwd`, as the fragments do, rather than `cd $(THIS_DIR) &&`.
 
 ## Publication
 

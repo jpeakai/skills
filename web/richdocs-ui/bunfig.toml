@@ -1,0 +1,5 @@
+[test]
+# Each test file gets a fresh global and module registry, as each page gets a
+# fresh document: one file's DOM, storage and module state cannot leak into the next.
+isolate = true
+preload = ["./src/test/dom.ts"]

@@ -21,7 +21,8 @@ export function hexOf(colour: string): string {
   probe.fillStyle = "#000";
   probe.fillStyle = colour;
   probe.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+  // A 1x1 read always holds four channels; the defaults only satisfy the type.
+  const [r = 0, g = 0, b = 0, a = 255] = probe.getImageData(0, 0, 1, 1).data;
   const hex = (n: number) => n.toString(16).padStart(2, "0");
   return `#${hex(r)}${hex(g)}${hex(b)}${a < 255 ? hex(a) : ""}`;
 }
@@ -76,7 +77,7 @@ export function tokensFromCss(root: Element = document.documentElement): Tokens 
   };
   const heading = raw("font-heading");
   const canvas = raw("plotly-paper_bgcolor") ? profileCanvas(r) : shadcnCanvas(theme, colour);
-  const both = <T,>(value: T) => ({ light: value, dark: value });
+  const both = <T>(value: T) => ({ light: value, dark: value });
   return {
     fonts: {
       sans: raw("font-sans") || "system-ui, sans-serif",
@@ -118,7 +119,11 @@ function mermaidVariables({ style }: Reader): Record<string, unknown> {
   const typed = (key: string, value: string): unknown => {
     if (value === "true" || value === "false") return value === "true";
     if (key.endsWith("Array")) return value.split(",").map((s) => (COLOUR.test(s.trim()) ? hexOf(s.trim()) : s.trim()));
-    if (key.endsWith("Palette") && value.includes(",")) return value.split(",").map((s) => hexOf(s.trim())).join(",");
+    if (key.endsWith("Palette") && value.includes(","))
+      return value
+        .split(",")
+        .map((s) => hexOf(s.trim()))
+        .join(",");
     return COLOUR.test(value) ? hexOf(value) : value;
   };
   for (const name of Array.from(style)) {
@@ -128,7 +133,10 @@ function mermaidVariables({ style }: Reader): Record<string, unknown> {
     const path = key.split("-");
     const leaf = path.pop() ?? key;
     let node = out;
-    for (const part of path) node = (node[part] ??= {}) as Record<string, unknown>;
+    for (const part of path) {
+      node[part] ??= {};
+      node = node[part] as Record<string, unknown>;
+    }
     node[leaf] = typed(key, style.getPropertyValue(name).trim());
   }
   if (!Object.keys(out).length) throw new Error("richdocs: theme.css has --plotly-* surfaces but no --mermaid-* ones");

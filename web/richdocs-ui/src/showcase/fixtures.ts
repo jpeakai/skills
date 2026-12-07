@@ -4,6 +4,8 @@
 
 import type { ElementDefinition } from "cytoscape";
 
+import { defined } from "@/lib/defined";
+
 // Six compound clusters, each carrying a `category` so it is tinted by that
 // category's hue, plus their leaf services and cross-cluster flows. This
 // exercises compound layout, categorical hues and label legibility at once.
@@ -111,14 +113,16 @@ export const SQL_ROWS: RequestRow[] = (() => {
   const regions = ["REGION-01", "REGION-02", "REGION-03"];
   const base: Record<string, number> = { Auth: 160, Search: 150, Billing: 120, Media: 95, Graph: 88, Cache: 72 };
   const p95: Record<string, number> = { Auth: 38, Search: 61, Billing: 44, Media: 120, Graph: 83, Cache: 12 };
-  return SERVICES.flatMap((service, si) =>
-    regions.map((region, ri) => ({
+  return SERVICES.flatMap((service, si) => {
+    const requests = defined(base[service], `the base requests of ${service}`);
+    const latency = defined(p95[service], `the p95 latency of ${service}`);
+    return regions.map((region, ri) => ({
       service,
       region,
-      requests: base[service]! + ((ri + si) % 3) * 24 + si * 3,
-      p95_ms: p95[service]! + ri * 7 - si,
-    })),
-  );
+      requests: requests + ((ri + si) % 3) * 24 + si * 3,
+      p95_ms: latency + ri * 7 - si,
+    }));
+  });
 })();
 
 export const DEFAULT_SQL = `SELECT service,
@@ -156,9 +160,9 @@ export const SPEND_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "A
 export const SPEND: SpendFamily[] = (() => {
   const season = [0.96, 0.94, 0.98, 1.0, 1.0, 0.99, 1.0, 1.01, 1.03, 1.06, 1.14, 1.19];
   const series = (base: number, growth: number, step?: { at: number; to: number }) =>
-    SPEND_MONTHS.map((_, m) => {
+    season.map((factor, m) => {
       const level = step && m >= step.at ? step.to + (base - step.to) * Math.max(0, 1 - (m - step.at) * 0.5) : base;
-      return Math.round(level * (1 + growth) ** m * season[m]! * 10) / 10;
+      return Math.round(level * (1 + growth) ** m * factor * 10) / 10;
     });
   return [
     {
@@ -282,21 +286,97 @@ export interface Leg {
 }
 
 /** Travel modes in palette order: a mode is a category, so it takes the next slot. */
-export const TRAVEL_MODES = ["Shinkansen", "Limited express", "Local train", "Mountain railway and bus", "Ferry"] as const;
+export const TRAVEL_MODES = [
+  "Shinkansen",
+  "Limited express",
+  "Local train",
+  "Mountain railway and bus",
+  "Ferry",
+] as const;
 export type TravelMode = (typeof TRAVEL_MODES)[number];
 
 /** A 14-day classic Japan tour, Tokyo to Hiroshima: where each night is spent and the day trips between. */
 export const JAPAN_STOPS: Stop[] = [
-  { name: "Tokyo", coordinates: [139.7706, 35.7281], day: 1, nights: 3, highlights: "Senso-ji, Harajuku, Akihabara, Shibuya", side: "right" },
-  { name: "Hakone", coordinates: [139.048, 35.2466], day: 4, nights: 1, highlights: "Mt Fuji views, ropeway, Lake Ashi", side: "below" },
-  { name: "Takayama", coordinates: [137.2516, 36.1408], day: 5, nights: 1, highlights: "Sake tasting, temple stay, old town", side: "above" },
-  { name: "Kyoto", coordinates: [135.7788, 35.0037], day: 6, nights: 3, highlights: "Gion, Fushimi Inari, Golden Pavilion", side: "right" },
-  { name: "Arashiyama", coordinates: [135.6668, 35.0094], day: 9, nights: 0, highlights: "Bamboo forest, Monkey Mountain", side: "above" },
-  { name: "Osaka", coordinates: [135.501, 34.6627], day: 9, nights: 2, highlights: "Dotonbori, Osaka Castle, Shinsekai", side: "left" },
-  { name: "Nara", coordinates: [135.843, 34.6851], day: 11, nights: 0, highlights: "Nara Park, Todai-ji", side: "right" },
-  { name: "Koyasan", coordinates: [135.585, 34.213], day: 11, nights: 1, highlights: "Temple stay, Danjo Garan", side: "below" },
-  { name: "Hiroshima", coordinates: [132.4536, 34.3955], day: 12, nights: 2, highlights: "Peace Memorial Park, Atomic Bomb Dome", side: "above" },
-  { name: "Miyajima", coordinates: [132.3198, 34.2959], day: 13, nights: 0, highlights: "Itsukushima Shrine, Mount Misen", side: "below" },
+  {
+    name: "Tokyo",
+    coordinates: [139.7706, 35.7281],
+    day: 1,
+    nights: 3,
+    highlights: "Senso-ji, Harajuku, Akihabara, Shibuya",
+    side: "right",
+  },
+  {
+    name: "Hakone",
+    coordinates: [139.048, 35.2466],
+    day: 4,
+    nights: 1,
+    highlights: "Mt Fuji views, ropeway, Lake Ashi",
+    side: "below",
+  },
+  {
+    name: "Takayama",
+    coordinates: [137.2516, 36.1408],
+    day: 5,
+    nights: 1,
+    highlights: "Sake tasting, temple stay, old town",
+    side: "above",
+  },
+  {
+    name: "Kyoto",
+    coordinates: [135.7788, 35.0037],
+    day: 6,
+    nights: 3,
+    highlights: "Gion, Fushimi Inari, Golden Pavilion",
+    side: "right",
+  },
+  {
+    name: "Arashiyama",
+    coordinates: [135.6668, 35.0094],
+    day: 9,
+    nights: 0,
+    highlights: "Bamboo forest, Monkey Mountain",
+    side: "above",
+  },
+  {
+    name: "Osaka",
+    coordinates: [135.501, 34.6627],
+    day: 9,
+    nights: 2,
+    highlights: "Dotonbori, Osaka Castle, Shinsekai",
+    side: "left",
+  },
+  {
+    name: "Nara",
+    coordinates: [135.843, 34.6851],
+    day: 11,
+    nights: 0,
+    highlights: "Nara Park, Todai-ji",
+    side: "right",
+  },
+  {
+    name: "Koyasan",
+    coordinates: [135.585, 34.213],
+    day: 11,
+    nights: 1,
+    highlights: "Temple stay, Danjo Garan",
+    side: "below",
+  },
+  {
+    name: "Hiroshima",
+    coordinates: [132.4536, 34.3955],
+    day: 12,
+    nights: 2,
+    highlights: "Peace Memorial Park, Atomic Bomb Dome",
+    side: "above",
+  },
+  {
+    name: "Miyajima",
+    coordinates: [132.3198, 34.2959],
+    day: 13,
+    nights: 0,
+    highlights: "Itsukushima Shrine, Mount Misen",
+    side: "below",
+  },
 ];
 
 export const JAPAN_LEGS: Leg[] = [

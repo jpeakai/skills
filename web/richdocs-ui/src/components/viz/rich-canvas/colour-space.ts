@@ -15,7 +15,7 @@ export interface Oklch {
   H: number;
 }
 
-export type ColourSpace = 'rgb' | 'oklab' | 'oklch';
+export type ColourSpace = "rgb" | "oklab" | "oklch";
 
 /** C of about 0.37 (the sRGB maximum) maps to a radius of 0.5. */
 export const CHROMA_SCALE = 1.35;
@@ -23,20 +23,15 @@ export const CHROMA_SCALE = 1.35;
 /** Chroma within this distance of a limit counts as reaching it. */
 export const CHROMA_EPSILON = 0.004;
 
-const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-const linearToSrgb = (c: number): number =>
-  c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
 /** `#rgb` or `#rrggbb` to channels in 0..1; anything else throws. */
 export function hexToRgb(hex: string): Rgb {
-  let h = hex.trim().replace(/^#/, '');
+  let h = hex.trim().replace(/^#/, "");
   if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, (c) => c + c);
   if (!/^[0-9a-f]{6}$/i.test(h)) throw new Error(`Not a hex colour: ${hex}`);
-  return [
-    parseInt(h.slice(0, 2), 16) / 255,
-    parseInt(h.slice(2, 4), 16) / 255,
-    parseInt(h.slice(4, 6), 16) / 255,
-  ];
+  return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
 }
 
 export function rgbToHex(rgb: Rgb): string {
@@ -44,9 +39,9 @@ export function rgbToHex(rgb: Rgb): string {
     .map((v) =>
       Math.round(Math.min(1, Math.max(0, v)) * 255)
         .toString(16)
-        .padStart(2, '0'),
+        .padStart(2, "0"),
     )
-    .join('')}`;
+    .join("")}`;
 }
 
 export function rgbToOklab(rgb: Rgb): Vec3 {
@@ -120,7 +115,7 @@ const SPACES: Record<ColourSpace, (rgb: Rgb) => Vec3> = {
 };
 
 export function isColourSpace(value: unknown): value is ColourSpace {
-  return value === 'rgb' || value === 'oklab' || value === 'oklch';
+  return value === "rgb" || value === "oklab" || value === "oklch";
 }
 
 export function project(space: ColourSpace, hex: string): Vec3 {
@@ -164,7 +159,7 @@ function ring<C>(L: number, chromaAt: (deg: number) => number, color: C): Segmen
 
 /** The grey pole plus one sRGB gamut ring per lightness; RGB has no frame. */
 export function frameLines<C>(space: ColourSpace, lightnesses: readonly number[], ink: C): Segment<C>[] {
-  if (space === 'rgb') return [];
+  if (space === "rgb") return [];
   const lines: Segment<C>[] = [{ source: [0, -0.5, 0], target: [0, 0.5, 0], color: ink }];
   for (const L of lightnesses) lines.push(...ring(L, (deg) => maxChroma(L, deg), ink));
   return lines;

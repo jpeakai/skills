@@ -1,9 +1,8 @@
-.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adrs adr-ci ui-ci profile-themes codex-setup kiro-setup
+.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci adr-ci ui-ci profile-themes codex-setup kiro-setup
 
 # Regenerate everything that is generated. Safe to run at any time.
 fix: profile-themes
 	uv run --project tools/plugin-ci plugin-ci sync
-	$(MAKE) adrs
 
 # The prebuilt themes: each design-profiles example built by the producer CLI.
 # richdocs also ships each seed.css, so its showcase rebuilds the construction (RD-024).
@@ -24,9 +23,6 @@ profile-themes:
 		mkdir -p skills/mermaidjs-diagrams/resources/themes/$$n && \
 		cp $(PREBUILT_STORE)/$$n/theme.css skills/mermaidjs-diagrams/resources/themes/$$n/theme.css || exit 1; \
 	done
-
-adrs:
-	uv run --no-project adrs/okf_render.py adrs
 
 adr-ci:
 	uv run --no-project skills/adr/scripts/adr_audit.py .

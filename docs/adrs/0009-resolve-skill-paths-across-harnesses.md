@@ -13,7 +13,7 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-11-20T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0009 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0009: Resolve skill locations through a harness-independent SKILLS_ROOT placeholder
 
 ## Decision
 

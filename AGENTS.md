@@ -3,7 +3,7 @@
 ## Read before changing files
 
 - Follow [docs/CONVENTIONS.md](docs/CONVENTIONS.md) for documentation placement and naming.
-- Check existing decisions before asking a question: [adrs/index.md](adrs/index.md).
+- Check existing decisions before asking a question: [docs/adrs/README.md](docs/adrs/README.md).
   Read the affected skill's scoped decision log too.
   Apply recorded reasoning before asking the maintainer to decide again.
 - Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) before writing code.
@@ -38,9 +38,9 @@
 
 ## Decisions and checks
 
-- Author repository decisions as `adrs/NNNN-slug.yml` using [adrs/TEMPLATE.yaml](adrs/TEMPLATE.yaml).
+- Author repository decisions as `docs/adrs/NNNN-slug.md` using [docs/adrs/TEMPLATE.md](docs/adrs/TEMPLATE.md).
   Accepted arguments are immutable; record a changed decision through supersession and reciprocal relations.
-  Run `make adrs` after source or template changes; never edit generated decision views.
+  Add each record to [docs/adrs/README.md](docs/adrs/README.md) in the same change.
 - Run `uv run --project tools/plugin-ci plugin-ci validate` and `uv run pytest` after composition or publication changes.
 - Maintain repository CLI subprojects under `tools/` following [tools/AGENTS.md](tools/AGENTS.md).
   Run `make tools-ci` after Tool changes.

@@ -14,7 +14,7 @@ enforced_in:
 generated: { by: human:maintainer, at: 2026-10-26T00:00:00Z }
 ---
 
-<!-- GENERATED from ADR-0001 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+# ADR-0001: Keep agent instructions canonical in AGENTS.md
 
 ## Decision
 

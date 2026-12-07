@@ -16,9 +16,7 @@ REPO = Path(__file__).resolve().parents[3]
 
 
 def run(repo: Path, *args: str) -> str:
-    result = subprocess.run(
-        ["git", "-C", str(repo), *args], check=True, text=True, capture_output=True
-    )
+    result = subprocess.run(["git", "-C", str(repo), *args], check=True, text=True, capture_output=True)
     return result.stdout.strip()
 
 
@@ -56,9 +54,10 @@ def test_commits_and_pushes_only_generated_updates(repo: Path) -> None:
     assert invoke(repo, "commit", "--push") == 0
     assert run(repo, "status", "--porcelain") == ""
     assert run(repo, "rev-parse", "HEAD") == run(repo, "rev-parse", "origin/main")
-    assert set(
-        run(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").splitlines()
-    ) == {"plugins/example/skills/example/SKILL.md", "plugins/example/hooks/new.py"}
+    assert set(run(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD").splitlines()) == {
+        "plugins/example/skills/example/SKILL.md",
+        "plugins/example/hooks/new.py",
+    }
 
 
 def test_deletions_are_committed_and_reruns_do_nothing(repo: Path) -> None:
@@ -69,9 +68,7 @@ def test_deletions_are_committed_and_reruns_do_nothing(repo: Path) -> None:
     assert run(repo, "rev-parse", "HEAD") == head
 
 
-@pytest.mark.parametrize(
-    "path", ["README.md", "plugins/example/plugin.json", "plugins/example/README.md"]
-)
+@pytest.mark.parametrize("path", ["README.md", "plugins/example/plugin.json", "plugins/example/README.md"])
 def test_authored_changes_are_rejected(repo: Path, path: str) -> None:
     (repo / path).write_text("authored\n")
     assert invoke(repo, "check-worktree") == 1
@@ -122,18 +119,14 @@ def test_non_fast_forward_push_fails_without_overwriting_remote(repo: Path, tmp_
 
 def test_workflow_validates_before_publishing_and_tags_the_sync_commit() -> None:
 
-    workflow = YAML(typ="safe").load(
-        (REPO / ".github/workflows/tag-plugin-versions.yml").read_text()
-    )
+    workflow = YAML(typ="safe").load((REPO / ".github/workflows/tag-plugin-versions.yml").read_text())
     assert "pull_request" in workflow["on"]
     assert workflow["permissions"] == {"contents": "read"}
     release = workflow["jobs"]["tag"]
     assert release["permissions"] == {"contents": "write"}
     assert release["if"] == "github.event_name != 'pull_request' && github.ref == 'refs/heads/main'"
     for job in workflow["jobs"].values():
-        setup = [
-            step for step in job["steps"] if step.get("uses", "").startswith("astral-sh/setup-uv@")
-        ]
+        setup = [step for step in job["steps"] if step.get("uses", "").startswith("astral-sh/setup-uv@")]
         assert len(setup) == 1
         assert setup[0]["with"]["python-version"] == "3.12"
         assert setup[0]["with"]["enable-cache"] is True
@@ -148,9 +141,7 @@ def test_workflow_validates_before_publishing_and_tags_the_sync_commit() -> None
         "uv run --locked --project tools/plugin-ci plugin-ci commit --push",
         "uv run --locked --project tools/plugin-ci plugin-ci tag --push",
     ]
-    assert [commands.index(command) for command in order] == sorted(
-        commands.index(command) for command in order
-    )
+    assert [commands.index(command) for command in order] == sorted(commands.index(command) for command in order)
     assert not any(step.get("continue-on-error") for step in steps)
     pull_request = workflow["jobs"]["validate"]
     assert pull_request["if"] == "github.event_name == 'pull_request'"
@@ -159,9 +150,7 @@ def test_workflow_validates_before_publishing_and_tags_the_sync_commit() -> None
 
 def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> None:
 
-    (repo / "plugins/composition.yaml").write_text(
-        "plugins:\n  example:\n    skills: [example]\n    hooks: false\n"
-    )
+    (repo / "plugins/composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
     source = repo / "skills/example/SKILL.md"
     source.parent.mkdir(parents=True)
     source.write_text("canonical change\n")
@@ -188,10 +177,7 @@ def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> N
     release = run(repo, "rev-parse", "example/v1.0.0^{commit}")
     assert release == run(repo, "rev-parse", "origin/main")
     assert release != source_commit
-    assert (
-        run(repo, "show", "example/v1.0.0:plugins/example/skills/example/SKILL.md")
-        == "canonical change"
-    )
+    assert run(repo, "show", "example/v1.0.0:plugins/example/skills/example/SKILL.md") == "canonical change"
 
 
 def test_check_rejects_staged_authored_change_even_when_worktree_matches_head(

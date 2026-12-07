@@ -55,18 +55,12 @@ def tree_differs(src: Path, dst: Path, repo: Path) -> list[str]:
         return [f"{dst.relative_to(repo)} is a symlink; Codex will not copy it"]
     if not dst.exists():
         return [f"{dst.relative_to(repo)} missing"]
-    diffs = [
-        f"{path.relative_to(repo)} must not be published"
-        for path in sorted(dst.rglob("evals"))
-        if path.is_dir()
-    ]
+    diffs = [f"{path.relative_to(repo)} must not be published" for path in sorted(dst.rglob("evals")) if path.is_dir()]
     # An excluded file already in a plugin, such as a skill Makefile, is stale too.
     diffs += [
         f"{path.relative_to(repo)} must not be published"
         for path in sorted(dst.rglob("*"))
-        if path.is_file()
-        and is_ignored(relative := path.relative_to(dst))
-        and "evals" not in relative.parts
+        if path.is_file() and is_ignored(relative := path.relative_to(dst)) and "evals" not in relative.parts
     ]
     src_files, dst_files = source_files(src), source_files(dst)
     for missing in sorted(src_files - dst_files):
@@ -129,9 +123,7 @@ class Mirror:
     def stale_skills(self, directory: Path, wanted: set[str]) -> None:
         for present in sorted(directory.iterdir()):
             if not present.name.startswith(".") and present.name not in wanted:
-                self.remove_stale(
-                    present, f"{present.relative_to(self.repo)} is not in composition.yaml"
-                )
+                self.remove_stale(present, f"{present.relative_to(self.repo)} is not in composition.yaml")
 
     def hook_file(self, directory: Path, name: str) -> None:
         src, dst = self.repo / "hooks" / name, directory / name
@@ -159,9 +151,7 @@ class Mirror:
         if directory.is_dir():
             for present in sorted(directory.iterdir()):
                 if present.name not in HOOK_FILES:
-                    self.remove_stale(
-                        present, f"{present.relative_to(self.repo)} is not a published hook file"
-                    )
+                    self.remove_stale(present, f"{present.relative_to(self.repo)} is not a published hook file")
 
     def report(self) -> int:
         if self.check_only and self.drift:
@@ -174,9 +164,7 @@ class Mirror:
             print(f"  {action}")
         for error in self.errors:
             print(f"ERROR: {error}")
-        print(
-            f"{len(self.actions)} changes written." if self.actions else "Plugin mirror is in sync."
-        )
+        print(f"{len(self.actions)} changes written." if self.actions else "Plugin mirror is in sync.")
         return int(bool(self.errors))
 
 

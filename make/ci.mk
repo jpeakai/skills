@@ -1,4 +1,4 @@
-# Composite targets for a skill gate (see make/README.md). Include last.
+# Composite targets for a skill ci target (see make/README.md). Include last.
 # Language fragments append to CI_TARGETS, FIX_TARGETS and CLEAN_PATHS;
 # a skill appends its own checks the same way, before or after this include.
 
@@ -14,7 +14,7 @@ clean:
 	rm -rf $(addprefix $(THIS_DIR),$(CLEAN_PATHS))
 
 help:
-	@echo "ci   - the gate: $(CI_TARGETS)"
+	@echo "ci   - every check: $(CI_TARGETS)"
 	@echo "fix  - auto-fixers (mutates): $(FIX_TARGETS)"
 	@echo "all  - fix, then ci"
 	@echo "clean - remove caches: $(CLEAN_PATHS)"

@@ -1,6 +1,6 @@
 ---
 type: Architecture Decision
-title: Skill gates include one shared Make standard from the repository's make directory
+title: Skill Makefiles include one shared Make standard from the repository's make directory
 description: Skill Makefiles include make/ fragments directly, and plugins omit them as maintenance tools
 tags: [tooling, quality]
 status: proposed
@@ -23,19 +23,19 @@ generated: { by: human:maintainer, at: 2026-12-07T00:00:00Z }
 
 #### Given
 
-Six skill Makefiles each restated the same format, lint, type, test, coverage and complexity rules, so every tightening needed six edits and any copy could drift from the standard, and installed skills run only their runtime scripts.
+Some skill Makefiles each restated the same format, lint, type, test, coverage and complexity rules, so every tightening needed an edit in each copy and any copy could drift from the standard, and installed skills run only their runtime scripts.
 
 #### We prefer
 
-one Python, one Bun TypeScript and one shell fragment under make/, with shared Ruff and Biome configuration, included directly by each skill Makefile and left out of plugin output, over per-skill rule sets or fragment copies generated into every skill
+refactored common language specific fragments under make/, with shared tooling configurations, included directly by each skill Makefile and left out of plugin output, over per-skill rule sets or fragment copies generated into every skill
 
 #### Because
 
-each rule and threshold then has one authored definition, a new test file is gated without a Makefile edit, nothing is generated that can go stale, and published skills carry only what runs at runtime
+we want to develop all agents skills and new agent skills in a consistent and repeatable way that is robust to fragmentation and misalignment of practices.
 
 #### Unless
 
-installed skills must run their own quality gate outside the repository, which would require shipping the fragments with each skill
+we find this practice of centralised common Makefile fragments is adding more operational costs than the value we derive from the practice and another subsequent practice can improve upon lowering operational maintenance costs of developing and maintaining agent skills to a high quality
 
 ## Consequences
 
@@ -43,9 +43,9 @@ installed skills must run their own quality gate outside the repository, which w
 
 - A green ci means the same tenets in every skill, and no skill can lower a threshold or width.
 - Skill Makefiles shrink to includes plus genuinely skill-specific targets.
-- Root discovery asks Make for a ci target, so composites can live in the shared gate fragment.
+- Root discovery asks Make for a ci target, so composites can live in the shared make/ci.mk fragment.
 
 ### Cons
 
-- A skill's gate runs only from a repository checkout, not from an installed plugin.
+- A skill's ci target runs only from a repository checkout, not from an installed plugin.
 - Tightening the shared standard can fail every skill at once and needs their fixes in the same change.

@@ -1,6 +1,6 @@
-# Shared skill gate fragments
+# Shared skill Makefile fragments
 
-Every skill with `scripts/` runs the same quality gate:
+Every skill with `scripts/` runs the same quality checks:
 
 ```sh
 make -C skills/<skill>/scripts ci
@@ -16,8 +16,8 @@ The decision is recorded in [ADR-0012](../adrs/0012-shared-skill-make-standard.m
 |---|---|
 | `python.mk` | Ruff format and lint, complexipy, strict mypy, and per-module coverage for every PEP 723 `test_*.py` |
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
-| `shell.mk` | `bash -n` on every `*.sh` |
-| `gate.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites; include it last |
+| `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
+| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites; include it last |
 | `ruff.toml` | The shared Ruff configuration used by `python.mk` |
 | `biome.json` | The shared Biome configuration used by `bun-ts.mk` |
 
@@ -34,7 +34,9 @@ Tool versions are pinned in the fragments: Ruff, mypy and complexipy in `python.
 | Complexity capped at 15 | complexipy cognitive complexity | Biome `noExcessiveCognitiveComplexity` |
 | Tests discovered | Every `test_*.py`, each in its own PEP 723 environment | Every `*.test.ts` |
 
-Shell scripts are parsed with `bash -n`; no shell formatter or linter is part of the standard.
+A skill script runs wherever the skill is installed.
+Its first line names Bash, so it never relies on the caller's shell, such as zsh.
+`bash -n` reads each script and reports syntax errors without running it; no shell formatter or linter is part of the standard.
 
 ## Include a fragment
 
@@ -45,7 +47,7 @@ THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MAKE_DIR := $(abspath $(THIS_DIR)../../../make)
 
 include $(MAKE_DIR)/python.mk
-include $(MAKE_DIR)/gate.mk
+include $(MAKE_DIR)/ci.mk
 ```
 
 `make -C skills/<skill>/scripts ci` then works from any directory, and a bare `make` runs `ci`.
@@ -58,10 +60,10 @@ Fragments discover sources by naming convention, so most skills set nothing.
 |---|---|---|
 | `MYPY_WITH` | `python.mk` | Extra packages mypy needs to resolve imports, such as `types-PyYAML` |
 
-A Python test file must be named after the module it covers: `test_NAME.py` is coverage-gated against `NAME.py`.
+A Python test file must be named after the module it covers: `test_NAME.py` is held to the coverage threshold for `NAME.py`.
 A TypeScript skill keeps its own `tsconfig.json` for module settings; `bun-ts.mk` adds the strict flags.
 
-## Extend a gate
+## Extend a ci target
 
 Add a skill-specific check as an ordinary target and append it to a composite list:
 
@@ -78,10 +80,10 @@ node-check:
 | `FIX_TARGETS` | `fix` |
 | `CLEAN_PATHS` | `clean`, relative to `THIS_DIR` |
 
-The lists expand when the composite runs, so an append works before or after the `gate.mk` include.
+The lists expand when the composite runs, so an append works before or after the `ci.mk` include.
 Never override a shared threshold, rule set or width in a skill; change it here for every skill at once.
 
 ## Publication
 
 Skill Makefiles are maintenance tools.
-Plugin sync leaves every `Makefile` out of `plugins/*/skills/`, because installed skills need only their runtime scripts.
+Plugin sync leaves every `Makefile`, test file and `testdata/` folder out of `plugins/*/skills/`, because installed skills need only their runtime scripts.

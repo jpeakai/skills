@@ -62,7 +62,7 @@ tools-ci:
 # An empty discovery is a failure, not a pass: every one of these Makefiles
 # disappearing should be loud rather than quietly green.
 #
-# `make -n ci` asks Make itself, because `ci` comes from the shared make/gate.mk
+# `make -n ci` asks Make itself, because `ci` comes from the shared make/ci.mk
 # include rather than a literal `ci:` line in the skill Makefile.
 SKILL_GATES := $(patsubst %/Makefile,%,$(foreach m,$(wildcard skills/*/scripts/Makefile),\
 	$(if $(shell $(MAKE) -s -n -C $(dir $(m)) ci >/dev/null 2>&1 && echo y),$(m))))
@@ -122,9 +122,9 @@ codex-setup:
 # Use when this repo is cloned into a project as .claude/ to setup the sibling .kiro/.
 # kiro-conf/ holds the hook wiring and agent profile; Kiro reads workspace skills
 # from .kiro/skills/, so the canonical skills are copied there too, minus the
-# same build artefacts and evals that sync_plugins.py keeps out of the packs.
+# same build artefacts, evals, tests and Makefiles that sync_plugins.py keeps out of the packs.
 KIRO_EXCLUDES := --exclude README.md
-SKILL_EXCLUDES := $(foreach d,node_modules __pycache__ .venv .mmdc_cache .pytest_cache .ruff_cache .mypy_cache .complexipy_cache .coverage evals,--exclude $(d))
+SKILL_EXCLUDES := $(foreach d,node_modules __pycache__ .venv .mmdc_cache .pytest_cache .ruff_cache .mypy_cache .complexipy_cache .coverage evals Makefile test_*.py conftest.py *.test.ts testdata,--exclude '$(d)')
 
 kiro-setup:
 	rsync -a $(KIRO_EXCLUDES) kiro-conf/ ../.kiro/

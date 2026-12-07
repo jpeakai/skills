@@ -1,5 +1,5 @@
 # The shared TypeScript standard for skill scripts run by Bun (see make/README.md).
-# Include from a skill Makefile after setting THIS_DIR, then include gate.mk.
+# Include from a skill Makefile after setting THIS_DIR, then include ci.mk.
 # The skill keeps tsconfig.json for its module settings; strictness is set here.
 
 MAKE_DIR ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST))))

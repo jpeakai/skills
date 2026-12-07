@@ -1,5 +1,5 @@
 # The shared Python standard for skill scripts (see make/README.md).
-# Include from a skill Makefile after setting THIS_DIR, then include gate.mk.
+# Include from a skill Makefile after setting THIS_DIR, then include ci.mk.
 # Optional input: MYPY_WITH, extra packages mypy needs to resolve imports.
 
 MAKE_DIR ?= $(abspath $(dir $(lastword $(MAKEFILE_LIST))))

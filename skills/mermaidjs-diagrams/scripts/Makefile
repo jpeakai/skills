@@ -1,4 +1,4 @@
-# Quality gates for the mermaidjs-diagrams skill's scripts: make -C skills/mermaidjs-diagrams/scripts ci
+# Quality checks for the mermaidjs-diagrams skill's scripts: make -C skills/mermaidjs-diagrams/scripts ci
 # The shared standard lives in make/ at the repository root (make/README.md).
 #
 # Every diagram gate, sequence-diagram contrast included, lives in the
@@ -11,7 +11,7 @@ THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MAKE_DIR := $(abspath $(THIS_DIR)../../../make)
 
 include $(MAKE_DIR)/bun-ts.mk
-include $(MAKE_DIR)/gate.mk
+include $(MAKE_DIR)/ci.mk
 
 # End-to-end demo of the design profile reader and the ad-hoc pair calculator.
 # Non-zero exits are expected (the demo shows passing and failing pairs), so

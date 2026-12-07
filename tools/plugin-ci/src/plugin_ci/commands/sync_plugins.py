@@ -5,6 +5,7 @@ from __future__ import annotations
 import filecmp
 import shutil
 from dataclasses import dataclass, field
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, cast
 
@@ -22,14 +23,18 @@ IGNORED = {
     ".coverage",
     ".mypy_cache",
     ".complexipy_cache",
-    # A skill's quality gate includes the repository's make/ fragments, so it is
-    # a maintenance tool: installed skills need only their runtime scripts.
+    # Maintenance tools: installed skills need only their runtime scripts. A skill
+    # Makefile includes the repository's make/ fragments, and tests run only there.
     "Makefile",
+    "test_*.py",
+    "conftest.py",
+    "*.test.ts",
+    "testdata",
 }
 
 
 def is_ignored(rel: Path) -> bool:
-    return any(part in IGNORED for part in rel.parts)
+    return any(fnmatch(part, pattern) for part in rel.parts for pattern in IGNORED)
 
 
 def load_composition(repo: Path) -> dict[str, dict[str, Any]]:

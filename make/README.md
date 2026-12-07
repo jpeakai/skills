@@ -14,7 +14,7 @@ make -C tools/<tool> ci
 
 The rules and thresholds live here, once.
 Each skill or Tool Makefile includes the fragments for its languages and adds only targets that are genuinely its own.
-The decisions are recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-standard.md) for skills, [ADR-0014](../docs/adrs/0014-tools-shared-make-standard.md) for Tools and [ADR-0016](../docs/adrs/0016-one-fragment-per-language.md) for one fragment per language.
+The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-standard.md).
 
 ## Fragments
 

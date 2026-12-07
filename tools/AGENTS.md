@@ -21,7 +21,7 @@ Resolve the target repository explicitly, through a documented environment varia
 Do not derive a target repository from the installed package location.
 Ship runtime assets as package data and send human diagnostics to standard error.
 
-Every Tool's `Makefile` includes the shared fragments from [make/](../make/README.md), as [ADR-0014](../docs/adrs/0014-tools-shared-make-standard.md) records.
+Every Tool's `Makefile` includes the shared fragments from [make/](../make/README.md), as [ADR-0012](../docs/adrs/0012-shared-skill-make-standard.md) records.
 Its `make ci` then checks formatting, lint, strict types, cognitive complexity and at least 90 percent coverage to the same standard as every skill.
 Never set a line width, rule set or threshold in a Tool; change the shared standard in `make/` instead.
 Gate every shipped shell script through `make/shell.mk`.

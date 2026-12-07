@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Organise repository automation as self-contained CLI Tool subprojects
 description: Focused Tools own their environments, commands, tests and maintenance instructions
 tags: [tooling]
-status: accepted, superseded in part by ADR-0014
+status: accepted, superseded in part by ADR-0012
 accepted_on: 2026-12-06
 provenance: Maintainer requirement for independently curated plugin-ci and harness-ci Tool subprojects.
 enforced_in:
@@ -18,7 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 
 ## Relates to
 
-- Superseded in part by [ADR-0014](0014-tools-shared-make-standard.md) (the quality configuration clause; Tool Makefiles include the shared make/ fragments.)
+- Superseded in part by [ADR-0012](0012-shared-skill-make-standard.md) (the quality configuration clause; Tool Makefiles include the shared make/ fragments.)
 
 ## Decision
 

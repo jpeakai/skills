@@ -24,7 +24,7 @@ See [plugins/README.md](plugins/README.md#editing) for the source-to-plugin work
 
 Update each affected skill's README when its behavior changes.
 Keep examples generic and link new documentation from an existing entry point.
-Record binding repository decisions in [docs/adrs/](docs/adrs/README.md), then run `make adr-ci`.
+Record binding repository decisions in [docs/adrs/](docs/adrs/README.md).
 
 ## Choose plugin versions
 
@@ -78,7 +78,6 @@ uv run --project tools/plugin-ci plugin-ci validate
 uv run pytest
 make tools-ci
 make docs-ci
-make adr-ci
 ```
 
 Run the affected skill's `scripts/Makefile` `ci` target when changing its executable code.

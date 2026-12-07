@@ -47,7 +47,6 @@
 - Run `make docs-ci` after authored documentation changes.
   It includes every canonical skill README and checks Mermaid parsing, complexity and contrast.
 - Run the affected skill's `scripts/Makefile` gate when changing its executable code.
-  Run `make adr-ci` for repository decision changes.
 - `make ci` expects committed authored files and permits regenerated plugin changes.
   During uncommitted work, run its applicable component checks and report their actual results.
 - Before the first commit in a cloud session, rename an assigned `claude/*` branch to the [ticketing convention](docs/TICKETING.md#works-in-progress-wip).

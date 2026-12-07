@@ -1,7 +1,7 @@
 // Plotly blocks: `{ data, layout?, config?, height? }`, themed per render.
 
-import { blockHeight, isRecord, requireRecord, type Json } from './payload';
-import type { CanvasRenderer, CanvasTheme } from './rich-canvas';
+import { blockHeight, isRecord, requireRecord, type Json } from "./payload";
+import type { CanvasRenderer, CanvasTheme } from "./rich-canvas";
 
 /** The part of the Plotly API this renderer uses, such as `plotly.js-dist-min`. */
 export interface PlotlyLike {
@@ -24,13 +24,13 @@ const optionalRecord = (payload: Json, key: string): Json => {
 };
 
 export function parsePlotlyBlock(raw: unknown): PlotlyBlock {
-  const payload = requireRecord('plotly', raw);
-  if (!Array.isArray(payload.data)) throw new Error('plotly: data must be an array of traces');
+  const payload = requireRecord("plotly", raw);
+  if (!Array.isArray(payload.data)) throw new Error("plotly: data must be an array of traces");
   return {
     data: payload.data,
-    layout: optionalRecord(payload, 'layout'),
-    config: optionalRecord(payload, 'config'),
-    height: blockHeight('plotly', payload, 420),
+    layout: optionalRecord(payload, "layout"),
+    config: optionalRecord(payload, "config"),
+    height: blockHeight("plotly", payload, 420),
   };
 }
 
@@ -50,14 +50,14 @@ export function plotlyLayout(layout: Json, theme: CanvasTheme): Json {
     plot_bgcolor: theme.plot,
     font: { ...(isRecord(layout.font) ? layout.font : {}), color: theme.text, family: theme.fontSans },
     colorway: [...theme.series],
-    xaxis: axis('xaxis'),
-    yaxis: axis('yaxis'),
+    xaxis: axis("xaxis"),
+    yaxis: axis("yaxis"),
   };
 }
 
 export function plotlyRenderer(plotly: PlotlyLike): CanvasRenderer<PlotlyBlock> {
   return {
-    kind: 'plotly',
+    kind: "plotly",
     parse: parsePlotlyBlock,
     async render(el, block, theme) {
       // `responsive` sizes the chart to its parent, so the parent owes it a height.

@@ -5,9 +5,9 @@ export function slugify(text: string): string {
   const slug = String(text)
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s+/g, '-');
-  return slug || 'section';
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s+/g, "-");
+  return slug || "section";
 }
 
 // The first free id for `base`: the base itself, then base-1, base-2, ...
@@ -18,16 +18,17 @@ export function uniqueId(base: string, taken: (id: string) => boolean): string {
 }
 
 // Review state of a heading subtree: done, partly done, or untouched.
-export type ReviewState = 'true' | 'mixed' | 'false';
+export type ReviewState = "true" | "mixed" | "false";
 export function reviewState(reviewed: number, total: number): ReviewState {
-  return reviewed === total ? 'true' : reviewed ? 'mixed' : 'false';
+  return reviewed === total ? "true" : reviewed ? "mixed" : "false";
 }
 
 // The half-open index range [start, end) of the subtree rooted at `start`:
 // the entry plus every following entry deeper than it.
 export function subtreeRange(levels: readonly number[], start: number): [number, number] {
+  const depth = levels[start] ?? Number.POSITIVE_INFINITY;
   let end = start + 1;
-  while (end < levels.length && levels[end] > levels[start]) end++;
+  while (end < levels.length && (levels[end] ?? depth) > depth) end++;
   return [start, end];
 }
 
@@ -44,14 +45,17 @@ export function outlineNumbers(levels: readonly number[]): string[] {
   // childCount remembers how many children the current entry already has, so
   // a sibling list reopened after a deeper run carries on rather than restarts.
   type Frame = { level: number | null; count: number; childCount: number };
-  const frames: Frame[] = [{ level: null, count: 0, childCount: 0 }];
+  // The outermost frame is never popped, so it stands in for an empty stack.
+  const outer: Frame = { level: null, count: 0, childCount: 0 };
+  const frames: Frame[] = [outer];
+  const innermost = (): Frame => frames.at(-1) ?? outer;
   return levels.map((level) => {
-    if (title && level === top) return '';
-    while (frames.length > 1 && level < (frames[frames.length - 1].level ?? 0)) {
+    if (title && level === top) return "";
+    while (frames.length > 1 && level < (innermost().level ?? 0)) {
       const child = frames.pop();
-      if (child) frames[frames.length - 1].childCount = child.count;
+      if (child) innermost().childCount = child.count;
     }
-    let frame = frames[frames.length - 1];
+    let frame = innermost();
     if (frame.level === null) frame.level = level;
     if (level > frame.level && frame.count > 0) {
       frame = { level, count: frame.childCount, childCount: 0 };
@@ -59,6 +63,6 @@ export function outlineNumbers(levels: readonly number[]): string[] {
     }
     frame.count += 1;
     frame.childCount = 0;
-    return frames.map((f) => f.count).join('.');
+    return frames.map((f) => f.count).join(".");
   });
 }

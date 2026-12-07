@@ -11,20 +11,16 @@
 // renderers are viz/rich-canvas and viz/rich-cytoscape. Their libraries load
 // lazily from the pinned CDNs, so a prose doc pays for none (RD-005).
 
-import {
-  initTocSidebar,
-  numberHeadings,
-  TOC_SIDEBAR_SELECTOR,
-} from "@/components/docs/toc-sidebar/toc-sidebar";
-import {
-  createRichCanvas,
-  type CanvasRenderer,
-  type RichCanvasHandle,
-} from "@/components/viz/rich-canvas/rich-canvas";
+import { initTocSidebar, numberHeadings, TOC_SIDEBAR_SELECTOR } from "@/components/docs/toc-sidebar/toc-sidebar";
+import { createRichCanvas, type CanvasRenderer, type RichCanvasHandle } from "@/components/viz/rich-canvas/rich-canvas";
 import { mermaidRenderer } from "@/components/viz/rich-canvas/mermaid";
 import { plotlyRenderer } from "@/components/viz/rich-canvas/plotly";
 import { deckglRenderer } from "@/components/viz/rich-canvas/deckgl";
-import { cytoscapeRenderer, type CytoscapeRenderer, type ZoomableGraph } from "@/components/viz/rich-cytoscape/rich-cytoscape";
+import {
+  cytoscapeRenderer,
+  type CytoscapeRenderer,
+  type ZoomableGraph,
+} from "@/components/viz/rich-cytoscape/rich-cytoscape";
 import { loadCss, loadCytoscape, loadScript } from "@/lib/cdn";
 import { canvasTheme, deckPalette, graphPalette, type Tokens } from "@/theme/canvas";
 import { hasSourceNumbers } from "./numbering";
@@ -107,6 +103,13 @@ export class Viewer {
     return tokensFromCss();
   }
 
+  /** A pinned CDN URL from #rd-config; a missing one is a generator bug, so it throws. */
+  private cdnUrl(name: string): string {
+    const url = this.cfg.cdn[name];
+    if (!url) throw new Error(`richdocs: #rd-config has no CDN URL for ${name}`);
+    return url;
+  }
+
   /** The graph a container renders, for docs/diagram-zoom. */
   graphOf(el: Element): ZoomableGraph | null {
     return this.graphs?.graphOf(el) ?? null;
@@ -122,12 +125,11 @@ export class Viewer {
 
   // A map with a vector basemap hands its camera to MapLibre.
   private async loadDeckLibs(blocks: Pending[]): Promise<void> {
-    const cdn = this.cfg.cdn;
-    await loadScript(cdn.deckgl!);
+    await loadScript(this.cdnUrl("deckgl"));
     const vector = blocks.some((b) => isRecord(b.payload) && b.payload.basemapStyle !== undefined);
     if (!vector) return;
-    loadCss(cdn.maplibreCss!);
-    await loadScript(cdn.maplibre!);
+    loadCss(this.cdnUrl("maplibreCss"));
+    await loadScript(this.cdnUrl("maplibre"));
   }
 
   // A block's `data` may be a URL string instead of inline data: fetch and merge.
@@ -152,9 +154,11 @@ export class Viewer {
     for (const code of article.querySelectorAll("pre > code")) {
       const lang = fenceLang(code);
       if (!lang || !RICH.includes(lang)) continue;
+      const pre = code.parentElement;
+      if (!pre) continue;
       const div = document.createElement("div");
       div.className = `rd-canvas rd-${lang}`;
-      code.parentElement!.replaceWith(div);
+      pre.replaceWith(div);
       const raw = code.textContent ?? "";
       if (lang === "mermaid") {
         jobs.push(Promise.resolve({ el: div, lang, payload: raw }));
@@ -173,10 +177,15 @@ export class Viewer {
     const of = (lang: string) => blocks.filter((b) => b.lang === lang);
     const loads: Promise<unknown>[] = [];
     if (of("cytoscape").length) {
-      const cdn = this.cfg.cdn;
-      loads.push(loadCytoscape({ cytoscape: cdn.cytoscape!, dagre: cdn.dagre!, cytoscapeDagre: cdn.cytoscapeDagre! }));
+      loads.push(
+        loadCytoscape({
+          cytoscape: this.cdnUrl("cytoscape"),
+          dagre: this.cdnUrl("dagre"),
+          cytoscapeDagre: this.cdnUrl("cytoscapeDagre"),
+        }),
+      );
     }
-    if (of("plotly").length) loads.push(loadScript(this.cfg.cdn.plotly!));
+    if (of("plotly").length) loads.push(loadScript(this.cdnUrl("plotly")));
     if (of("deckgl").length) loads.push(this.loadDeckLibs(of("deckgl")));
     await Promise.all(loads);
 
@@ -213,7 +222,7 @@ export class Viewer {
     });
     if (!blocks.length) return;
     try {
-      await loadScript(this.cfg.cdn.highlight!);
+      await loadScript(this.cdnUrl("highlight"));
     } catch (err) {
       // A CDN failure must not hide the source or stop diagram upgrades.
       console.warn("Syntax highlighting unavailable", err);

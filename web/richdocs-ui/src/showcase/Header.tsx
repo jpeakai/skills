@@ -39,7 +39,16 @@ function BrandSwitch({ brands, current }: { brands: Brand[]; current: Brand }) {
   };
   return (
     <>
-      <ToggleGroup id="sc-brands" type="single" variant="outline" size="sm" className="flex-wrap" value={base} onValueChange={pickBase} aria-label="Brand">
+      <ToggleGroup
+        id="sc-brands"
+        type="single"
+        variant="outline"
+        size="sm"
+        className="flex-wrap"
+        value={base}
+        onValueChange={pickBase}
+        aria-label="Brand"
+      >
         {bases.map((b) => (
           <ToggleGroupItem key={b} value={b} className={ON}>
             {b}
@@ -102,11 +111,19 @@ export function Header({ brands, single }: HeaderProps) {
         onValueChange={(m) => m && setMode(m as Mode)}
         aria-label="Mode"
       >
-        <ToggleGroupItem value="light" aria-label="Light" className="px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+        <ToggleGroupItem
+          value="light"
+          aria-label="Light"
+          className="px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+        >
           <Sun aria-hidden="true" />
           <span className="hidden sm:inline">Light</span>
         </ToggleGroupItem>
-        <ToggleGroupItem value="dark" aria-label="Dark" className="px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+        <ToggleGroupItem
+          value="dark"
+          aria-label="Dark"
+          className="px-3 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+        >
           <Moon aria-hidden="true" />
           <span className="hidden sm:inline">Dark</span>
         </ToggleGroupItem>

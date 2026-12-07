@@ -22,10 +22,22 @@ flowchart LR
 ## Commands
 
 ```sh
-make -C web/richdocs-ui ci     # typecheck, unit tests, build
+make -C web/richdocs-ui ci     # format, lint, typecheck, tests with coverage, both builds
+make -C web/richdocs-ui fix    # apply the formatter and safe lint fixes
 make -C web/richdocs-ui dev    # live dev server on 127.0.0.1:4174
 make ui-ci                     # the same gate, from the repo root
 ```
+
+The gate is the shared [make/bun-ts.mk](../../make/README.md) standard plus the two Vite builds.
+`biome.json` here extends `make/biome.json` only to parse Tailwind's CSS directives.
+
+## Tests
+
+- **Every test file runs in a browser DOM**: `src/test/dom.ts`, preloaded from `bunfig.toml`, registers happy-dom and paints its canvases with Skia from `@napi-rs/canvas`.
+- **Real libraries where they run headless**: Cytoscape.js and marked are the real packages, and themes come from the skill's shipped `theme.css` files, read in place.
+- **Recording stand-ins where they cannot**: Mermaid, Plotly and deck.gl need layout or WebGL, so `src/test/libraries.ts` records their calls and draws a marker.
+- **Every source module counts towards coverage**: `src/every-module.test.ts` imports each one, so a file no test loads still meets the threshold.
+- **The page entries run as they do in a page**: `src/entries.test.tsx` lays out each shell, imports its entry, then swaps in a fresh window.
 
 ## Theme injection contract
 
@@ -74,7 +86,7 @@ Both beat the neutral defaults in `src/styles.css`, which sit at zero specificit
 
 shadcn primitives live in `src/components/ui/`.
 Bespoke components are curated in the `jpeakai/ui` registry and installed from it at a pinned commit, into `src/components/<collection>/<name>/`.
-Never edit an installed copy; change the registry, then reinstall at the new commit:
+Change the registry, then reinstall at the new commit:
 
 ```sh
 bunx shadcn@4.22.1 add -c web/richdocs-ui jpeakai/ui/docs/toc-sidebar#<sha>
@@ -89,3 +101,7 @@ bunx shadcn@4.22.1 add -c web/richdocs-ui jpeakai/ui/docs/toc-sidebar#<sha>
 | `viz/rich-cytoscape` | `830b70c643ebfe2494b805d8c8dfabdd11c2ce21` |
 
 The registry pins `lucide-react@1.31.0` and a caret range for `@types/cytoscape`; this project keeps its own exact pins.
+
+The installed copies carry local changes for the shared coding standard.
+They meet strict index access, cognitive complexity at most 15 and Biome's recommended rules.
+Upstream those changes to the registry before the next reinstall, or the reinstall reverts them and the gate fails.

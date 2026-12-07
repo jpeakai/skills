@@ -39,14 +39,14 @@ Do not add consumer dependencies to the repository's development environment to 
 | Tenet | Observed enforcement or gap |
 |---|---|
 | Autoformatting | The shared skill fragment [make/bun-ts.mk](make/README.md) runs Biome with `make/biome.json` at width 120 |
-| Strict linting | Skill ci targets run Biome recommended rules with `--error-on-warnings`; `web/richdocs-ui` has no lint gate yet |
-| Strict typing | Skill ci targets run `tsc --strict --noUncheckedIndexedAccess`; JavaScript assets have no uniform strict type-check gate |
-| Coverage | Skill ci targets use Bun's per-file `--coverage-threshold=0.90`; `web/richdocs-ui` has no threshold yet |
+| Strict linting | Skill ci targets and `web/richdocs-ui` run Biome recommended rules with `--error-on-warnings`; `web/richdocs-ui` extends `make/biome.json` only to parse Tailwind CSS directives |
+| Strict typing | Skill ci targets and `web/richdocs-ui` run `tsc --strict --noUncheckedIndexedAccess`; JavaScript assets have no uniform strict type-check gate |
+| Coverage | Skill ci targets and `web/richdocs-ui` use Bun's per-file `--coverage-threshold=0.90`; `web/richdocs-ui` loads every source module in one test, so no file escapes it |
 | Real dependencies | Bun suites exercise real modules and DOM fixtures; no universal mock ban is mechanically enforced |
 | Behavioral tests | Scoped Bun suites and review check behavior; no universal automatic tautology detector is configured |
-| Complexity | Skill ci targets cap Biome `noExcessiveCognitiveComplexity` at 15 |
+| Complexity | Skill ci targets and `web/richdocs-ui` cap Biome `noExcessiveCognitiveComplexity` at 15 |
 
-Skill ci targets take their rules from [make/](make/README.md); a skill keeps only its `tsconfig.json` module settings.
+Skill ci targets and `web/richdocs-ui` take their rules from [make/](make/README.md); a skill keeps only its `tsconfig.json` module settings.
 Keep browser assets separate from Python generators that assemble them.
 Do not duplicate a published tool's implementation inside a skill.
 Tests read the shipped asset they cover in place; never copy a shipped file into test data, where it drifts.

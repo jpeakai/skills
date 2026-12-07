@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Tool Makefiles include the shared Make standard instead of their own quality configuration
 description: Tools keep their own manifests, lockfiles and commands, and take every quality rule and threshold from make/
 tags: [tooling, quality]
-status: accepted
+status: accepted, superseded in part by ADR-0016
 accepted_on: 2026-12-07
 provenance: Maintainer requirement in issue 83 to hold Tools to the same standard as skills after ADR-0012, measured when the Tool line width of 100 had drifted from the shared width of 120 and install.sh had only bash -n.
 enforced_in:
@@ -20,6 +20,7 @@ enforced_in:
 ## Relates to
 
 - Supersedes the quality configuration clause of [ADR-0008](0008-self-contained-repository-tools.md) (Tools still own their manifests, lockfiles, commands, tests and maintenance instructions.)
+- Superseded in part by [ADR-0016](0016-one-fragment-per-language.md) (the project-mode Python fragment clause; Tools include the one python.mk.)
 
 ## Decision
 

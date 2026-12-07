@@ -5,7 +5,7 @@ MAKE_DIR := $(abspath $(THIS_DIR)../../make)
 # The install test ships as package data rather than beside the Makefile.
 SH_SRC := $(THIS_DIR)src/harness_ci/assets/install.sh
 
-include $(MAKE_DIR)/python-project.mk
+include $(MAKE_DIR)/python.mk
 include $(MAKE_DIR)/shell.mk
 include $(MAKE_DIR)/ci.mk
 

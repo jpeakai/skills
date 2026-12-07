@@ -18,8 +18,9 @@ Add a row here in the same change that adds a record.
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
 | [ADR-0012](0012-shared-skill-make-standard.md) | Skill Makefiles include one shared Make standard from the repository's make directory | accepted |
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
-| [ADR-0014](0014-tools-shared-make-standard.md) | Tool Makefiles include the shared Make standard instead of their own quality configuration | accepted |
+| [ADR-0014](0014-tools-shared-make-standard.md) | Tool Makefiles include the shared Make standard instead of their own quality configuration | accepted, superseded in part |
 | [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) | Skill ci reports stale pins and fails on a published vulnerability advisory | accepted |
+| [ADR-0016](0016-one-fragment-per-language.md) | Keep one shared make fragment per language, with layout modes inside it | proposed |
 
 ## By group
 
@@ -43,6 +44,7 @@ Add a row here in the same change that adds a record.
 - [ADR-0013](0013-markdown-root-decisions.md) - Root decisions are file-per-decision Markdown under docs/, with no YAML sources or renderer
 - [ADR-0014](0014-tools-shared-make-standard.md) - Tools keep their own manifests, lockfiles and commands, and take every quality rule and threshold from make/
 - [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) - The shared make/ fragments add a reporting stale check and a gating audit, using uv and Bun, to every skill ci
+- [ADR-0016](0016-one-fragment-per-language.md) - Skills and Tools include the same python.mk, which switches to project mode beside a pyproject.toml
 
 ## Relationships
 
@@ -53,6 +55,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - ADR-0006 is extended by ADR-0007.
 - ADR-0008 is superseded in part by ADR-0014.
 - ADR-0012 is extended by ADR-0015.
+- ADR-0014 is superseded in part by ADR-0016.
 
 ## Scoped decision logs
 

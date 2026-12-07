@@ -21,13 +21,13 @@ The language tables distinguish observed enforcement from gaps; this document do
 
 | Tenet | Observed enforcement or gap |
 |---|---|
-| Autoformatting | The shared fragments [make/python.mk](make/README.md) for skills and `make/python-project.mk` for Tools run `ruff format --check` at width 120 |
+| Autoformatting | The one shared fragment [make/python.mk](make/README.md), for skills and Tools, runs `ruff format --check` at width 120 |
 | Strict linting | `make/ruff.toml` enables, for skills and Tools, broad error, import, modernization and correctness rules (E, F, I, UP, B, SIM, PL, RUF) |
-| Strict typing | `make/python.mk` and `make/python-project.mk` run strict mypy on every non-test module |
-| Coverage | `make/python.mk` and `make/python-project.mk` enforce at least 90 percent coverage, per module for skills and per package for Tools; root hook tests have no threshold |
+| Strict typing | `make/python.mk` runs strict mypy on every non-test module |
+| Coverage | `make/python.mk` enforces at least 90 percent coverage, per module for skills and per package for Tools; root hook tests have no threshold |
 | Real dependencies | ADR audit tests use real temporary Git repositories; no repository-wide mock prohibition is mechanically enforced |
 | Behavioral tests | Publication and hook suites check observable contracts; review remains responsible for test quality |
-| Complexity | `make/python.mk` and `make/python-project.mk` enforce cognitive complexity at most 15 per function |
+| Complexity | `make/python.mk` enforces cognitive complexity at most 15 per function |
 
 Repository Tools own their dependencies and lockfiles under [tools/](tools/README.md).
 The root [pyproject.toml](pyproject.toml) owns hook tests and evaluation dependencies.

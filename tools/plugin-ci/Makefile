@@ -2,5 +2,5 @@
 THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MAKE_DIR := $(abspath $(THIS_DIR)../../make)
 
-include $(MAKE_DIR)/python-project.mk
+include $(MAKE_DIR)/python.mk
 include $(MAKE_DIR)/ci.mk

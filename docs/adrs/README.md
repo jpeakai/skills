@@ -18,7 +18,7 @@ Add a row here in the same change that adds a record.
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
 | [ADR-0012](0012-shared-skill-make-standard.md) | Makefiles include one shared Make standard from the repository's make directory | accepted |
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
-| [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) | Skill ci reports stale pins and fails on a published vulnerability advisory | accepted |
+| [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) | Every ci reports stale pins and fails on a published vulnerability advisory | accepted |
 
 ## By group
 
@@ -40,7 +40,7 @@ Add a row here in the same change that adds a record.
 - [ADR-0011](0011-richdocs-ui-build.md) - A dev-time UI Build produces the richdocs viewer and showcase as generated assets
 - [ADR-0012](0012-shared-skill-make-standard.md) - Every Makefile that checks code includes make/ fragments directly, and plugins omit them as maintenance tools
 - [ADR-0013](0013-markdown-root-decisions.md) - Root decisions are file-per-decision Markdown under docs/, with no YAML sources or renderer
-- [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) - The shared make/ fragments add a reporting stale check and a gating audit, using uv and Bun, to every skill ci
+- [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) - The shared make/ fragments add a reporting stale check and a gating audit, using each package manager's native commands, to every ci
 
 ## Relationships
 

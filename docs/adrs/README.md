@@ -12,12 +12,13 @@ Add a row here in the same change that adds a record.
 | [ADR-0005](0005-cloud-setup-script-in-skill.md) | Ship the cloud setup script inside the ccw-setup skill and release it under ccw/ tags | accepted |
 | [ADR-0006](0006-auto-tag-plugin-versions.md) | Tag every plugin version automatically on main, named without the jpai- prefix | accepted |
 | [ADR-0007](0007-publish-generated-plugin-mirrors.md) | Publish generated plugin mirrors on main before creating release tags | accepted |
-| [ADR-0008](0008-self-contained-repository-tools.md) | Organise repository automation as self-contained CLI Tool subprojects | accepted |
+| [ADR-0008](0008-self-contained-repository-tools.md) | Organise repository automation as self-contained CLI Tool subprojects | accepted, superseded in part |
 | [ADR-0009](0009-resolve-skill-paths-across-harnesses.md) | Resolve skill locations through a harness-independent SKILLS_ROOT placeholder | accepted |
 | [ADR-0010](0010-kiro-harness-support.md) | Support Kiro through Agent Plugins manifests and kiro-conf hook wiring | accepted |
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
 | [ADR-0012](0012-shared-skill-make-standard.md) | Skill Makefiles include one shared Make standard from the repository's make directory | accepted |
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
+| [ADR-0014](0014-tools-shared-make-standard.md) | Tool Makefiles include the shared Make standard instead of their own quality configuration | proposed |
 
 ## By group
 
@@ -39,6 +40,7 @@ Add a row here in the same change that adds a record.
 - [ADR-0011](0011-richdocs-ui-build.md) - A dev-time UI Build produces the richdocs viewer and showcase as generated assets
 - [ADR-0012](0012-shared-skill-make-standard.md) - Skill Makefiles include make/ fragments directly, and plugins omit them as maintenance tools
 - [ADR-0013](0013-markdown-root-decisions.md) - Root decisions are file-per-decision Markdown under docs/, with no YAML sources or renderer
+- [ADR-0014](0014-tools-shared-make-standard.md) - Tools keep their own manifests, lockfiles and commands, and take every quality rule and threshold from make/
 
 ## Relationships
 
@@ -47,6 +49,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - ADR-0003 is superseded in part by ADR-0013.
 - ADR-0005 is extended by ADR-0006.
 - ADR-0006 is extended by ADR-0007.
+- ADR-0008 is superseded in part by ADR-0014.
 
 ## Scoped decision logs
 

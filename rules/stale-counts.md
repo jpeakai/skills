@@ -2,6 +2,7 @@
 paths:
   - "**/README.md"
   - "**/CONTRIBUTING.md"
+  - "adrs/*.yml"
 ---
 
 # Never write a number the tooling already reports
@@ -28,3 +29,6 @@ Write instead:
 A number is allowed when something breaks if it drifts.
 A limit a gate enforces, a port, a flag value or a default timeout all qualify.
 Nothing else does.
+
+A decision record generalises, so it names the category rather than counting its members.
+Write "Some skill Makefiles restated the same rules", not "Six skill Makefiles restated the same rules".

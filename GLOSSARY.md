@@ -41,6 +41,7 @@ flowchart LR
     SG["Size Guideline"]:::rule
     M -- sets --> SG
     SR["Skills Root"]:::info
+    SKG["Skill CI"]:::rule
     PR["Principle"]:::rule
     PR -- packaged as --> CS
     T -- validates --> P
@@ -71,6 +72,7 @@ flowchart LR
     P -- versioned by --> RT
     SS -- downloads from --> RT
     SR -- locates --> CS
+    SKG -- checks --> CS
     classDef people fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -211,6 +213,12 @@ The resulting fix strengthens safeguards against that category of problem.
 The contributing guide's limits on one pull request: by default under 1000 changed lines and under 20 changed files.
 Planned work over either limit splits into a parent issue with sub-issues; a branch that grows past one asks whether to split or continue.
 A repository's own contributing guide may set different limits.
+
+## Skill CI
+
+The `ci` target of a Canonical Skill's `scripts/Makefile`, run as `make -C skills/<skill>/scripts ci`.
+It includes the shared fragments under `make/`, so every skill enforces the same coding standard, and Plugins omit it.
+Name it Skill CI or the `ci` target, never a "gate": that word has become filler in generated prose.
 
 ## Skills Root
 

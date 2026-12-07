@@ -15,6 +15,7 @@
 | [ADR-0009](0009-resolve-skill-paths-across-harnesses.md) | Resolve skill locations through a harness-independent SKILLS_ROOT placeholder | accepted |
 | [ADR-0010](0010-kiro-harness-support.md) | Support Kiro through Agent Plugins manifests and kiro-conf hook wiring | accepted |
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
+| [ADR-0012](0012-shared-skill-make-standard.md) | Skill Makefiles include one shared Make standard from the repository's make directory | accepted |
 # By group
 
 ## design-system
@@ -32,6 +33,7 @@
 * [ADR-0009](0009-resolve-skill-paths-across-harnesses.md) - Agent skill instructions resolve their installation path without assuming a harness directory
 * [ADR-0010](0010-kiro-harness-support.md) - Kiro installs packs as powers and takes its hook from workspace configuration
 * [ADR-0011](0011-richdocs-ui-build.md) - A dev-time UI Build produces the richdocs viewer and showcase as generated assets
+* [ADR-0012](0012-shared-skill-make-standard.md) - Skill Makefiles include make/ fragments directly, and plugins omit them as maintenance tools
 # Relationship graph
 
 Open [graph.html](graph.html) to explore the records visually: click a node to read it, and links between records navigate the graph.

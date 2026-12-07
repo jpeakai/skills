@@ -159,6 +159,19 @@
     },
     {
       "data": {
+        "id": "ADR-0012",
+        "label": "0012",
+        "parent": "group-repository-conventions",
+        "colour": "#0891b2",
+        "file": "0012-shared-skill-make-standard.md",
+        "title": "Skill Makefiles include one shared Make standard from the repository's make directory",
+        "description": "Skill Makefiles include make/ fragments directly, and plugins omit them as maintenance tools",
+        "status": "accepted",
+        "tags": "tooling, quality"
+      }
+    },
+    {
+      "data": {
         "id": "ADR-0005-extended_by-ADR-0006",
         "source": "ADR-0005",
         "target": "ADR-0006",

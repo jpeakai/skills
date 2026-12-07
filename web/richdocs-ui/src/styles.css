@@ -12,6 +12,10 @@
 @import "tailwindcss" source(".");
 @import "tw-animate-css";
 
+/* Tests and their fixtures never ship, so their class names add no utilities. */
+@source not "./**/*.test.{ts,tsx}";
+@source not "./test";
+
 /* The pre-paint script sets data-theme on <html>; dark: follows it, not .dark. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 

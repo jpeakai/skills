@@ -33,8 +33,7 @@
   border: 1px solid var(--border);
   border-radius: 999px;
 }
-.diagram-zoom .diagram-zoom-bar button:focus-visible,
-.diagram-zoom-expand:focus-visible {
+.diagram-zoom .diagram-zoom-bar button:focus-visible {
   outline: 2px solid var(--link, var(--primary));
   outline-offset: 2px;
 }
@@ -91,6 +90,10 @@ body.diagram-zoom-open {
 .diagram-zoom-expand:hover {
   opacity: 1;
 }
+.diagram-zoom-expand:focus-visible {
+  outline: 2px solid var(--link, var(--primary));
+  outline-offset: 2px;
+}
 
 @media (max-width: 40rem) {
   .diagram-zoom .diagram-zoom-hint {
@@ -104,6 +107,7 @@ body.diagram-zoom-open {
 @media print {
   .diagram-zoom,
   .diagram-zoom-expand {
+    /* biome-ignore lint/complexity/noImportantStyles: paper must lose the modal and its button whatever display a state rule or host utility set */
     display: none !important;
   }
 }

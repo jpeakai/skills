@@ -1,15 +1,15 @@
 // Mermaid blocks. Rendered SVG cannot be re-themed in place, so every render
 // re-initializes Mermaid for the theme and renders again from source.
 
-import type { CanvasRenderer, CanvasTheme } from './rich-canvas';
+import type { CanvasRenderer, CanvasTheme } from "./rich-canvas";
 
 /** The Mermaid configuration this renderer sets. */
 export interface MermaidRenderConfig {
   startOnLoad: false;
-  theme: 'base' | 'dark' | 'default';
+  theme: "base" | "dark" | "default";
   themeVariables: Record<string, unknown>;
   fontFamily: string;
-  securityLevel: 'strict' | 'loose' | 'antiscript' | 'sandbox';
+  securityLevel: "strict" | "loose" | "antiscript" | "sandbox";
 }
 
 /** The part of the Mermaid API this renderer uses, such as the `mermaid` default export. */
@@ -20,17 +20,17 @@ export interface MermaidLike {
 
 export interface MermaidRendererOptions {
   /** Mermaid's security level; `strict` unless the host trusts its sources. */
-  securityLevel?: MermaidRenderConfig['securityLevel'];
+  securityLevel?: MermaidRenderConfig["securityLevel"];
 }
 
 export function mermaidConfig(
   theme: CanvasTheme,
-  securityLevel: MermaidRenderConfig['securityLevel'],
+  securityLevel: MermaidRenderConfig["securityLevel"],
 ): MermaidRenderConfig {
-  const dark = theme.mode === 'dark';
+  const dark = theme.mode === "dark";
   return {
     startOnLoad: false,
-    theme: theme.mermaid ? 'base' : dark ? 'dark' : 'default',
+    theme: theme.mermaid ? "base" : dark ? "dark" : "default",
     themeVariables: theme.mermaid ? { ...theme.mermaid, darkMode: dark, fontFamily: theme.fontSans } : {},
     fontFamily: theme.fontSans,
     securityLevel,
@@ -39,16 +39,13 @@ export function mermaidConfig(
 
 let nextId = 0;
 
-export function mermaidRenderer(
-  mermaid: MermaidLike,
-  options: MermaidRendererOptions = {},
-): CanvasRenderer<string> {
-  const securityLevel = options.securityLevel ?? 'strict';
-  let applied = '';
+export function mermaidRenderer(mermaid: MermaidLike, options: MermaidRendererOptions = {}): CanvasRenderer<string> {
+  const securityLevel = options.securityLevel ?? "strict";
+  let applied = "";
   return {
-    kind: 'mermaid',
+    kind: "mermaid",
     parse(raw) {
-      if (typeof raw !== 'string' || !raw.trim()) throw new Error('mermaid: the block needs diagram source');
+      if (typeof raw !== "string" || !raw.trim()) throw new Error("mermaid: the block needs diagram source");
       return raw;
     },
     async render(el, source, theme) {

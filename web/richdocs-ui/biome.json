@@ -1,0 +1,7 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": ["../../make/biome.json"],
+  "css": {
+    "parser": { "tailwindDirectives": true }
+  }
+}

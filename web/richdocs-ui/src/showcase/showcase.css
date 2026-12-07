@@ -587,8 +587,9 @@ svg.sc-arch {
   border-bottom: 1px solid var(--border);
   padding: 0.35rem 0.5rem;
 }
-.sc-sp-num {
-  text-align: right !important;
+/* Two classes, so a number cell beats the table's left-aligned th rule. */
+.sc-sp-table .sc-sp-num {
+  text-align: right;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }

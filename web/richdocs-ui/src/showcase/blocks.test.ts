@@ -3,7 +3,21 @@ import { readFileSync } from "node:fs";
 
 import type { Tokens } from "@/theme/canvas";
 import { defined } from "@/lib/defined";
-import { highlightChart, japanMapBlock, legTrip, mermaidSequence, STOP_RADIUS, subcategoryChart } from "./blocks";
+import {
+  divergingChart,
+  embeddingBlock,
+  heatmapChart,
+  highlightChart,
+  japanMapBlock,
+  legTrip,
+  mermaidDetail,
+  mermaidSequence,
+  STOP_RADIUS,
+  sqlChart,
+  subcategoryChart,
+  travelModeColour,
+} from "./blocks";
+import type { Embedding, EmbeddingPoint } from "./payload";
 import { parseDeckBlock } from "@/components/viz/rich-canvas/deckgl";
 import { JAPAN_LEGS, JAPAN_STOPS, SPEND, SQL_QUERIES, TRAVEL_MODES, DEFAULT_SQL } from "./fixtures";
 
@@ -219,5 +233,157 @@ describe("animated journey", () => {
   test("the renderer parses animate and rejects a bad loop", () => {
     expect(parseDeckBlock({ view: "map", animate: { loop: 90 } }).animate).toEqual({ loop: 90, speed: 1 });
     expect(() => parseDeckBlock({ view: "map", animate: { loop: 0 } })).toThrow("animate.loop");
+  });
+});
+
+describe("map accessors", () => {
+  const block = japanMapBlock(tokens, "light") as unknown as { layers: Json[] };
+  const layer = (id: string) =>
+    defined(
+      block.layers.find((l) => l.id === id),
+      `the ${id} layer`,
+    );
+  type Accessor = (d: unknown) => unknown;
+  const accessor = (id: string, key: string) => layer(id)[key] as Accessor;
+
+  test("legs draw their own path in their travel mode's slot; the route is faint", () => {
+    const trip = defined((layer("japan-route").data as Json[])[0], "the first leg");
+    expect(accessor("japan-route", "getPath")(trip)).toBe(trip.path);
+    expect((accessor("japan-route", "getColor")(trip) as number[])[3]).toBe(90);
+    expect(accessor("japan-journey", "getPath")(trip)).toBe(trip.path);
+    expect(accessor("japan-journey", "getTimestamps")(trip)).toBe(trip.timestamps);
+    expect((accessor("japan-journey", "getColor")(trip) as number[])[3]).toBe(255);
+  });
+
+  test("an overnight stop is filled by its day; a day trip is a ring", () => {
+    const stops = layer("japan-stops").data as (Json & { nights: number })[];
+    const overnight = defined(
+      stops.find((s) => s.nights),
+      "an overnight stop",
+    );
+    const dayTrip = defined(
+      stops.find((s) => !s.nights),
+      "a day trip",
+    );
+    expect(accessor("japan-stops", "getPosition")(overnight)).toBe(overnight.coordinates);
+    expect(accessor("japan-stops", "getFillColor")(overnight)).not.toEqual(
+      accessor("japan-stops", "getFillColor")(dayTrip),
+    );
+    // A ring's outline carries its day; an overnight dot keeps the light halo.
+    expect(accessor("japan-stops", "getLineColor")(dayTrip)).not.toEqual(
+      accessor("japan-stops", "getLineColor")(overnight),
+    );
+    expect(accessor("japan-stops", "getLineColor")(overnight)).toEqual(
+      accessor("japan-stops", "getFillColor")(dayTrip),
+    );
+    expect(accessor("japan-stops", "getLineWidth")(overnight)).toBe(1.5);
+    expect(accessor("japan-stops", "getLineWidth")(dayTrip)).toBe(3);
+  });
+
+  test("every label sits on its stop's side, clear of the dot", () => {
+    const stops = layer("japan-labels").data as (Json & { side: string; caption: string })[];
+    const offsets = new Map(stops.map((s) => [s.side, accessor("japan-labels", "getPixelOffset")(s)]));
+    const gap = STOP_RADIUS + 5;
+    const expected: Record<string, number[]> = { right: [gap, 0], left: [-gap, 0], above: [0, -gap], below: [0, gap] };
+    for (const [side, offset] of offsets) expect(offset).toEqual(expected[side] ?? []);
+    const first = defined(stops[0], "the first stop");
+    expect(accessor("japan-labels", "getPosition")(first)).toBe(first.coordinates);
+    expect(accessor("japan-labels", "getText")(first)).toBe(first.caption);
+    expect(typeof accessor("japan-labels", "getTextAnchor")(first)).toBe("string");
+    expect(typeof accessor("japan-labels", "getAlignmentBaseline")(first)).toBe("string");
+  });
+
+  test("a brand with no sequential scale colours every day in its link colour", () => {
+    const flat = {
+      ...tokens,
+      canvas: { plotly: { light: { ...plotly, sequential: [] }, dark: plotly } },
+    } as unknown as Tokens;
+    const stops = (japanMapBlock(flat, "light") as unknown as { layers: Json[] }).layers[2] as Json;
+    const overnight = defined(
+      (stops.data as Json[]).find((s) => s.nights),
+      "an overnight stop",
+    );
+    expect((stops.getFillColor as (d: unknown) => number[])(overnight)).toEqual([170, 0, 0, 255]);
+  });
+
+  test("a travel mode beyond the palette is refused", () => {
+    const short = {
+      ...tokens,
+      canvas: { plotly: { light: { ...plotly, series: [] }, dark: plotly } },
+    } as unknown as Tokens;
+    expect(() => travelModeColour(short, "light", "Ferry")).toThrow("the palette has no slot for travel mode Ferry");
+  });
+});
+
+describe("embedding block", () => {
+  const point = (idx: number, topic: string, cluster: number): EmbeddingPoint => ({
+    idx,
+    topic,
+    cluster,
+    position: [idx, 0, 0],
+    text: `chunk ${idx}`,
+    label: `${topic} · chunk ${idx}`,
+  });
+  const embedding: Embedding = {
+    topics: ["compute", "storage"],
+    cosine: [],
+    points: [point(0, "compute", 0), point(1, "storage", -1), point(2, "unknown", 9)],
+  };
+  type Layer = Json & {
+    getColor: (d: EmbeddingPoint) => number[];
+    onClick: (info: { object?: EmbeddingPoint }) => void;
+  };
+
+  test("topics take palette slots; an unknown topic wears the muted grey", () => {
+    const picks: number[] = [];
+    const block = embeddingBlock(tokens, "light", embedding, "topic", [], (i) => picks.push(i)) as { layers: Layer[] };
+    expect(block.layers).toHaveLength(1);
+    const points = defined(block.layers[0], "the point layer");
+    expect(points.getColor(defined(embedding.points[0], "a point"))).toEqual([170, 0, 0, 255]);
+    expect(points.getColor(defined(embedding.points[2], "a point"))).toEqual([102, 102, 102, 255]);
+    points.onClick({});
+    points.onClick({ object: embedding.points[1] });
+    expect(picks).toEqual([1]);
+  });
+
+  test("clusters take slots by id, noise is grey, and a picked point wears a halo", () => {
+    const block = embeddingBlock(tokens, "light", embedding, "cluster", [0], () => {}) as { layers: Layer[] };
+    const [halo, points] = block.layers;
+    expect(halo?.id).toBe("emb-halo");
+    expect(halo?.data).toEqual([embedding.points[0]]);
+    expect(halo?.getColor(defined(embedding.points[0], "a point"))).toEqual([170, 0, 0, 220]);
+    const at = (i: number) => points?.getColor(defined(embedding.points[i], "a point"));
+    expect(at(0)).toEqual([170, 0, 0, 255]);
+    expect(at(1)).toEqual([102, 102, 102, 255]);
+    expect(at(2)).toEqual([102, 102, 102, 255]);
+  });
+});
+
+describe("optional charts and diagrams", () => {
+  const bare = {
+    ...tokens,
+    canvas: { plotly: { light: { ...plotly, series: SERIES.slice(0, 1), sequential: undefined }, dark: plotly } },
+  } as unknown as Tokens;
+
+  test("a brand without a sequential or diverging scale draws neither chart", () => {
+    expect(heatmapChart(bare, "light")).toBeNull();
+    expect(divergingChart(bare, "light")).toBeNull();
+    expect(heatmapChart(tokens, "light")).not.toBeNull();
+  });
+
+  test("a query chart needs a row, a label column and a number column", () => {
+    expect(sqlChart(tokens, "light", ["a"], [])).toBeNull();
+    expect(sqlChart(tokens, "light", ["a", "b"], [{ a: "x", b: "y" }])).toBeNull();
+    const chart = sqlChart(tokens, "light", ["n", "label"], [{ n: 3, label: "x" }]) as {
+      layout: { title: { text: string } };
+    };
+    expect(chart.layout.title.text).toBe("n by label");
+  });
+
+  test("a category beyond the palette gets no colour in either Mermaid diagram", () => {
+    const detail = mermaidDetail(bare, "light", CATEGORIES);
+    expect(detail).toContain("style edge fill:");
+    expect(detail).not.toContain("style sec ");
+    expect(mermaidSequence(bare, "light", CATEGORIES)).toContain("transparent");
   });
 });

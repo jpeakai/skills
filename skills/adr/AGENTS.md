@@ -48,7 +48,7 @@ All prose files ≤ 500 lines (the workspace skills rule).
 
 - Structure only: a record's reasoning is cargo, never judged.
 - An agent never rewrites an accepted record on its own initiative: a change of mind is a new record that supersedes the old one, both ways.
-- The Maintainer curates the decision set and may amend, merge or remove records (ADR-31).
+- The Maintainer curates the decision set and may amend, merge or remove records (proposed in ADR-31).
 - Generated files are never hand-edited; the source record or the template is fixed instead.
 - Audit is read-only and deterministic; setup, migrate and render mutate, and each ends by running audit.
 
@@ -72,11 +72,11 @@ A new record takes the next number after the highest in either log, so no two re
 
 ### ADR-26: the audit is a script with an exit code, not a reading the agent performs
 
-- **Status:** Accepted (2026-10-24, issue #27); partially superseded by ADR-28 (the eval fixtures it pins are gone) and ADR-31 (curation severity and the CI gate).
+- **Status:** Accepted (2026-10-24, issue #27); partially superseded by ADR-28 (the eval fixtures it pins are gone).
 - **Context:** The issue asked for an audit that can gate CI, and every check it named is computable: schemas, byte equality, sequences, git history, link targets.
   An agent reading records would be slow, billed, and different on every run.
-- **Decision:** `adr_audit.py` runs all eight checks and exits 1 on any 🔴 finding, so one command serves the agent and CI (partially superseded by ADR-31).
-  Severity is fixed per check: 🔴 for violations, 🟡 only for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history (partially superseded by ADR-31).
+- **Decision:** `adr_audit.py` runs all eight checks and exits 1 on any 🔴 finding, so one command serves the agent and CI.
+  Severity is fixed per check: 🔴 for violations, 🟡 only for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
   Freshness compares an in-memory `build()` with the files on disk, so the audit never writes, and a bundle's own `templates/` and `record.schema.json` win over the skill's.
 - **Consequences:** `okf_render.render` split into `build` (pure) and a writer, with the golden bundle proving the split changed no bytes.
   Both eval fixtures are pinned in `test_adr_audit.py`, so a failing live eval means the agent, not the script.
@@ -85,13 +85,13 @@ A new record takes the next number after the highest in either log, so no two re
 
 ### ADR-27: an accepted record's argument is everything supersession may not touch
 
-- **Status:** Accepted (2026-10-24, issue #27); partially superseded by ADR-31 (the baseline).
+- **Status:** Accepted (2026-10-24, issue #27).
 - **Context:** Immutability has to allow exactly the edits the template permits: a Status row moving to superseded, a Relates to row gaining the successor, and a partial-supersession marker on a clause.
   Anything else changed after acceptance is a rewrite.
   Run against a real corpus, the first version flagged the removal of `in_practice`, a key the schema itself dropped (ADR-16), as an edit.
 - **Decision:** For markdown, the argument is every line except those naming status, relates to or superseded, with partial-supersession markers stripped first, whitespace collapsed.
   For okf-yaml, it is the title, the four lens fields and the consequences.
-  The baseline is the record as of the first commit that showed it accepted; uncommitted edits count (partially superseded by ADR-31).
+  The baseline is the record as of the first commit that showed it accepted; uncommitted edits count.
 - **Consequences:** Rewording a lens field after acceptance is caught, and was caught on a real repo the first time the audit ran.
   A reformat to the template during migration shows up too, and the maintainer accepts it as part of that migration.
 - **Lens:** Define "unchanged" as the complement of the edits the doctrine allows, and test both sides: each allowed edit passes, and a one-word rewording fails.
@@ -110,7 +110,7 @@ A new record takes the next number after the highest in either log, so no two re
 
 ### ADR-31: accepted records are guarded against agents, not against the Maintainer's curation
 
-- **Status:** Accepted (2026-12-07, Maintainer instruction, issue #113); partially supersedes ADR-26 (curation severity and the CI gate) and ADR-27 (the baseline).
+- **Status:** Proposed (2026-12-07, issue #113); on human acceptance it partially supersedes ADR-26 (curation severity and the CI gate) and ADR-27 (the baseline).
 - **Context:** Immutability exists to stop an agent eroding a requirement by rewriting a decision on its own initiative.
   It was never meant to stop the Maintainer amending, merging or removing records to keep the decision set concise.
   Comparing with the first accepted commit flagged every such curation 🔴 forever, with a "restore it" remedy, and a repository had to drop its audit gate to collapse two mistaken records.

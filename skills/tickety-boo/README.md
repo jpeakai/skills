@@ -71,7 +71,8 @@ flowchart LR
 ## Requirements and boundaries
 
 - A root `TICKETING.md` or `docs/TICKETING.md` is required.
-- Conflicting identity sources stop the workflow until resolved.
+- Conflicting identity sources stop the workflow until resolved, except an agent session's git identity, which yields to the ticketing CLI login.
+- Ticket commands are run and verified by the skill itself, and destructive steps still ask first.
 - A missing documented step is reported before dependent work proceeds.
 - Work over the size rule is never split without asking; the user may continue in one pull request.
 - Cleanup uses the remote default branch as evidence and never forces removal.
@@ -80,3 +81,4 @@ flowchart LR
 
 - [Operating instructions](SKILL.md)
 - [Ticketing convention checklist](resources/TICKETING-guidelines.md)
+- [Agent session troubleshooting](resources/troubleshooting.md)

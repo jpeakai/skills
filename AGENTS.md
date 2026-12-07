@@ -41,7 +41,7 @@
 - Author repository decisions as `docs/adrs/NNNN-slug.md` using [docs/adrs/TEMPLATE.md](docs/adrs/TEMPLATE.md).
   Never edit, remove or renumber an accepted record on your own initiative, so requirements cannot erode.
   Propose a change as a new superseding record with reciprocal relations.
-  The Maintainer curates the decision set and may amend, merge or remove records; apply such a change only on their explicit instruction.
+  The Maintainer curates the decision set and may amend, merge or remove records; apply such a change only on their explicit instruction and approval.
   Add each record to [docs/adrs/README.md](docs/adrs/README.md) in the same change.
 - Run `uv run --project tools/plugin-ci plugin-ci validate` and `uv run pytest` after composition or publication changes.
 - Maintain repository CLI subprojects under `tools/` following [tools/AGENTS.md](tools/AGENTS.md).

@@ -108,8 +108,7 @@ Plugin, skill and AWS profile names shorten it to `ccw`.
 ## Decision Record
 
 A decision and its reasoning captured in the root [ADR surface](docs/adrs/README.md) or an existing scoped decision log.
-An Agent never rewrites an accepted argument on its own initiative; it proposes a later Decision Record that supersedes it.
-The Maintainer may amend, merge or remove Decision Records to keep the decision set concise.
+The [adr skill](skills/adr/SKILL.md) holds the rules for who may change one and how.
 
 ## Design Profile
 

@@ -5,21 +5,21 @@
 // rebuilds the sidebar. Call it after the article HTML is in place and before
 // any embedded diagram is upgraded, so only authored headings are indexed.
 
-import './toc-sidebar.css';
-import { outlineNumbers, reviewState, slugify, subtreeRange, uniqueId } from './slug';
+import "./toc-sidebar.css";
+import { outlineNumbers, reviewState, slugify, subtreeRange, uniqueId } from "./slug";
 
-export { outlineNumbers, slugify } from './slug';
+export { outlineNumbers, slugify } from "./slug";
 
 // Fewer headings than this and a sidebar is noise: the page keeps its
 // single-column layout and the toggle stays hidden.
 export const TOC_SIDEBAR_MIN_HEADINGS = 3;
-export const TOC_SIDEBAR_SELECTOR = 'h1, h2, h3, h4';
+export const TOC_SIDEBAR_SELECTOR = "h1, h2, h3, h4";
 // Only the wide layout remembers its state. The narrow drawer always opens
 // closed, because a drawer remembered open would cover the article on load.
-export const TOC_SIDEBAR_STORAGE_KEY = 'toc-sidebar';
+export const TOC_SIDEBAR_STORAGE_KEY = "toc-sidebar";
 // The sidebar (16rem) plus a 52rem article column, plus gutters. Below this
 // the sidebar becomes a drawer over the article. Keep in step with the CSS.
-export const TOC_SIDEBAR_NARROW_QUERY = '(max-width: 72rem)';
+export const TOC_SIDEBAR_NARROW_QUERY = "(max-width: 72rem)";
 
 export interface TocSidebarOptions {
   /** Element that receives the sidebar. Its children are replaced. */
@@ -67,10 +67,10 @@ export interface TocSidebarHandle {
   destroy(): void;
 }
 
-const ROOT_CLASS = 'toc-sidebar-active';
-const ROOT_STATE = 'data-toc-sidebar';
-const HEADER_VAR = '--toc-sidebar-header-h';
-const LINK_ID = 'data-toc-id';
+const ROOT_CLASS = "toc-sidebar-active";
+const ROOT_STATE = "data-toc-sidebar";
+const HEADER_VAR = "--toc-sidebar-header-h";
+const LINK_ID = "data-toc-id";
 
 // Give every heading a stable, unique id. An id already on a heading is kept.
 // Duplicates take -1, -2, ... in document order, so the same article always
@@ -79,9 +79,9 @@ const LINK_ID = 'data-toc-id';
 // the entry text, for a heading whose own text is filled in later by script.
 export function assignHeadingIds(headings: HTMLElement[], doc: Document = document): TocEntry[] {
   const used = new Set<string>();
-  doc.querySelectorAll('[id]').forEach((el) => used.add(el.id));
+  doc.querySelectorAll("[id]").forEach((el) => used.add(el.id));
   return headings.map((h) => {
-    const text = (h.getAttribute('data-toc-label') ?? h.textContent ?? '').trim();
+    const text = (h.getAttribute("data-toc-label") ?? h.textContent ?? "").trim();
     if (!h.id) {
       h.id = uniqueId(slugify(text), (id) => used.has(id));
       used.add(h.id);
@@ -90,7 +90,7 @@ export function assignHeadingIds(headings: HTMLElement[], doc: Document = docume
   });
 }
 
-const NUMBER_ATTR = 'data-toc-number';
+const NUMBER_ATTR = "data-toc-number";
 
 /**
  * Number the article's headings by nesting (1, 1.1, 1.1.1), with the same
@@ -110,7 +110,7 @@ export function numberHeadings(article: HTMLElement, selector: string = TOC_SIDE
       h.removeAttribute(NUMBER_ATTR);
     }
   });
-  article.classList.add('toc-sidebar-numbered');
+  article.classList.add("toc-sidebar-numbered");
   return numbered;
 }
 
@@ -124,14 +124,10 @@ interface Frame {
 // one step, not two, and a shallower heading after a deep run climbs back out
 // to the nearest list that holds its level. Each row is a branch button (or a
 // spacer, for a leaf) followed by the link, so every level can be folded.
-export function buildTocList(
-  entries: TocEntry[],
-  idPrefix: string,
-  doc: Document = document,
-): HTMLOListElement {
-  const root = doc.createElement('ol');
+export function buildTocList(entries: TocEntry[], idPrefix: string, doc: Document = document): HTMLOListElement {
+  const root = doc.createElement("ol");
   root.id = `${idPrefix}-list`;
-  root.className = 'toc-sidebar-list';
+  root.className = "toc-sidebar-list";
   const frames: Frame[] = [{ level: null, list: root, last: null }];
   for (const e of entries) {
     while (frames.length > 1 && e.level < (frames[frames.length - 1].level ?? 0)) frames.pop();
@@ -141,18 +137,18 @@ export function buildTocList(
       // Reopen the entry's list when a deeper run already made one, so a
       // skipped level never leaves the entry with two child lists.
       const open = top.last.lastElementChild;
-      const sub = open instanceof HTMLOListElement ? open : doc.createElement('ol');
+      const sub = open instanceof HTMLOListElement ? open : doc.createElement("ol");
       top.last.appendChild(sub);
       top = { level: e.level, list: sub, last: null };
       frames.push(top);
     }
-    const li = doc.createElement('li');
-    const row = doc.createElement('div');
-    row.className = 'toc-sidebar-row';
-    const spacer = doc.createElement('span');
-    spacer.className = 'toc-sidebar-spacer';
-    const a = doc.createElement('a');
-    a.href = '#' + encodeURIComponent(e.id);
+    const li = doc.createElement("li");
+    const row = doc.createElement("div");
+    row.className = "toc-sidebar-row";
+    const spacer = doc.createElement("span");
+    spacer.className = "toc-sidebar-spacer";
+    const a = doc.createElement("a");
+    a.href = "#" + encodeURIComponent(e.id);
     a.textContent = e.text;
     a.setAttribute(LINK_ID, e.id);
     const number = e.el.getAttribute(NUMBER_ATTR);
@@ -165,19 +161,19 @@ export function buildTocList(
   }
   // A row learns it is a branch only once a child arrives, so swap the spacer
   // for a toggle afterwards rather than guessing ahead.
-  root.querySelectorAll('li').forEach((li) => {
+  root.querySelectorAll("li").forEach((li) => {
     const sub = li.lastElementChild;
     if (!(sub instanceof HTMLOListElement)) return;
     const a = li.querySelector(`a[${LINK_ID}]`);
-    const spacer = li.querySelector('.toc-sidebar-spacer');
+    const spacer = li.querySelector(".toc-sidebar-spacer");
     if (!a || !spacer) return;
     sub.id = `${idPrefix}-sub-${a.getAttribute(LINK_ID)}`;
-    const btn = doc.createElement('button');
-    btn.type = 'button';
-    btn.className = 'toc-sidebar-branch';
-    btn.setAttribute('aria-expanded', 'true');
-    btn.setAttribute('aria-controls', sub.id);
-    btn.setAttribute('aria-label', `Subsections of ${a.textContent}`);
+    const btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "toc-sidebar-branch";
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-controls", sub.id);
+    btn.setAttribute("aria-label", `Subsections of ${a.textContent}`);
     spacer.replaceWith(btn);
   });
   return root;
@@ -185,11 +181,11 @@ export function buildTocList(
 
 // Open or close one branch of the contents tree.
 function setBranch(li: HTMLLIElement, open: boolean): void {
-  const btn = li.querySelector(':scope > .toc-sidebar-row > .toc-sidebar-branch');
+  const btn = li.querySelector(":scope > .toc-sidebar-row > .toc-sidebar-branch");
   const sub = li.lastElementChild;
   if (!btn || !(sub instanceof HTMLOListElement)) return;
-  li.classList.toggle('toc-sidebar-closed', !open);
-  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  li.classList.toggle("toc-sidebar-closed", !open);
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
   sub.hidden = !open;
 }
 
@@ -197,7 +193,7 @@ function setBranch(li: HTMLLIElement, open: boolean): void {
 // a fold head by an earlier (deeper) pass.
 function foldLevel(node: Node): number {
   if (!(node instanceof Element)) return 0;
-  const el = node.classList.contains('toc-sidebar-fold-head') ? node.lastElementChild : node;
+  const el = node.classList.contains("toc-sidebar-fold-head") ? node.lastElementChild : node;
   const m = el ? /^H([1-6])$/.exec(el.tagName) : null;
   return m ? Number(m[1]) : 0;
 }
@@ -224,21 +220,21 @@ function initFolds(entries: TocEntry[], doc: Document): Record<string, TocFold> 
       if (lv && lv <= e.level) break;
       bodyNodes.push(n);
     }
-    if (!bodyNodes.some((n) => n instanceof Element || (n.textContent ?? '').trim())) continue;
+    if (!bodyNodes.some((n) => n instanceof Element || (n.textContent ?? "").trim())) continue;
 
-    const body = doc.createElement('div');
-    body.className = 'toc-sidebar-fold-body';
+    const body = doc.createElement("div");
+    body.className = "toc-sidebar-fold-body";
     body.id = uniqueId(`toc-sidebar-fold-${e.id}`, (id) => doc.getElementById(id) !== null);
     body.append(...bodyNodes);
 
-    const head = doc.createElement('div');
+    const head = doc.createElement("div");
     head.className = `toc-sidebar-fold-head toc-sidebar-fold-level-${e.level}`;
-    const btn = doc.createElement('button');
-    btn.type = 'button';
-    btn.className = 'toc-sidebar-fold';
-    btn.setAttribute('aria-expanded', 'true');
-    btn.setAttribute('aria-controls', body.id);
-    btn.setAttribute('aria-label', `Section ${e.text}`);
+    const btn = doc.createElement("button");
+    btn.type = "button";
+    btn.className = "toc-sidebar-fold";
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-controls", body.id);
+    btn.setAttribute("aria-label", `Section ${e.text}`);
     h.before(head);
     head.append(btn, h);
     head.after(body);
@@ -250,7 +246,7 @@ function initFolds(entries: TocEntry[], doc: Document): Record<string, TocFold> 
 // Fold or unfold one section. A folded body keeps its layout width (see the
 // CSS), so a chart or diagram re-rendered while folded still measures a box.
 function setFold(fold: TocFold, open: boolean): void {
-  fold.button.setAttribute('aria-expanded', open ? 'true' : 'false');
+  fold.button.setAttribute("aria-expanded", open ? "true" : "false");
   fold.body.hidden = !open;
 }
 
@@ -279,10 +275,10 @@ function initReview(
     return entries.slice(start, end);
   };
   const button = (label: string): HTMLButtonElement => {
-    const b = doc.createElement('button');
-    b.type = 'button';
-    b.className = 'toc-sidebar-review';
-    b.setAttribute('aria-label', label);
+    const b = doc.createElement("button");
+    b.type = "button";
+    b.className = "toc-sidebar-review";
+    b.setAttribute("aria-label", label);
     return b;
   };
   const sync = (): void => {
@@ -290,11 +286,11 @@ function initReview(
       const c = controls[entry.id];
       const group = subtree(entry);
       const state = reviewState(group.filter((e) => reviewed.has(e.id)).length, group.length);
-      c.nav.setAttribute('aria-pressed', state);
-      c.nav.textContent = state === 'true' ? 'Reviewed' : state === 'mixed' ? 'Partial' : 'Review';
-      links[entry.id].setAttribute('data-toc-reviewed', state);
-      c.section.setAttribute('aria-pressed', reviewed.has(entry.id) ? 'true' : 'false');
-      c.section.textContent = reviewed.has(entry.id) ? 'Reviewed' : 'Mark reviewed';
+      c.nav.setAttribute("aria-pressed", state);
+      c.nav.textContent = state === "true" ? "Reviewed" : state === "mixed" ? "Partial" : "Review";
+      links[entry.id].setAttribute("data-toc-reviewed", state);
+      c.section.setAttribute("aria-pressed", reviewed.has(entry.id) ? "true" : "false");
+      c.section.textContent = reviewed.has(entry.id) ? "Reviewed" : "Mark reviewed";
     }
   };
   const set = (entry: TocEntry, value: boolean, recursive: boolean): void => {
@@ -308,14 +304,14 @@ function initReview(
   for (const entry of entries) {
     const section = button(`Reviewed section: ${entry.text}`);
     const nav = button(`Reviewed subtree: ${entry.text}`);
-    nav.classList.add('toc-sidebar-review-nav');
+    nav.classList.add("toc-sidebar-review-nav");
     // Keep the heading last in its fold head: foldLevel relies on that.
     if (folds[entry.id]) entry.el.before(section);
     else entry.el.after(section);
     links[entry.id].parentElement?.appendChild(nav);
     controls[entry.id] = { section, nav };
-    listen(section, 'click', () => set(entry, !reviewed.has(entry.id), false));
-    listen(nav, 'click', () => set(entry, nav.getAttribute('aria-pressed') !== 'true', true));
+    listen(section, "click", () => set(entry, !reviewed.has(entry.id), false));
+    listen(nav, "click", () => set(entry, nav.getAttribute("aria-pressed") !== "true", true));
   }
   sync();
 }
@@ -331,14 +327,12 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
   const { nav, toggle } = options;
   const doc = article.ownerDocument;
   const win = doc.defaultView;
-  if (!win) throw new Error('initTocSidebar needs an article attached to a window');
+  if (!win) throw new Error("initTocSidebar needs an article attached to a window");
   const header = options.header ?? null;
   const storageKey = options.storageKey ?? TOC_SIDEBAR_STORAGE_KEY;
   const root = doc.documentElement;
-  const headings = Array.from(
-    article.querySelectorAll<HTMLElement>(options.selector ?? TOC_SIDEBAR_SELECTOR),
-  );
-  const review = typeof options.review === 'function' ? options.review(article) : options.review === true;
+  const headings = Array.from(article.querySelectorAll<HTMLElement>(options.selector ?? TOC_SIDEBAR_SELECTOR));
+  const review = typeof options.review === "function" ? options.review(article) : options.review === true;
   if (headings.length < (review ? 1 : (options.minHeadings ?? TOC_SIDEBAR_MIN_HEADINGS))) return null;
 
   const cleanups: (() => void)[] = [];
@@ -348,41 +342,41 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
     cleanups.push(() => target.removeEventListener(type, listener, opts));
   };
 
-  const idPrefix = nav.id || 'toc-sidebar';
+  const idPrefix = nav.id || "toc-sidebar";
   const entries = assignHeadingIds(headings, doc);
   const links: Record<string, HTMLAnchorElement> = {};
 
   // The sidebar's own head: a title and the collapse control. On the wide
   // layout a collapsed sidebar shrinks to a rail holding just this control, so
   // there is always a way back in exactly where the reader left it.
-  const head = doc.createElement('div');
-  head.className = 'toc-sidebar-head';
-  const title = doc.createElement('span');
-  title.className = 'toc-sidebar-title';
-  title.textContent = 'Contents';
-  const collapse = doc.createElement('button');
-  collapse.type = 'button';
+  const head = doc.createElement("div");
+  head.className = "toc-sidebar-head";
+  const title = doc.createElement("span");
+  title.className = "toc-sidebar-title";
+  title.textContent = "Contents";
+  const collapse = doc.createElement("button");
+  collapse.type = "button";
   collapse.id = `${idPrefix}-collapse`;
-  collapse.className = 'toc-sidebar-collapse';
-  collapse.setAttribute('aria-controls', `${idPrefix}-list`);
-  const collapseMark = doc.createElement('span');
-  collapseMark.setAttribute('aria-hidden', 'true');
-  collapseMark.textContent = '‹';
+  collapse.className = "toc-sidebar-collapse";
+  collapse.setAttribute("aria-controls", `${idPrefix}-list`);
+  const collapseMark = doc.createElement("span");
+  collapseMark.setAttribute("aria-hidden", "true");
+  collapseMark.textContent = "‹";
   collapse.appendChild(collapseMark);
   head.append(title, collapse);
 
-  nav.classList.add('toc-sidebar');
-  if (!nav.hasAttribute('aria-label')) nav.setAttribute('aria-label', 'Contents');
-  toggle.classList.add('toc-sidebar-toggle');
-  if (nav.id && !toggle.hasAttribute('aria-controls')) toggle.setAttribute('aria-controls', nav.id);
+  nav.classList.add("toc-sidebar");
+  if (!nav.hasAttribute("aria-label")) nav.setAttribute("aria-label", "Contents");
+  toggle.classList.add("toc-sidebar-toggle");
+  if (nav.id && !toggle.hasAttribute("aria-controls")) toggle.setAttribute("aria-controls", nav.id);
   nav.replaceChildren(head, buildTocList(entries, idPrefix, doc));
   nav.querySelectorAll<HTMLAnchorElement>(`a[${LINK_ID}]`).forEach((a) => {
-    links[a.getAttribute(LINK_ID) ?? ''] = a;
+    links[a.getAttribute(LINK_ID) ?? ""] = a;
   });
 
   const folds = options.folds === false ? {} : initFolds(entries, doc);
   for (const fold of Object.values(folds)) {
-    listen(fold.button, 'click', () => setFold(fold, fold.button.getAttribute('aria-expanded') !== 'true'));
+    listen(fold.button, "click", () => setFold(fold, fold.button.getAttribute("aria-expanded") !== "true"));
   }
   if (review) initReview(entries, folds, links, doc, listen);
 
@@ -412,17 +406,17 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
   };
 
   const setOpen = (open: boolean, persist: boolean): void => {
-    root.setAttribute(ROOT_STATE, open ? 'open' : 'closed');
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    collapse.setAttribute('aria-expanded', open ? 'true' : 'false');
-    collapse.setAttribute('aria-label', open ? 'Collapse contents' : 'Expand contents');
-    if (persist && !isNarrow()) store(open ? 'open' : 'closed');
+    root.setAttribute(ROOT_STATE, open ? "open" : "closed");
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    collapse.setAttribute("aria-expanded", open ? "true" : "false");
+    collapse.setAttribute("aria-label", open ? "Collapse contents" : "Expand contents");
+    if (persist && !isNarrow()) store(open ? "open" : "closed");
   };
 
   // Wide: honour the remembered state (open by default). Narrow: always closed.
   const applyLayout = (): void => {
     measureHeader();
-    setOpen(isNarrow() ? false : stored() !== 'closed', false);
+    setOpen(isNarrow() ? false : stored() !== "closed", false);
   };
 
   // The current entry carries aria-current. Its ancestors carry a trail mark,
@@ -430,22 +424,18 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
   let active: string | null = null;
   const setActive = (id: string | null): void => {
     if (id === active) return;
-    if (active && links[active]) links[active].removeAttribute('aria-current');
-    nav.querySelectorAll('.toc-sidebar-trail').forEach((a) => a.classList.remove('toc-sidebar-trail'));
+    if (active && links[active]) links[active].removeAttribute("aria-current");
+    nav.querySelectorAll(".toc-sidebar-trail").forEach((a) => a.classList.remove("toc-sidebar-trail"));
     active = id;
     if (!id || !links[id]) return;
-    links[id].setAttribute('aria-current', 'location');
-    for (
-      let li = links[id].closest('li')?.parentElement?.closest('li');
-      li;
-      li = li.parentElement?.closest('li')
-    ) {
-      li.querySelector(`a[${LINK_ID}]`)?.classList.add('toc-sidebar-trail');
+    links[id].setAttribute("aria-current", "location");
+    for (let li = links[id].closest("li")?.parentElement?.closest("li"); li; li = li.parentElement?.closest("li")) {
+      li.querySelector(`a[${LINK_ID}]`)?.classList.add("toc-sidebar-trail");
     }
   };
 
   // A heading inside a folded section is not on screen, whatever its box says.
-  const isFolded = (el: HTMLElement): boolean => el.closest('.toc-sidebar-fold-body[hidden]') !== null;
+  const isFolded = (el: HTMLElement): boolean => el.closest(".toc-sidebar-fold-body[hidden]") !== null;
 
   // The current entry is the last visible heading whose top has passed under
   // the header. Before the first heading is reached, the first entry is
@@ -469,19 +459,19 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
     setActive(current);
   };
 
-  const reducedMotion = (): boolean => win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = (): boolean => win.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Unfold whatever hides a heading: its own section, and every section around it.
   const reveal = (target: HTMLElement): void => {
     if (folds[target.id]) setFold(folds[target.id], true);
     for (
-      let body = target.closest<HTMLElement>('.toc-sidebar-fold-body');
+      let body = target.closest<HTMLElement>(".toc-sidebar-fold-body");
       body;
-      body = body.parentElement?.closest<HTMLElement>('.toc-sidebar-fold-body') ?? null
+      body = body.parentElement?.closest<HTMLElement>(".toc-sidebar-fold-body") ?? null
     ) {
       doc
         .querySelector(`.toc-sidebar-fold[aria-controls="${CSS.escape(body.id)}"]`)
-        ?.setAttribute('aria-expanded', 'true');
+        ?.setAttribute("aria-expanded", "true");
       body.hidden = false;
     }
   };
@@ -490,7 +480,7 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
     const target = doc.getElementById(id);
     if (!target) return false;
     reveal(target);
-    target.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'start' });
+    target.scrollIntoView({ behavior: smooth && !reducedMotion() ? "smooth" : "auto", block: "start" });
     setActive(id);
     return true;
   };
@@ -499,15 +489,15 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
   // the heading so the next Tab continues from there, not from the sidebar.
   const go = (id: string): void => {
     if (!scrollToId(id, true)) return;
-    const hash = '#' + encodeURIComponent(id);
+    const hash = "#" + encodeURIComponent(id);
     try {
-      win.history.pushState(null, '', hash);
+      win.history.pushState(null, "", hash);
     } catch {
       win.location.hash = hash;
     }
     const target = doc.getElementById(id);
     if (target) {
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
     }
     if (isNarrow()) setOpen(false, false);
@@ -523,25 +513,25 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
     }
   };
 
-  listen(nav, 'click', (e) => {
+  listen(nav, "click", (e) => {
     const target = elementOf(e.target);
-    const branch = target?.closest('.toc-sidebar-branch');
+    const branch = target?.closest(".toc-sidebar-branch");
     if (branch) {
-      const li = branch.closest('li');
-      if (li) setBranch(li, branch.getAttribute('aria-expanded') !== 'true');
+      const li = branch.closest("li");
+      if (li) setBranch(li, branch.getAttribute("aria-expanded") !== "true");
       return;
     }
     const a = target?.closest(`a[${LINK_ID}]`);
     if (!a) return;
     e.preventDefault();
-    go(a.getAttribute(LINK_ID) ?? '');
+    go(a.getAttribute(LINK_ID) ?? "");
   });
 
   // Opening the drawer moves focus into it: the nav sits after the header in
   // document order, so Tab from the button would otherwise skip past it. The
   // wide sidebar is already in the flow and leaves focus where it is.
   const flip = (): boolean => {
-    const open = root.getAttribute(ROOT_STATE) !== 'open';
+    const open = root.getAttribute(ROOT_STATE) !== "open";
     setOpen(open, true);
     if (open && isNarrow()) {
       const first = (active && links[active]) || nav.querySelector<HTMLAnchorElement>(`a[${LINK_ID}]`);
@@ -549,28 +539,28 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
     }
     return open;
   };
-  listen(toggle, 'click', () => {
+  listen(toggle, "click", () => {
     flip();
   });
 
   // The sidebar's own control. In the drawer it is the close button, and hands
   // focus back to the header button that opened the drawer.
-  listen(collapse, 'click', () => {
+  listen(collapse, "click", () => {
     const open = flip();
     if (!open && isNarrow()) toggle.focus();
   });
 
   // Escape closes the drawer and hands focus back to the button that opened it.
-  listen(doc, 'keydown', (e) => {
-    if (e.key !== 'Escape' || !isNarrow() || root.getAttribute(ROOT_STATE) !== 'open') return;
+  listen(doc, "keydown", (e) => {
+    if (e.key !== "Escape" || !isNarrow() || root.getAttribute(ROOT_STATE) !== "open") return;
     const inside = nav.contains(doc.activeElement);
     setOpen(false, false);
     if (inside) toggle.focus();
   });
 
   // A tap outside the open drawer dismisses it, as a drawer should.
-  listen(doc, 'click', (e) => {
-    if (!isNarrow() || root.getAttribute(ROOT_STATE) !== 'open') return;
+  listen(doc, "click", (e) => {
+    if (!isNarrow() || root.getAttribute(ROOT_STATE) !== "open") return;
     const target = e.target instanceof Node ? e.target : null;
     if (target && (nav.contains(target) || toggle.contains(target))) return;
     setOpen(false, false);
@@ -578,7 +568,7 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
 
   // The article is rendered after load, so the browser's own jump to the
   // fragment has already missed. Redo it now, and again on back/forward.
-  listen(win, 'popstate', () => {
+  listen(win, "popstate", () => {
     const id = idFromHash();
     if (id) scrollToId(id, false);
   });
@@ -586,7 +576,7 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
   let frame = 0;
   listen(
     win,
-    'scroll',
+    "scroll",
     () => {
       if (frame) return;
       frame = win.requestAnimationFrame(() => {
@@ -600,9 +590,9 @@ export function initTocSidebar(article: HTMLElement, options: TocSidebarOptions)
     if (frame) win.cancelAnimationFrame(frame);
   });
 
-  mql.addEventListener('change', applyLayout);
-  cleanups.push(() => mql.removeEventListener('change', applyLayout));
-  listen(win, 'resize', () => {
+  mql.addEventListener("change", applyLayout);
+  cleanups.push(() => mql.removeEventListener("change", applyLayout));
+  listen(win, "resize", () => {
     measureHeader();
   });
 

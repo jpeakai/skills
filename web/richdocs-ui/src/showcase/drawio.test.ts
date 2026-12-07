@@ -32,8 +32,29 @@ describe("palette ramps", () => {
   });
 
   test("read every shade, or null for a theme with no ramps", () => {
-    expect(readRamps(1, 2, (n) => (n.endsWith("1") ? "red" : "blue"), (c) => c)).toEqual([["red", "blue"]]);
-    expect(readRamps(1, 2, () => "", (c) => c)).toBeNull();
-    expect(() => readRamps(1, 2, (n) => (n.endsWith("1") ? "red" : ""), (c) => c)).toThrow("not every palette shade");
+    expect(
+      readRamps(
+        1,
+        2,
+        (n) => (n.endsWith("1") ? "red" : "blue"),
+        (c) => c,
+      ),
+    ).toEqual([["red", "blue"]]);
+    expect(
+      readRamps(
+        1,
+        2,
+        () => "",
+        (c) => c,
+      ),
+    ).toBeNull();
+    expect(() =>
+      readRamps(
+        1,
+        2,
+        (n) => (n.endsWith("1") ? "red" : ""),
+        (c) => c,
+      ),
+    ).toThrow("not every palette shade");
   });
 });

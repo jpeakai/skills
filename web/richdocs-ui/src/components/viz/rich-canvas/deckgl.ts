@@ -22,9 +22,9 @@ import {
   targetRing,
   type ColourSpace,
   type Rgba255,
-} from './colour-space';
-import { blockHeight, isRecord, requireRecord, type Json } from './payload';
-import type { CanvasRenderer, CanvasTheme } from './rich-canvas';
+} from "./colour-space";
+import { blockHeight, isRecord, requireRecord, type Json } from "./payload";
+import type { CanvasRenderer, CanvasTheme } from "./rich-canvas";
 
 type Constructor = new (...props: Json[]) => object;
 
@@ -60,7 +60,7 @@ export interface DeckRendererOptions {
 }
 
 export interface DeckBlock {
-  view: 'orbit' | 'map';
+  view: "orbit" | "map";
   space: ColourSpace;
   layers: Json[];
   gamut: number[];
@@ -78,7 +78,7 @@ export interface DeckBlock {
   animate?: { loop: number; speed: number };
 }
 
-export const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+export const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 export function deckPaletteFrom(theme: CanvasTheme): DeckPalette {
   return { background: theme.plot, ink: theme.ink, text: theme.text, warning: theme.warning };
@@ -86,61 +86,58 @@ export function deckPaletteFrom(theme: CanvasTheme): DeckPalette {
 
 const numbers = (value: unknown, what: string): number[] => {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || !value.every((v): v is number => typeof v === 'number')) {
+  if (!Array.isArray(value) || !value.every((v): v is number => typeof v === "number")) {
     throw new Error(`deckgl: ${what} must be an array of numbers`);
   }
   return value;
 };
 
 export function parseDeckBlock(raw: unknown): DeckBlock {
-  const p = requireRecord('deckgl', raw);
-  if (p.view !== undefined && p.view !== 'orbit' && p.view !== 'map') {
+  const p = requireRecord("deckgl", raw);
+  if (p.view !== undefined && p.view !== "orbit" && p.view !== "map") {
     throw new Error('deckgl: view must be "orbit" or "map"');
   }
-  if (p.space !== undefined && !isColourSpace(p.space))
-    throw new Error('deckgl: space must be rgb, oklab or oklch');
+  if (p.space !== undefined && !isColourSpace(p.space)) throw new Error("deckgl: space must be rgb, oklab or oklch");
   const layers = p.layers ?? [];
-  if (!Array.isArray(layers) || !layers.every(isRecord))
-    throw new Error('deckgl: layers must be an array of objects');
-  if (p.targetChroma !== undefined && typeof p.targetChroma !== 'number') {
-    throw new Error('deckgl: targetChroma must be a number');
+  if (!Array.isArray(layers) || !layers.every(isRecord)) throw new Error("deckgl: layers must be an array of objects");
+  if (p.targetChroma !== undefined && typeof p.targetChroma !== "number") {
+    throw new Error("deckgl: targetChroma must be a number");
   }
-  if (p.basemap !== undefined && p.basemap !== true && typeof p.basemap !== 'string') {
-    throw new Error('deckgl: basemap must be true or a tile URL template');
+  if (p.basemap !== undefined && p.basemap !== true && typeof p.basemap !== "string") {
+    throw new Error("deckgl: basemap must be true or a tile URL template");
   }
   if (p.initialViewState !== undefined && !isRecord(p.initialViewState)) {
-    throw new Error('deckgl: initialViewState must be an object');
+    throw new Error("deckgl: initialViewState must be an object");
   }
   if (p.animate !== undefined) {
     const a = isRecord(p.animate) ? p.animate : undefined;
-    if (!a || typeof a.loop !== 'number' || a.loop <= 0) throw new Error('deckgl: animate.loop must be a positive number');
-    if (a.speed !== undefined && (typeof a.speed !== 'number' || a.speed <= 0))
-      throw new Error('deckgl: animate.speed must be a positive number');
+    if (!a || typeof a.loop !== "number" || a.loop <= 0)
+      throw new Error("deckgl: animate.loop must be a positive number");
+    if (a.speed !== undefined && (typeof a.speed !== "number" || a.speed <= 0))
+      throw new Error("deckgl: animate.speed must be a positive number");
   }
-  const view = p.view === 'map' ? 'map' : 'orbit';
+  const view = p.view === "map" ? "map" : "orbit";
   return {
     view,
-    space: isColourSpace(p.space) ? p.space : 'oklch',
+    space: isColourSpace(p.space) ? p.space : "oklch",
     layers,
-    gamut: numbers(p.gamut, 'gamut'),
-    ...(typeof p.targetChroma === 'number' ? { targetChroma: p.targetChroma } : {}),
-    ...(p.basemap === true
-      ? { basemap: OSM_TILES }
-      : typeof p.basemap === 'string'
-        ? { basemap: p.basemap }
-        : {}),
+    gamut: numbers(p.gamut, "gamut"),
+    ...(typeof p.targetChroma === "number" ? { targetChroma: p.targetChroma } : {}),
+    ...(p.basemap === true ? { basemap: OSM_TILES } : typeof p.basemap === "string" ? { basemap: p.basemap } : {}),
     ...(p.basemapStyle !== undefined ? { basemapStyle: p.basemapStyle } : {}),
     ...(isRecord(p.initialViewState) ? { initialViewState: p.initialViewState } : {}),
     controller: p.controller !== false,
-    height: blockHeight('deckgl', p, 460),
+    height: blockHeight("deckgl", p, 460),
     ...(isRecord(p.animate)
-      ? { animate: { loop: p.animate.loop as number, speed: typeof p.animate.speed === 'number' ? p.animate.speed : 1 } }
+      ? {
+          animate: { loop: p.animate.loop as number, speed: typeof p.animate.speed === "number" ? p.animate.speed : 1 },
+        }
       : {}),
   };
 }
 
 function isConstructor(value: unknown): value is Constructor {
-  return typeof value === 'function';
+  return typeof value === "function";
 }
 
 type Datum = Json & { hex?: string; position?: unknown; color?: unknown };
@@ -153,7 +150,7 @@ const segmentAccessors = {
 
 /** The deck.gl layers for a block: basemap, frame, then each authored layer. */
 export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette, time?: number): object[] {
-  const orbit = block.view === 'orbit';
+  const orbit = block.view === "orbit";
   const layers: object[] = [];
 
   // A map draws no basemap by default: the canvas is the basemap. Tiles opt in.
@@ -161,7 +158,7 @@ export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette, 
     const Bitmap = deck.BitmapLayer;
     layers.push(
       new deck.TileLayer({
-        id: 'rich-canvas-basemap',
+        id: "rich-canvas-basemap",
         data: block.basemap,
         minZoom: 0,
         maxZoom: 19,
@@ -177,18 +174,15 @@ export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette, 
   if (orbit && block.gamut.length) {
     let frame = frameLines(block.space, block.gamut, rgba255(pal.ink, 200));
     const target = block.targetChroma;
-    if (target)
-      frame = frame.concat(...block.gamut.map((L) => targetRing(L, target, rgba255(pal.warning, 130))));
-    layers.push(
-      new deck.LineLayer({ id: 'rich-canvas-frame', data: frame, ...segmentAccessors, getWidth: 1.5 }),
-    );
+    if (target) frame = frame.concat(...block.gamut.map((L) => targetRing(L, target, rgba255(pal.warning, 130))));
+    layers.push(new deck.LineLayer({ id: "rich-canvas-frame", data: frame, ...segmentAccessors, getWidth: 1.5 }));
   }
 
   block.layers.forEach((spec, i) => {
     const { type, animated, ...props } = spec;
     // An animated layer takes the scene clock; with no loop running it shows its final frame.
     if (animated === true) props.currentTime = time ?? block.animate?.loop ?? 0;
-    const Layer: unknown = typeof type === 'string' ? Reflect.get(deck, type) : undefined;
+    const Layer: unknown = typeof type === "string" ? Reflect.get(deck, type) : undefined;
     if (!isConstructor(Layer)) throw new Error(`deckgl: unknown layer type: ${String(type)}`);
     props.id ??= `rich-canvas-layer-${i}`;
     // Lit layers shade marks as solids, darkening each fill away from its own hex.
@@ -197,16 +191,16 @@ export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette, 
     props.pickable ??= true;
     const data: Datum[] = Array.isArray(props.data) ? props.data.filter(isRecord) : [];
     const first = data[0];
-    if (orbit && typeof first?.hex === 'string') {
+    if (orbit && typeof first?.hex === "string") {
       // A datum carrying `hex` is its own position and colour.
-      const hexOf = (d: Datum): string => (typeof d.hex === 'string' ? d.hex : '#000000');
+      const hexOf = (d: Datum): string => (typeof d.hex === "string" ? d.hex : "#000000");
       props.getPosition ??= (d: Datum) => project(block.space, hexOf(d));
       if (props.getColor === undefined && props.getFillColor === undefined) {
         props.getColor = (d: Datum) => rgba255(hexOf(d));
         props.getFillColor = (d: Datum) => rgba255(hexOf(d));
       }
       if (block.targetChroma) {
-        const hexes = data.flatMap((d) => (typeof d.hex === 'string' ? [d.hex] : []));
+        const hexes = data.flatMap((d) => (typeof d.hex === "string" ? [d.hex] : []));
         layers.push(
           new deck.LineLayer({
             id: `${String(props.id)}-clip`,
@@ -241,28 +235,28 @@ export function tooltipFor(block: DeckBlock, pal: DeckPalette, theme: CanvasThem
     background: pal.background,
     color: pal.text,
     border: `1px solid ${pal.ink}`,
-    borderRadius: '6px',
+    borderRadius: "6px",
   };
   return (info: { object?: unknown }): Tooltip | null => {
     const o = info.object;
     if (!isRecord(o)) return null;
-    if (typeof o.text === 'string') {
-      const topic = typeof o.topic === 'string' ? `${o.topic.toUpperCase()}\n` : '';
+    if (typeof o.text === "string") {
+      const topic = typeof o.topic === "string" ? `${o.topic.toUpperCase()}\n` : "";
       return {
         text: topic + o.text,
         style: {
           ...box,
           fontFamily: theme.fontSans,
-          fontSize: '12px',
-          padding: '8px 10px',
-          maxWidth: '320px',
-          whiteSpace: 'normal',
-          lineHeight: '1.4',
+          fontSize: "12px",
+          padding: "8px 10px",
+          maxWidth: "320px",
+          whiteSpace: "normal",
+          lineHeight: "1.4",
         },
       };
     }
-    const hex = typeof o.hex === 'string' ? o.hex : undefined;
-    const label = [o.label, o.name, hex].find((v): v is string => typeof v === 'string');
+    const hex = typeof o.hex === "string" ? o.hex : undefined;
+    const label = [o.label, o.name, hex].find((v): v is string => typeof v === "string");
     if (!label) return null;
     let body = label;
     if (hex) {
@@ -271,7 +265,7 @@ export function tooltipFor(block: DeckBlock, pal: DeckPalette, theme: CanvasThem
       body += `\nL ${c.L.toFixed(3)}  C ${c.C.toFixed(3)}  H ${c.H.toFixed(1)}°`;
       body += `\nsRGB ceiling here: ${ceiling.toFixed(3)}`;
       // At the ceiling is a property of the hue; clipped needs a request that fell short.
-      if (c.C >= ceiling - CHROMA_EPSILON) body += '\nat the sRGB ceiling';
+      if (c.C >= ceiling - CHROMA_EPSILON) body += "\nat the sRGB ceiling";
       const target = block.targetChroma;
       if (target && ceiling < target - CHROMA_EPSILON) {
         body += `\nCLIPPED: asked ${target.toFixed(3)}, denied ${(target - ceiling).toFixed(3)}`;
@@ -279,7 +273,7 @@ export function tooltipFor(block: DeckBlock, pal: DeckPalette, theme: CanvasThem
     }
     return {
       text: body,
-      style: { ...box, fontFamily: theme.fontMono, fontSize: '11px', padding: '6px 8px', whiteSpace: 'pre' },
+      style: { ...box, fontFamily: theme.fontMono, fontSize: "11px", padding: "6px 8px", whiteSpace: "pre" },
     };
   };
 }
@@ -291,7 +285,7 @@ export function tooltipFor(block: DeckBlock, pal: DeckPalette, theme: CanvasThem
  */
 export function initialView(block: DeckBlock): Json {
   if (block.initialViewState) return block.initialViewState;
-  if (block.view === 'map') return { longitude: 0, latitude: 20, zoom: 1.2 };
+  if (block.view === "map") return { longitude: 0, latitude: 20, zoom: 1.2 };
   const meanL = block.gamut.length ? block.gamut.reduce((a, b) => a + b, 0) / block.gamut.length : 0.5;
   return {
     target: [0, meanL - 0.5, 0],
@@ -305,7 +299,7 @@ export function initialView(block: DeckBlock): Json {
 
 const num = (view: Json, key: string, fallback: number): number => {
   const value = view[key];
-  return typeof value === 'number' ? value : fallback;
+  return typeof value === "number" ? value : fallback;
 };
 
 const clearColour = (hex: string): Rgba255 => {
@@ -322,8 +316,8 @@ interface Scene {
 /** Drive `apply(time)` around the block's loop each frame; returns a stop. Reduced motion: none. */
 function loopClock(block: DeckBlock, apply: (time: number) => void): (() => void) | undefined {
   const a = block.animate;
-  if (!a || typeof requestAnimationFrame !== 'function') return undefined;
-  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+  if (!a || typeof requestAnimationFrame !== "function") return undefined;
+  if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
   let frame = 0;
   const start = performance.now();
   const tick = (now: number): void => {
@@ -348,32 +342,36 @@ export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<Dec
   };
 
   return {
-    kind: 'deckgl',
+    kind: "deckgl",
     parse: parseDeckBlock,
     render(el, block, theme) {
       const pal = paletteOf(theme);
       el.style.height = `${block.height}px`;
       el.style.background = pal.background;
-      el.style.position = 'relative';
+      el.style.position = "relative";
       teardown(el);
       const getTooltip = tooltipFor(block, pal, theme);
 
       // Vector basemap: MapLibre owns the map and camera; deck rides on top as an overlay.
-      if (block.view === 'map' && block.basemapStyle !== undefined) {
-        if (!maplibre) throw new Error('deckgl: basemapStyle needs the host to pass maplibre');
-        if (!deck.MapboxOverlay) throw new Error('deckgl: basemapStyle needs deck.MapboxOverlay');
+      if (block.view === "map" && block.basemapStyle !== undefined) {
+        if (!maplibre) throw new Error("deckgl: basemapStyle needs the host to pass maplibre");
+        if (!deck.MapboxOverlay) throw new Error("deckgl: basemapStyle needs deck.MapboxOverlay");
         const v = block.initialViewState ?? {};
         const map = new maplibre.Map({
           container: el,
           style: block.basemapStyle,
-          center: [num(v, 'longitude', 0), num(v, 'latitude', 0)],
-          zoom: num(v, 'zoom', 1.2),
-          pitch: num(v, 'pitch', 0),
-          bearing: num(v, 'bearing', 0),
+          center: [num(v, "longitude", 0), num(v, "latitude", 0)],
+          zoom: num(v, "zoom", 1.2),
+          pitch: num(v, "pitch", 0),
+          bearing: num(v, "bearing", 0),
           interactive: block.controller,
           attributionControl: { compact: true },
         });
-        const overlay = new deck.MapboxOverlay({ interleaved: false, layers: buildLayers(deck, block, pal), getTooltip }) as {
+        const overlay = new deck.MapboxOverlay({
+          interleaved: false,
+          layers: buildLayers(deck, block, pal),
+          getTooltip,
+        }) as {
           setProps?(props: Json): void;
         };
         map.addControl(overlay);
@@ -382,12 +380,12 @@ export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<Dec
         return;
       }
 
-      const orbit = block.view === 'orbit';
+      const orbit = block.view === "orbit";
       const instance = new deck.Deck({
         parent: el,
         views: orbit
-          ? new deck.OrbitView({ id: 'orbit', orbitAxis: 'Y', fovy: 50 })
-          : new deck.MapView({ id: 'map', repeat: true }),
+          ? new deck.OrbitView({ id: "orbit", orbitAxis: "Y", fovy: 50 })
+          : new deck.MapView({ id: "map", repeat: true }),
         initialViewState: initialView(block),
         controller: block.controller,
         useDevicePixels: true,

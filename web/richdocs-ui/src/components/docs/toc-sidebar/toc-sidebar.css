@@ -73,21 +73,21 @@
 
 /* Wide and collapsed: a rail that keeps only the expand control, so the
    article gets the room back and the way in stays exactly where it was. */
-.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar {
+.toc-sidebar-active[data-toc-sidebar="closed"] .toc-sidebar {
   flex-basis: 2.9rem;
   width: 2.9rem;
   overflow: hidden;
   padding: 0 0.5rem;
 }
-.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-head {
+.toc-sidebar-active[data-toc-sidebar="closed"] .toc-sidebar-head {
   justify-content: center;
   border-bottom: 0;
 }
-.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-title,
-.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-list {
+.toc-sidebar-active[data-toc-sidebar="closed"] .toc-sidebar-title,
+.toc-sidebar-active[data-toc-sidebar="closed"] .toc-sidebar-list {
   display: none;
 }
-.toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar-collapse > span {
+.toc-sidebar-active[data-toc-sidebar="closed"] .toc-sidebar-collapse > span {
   transform: rotate(180deg);
 }
 
@@ -129,7 +129,7 @@
 }
 /* A drawn chevron, so it never depends on a webfont having the glyph. */
 .toc-sidebar .toc-sidebar-branch::before {
-  content: '';
+  content: "";
   width: 0.38rem;
   height: 0.38rem;
   border-right: 1.5px solid currentColor;
@@ -137,7 +137,7 @@
   transform: translateY(-20%) rotate(45deg);
   transition: transform 160ms ease;
 }
-.toc-sidebar .toc-sidebar-branch[aria-expanded='false']::before {
+.toc-sidebar .toc-sidebar-branch[aria-expanded="false"]::before {
   transform: rotate(-45deg);
 }
 .toc-sidebar .toc-sidebar-branch:hover {
@@ -181,10 +181,10 @@
    order. Keep the breakpoint in step with TOC_SIDEBAR_NARROW_QUERY. */
 @media (max-width: 72rem) {
   .toc-sidebar-active .toc-sidebar,
-  .toc-sidebar-active[data-toc-sidebar='closed'] .toc-sidebar {
+  .toc-sidebar-active[data-toc-sidebar="closed"] .toc-sidebar {
     display: none;
   }
-  .toc-sidebar-active[data-toc-sidebar='open'] .toc-sidebar {
+  .toc-sidebar-active[data-toc-sidebar="open"] .toc-sidebar {
     display: block;
     position: fixed;
     left: 0;
@@ -231,7 +231,7 @@
 }
 /* Drawn, like the contents branches, so no webfont can shrink or drop it. */
 .toc-sidebar-fold::before {
-  content: '';
+  content: "";
   width: 0.42rem;
   height: 0.42rem;
   border-right: 2px solid currentColor;
@@ -239,11 +239,11 @@
   transform: translateY(-20%) rotate(45deg);
   transition: transform 160ms ease;
 }
-.toc-sidebar-fold[aria-expanded='false']::before {
+.toc-sidebar-fold[aria-expanded="false"]::before {
   transform: rotate(-45deg);
 }
 .toc-sidebar-fold:hover,
-.toc-sidebar-fold[aria-expanded='false'] {
+.toc-sidebar-fold[aria-expanded="false"] {
   color: var(--foreground);
   background: var(--card);
 }
@@ -273,7 +273,7 @@
   border-radius: var(--radius, 0.5rem);
   cursor: pointer;
 }
-.toc-sidebar-review[aria-pressed='true'] {
+.toc-sidebar-review[aria-pressed="true"] {
   border-color: var(--link, var(--primary));
 }
 .toc-sidebar-review:focus-visible {
@@ -283,11 +283,11 @@
 .toc-sidebar .toc-sidebar-review-nav {
   margin-left: auto;
 }
-.toc-sidebar a[data-toc-reviewed='true']::after {
-  content: ' ✓';
+.toc-sidebar a[data-toc-reviewed="true"]::after {
+  content: " ✓";
 }
-.toc-sidebar a[data-toc-reviewed='mixed']::after {
-  content: ' ◐';
+.toc-sidebar a[data-toc-reviewed="mixed"]::after {
+  content: " ◐";
 }
 @media (max-width: 40rem) {
   .toc-sidebar-fold-head {

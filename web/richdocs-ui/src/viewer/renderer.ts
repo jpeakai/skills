@@ -11,20 +11,16 @@
 // renderers are viz/rich-canvas and viz/rich-cytoscape. Their libraries load
 // lazily from the pinned CDNs, so a prose doc pays for none (RD-005).
 
-import {
-  initTocSidebar,
-  numberHeadings,
-  TOC_SIDEBAR_SELECTOR,
-} from "@/components/docs/toc-sidebar/toc-sidebar";
-import {
-  createRichCanvas,
-  type CanvasRenderer,
-  type RichCanvasHandle,
-} from "@/components/viz/rich-canvas/rich-canvas";
+import { initTocSidebar, numberHeadings, TOC_SIDEBAR_SELECTOR } from "@/components/docs/toc-sidebar/toc-sidebar";
+import { createRichCanvas, type CanvasRenderer, type RichCanvasHandle } from "@/components/viz/rich-canvas/rich-canvas";
 import { mermaidRenderer } from "@/components/viz/rich-canvas/mermaid";
 import { plotlyRenderer } from "@/components/viz/rich-canvas/plotly";
 import { deckglRenderer } from "@/components/viz/rich-canvas/deckgl";
-import { cytoscapeRenderer, type CytoscapeRenderer, type ZoomableGraph } from "@/components/viz/rich-cytoscape/rich-cytoscape";
+import {
+  cytoscapeRenderer,
+  type CytoscapeRenderer,
+  type ZoomableGraph,
+} from "@/components/viz/rich-cytoscape/rich-cytoscape";
 import { loadCss, loadCytoscape, loadScript } from "@/lib/cdn";
 import { canvasTheme, deckPalette, graphPalette, type Tokens } from "@/theme/canvas";
 import { hasSourceNumbers } from "./numbering";

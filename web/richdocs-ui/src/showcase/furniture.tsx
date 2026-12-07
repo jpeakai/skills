@@ -9,7 +9,13 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export function Section({ eyebrow, title, id, tocLabel, children }: {
+export function Section({
+  eyebrow,
+  title,
+  id,
+  tocLabel,
+  children,
+}: {
   eyebrow: string;
   title: ReactNode;
   id?: string;

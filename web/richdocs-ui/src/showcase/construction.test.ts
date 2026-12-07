@@ -1,6 +1,14 @@
 import { describe, expect, test } from "bun:test";
 
-import { expandFamilies, nodeLabel, paletteRoles, seedOf, visibleLinks, type SankeyLink, type SankeyNode } from "./construction";
+import {
+  expandFamilies,
+  nodeLabel,
+  paletteRoles,
+  seedOf,
+  visibleLinks,
+  type SankeyLink,
+  type SankeyNode,
+} from "./construction";
 
 const LINKS: SankeyLink[] = [
   { source: "param:reference.light", target: "background", reads: 1 },
@@ -33,8 +41,21 @@ describe("theme construction", () => {
   });
 
   test("palette roles come in numeric order, categorical first", () => {
-    const values = { "palette-10-1": "#1", "palette-02-3": "#2", "palette-02-1": "#3", "categorical-02": "#4", "categorical-01": "#5", card: "#6" };
-    expect(paletteRoles(values)).toEqual(["categorical-01", "categorical-02", "palette-02-1", "palette-02-3", "palette-10-1"]);
+    const values = {
+      "palette-10-1": "#1",
+      "palette-02-3": "#2",
+      "palette-02-1": "#3",
+      "categorical-02": "#4",
+      "categorical-01": "#5",
+      card: "#6",
+    };
+    expect(paletteRoles(values)).toEqual([
+      "categorical-01",
+      "categorical-02",
+      "palette-02-1",
+      "palette-02-3",
+      "palette-10-1",
+    ]);
   });
 });
 

@@ -55,7 +55,19 @@ interface Ctx {
 
 // ── furniture ───────────────────────────────────────────────────────────────
 
-function Swatch({ hex, label, sub, height, ground }: { hex: string; label?: string; sub?: string; height?: number; ground?: string }) {
+function Swatch({
+  hex,
+  label,
+  sub,
+  height,
+  ground,
+}: {
+  hex: string;
+  label?: string;
+  sub?: string;
+  height?: number;
+  ground?: string;
+}) {
   // A translucent role (such as --border) shows over the page, so its ink is judged on that blend.
   const solid = hex.length === 9 ? composite(hex, ground ?? "#ffffff") : hex;
   return (
@@ -80,8 +92,8 @@ function Hero({ name }: { name: string }) {
   return (
     <Section eyebrow="Theme showcase" title={name} tocLabel="Brand">
       <Lede>
-        Every surface a brand has to survive: colour, type, interface surfaces, charts, graphs and architecture diagrams.
-        Flip the brand and the mode; nothing below is hardcoded.
+        Every surface a brand has to survive: colour, type, interface surfaces, charts, graphs and architecture
+        diagrams. Flip the brand and the mode; nothing below is hardcoded.
       </Lede>
       <div className="flex flex-wrap gap-3 pt-4">
         <Button className="sc-pill">Primary action</Button>
@@ -172,8 +184,8 @@ function Typography({ tokens }: Ctx) {
         <div className="sc-label">{label("BODY", tokens.fonts.sans)}</div>
         <p className="mt-1.5 max-w-2xl">
           Body copy is where a reader spends almost all of their attention, so it carries the heaviest legibility
-          burden. Set it at a comfortable measure with generous line height, and never make a reader decode a glyph
-          from context.
+          burden. Set it at a comfortable measure with generous line height, and never make a reader decode a glyph from
+          context.
         </p>
       </div>
       <div className="sc-spec">
@@ -293,8 +305,8 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
         ))}
         {p.divergingAlt ? null : (
           <Note>
-            This brand ships <strong>no green-semantics alternate</strong>: every green-adjacent hue collapses against its
-            warm pole under deuteranopia. Rather than invent one, the scale is reinforced with a sign and an arrow.
+            This brand ships <strong>no green-semantics alternate</strong>: every green-adjacent hue collapses against
+            its warm pole under deuteranopia. Rather than invent one, the scale is reinforced with a sign and an arrow.
           </Note>
         )}
       </div>
@@ -312,13 +324,17 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
           </div>
         ))}
         <div className="mb-4">
-          <div className="text-sm font-semibold text-muted-foreground">green to red · what this system refuses to ship</div>
+          <div className="text-sm font-semibold text-muted-foreground">
+            green to red · what this system refuses to ship
+          </div>
           <Ramp label="Green to red under deuteranopia">
             {greenRed.map((c, i) => (
               <Swatch key={i} hex={deuteranopia(c)} height={44} />
             ))}
           </Ramp>
-          <div className="text-xs text-muted-foreground">Both poles become the same colour. The scale conveys nothing.</div>
+          <div className="text-xs text-muted-foreground">
+            Both poles become the same colour. The scale conveys nothing.
+          </div>
         </div>
       </div>
       <h4>Status colours</h4>
@@ -329,7 +345,12 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
       <div className="flex flex-wrap gap-2.5 pt-2">
         {status
           ? STATUS.filter((k) => status.colours?.[k]).map((k) => (
-              <Badge key={k} variant="outline" className="sc-pill border-current" style={{ color: status.colours?.[k] }}>
+              <Badge
+                key={k}
+                variant="outline"
+                className="sc-pill border-current"
+                style={{ color: status.colours?.[k] }}
+              >
                 {GLYPH[k]} {status.labels?.[k] ?? k}
               </Badge>
             ))
@@ -358,7 +379,13 @@ function Graph({ categories, renderers, ctxKey }: { categories: string[]; render
   );
 }
 
-function Mermaid({ tokens, mode, ctxKey, categories, renderers }: Ctx & { categories: string[]; renderers: Renderers }) {
+function Mermaid({
+  tokens,
+  mode,
+  ctxKey,
+  categories,
+  renderers,
+}: Ctx & { categories: string[]; renderers: Renderers }) {
   const detail = useMemo(() => mermaidDetail(tokens, mode, categories), [tokens, mode, categories]);
   const sequence = useMemo(() => mermaidSequence(tokens, mode, categories), [tokens, mode, categories]);
   return (
@@ -439,8 +466,15 @@ function Embeddings({
           onValueChange={(v) => v && setColour(v as EmbeddingColour)}
           aria-label="Point colour"
         >
-          <ToggleGroupItem value="topic" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">Colour by topic</ToggleGroupItem>
-          <ToggleGroupItem value="cluster" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">Colour by cluster (EVoC)</ToggleGroupItem>
+          <ToggleGroupItem value="topic" className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+            Colour by topic
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            value="cluster"
+            className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          >
+            Colour by cluster (EVoC)
+          </ToggleGroupItem>
         </ToggleGroup>
         <span className="min-w-60 flex-1 text-xs text-muted-foreground">
           Topic is the known label; cluster is what EVoC found from the vectors alone. Where they disagree, the
@@ -453,7 +487,9 @@ function Embeddings({
         <CanvasBlock load={renderers.deckgl} payload={local} />
       </Panel>
       <h4>Global structure (n_neighbors = 30)</h4>
-      <Note>The same data with one knob turned: the coarse continent map of how topics sit relative to each other.</Note>
+      <Note>
+        The same data with one knob turned: the coarse continent map of how topics sit relative to each other.
+      </Note>
       <Panel>
         <CanvasBlock load={renderers.deckgl} payload={global} />
       </Panel>
@@ -475,11 +511,12 @@ function Embeddings({
       </Panel>
       <h3>Maps</h3>
       <Note>
-        A 14-day classic Japan tour, Tokyo to Hiroshima, over a vector basemap that follows the mode (CartoDB positron or dark-matter, via MapLibre GL).
-        A trail travels the route leg by leg and loops: a deck.gl TripsLayer whose <code className="sc-code">currentTime</code>{" "}
-        the block's <code className="sc-code">animate</code> clock advances (still, fully drawn, under reduced motion). Each leg
-        takes its travel mode's palette slot; each stop is coloured by tour day along the sequential scale, and a ring is
-        a day trip. Hover a leg or stop for its day. Drag to pan, scroll to zoom, right-drag to tilt.
+        A 14-day classic Japan tour, Tokyo to Hiroshima, over a vector basemap that follows the mode (CartoDB positron
+        or dark-matter, via MapLibre GL). A trail travels the route leg by leg and loops: a deck.gl TripsLayer whose{" "}
+        <code className="sc-code">currentTime</code> the block's <code className="sc-code">animate</code> clock advances
+        (still, fully drawn, under reduced motion). Each leg takes its travel mode's palette slot; each stop is coloured
+        by tour day along the sequential scale, and a ring is a day trip. Hover a leg or stop for its day. Drag to pan,
+        scroll to zoom, right-drag to tilt.
       </Note>
       <Panel>
         <CanvasBlock load={renderers.deckgl} payload={map} />
@@ -599,9 +636,9 @@ function Sql({ tokens, mode, url, renderers }: Ctx & { url: string; renderers: R
   return (
     <Section eyebrow="WebAssembly analytics" title="DuckDB-Wasm: In-Browser SQL">
       <Lede>
-        An analytical SQL engine, DuckDB compiled to WebAssembly, runs entirely in the browser: no server, no vendor key,
-        no upload. Pick an example query, or edit one and run it; the rows drive a themed chart and a table. The same
-        rows are the shape a graph or a map consumes, so one SQL step feeds any block on this page.
+        An analytical SQL engine, DuckDB compiled to WebAssembly, runs entirely in the browser: no server, no vendor
+        key, no upload. Pick an example query, or edit one and run it; the rows drive a themed chart and a table. The
+        same rows are the shape a graph or a map consumes, so one SQL step feeds any block on this page.
       </Lede>
       <h3>Example queries</h3>
       <ToggleGroup
@@ -730,8 +767,8 @@ function Architectures({ architectures }: { architectures: Architecture[] }) {
       <Lede>
         Icons are the vendored draw.io stencil pack. Each SVG carries its own <code className="sc-code">mxfile</code>{" "}
         source in a <code className="sc-code">content</code> attribute, so it reopens in diagrams.net as first-class AWS
-        and GCP shapes, not a flattened picture. Compound nodes group each tier as a container washed in its
-        category's slot, and reopen as drawio container cells. Click one to open it full screen.
+        and GCP shapes, not a flattened picture. Compound nodes group each tier as a container washed in its category's
+        slot, and reopen as drawio container cells. Click one to open it full screen.
       </Lede>
       <div>
         {architectures.map((a) => (

@@ -64,5 +64,11 @@ export function composite(hex: string, ground: string): string {
   const a = parseInt(hex.slice(7, 9), 16) / 255;
   const top = hexRgb(hex.slice(0, 7));
   const bottom = hexRgb(ground.slice(0, 7));
-  return `#${top.map((c, i) => Math.round(c * a + bottom[i]! * (1 - a)).toString(16).padStart(2, "0")).join("")}`;
+  return `#${top
+    .map((c, i) =>
+      Math.round(c * a + bottom[i]! * (1 - a))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }

@@ -5,9 +5,9 @@ export function slugify(text: string): string {
   const slug = String(text)
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
-    .replace(/\s+/g, '-');
-  return slug || 'section';
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s+/g, "-");
+  return slug || "section";
 }
 
 // The first free id for `base`: the base itself, then base-1, base-2, ...
@@ -18,9 +18,9 @@ export function uniqueId(base: string, taken: (id: string) => boolean): string {
 }
 
 // Review state of a heading subtree: done, partly done, or untouched.
-export type ReviewState = 'true' | 'mixed' | 'false';
+export type ReviewState = "true" | "mixed" | "false";
 export function reviewState(reviewed: number, total: number): ReviewState {
-  return reviewed === total ? 'true' : reviewed ? 'mixed' : 'false';
+  return reviewed === total ? "true" : reviewed ? "mixed" : "false";
 }
 
 // The half-open index range [start, end) of the subtree rooted at `start`:
@@ -46,7 +46,7 @@ export function outlineNumbers(levels: readonly number[]): string[] {
   type Frame = { level: number | null; count: number; childCount: number };
   const frames: Frame[] = [{ level: null, count: 0, childCount: 0 }];
   return levels.map((level) => {
-    if (title && level === top) return '';
+    if (title && level === top) return "";
     while (frames.length > 1 && level < (frames[frames.length - 1].level ?? 0)) {
       const child = frames.pop();
       if (child) frames[frames.length - 1].childCount = child.count;
@@ -59,6 +59,6 @@ export function outlineNumbers(levels: readonly number[]): string[] {
     }
     frame.count += 1;
     frame.childCount = 0;
-    return frames.map((f) => f.count).join('.');
+    return frames.map((f) => f.count).join(".");
   });
 }

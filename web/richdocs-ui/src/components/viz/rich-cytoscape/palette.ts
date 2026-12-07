@@ -2,7 +2,7 @@
 
 /** The theme fields a graph reads; viz/rich-canvas's CanvasTheme satisfies it. */
 export interface GraphTheme {
-  readonly mode: 'light' | 'dark';
+  readonly mode: "light" | "dark";
   readonly fontSans: string;
   readonly plot: string;
   readonly text: string;
@@ -26,12 +26,12 @@ export interface GraphPalette {
   selected: string;
   /** The surface that category tints blend toward. */
   canvas: string;
-  shape: 'round-rectangle' | 'rectangle' | 'ellipse' | 'round-tag' | 'barrel';
+  shape: "round-rectangle" | "rectangle" | "ellipse" | "round-tag" | "barrel";
   roundness: number;
 }
 
 const channels = (hex: string): [number, number, number] => {
-  let h = hex.trim().replace(/^#/, '');
+  let h = hex.trim().replace(/^#/, "");
   if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, (c) => c + c);
   if (!/^[0-9a-f]{6}$/i.test(h)) throw new Error(`Not a hex colour: ${hex}`);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
@@ -45,9 +45,9 @@ export function mixHex(a: string, b: string, t: number): string {
     .map((v, i) =>
       Math.round(v * (1 - t) + y[i]! * t)
         .toString(16)
-        .padStart(2, '0'),
+        .padStart(2, "0"),
     )
-    .join('')}`;
+    .join("")}`;
 }
 
 /**
@@ -68,7 +68,7 @@ export function graphPaletteFrom(theme: GraphTheme): GraphPalette {
     compoundBorder: theme.grid,
     selected: accent,
     canvas: theme.plot,
-    shape: 'round-rectangle',
+    shape: "round-rectangle",
     roundness: 6,
   };
 }

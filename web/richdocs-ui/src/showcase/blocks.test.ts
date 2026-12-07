@@ -118,7 +118,9 @@ describe("Japan tour map", () => {
     const colour = legs.getColor as (d: { mode: string }) => number[];
     for (const d of data) {
       const slot = TRAVEL_MODES.indexOf(d.mode as (typeof TRAVEL_MODES)[number]);
-      expect(colour(d).slice(0, 3)).toEqual([0, 1, 2].map((i) => parseInt(SERIES[slot]!.slice(1 + i * 2, 3 + i * 2), 16)));
+      expect(colour(d).slice(0, 3)).toEqual(
+        [0, 1, 2].map((i) => parseInt(SERIES[slot]!.slice(1 + i * 2, 3 + i * 2), 16)),
+      );
     }
   });
 

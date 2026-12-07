@@ -5,12 +5,12 @@
 // render() re-feeds them all from the current theme; call it again after the
 // host flips its theme. Libraries come from the host, so nothing heavy is bundled.
 
-import { luminance, rgbToHex } from './colour-space';
-import './rich-canvas.css';
+import { luminance, rgbToHex } from "./colour-space";
+import "./rich-canvas.css";
 
-export { blockHeight, isRecord, requireRecord, type Json } from './payload';
+export { blockHeight, isRecord, requireRecord, type Json } from "./payload";
 
-export type CanvasMode = 'light' | 'dark';
+export type CanvasMode = "light" | "dark";
 
 /** Every colour is a hex string; canvas libraries read no CSS variables. */
 export interface CanvasTheme {
@@ -71,9 +71,9 @@ interface Entry {
 
 /** Replace a block's content with its error message. */
 export function showCanvasError(el: HTMLElement, error: unknown): void {
-  const div = document.createElement('div');
-  div.className = 'rich-canvas-error';
-  div.setAttribute('role', 'alert');
+  const div = document.createElement("div");
+  div.className = "rich-canvas-error";
+  div.setAttribute("role", "alert");
   div.textContent = error instanceof Error ? error.message : String(error);
   el.replaceChildren(div);
   console.error(error);
@@ -97,7 +97,7 @@ export function createRichCanvas(options: RichCanvasOptions): RichCanvasHandle {
 
   return {
     add<P>(el: HTMLElement, renderer: CanvasRenderer<P>, raw: unknown): void {
-      el.classList.add('rich-canvas', `rich-canvas-${renderer.kind}`);
+      el.classList.add("rich-canvas", `rich-canvas-${renderer.kind}`);
       const dispose = (): void => renderer.dispose?.(el);
       try {
         const payload = renderer.parse(raw);
@@ -132,10 +132,10 @@ export interface CssThemeOptions {
 
 /** Any CSS colour, including oklch(), as `#rrggbb`, by painting one pixel. */
 export function resolveColour(value: string): string {
-  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  if (!ctx) throw new Error('rich-canvas: 2D canvas is unavailable');
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("rich-canvas: 2D canvas is unavailable");
   // An invalid colour leaves fillStyle unchanged, so two sentinels catch it.
-  const valid = ['#010203', '#040506'].every((sentinel) => {
+  const valid = ["#010203", "#040506"].every((sentinel) => {
     ctx.fillStyle = sentinel;
     ctx.fillStyle = value;
     return ctx.fillStyle !== sentinel;
@@ -161,19 +161,17 @@ export function canvasThemeFromCss(options: CssThemeOptions = {}): CanvasTheme {
     if (!value) throw new Error(`rich-canvas: the host defines no ${name}`);
     return resolveColour(value);
   };
-  const probe = document.createElement('code');
+  const probe = document.createElement("code");
   probe.hidden = true;
   root.appendChild(probe);
   const fontMono = getComputedStyle(probe).fontFamily;
   probe.remove();
-  const background = read('--background');
-  const [text, grid, ink, warning] = ['--foreground', '--border', '--muted-foreground', '--destructive'].map(
-    read,
-  );
-  const series = [read('--chart-1')];
+  const background = read("--background");
+  const [text, grid, ink, warning] = ["--foreground", "--border", "--muted-foreground", "--destructive"].map(read);
+  const series = [read("--chart-1")];
   for (let i = 2; css.getPropertyValue(`--chart-${i}`).trim(); i++) series.push(read(`--chart-${i}`));
   return {
-    mode: luminance(background) < 0.5 ? 'dark' : 'light',
+    mode: luminance(background) < 0.5 ? "dark" : "light",
     fontSans: css.fontFamily,
     fontMono,
     paper: background,

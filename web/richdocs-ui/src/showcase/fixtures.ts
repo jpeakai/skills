@@ -282,21 +282,97 @@ export interface Leg {
 }
 
 /** Travel modes in palette order: a mode is a category, so it takes the next slot. */
-export const TRAVEL_MODES = ["Shinkansen", "Limited express", "Local train", "Mountain railway and bus", "Ferry"] as const;
+export const TRAVEL_MODES = [
+  "Shinkansen",
+  "Limited express",
+  "Local train",
+  "Mountain railway and bus",
+  "Ferry",
+] as const;
 export type TravelMode = (typeof TRAVEL_MODES)[number];
 
 /** A 14-day classic Japan tour, Tokyo to Hiroshima: where each night is spent and the day trips between. */
 export const JAPAN_STOPS: Stop[] = [
-  { name: "Tokyo", coordinates: [139.7706, 35.7281], day: 1, nights: 3, highlights: "Senso-ji, Harajuku, Akihabara, Shibuya", side: "right" },
-  { name: "Hakone", coordinates: [139.048, 35.2466], day: 4, nights: 1, highlights: "Mt Fuji views, ropeway, Lake Ashi", side: "below" },
-  { name: "Takayama", coordinates: [137.2516, 36.1408], day: 5, nights: 1, highlights: "Sake tasting, temple stay, old town", side: "above" },
-  { name: "Kyoto", coordinates: [135.7788, 35.0037], day: 6, nights: 3, highlights: "Gion, Fushimi Inari, Golden Pavilion", side: "right" },
-  { name: "Arashiyama", coordinates: [135.6668, 35.0094], day: 9, nights: 0, highlights: "Bamboo forest, Monkey Mountain", side: "above" },
-  { name: "Osaka", coordinates: [135.501, 34.6627], day: 9, nights: 2, highlights: "Dotonbori, Osaka Castle, Shinsekai", side: "left" },
-  { name: "Nara", coordinates: [135.843, 34.6851], day: 11, nights: 0, highlights: "Nara Park, Todai-ji", side: "right" },
-  { name: "Koyasan", coordinates: [135.585, 34.213], day: 11, nights: 1, highlights: "Temple stay, Danjo Garan", side: "below" },
-  { name: "Hiroshima", coordinates: [132.4536, 34.3955], day: 12, nights: 2, highlights: "Peace Memorial Park, Atomic Bomb Dome", side: "above" },
-  { name: "Miyajima", coordinates: [132.3198, 34.2959], day: 13, nights: 0, highlights: "Itsukushima Shrine, Mount Misen", side: "below" },
+  {
+    name: "Tokyo",
+    coordinates: [139.7706, 35.7281],
+    day: 1,
+    nights: 3,
+    highlights: "Senso-ji, Harajuku, Akihabara, Shibuya",
+    side: "right",
+  },
+  {
+    name: "Hakone",
+    coordinates: [139.048, 35.2466],
+    day: 4,
+    nights: 1,
+    highlights: "Mt Fuji views, ropeway, Lake Ashi",
+    side: "below",
+  },
+  {
+    name: "Takayama",
+    coordinates: [137.2516, 36.1408],
+    day: 5,
+    nights: 1,
+    highlights: "Sake tasting, temple stay, old town",
+    side: "above",
+  },
+  {
+    name: "Kyoto",
+    coordinates: [135.7788, 35.0037],
+    day: 6,
+    nights: 3,
+    highlights: "Gion, Fushimi Inari, Golden Pavilion",
+    side: "right",
+  },
+  {
+    name: "Arashiyama",
+    coordinates: [135.6668, 35.0094],
+    day: 9,
+    nights: 0,
+    highlights: "Bamboo forest, Monkey Mountain",
+    side: "above",
+  },
+  {
+    name: "Osaka",
+    coordinates: [135.501, 34.6627],
+    day: 9,
+    nights: 2,
+    highlights: "Dotonbori, Osaka Castle, Shinsekai",
+    side: "left",
+  },
+  {
+    name: "Nara",
+    coordinates: [135.843, 34.6851],
+    day: 11,
+    nights: 0,
+    highlights: "Nara Park, Todai-ji",
+    side: "right",
+  },
+  {
+    name: "Koyasan",
+    coordinates: [135.585, 34.213],
+    day: 11,
+    nights: 1,
+    highlights: "Temple stay, Danjo Garan",
+    side: "below",
+  },
+  {
+    name: "Hiroshima",
+    coordinates: [132.4536, 34.3955],
+    day: 12,
+    nights: 2,
+    highlights: "Peace Memorial Park, Atomic Bomb Dome",
+    side: "above",
+  },
+  {
+    name: "Miyajima",
+    coordinates: [132.3198, 34.2959],
+    day: 13,
+    nights: 0,
+    highlights: "Itsukushima Shrine, Mount Misen",
+    side: "below",
+  },
 ];
 
 export const JAPAN_LEGS: Leg[] = [

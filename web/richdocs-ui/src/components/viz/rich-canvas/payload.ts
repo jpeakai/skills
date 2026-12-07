@@ -4,7 +4,7 @@
 export type Json = Record<string, unknown>;
 
 export function isRecord(value: unknown): value is Json {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** A record payload, or a thrown error naming the block kind. */
@@ -17,7 +17,6 @@ export function requireRecord(kind: string, raw: unknown): Json {
 export function blockHeight(kind: string, payload: Json, fallback: number): number {
   const height = payload.height;
   if (height === undefined) return fallback;
-  if (typeof height !== 'number' || !(height > 0))
-    throw new Error(`${kind}: height must be a positive number`);
+  if (typeof height !== "number" || !(height > 0)) throw new Error(`${kind}: height must be a positive number`);
   return height;
 }

@@ -222,8 +222,15 @@ function sankeyBlock(d: ConstructionMode, mode: Mode, focus: string, hideDefault
   const index = new Map(nodes.map((n, i) => [n.id, i]));
   const c = FLOW[mode];
   const colourOf = (n: SankeyNode) =>
-    n.kind === "stated" ? c.stated : n.kind === "default" ? c.default : n.kind === "surface" ? c.surface : (n.hex ?? c.surface);
-  const fillOf = (n: SankeyNode) => (n.kind === "default" || n.kind === "surface" ? colourOf(n) : (n.hex ?? colourOf(n)));
+    n.kind === "stated"
+      ? c.stated
+      : n.kind === "default"
+        ? c.default
+        : n.kind === "surface"
+          ? c.surface
+          : (n.hex ?? c.surface);
+  const fillOf = (n: SankeyNode) =>
+    n.kind === "default" || n.kind === "surface" ? colourOf(n) : (n.hex ?? colourOf(n));
   const inputsOf = (id: string) =>
     links
       .filter((l) => l.target === id)
@@ -250,7 +257,8 @@ function sankeyBlock(d: ConstructionMode, mode: Mode, focus: string, hideDefault
           pad: 6,
           thickness: 14,
           customdata: nodes.map(
-            (n) => `${n.kind}${n.hex ? ` ${n.hex}` : ""}${n.kind === "default" ? ` · ${d.params[n.id]}` : ""}<br>inputs: ${inputsOf(n.id)}`,
+            (n) =>
+              `${n.kind}${n.hex ? ` ${n.hex}` : ""}${n.kind === "default" ? ` · ${d.params[n.id]}` : ""}<br>inputs: ${inputsOf(n.id)}`,
           ),
           hovertemplate: "%{label}<br>%{customdata}<extra></extra>",
         },
@@ -401,10 +409,10 @@ export function PaletteOklch({ brand, mode, renderers }: { brand: Brand; mode: M
     <>
       <h4>Palette in OKLCH</h4>
       <Note>
-        Every <code className="sc-code">--categorical-NN</code> (large) and <code className="sc-code">--palette-NN-J</code>{" "}
-        (small) placed by its own colour: height is lightness, distance from the grey pole is chroma, and the angle is
-        hue. The ring is the edge of sRGB at the categorical palette's mean lightness. Hover a point for its variable,
-        value and coordinates. Drag to orbit.
+        Every <code className="sc-code">--categorical-NN</code> (large) and{" "}
+        <code className="sc-code">--palette-NN-J</code> (small) placed by its own colour: height is lightness, distance
+        from the grey pole is chroma, and the angle is hue. The ring is the edge of sRGB at the categorical palette's
+        mean lightness. Hover a point for its variable, value and coordinates. Drag to orbit.
       </Note>
       <div>
         <Panel>

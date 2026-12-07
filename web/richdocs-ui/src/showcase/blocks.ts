@@ -243,7 +243,16 @@ export function embeddingBlock(
     height: 440,
     layers: [
       ...(picked.length
-        ? [{ type: "PointCloudLayer", id: "emb-halo", pointSize: 30, data: picked, pickable: false, getColor: () => halo }]
+        ? [
+            {
+              type: "PointCloudLayer",
+              id: "emb-halo",
+              pointSize: 30,
+              data: picked,
+              pickable: false,
+              getColor: () => halo,
+            },
+          ]
         : []),
       {
         type: "PointCloudLayer",
@@ -269,7 +278,9 @@ export function oklchBlock(tokens: Tokens, mode: Mode): Json {
   const meanLightness = p.series.reduce((sum, hex) => sum + rgbToOklch(hexToRgb(hex)).L, 0) / p.series.length;
   const series = p.series.map((hex, i) => ({ hex, label: `slot ${i + 1}` }));
   const seq = (p.sequential ?? []).map((hex, i) => ({ hex, label: `sequential ${i + 1}` }));
-  const steps = seq.slice(1).map((d, i) => ({ source: project("oklch", seq[i]!.hex), target: project("oklch", d.hex) }));
+  const steps = seq
+    .slice(1)
+    .map((d, i) => ({ source: project("oklch", seq[i]!.hex), target: project("oklch", d.hex) }));
   return {
     view: "orbit",
     space: "oklch",
@@ -309,7 +320,12 @@ const LOOP_PAUSE = 12;
 const TRAIL = 14;
 
 /** A gently bowed path between two stops (a quadratic curve), with a timestamp per vertex for a TripsLayer. */
-export function legTrip(from: number[], to: number[], start: number, steps = 32): { path: number[][]; timestamps: number[] } {
+export function legTrip(
+  from: number[],
+  to: number[],
+  start: number,
+  steps = 32,
+): { path: number[][]; timestamps: number[] } {
   const [x0, y0] = from as [number, number];
   const [x1, y1] = to as [number, number];
   const [mx, my] = [(x0 + x1) / 2 - (y1 - y0) * 0.12, (y0 + y1) / 2 + (x1 - x0) * 0.12];
@@ -339,7 +355,8 @@ export function japanMapBlock(tokens: Tokens, mode: Mode): Json {
   const at = new Map(JAPAN_STOPS.map((s) => [s.name, s.coordinates]));
   // The basemap follows the mode; outlines take the lighter ink, the usual white marker stroke on either basemap.
   const sum = (hex: string) => hexRgb(hex).reduce((a, v) => a + v, 0);
-  const [lighter] = sum(th.foreground) > sum(th.background) ? [th.foreground, th.background] : [th.background, th.foreground];
+  const [lighter] =
+    sum(th.foreground) > sum(th.background) ? [th.foreground, th.background] : [th.background, th.foreground];
   const halo = lighter;
   const legs = JAPAN_LEGS.map((l) => {
     const from = at.get(l.from);

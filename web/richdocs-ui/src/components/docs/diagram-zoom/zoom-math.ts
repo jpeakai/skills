@@ -41,7 +41,7 @@ export function parseViewBox(value: string | null): ViewBox | null {
   return null;
 }
 
-export const formatViewBox = (vb: ViewBox): string => [vb.x, vb.y, vb.w, vb.h].join(' ');
+export const formatViewBox = (vb: ViewBox): string => [vb.x, vb.y, vb.w, vb.h].join(" ");
 
 /** Wheel delta to zoom factor. */
 export const wheelFactor = (deltaY: number): number => Math.exp(-deltaY * ZOOM_WHEEL);

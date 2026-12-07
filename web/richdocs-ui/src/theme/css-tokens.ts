@@ -76,7 +76,7 @@ export function tokensFromCss(root: Element = document.documentElement): Tokens 
   };
   const heading = raw("font-heading");
   const canvas = raw("plotly-paper_bgcolor") ? profileCanvas(r) : shadcnCanvas(theme, colour);
-  const both = <T,>(value: T) => ({ light: value, dark: value });
+  const both = <T>(value: T) => ({ light: value, dark: value });
   return {
     fonts: {
       sans: raw("font-sans") || "system-ui, sans-serif",
@@ -118,7 +118,11 @@ function mermaidVariables({ style }: Reader): Record<string, unknown> {
   const typed = (key: string, value: string): unknown => {
     if (value === "true" || value === "false") return value === "true";
     if (key.endsWith("Array")) return value.split(",").map((s) => (COLOUR.test(s.trim()) ? hexOf(s.trim()) : s.trim()));
-    if (key.endsWith("Palette") && value.includes(",")) return value.split(",").map((s) => hexOf(s.trim())).join(",");
+    if (key.endsWith("Palette") && value.includes(","))
+      return value
+        .split(",")
+        .map((s) => hexOf(s.trim()))
+        .join(",");
     return COLOUR.test(value) ? hexOf(value) : value;
   };
   for (const name of Array.from(style)) {

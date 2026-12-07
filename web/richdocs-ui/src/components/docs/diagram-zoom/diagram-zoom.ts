@@ -11,8 +11,8 @@
 // zooms a diagram in place. A plain wheel always scrolls the page: a long
 // document must never trap the reader inside a diagram.
 
-import './diagram-zoom.css';
-import type { Core, CytoscapeOptions, ElementDefinition, StylesheetJson } from 'cytoscape';
+import "./diagram-zoom.css";
+import type { Core, CytoscapeOptions, ElementDefinition, StylesheetJson } from "cytoscape";
 import {
   ZOOM_DEEPEST,
   ZOOM_STEP,
@@ -22,7 +22,7 @@ import {
   wheelFactor,
   zoomViewBox,
   type ViewBox,
-} from './zoom-math';
+} from "./zoom-math";
 
 export {
   ZOOM_DEEPEST,
@@ -32,7 +32,7 @@ export {
   parseViewBox,
   zoomViewBox,
   type ViewBox,
-} from './zoom-math';
+} from "./zoom-math";
 
 export interface ZoomController {
   zoomAt(clientX: number, clientY: number, factor: number): void;
@@ -76,10 +76,10 @@ export type ZoomContent = SVGSVGElement | HTMLImageElement | ((stage: HTMLElemen
 
 /** The viewBox an SVG is drawn with, or one made from its size when it has none. */
 export function viewBoxOf(svg: SVGSVGElement): ViewBox {
-  const parsed = parseViewBox(svg.getAttribute('viewBox'));
+  const parsed = parseViewBox(svg.getAttribute("viewBox"));
   if (parsed) return parsed;
-  const w = parseFloat(svg.getAttribute('width') ?? '') || 0;
-  const h = parseFloat(svg.getAttribute('height') ?? '') || 0;
+  const w = parseFloat(svg.getAttribute("width") ?? "") || 0;
+  const h = parseFloat(svg.getAttribute("height") ?? "") || 0;
   if (!w || !h) {
     try {
       const b = svg.getBBox();
@@ -98,7 +98,7 @@ export function viewBoxOf(svg: SVGSVGElement): ViewBox {
 export function svgZoom(svg: SVGSVGElement, widest: number = ZOOM_WIDEST): SvgZoomController {
   const base = viewBoxOf(svg);
   let vb: ViewBox = { ...base };
-  const apply = (): void => svg.setAttribute('viewBox', formatViewBox(vb));
+  const apply = (): void => svg.setAttribute("viewBox", formatViewBox(vb));
   // Screen point to viewBox point, and the current pixels-per-unit scale. With
   // no layout (a hidden element) it falls back to the view's centre.
   const toSvg = (cx: number, cy: number): { x: number; y: number; s: number } => {
@@ -155,7 +155,7 @@ function imgZoom(img: HTMLImageElement, stage: HTMLElement): ZoomController {
     apply();
   };
   if (img.complete) reset();
-  else img.addEventListener('load', reset, { once: true });
+  else img.addEventListener("load", reset, { once: true });
   const ctl: ZoomController = {
     zoomAt(cx, cy, f) {
       const r = stage.getBoundingClientRect();
@@ -178,7 +178,7 @@ function imgZoom(img: HTMLImageElement, stage: HTMLElement): ZoomController {
       apply();
     },
     reset,
-    destroy: () => img.removeEventListener('load', reset),
+    destroy: () => img.removeEventListener("load", reset),
   };
   return ctl;
 }
@@ -225,46 +225,46 @@ export const zoomModal = (): HTMLElement | null => current?.box ?? null;
 export function openZoom(content: ZoomContent, opener?: HTMLElement | SVGElement | null): () => void {
   closeZoom();
   const doc = document;
-  const box = doc.createElement('div');
-  box.className = 'diagram-zoom';
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Diagram, full screen');
+  const box = doc.createElement("div");
+  box.className = "diagram-zoom";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-label", "Diagram, full screen");
 
-  const bar = doc.createElement('div');
-  bar.className = 'diagram-zoom-bar';
+  const bar = doc.createElement("div");
+  bar.className = "diagram-zoom-bar";
   for (const [what, text, label] of [
-    ['out', '−', 'Zoom out'],
-    ['fit', 'Fit', 'Fit to screen'],
-    ['in', '+', 'Zoom in'],
+    ["out", "−", "Zoom out"],
+    ["fit", "Fit", "Fit to screen"],
+    ["in", "+", "Zoom in"],
   ]) {
-    const btn = doc.createElement('button');
-    btn.type = 'button';
-    btn.setAttribute('data-diagram-zoom', what);
-    btn.setAttribute('aria-label', label);
+    const btn = doc.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("data-diagram-zoom", what);
+    btn.setAttribute("aria-label", label);
     btn.textContent = text;
     bar.appendChild(btn);
   }
-  const hint = doc.createElement('span');
-  hint.className = 'diagram-zoom-hint';
-  hint.textContent = 'Scroll to zoom · drag to pan · Esc to close';
+  const hint = doc.createElement("span");
+  hint.className = "diagram-zoom-hint";
+  hint.textContent = "Scroll to zoom · drag to pan · Esc to close";
   bar.appendChild(hint);
-  const close = doc.createElement('button');
-  close.type = 'button';
-  close.setAttribute('data-diagram-zoom', 'close');
-  close.setAttribute('aria-label', 'Close full screen');
-  close.textContent = 'Close';
+  const close = doc.createElement("button");
+  close.type = "button";
+  close.setAttribute("data-diagram-zoom", "close");
+  close.setAttribute("aria-label", "Close full screen");
+  close.textContent = "Close";
   bar.appendChild(close);
 
-  const stage = doc.createElement('div');
-  stage.className = 'diagram-zoom-stage';
+  const stage = doc.createElement("div");
+  stage.className = "diagram-zoom-stage";
   box.append(bar, stage);
   doc.body.appendChild(box);
-  doc.body.classList.add('diagram-zoom-open');
+  doc.body.classList.add("diagram-zoom-open");
 
   let ctl: ZoomController;
-  const selfManaged = typeof content === 'function';
-  if (typeof content === 'function') {
+  const selfManaged = typeof content === "function";
+  if (typeof content === "function") {
     ctl = content(stage);
   } else if (content instanceof HTMLImageElement) {
     stage.appendChild(content);
@@ -286,28 +286,28 @@ export function openZoom(content: ZoomContent, opener?: HTMLElement | SVGElement
     cleanups.push(() => target.removeEventListener(type, listener, options));
   };
 
-  on(bar, 'click', (e) => {
-    const b = e.target instanceof Element ? e.target.closest('[data-diagram-zoom]') : null;
+  on(bar, "click", (e) => {
+    const b = e.target instanceof Element ? e.target.closest("[data-diagram-zoom]") : null;
     if (!b) return;
-    const what = b.getAttribute('data-diagram-zoom');
-    if (what === 'close') closeZoom();
-    else if (what === 'in') ctl.zoomCentre(ZOOM_STEP);
-    else if (what === 'out') ctl.zoomCentre(1 / ZOOM_STEP);
+    const what = b.getAttribute("data-diagram-zoom");
+    if (what === "close") closeZoom();
+    else if (what === "in") ctl.zoomCentre(ZOOM_STEP);
+    else if (what === "out") ctl.zoomCentre(1 / ZOOM_STEP);
     else ctl.reset();
   });
 
-  on(doc, 'keydown', (e) => {
-    if (e.key === 'Escape') closeZoom();
-    else if (e.key === '+' || e.key === '=') ctl.zoomCentre(ZOOM_STEP);
-    else if (e.key === '-') ctl.zoomCentre(1 / ZOOM_STEP);
-    else if (e.key === '0') ctl.reset();
+  on(doc, "keydown", (e) => {
+    if (e.key === "Escape") closeZoom();
+    else if (e.key === "+" || e.key === "=") ctl.zoomCentre(ZOOM_STEP);
+    else if (e.key === "-") ctl.zoomCentre(1 / ZOOM_STEP);
+    else if (e.key === "0") ctl.reset();
   });
 
   // A graph handles its own wheel and drag; everything else is handled here.
   if (!selfManaged) {
     on(
       stage,
-      'wheel',
+      "wheel",
       (e) => {
         e.preventDefault();
         ctl.zoomAt(e.clientX, e.clientY, wheelFactor(e.deltaY));
@@ -315,27 +315,27 @@ export function openZoom(content: ZoomContent, opener?: HTMLElement | SVGElement
       { passive: false },
     );
     let drag: { x: number; y: number } | null = null;
-    on(stage, 'pointerdown', (e) => {
+    on(stage, "pointerdown", (e) => {
       drag = { x: e.clientX, y: e.clientY };
-      stage.classList.add('diagram-zoom-dragging');
+      stage.classList.add("diagram-zoom-dragging");
       try {
         stage.setPointerCapture(e.pointerId);
       } catch {
         // A synthetic or already-released pointer cannot be captured.
       }
     });
-    on(stage, 'pointermove', (e) => {
+    on(stage, "pointermove", (e) => {
       if (!drag) return;
       ctl.panBy(e.clientX - drag.x, e.clientY - drag.y);
       drag = { x: e.clientX, y: e.clientY };
     });
     const release = (): void => {
       drag = null;
-      stage.classList.remove('diagram-zoom-dragging');
+      stage.classList.remove("diagram-zoom-dragging");
     };
-    on(stage, 'pointerup', release);
-    on(stage, 'pointercancel', release);
-    on(stage, 'dblclick', () => ctl.reset());
+    on(stage, "pointerup", release);
+    on(stage, "pointercancel", release);
+    on(stage, "dblclick", () => ctl.reset());
   }
 
   current = {
@@ -358,7 +358,7 @@ export function closeZoom(): void {
   state.cleanup();
   state.ctl.destroy?.();
   state.box.remove();
-  document.body.classList.remove('diagram-zoom-open');
+  document.body.classList.remove("diagram-zoom-open");
   state.opener?.focus({ preventScroll: true });
 }
 
@@ -367,18 +367,18 @@ export function closeZoom(): void {
 function zoomPicture(node: SVGSVGElement | HTMLImageElement): () => void {
   const clone = node.cloneNode(true);
   if (clone instanceof SVGSVGElement && node instanceof SVGSVGElement) {
-    clone.removeAttribute('width');
-    clone.removeAttribute('height');
-    clone.style.maxWidth = '';
-    clone.style.width = '';
-    clone.style.height = '';
+    clone.removeAttribute("width");
+    clone.removeAttribute("height");
+    clone.style.maxWidth = "";
+    clone.style.width = "";
+    clone.style.height = "";
     // Keep the view the reader zoomed to in the page, if any.
-    clone.setAttribute('viewBox', formatViewBox(inPage.get(node)?.viewBox() ?? viewBoxOf(node)));
+    clone.setAttribute("viewBox", formatViewBox(inPage.get(node)?.viewBox() ?? viewBoxOf(node)));
     return openZoom(clone, node);
   }
-  if (!(clone instanceof HTMLImageElement)) throw new Error('A zoom picture must be an svg or img element');
-  clone.removeAttribute('width');
-  clone.removeAttribute('height');
+  if (!(clone instanceof HTMLImageElement)) throw new Error("A zoom picture must be an svg or img element");
+  clone.removeAttribute("width");
+  clone.removeAttribute("height");
   return openZoom(clone, node);
 }
 
@@ -386,23 +386,23 @@ function zoomPicture(node: SVGSVGElement | HTMLImageElement): () => void {
 // with the elements, so the copy needs no second layout.
 function zoomGraph(graph: ZoomGraph, createGraph: (options: CytoscapeOptions) => Core, opener: HTMLElement) {
   return openZoom((stage) => {
-    const host = document.createElement('div');
-    host.className = 'diagram-zoom-graph';
+    const host = document.createElement("div");
+    host.className = "diagram-zoom-graph";
     stage.appendChild(host);
     const nodes: ElementDefinition[] = graph.cy.nodes().map((node) => ({
-      group: 'nodes' as const,
+      group: "nodes" as const,
       data: { ...node.data() },
       position: { ...node.position() },
       classes: node.classes(),
     }));
     const edges: ElementDefinition[] = graph.cy
       .edges()
-      .map((edge) => ({ group: 'edges' as const, data: { ...edge.data() }, classes: edge.classes() }));
+      .map((edge) => ({ group: "edges" as const, data: { ...edge.data() }, classes: edge.classes() }));
     const copy = createGraph({
       container: host,
       elements: nodes,
       style: graph.style,
-      layout: { name: 'preset' },
+      layout: { name: "preset" },
       boxSelectionEnabled: false,
       minZoom: 0.05,
       maxZoom: 20,
@@ -425,24 +425,24 @@ function zoomGraph(graph: ZoomGraph, createGraph: (options: CytoscapeOptions) =>
 export function initDiagramZoom(options: DiagramZoomOptions): DiagramZoomHandle {
   const root = options.root ?? document;
   const { pictures, graphOf, createGraph } = options;
-  const exclude = options.exclude ?? '';
-  const frames = options.frames ?? '';
-  if (graphOf && !createGraph) throw new Error('initDiagramZoom needs createGraph when graphOf is given');
+  const exclude = options.exclude ?? "";
+  const frames = options.frames ?? "";
+  if (graphOf && !createGraph) throw new Error("initDiagramZoom needs createGraph when graphOf is given");
 
   const pictureAt = (target: Element): SVGSVGElement | HTMLImageElement | null => {
     const frame = frames ? target.closest(frames) : null;
-    if (frame && !frame.closest('.diagram-zoom')) {
+    if (frame && !frame.closest(".diagram-zoom")) {
       // The first picture in document order is the outermost one.
-      const inner = frame.querySelector('svg, img');
+      const inner = frame.querySelector("svg, img");
       if (inner instanceof SVGSVGElement || inner instanceof HTMLImageElement) return inner;
     }
     let hit = target.closest(pictures);
-    if (!hit || hit.closest('.diagram-zoom')) return null;
+    if (!hit || hit.closest(".diagram-zoom")) return null;
     if (exclude && hit.closest(exclude)) return null;
     // The outermost svg is the picture; a nested svg is part of it.
-    for (let outer = hit.parentElement?.closest('svg'); outer && outer.closest(pictures);) {
+    for (let outer = hit.parentElement?.closest("svg"); outer && outer.closest(pictures); ) {
       hit = outer;
-      outer = outer.parentElement?.closest('svg');
+      outer = outer.parentElement?.closest("svg");
     }
     return hit instanceof SVGSVGElement || hit instanceof HTMLImageElement ? hit : null;
   };
@@ -459,7 +459,7 @@ export function initDiagramZoom(options: DiagramZoomOptions): DiagramZoomHandle 
   const onClick = (event: Event): void => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-    const expand = target.closest<HTMLElement>('.diagram-zoom-expand');
+    const expand = target.closest<HTMLElement>(".diagram-zoom-expand");
     if (expand) {
       const found = graphAt(expand);
       if (found && createGraph) {
@@ -478,7 +478,7 @@ export function initDiagramZoom(options: DiagramZoomOptions): DiagramZoomHandle 
   // the pointer. Never deeper than the modal, and never wider than its fit.
   const onWheel = (event: Event): void => {
     if (!(event instanceof WheelEvent) || !(event.target instanceof Element)) return;
-    if (!(event.ctrlKey || event.metaKey) || event.target.closest('.diagram-zoom')) return;
+    if (!(event.ctrlKey || event.metaKey) || event.target.closest(".diagram-zoom")) return;
     const f = wheelFactor(event.deltaY);
     const found = graphAt(event.target);
     if (found) {
@@ -499,12 +499,12 @@ export function initDiagramZoom(options: DiagramZoomOptions): DiagramZoomHandle 
     ctl.zoomAt(event.clientX, event.clientY, f);
   };
 
-  root.addEventListener('click', onClick);
-  root.addEventListener('wheel', onWheel, { passive: false });
+  root.addEventListener("click", onClick);
+  root.addEventListener("wheel", onWheel, { passive: false });
   return {
     destroy() {
-      root.removeEventListener('click', onClick);
-      root.removeEventListener('wheel', onWheel);
+      root.removeEventListener("click", onClick);
+      root.removeEventListener("wheel", onWheel);
     },
   };
 }

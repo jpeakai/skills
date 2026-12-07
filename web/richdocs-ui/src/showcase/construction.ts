@@ -81,7 +81,12 @@ export function expandFamilies(
   for (const n of nodes) {
     for (const m of n.memberValues ?? []) {
       const id = `${n.id}::${m.role}`;
-      leaves.push({ id, kind: n.kind === "surface" ? "surface" : "derived", ...(m.hex ? { hex: m.hex } : {}), members: 1 });
+      leaves.push({
+        id,
+        kind: n.kind === "surface" ? "surface" : "derived",
+        ...(m.hex ? { hex: m.hex } : {}),
+        members: 1,
+      });
       leafLinks.push({ source: n.id, target: id, reads: 1 });
     }
   }

@@ -18,7 +18,7 @@ Add a row here in the same change that adds a record.
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
 | [ADR-0012](0012-shared-skill-make-standard.md) | Skill Makefiles include one shared Make standard from the repository's make directory | accepted |
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
-| [ADR-0014](0014-tools-shared-make-standard.md) | Tool Makefiles include the shared Make standard instead of their own quality configuration | proposed |
+| [ADR-0014](0014-tools-shared-make-standard.md) | Tool Makefiles include the shared Make standard instead of their own quality configuration | accepted |
 
 ## By group
 

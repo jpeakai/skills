@@ -3,8 +3,8 @@ type: Architecture Decision
 title: Tool Makefiles include the shared Make standard instead of their own quality configuration
 description: Tools keep their own manifests, lockfiles and commands, and take every quality rule and threshold from make/
 tags: [tooling, quality]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-07
 provenance: Maintainer requirement in issue 83 to hold Tools to the same standard as skills after ADR-0012, measured when the Tool line width of 100 had drifted from the shared width of 120 and install.sh had only bash -n.
 enforced_in:
   - make/python-project.mk

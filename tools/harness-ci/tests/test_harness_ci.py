@@ -37,7 +37,7 @@ def test_cli_help_and_missing_root(tmp_path: Path) -> None:
     assert help_exit.value.code == 0
     with pytest.raises(SystemExit) as error_exit:
         main(["run", "--project-dir", str(tmp_path)])
-    assert error_exit.value.code == 2  # noqa: PLR2004
+    assert error_exit.value.code == 2
 
 
 def test_real_subprocess_contract(tmp_path: Path) -> None:
@@ -52,7 +52,7 @@ def test_real_subprocess_contract(tmp_path: Path) -> None:
             tmp_path,
             output,
         )
-    assert result == 7  # noqa: PLR2004
+    assert result == 7
     assert output_path.read_text().strip() == str(tmp_path)
 
 
@@ -60,9 +60,7 @@ def test_sandbox_paths_with_safe_shell_asset(tmp_path: Path) -> None:
     script = tmp_path / "safe.sh"
     script.write_text('test "$HARNESS_CI_PROJECT_DIR" = "$1"\n')
     assert run(tmp_path, tmp_path, asset_path=script) == 0
-    script.write_text(
-        'case "$1" in "$HARNESS_CI_PROJECT_DIR"/tmp/harness-ci/*) exit 0;; *) exit 1;; esac\n'
-    )
+    script.write_text('case "$1" in "$HARNESS_CI_PROJECT_DIR"/tmp/harness-ci/*) exit 0;; *) exit 1;; esac\n')
     assert run(tmp_path, None, asset_path=script) == 0
 
 
@@ -73,9 +71,7 @@ def test_packaged_shell_is_valid() -> None:
     assert "cli librarian" in asset.read_text()
 
 
-def test_environment_root_and_explicit_precedence(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_environment_root_and_explicit_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     selected = repository(tmp_path / "selected")
     explicit = repository(tmp_path / "explicit")
     monkeypatch.setenv("HARNESS_CI_PROJECT_DIR", str(selected))

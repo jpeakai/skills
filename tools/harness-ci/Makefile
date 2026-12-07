@@ -1,11 +1,28 @@
-.PHONY: ci fix
-ci:
-	uv run --locked ruff check .
-	uv run --locked ruff format --check .
-	uv run --locked mypy src
-	uv run --locked complexipy src
-	uv run --locked pytest
-	bash -n src/harness_ci/assets/install.sh
-fix:
-	uv run --locked ruff check --fix .
-	uv run --locked ruff format .
+# The harness-ci quality checks take every rule and threshold from make/ (see make/README.md).
+THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+MAKE_DIR := $(abspath $(THIS_DIR)../../make)
+
+# The install test ships as package data rather than beside the Makefile.
+SH_SRC := $(THIS_DIR)src/harness_ci/assets/install.sh
+
+include $(MAKE_DIR)/python-project.mk
+include $(MAKE_DIR)/shell.mk
+include $(MAKE_DIR)/ci.mk
+
+# install.sh drives external CLIs on a maintainer's machine, so it also passes
+# ShellCheck and shfmt at four-space indentation; both run as pinned PyPI wheels.
+SHELLCHECK := uv run --no-project --with shellcheck-py==0.11.0.1 shellcheck
+SHFMT := uv run --no-project --with shfmt-py==3.12.0.2 shfmt -i 4
+
+.PHONY: shell-lint shell-format-check shell-format
+CI_TARGETS += shell-lint shell-format-check
+FIX_TARGETS += shell-format
+
+shell-lint:
+	$(SHELLCHECK) $(SH_SRC)
+
+shell-format-check:
+	$(SHFMT) -d $(SH_SRC)
+
+shell-format:
+	$(SHFMT) -w $(SH_SRC)

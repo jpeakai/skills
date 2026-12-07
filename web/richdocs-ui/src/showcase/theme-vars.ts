@@ -27,12 +27,12 @@ export function readRamps(
   toHex: (colour: string) => string = hexOf,
 ): string[][] | null {
   const names = rampNames(families, shades);
-  const raw = names.map((row) => row.map(read));
-  if (raw.every((row) => row.every((v) => !v))) return null;
-  return raw.map((row, f) =>
-    row.map((v, j) => {
-      if (!v) throw new Error(`showcase: the theme sets ${names[f]![j]} but not every palette shade`);
-      return toHex(v);
+  const raw = names.map((row) => row.map((name) => ({ name, value: read(name) })));
+  if (raw.every((row) => row.every((cell) => !cell.value))) return null;
+  return raw.map((row) =>
+    row.map(({ name, value }) => {
+      if (!value) throw new Error(`showcase: the theme sets ${name} but not every palette shade`);
+      return toHex(value);
     }),
   );
 }

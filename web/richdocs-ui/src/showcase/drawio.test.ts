@@ -13,7 +13,7 @@ const vars: Record<string, string> = {
 describe("draw.io colour references", () => {
   test("resolve to the live theme's hex, a wash as 16% over the background", () => {
     const style = "fillColor=rd:cat-3-wash;strokeColor=rd:cat-3;fontColor=rd:foreground;x=rd:edge;";
-    expect(resolveDrawio(style, (n) => vars[n]!)).toBe(
+    expect(resolveDrawio(style, (n) => vars[n] ?? "")).toBe(
       "fillColor=#d6d6ff;strokeColor=#0000ff;fontColor=#111111;x=#777777;",
     );
   });

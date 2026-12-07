@@ -8,14 +8,7 @@ import type {
   NodeDefinition,
   StylesheetJson,
 } from "cytoscape";
-import {
-  categoryColour,
-  categorySlots,
-  mixHex,
-  type CategorySlots,
-  type GraphPalette,
-  type GraphTheme,
-} from "./palette";
+import { categoryColour, mixHex, type CategorySlots, type GraphPalette, type GraphTheme } from "./palette";
 
 type Json = Record<string, unknown>;
 

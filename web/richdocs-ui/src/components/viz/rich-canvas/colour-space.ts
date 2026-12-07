@@ -23,8 +23,8 @@ export const CHROMA_SCALE = 1.35;
 /** Chroma within this distance of a limit counts as reaching it. */
 export const CHROMA_EPSILON = 0.004;
 
-const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
 
 /** `#rgb` or `#rrggbb` to channels in 0..1; anything else throws. */
 export function hexToRgb(hex: string): Rgb {

@@ -37,8 +37,9 @@ export function parseViewBox(value: string | null): ViewBox | null {
     .trim()
     .split(/[\s,]+/)
     .map(Number);
-  if (n.length === 4 && n[2] > 0 && n[3] > 0) return { x: n[0], y: n[1], w: n[2], h: n[3] };
-  return null;
+  const [x, y, w, h] = n;
+  if (n.length !== 4 || x === undefined || y === undefined || w === undefined || h === undefined) return null;
+  return w > 0 && h > 0 ? { x, y, w, h } : null;
 }
 
 export const formatViewBox = (vb: ViewBox): string => [vb.x, vb.y, vb.w, vb.h].join(" ");

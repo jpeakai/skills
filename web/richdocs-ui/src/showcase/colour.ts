@@ -2,6 +2,7 @@
 // cover them without a DOM.
 
 import type { Diverging } from "@/theme/canvas";
+import { defined } from "@/lib/defined";
 
 export function hexRgb(hex: string): [number, number, number] {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) throw new Error(`showcase: expected #rrggbb, got ${hex}`);
@@ -45,17 +46,19 @@ export function divergingSteps(d: Diverging): string[] {
 
 /** The step a signed change wears; sign and arrow carry the meaning, colour reinforces. */
 export function divergingPick(d: Diverging, value: number): string {
-  if (value > 20) return d.bad[2]!;
-  if (value > 8) return d.bad[1]!;
-  if (value > 2) return d.bad[0]!;
-  if (value < -8) return d.good[2]!;
-  if (value < -2) return d.good[1]!;
+  const step = (side: string[], i: number) => defined(side[i], `diverging step ${i + 1}`);
+  if (value > 20) return step(d.bad, 2);
+  if (value > 8) return step(d.bad, 1);
+  if (value > 2) return step(d.bad, 0);
+  if (value < -8) return step(d.good, 2);
+  if (value < -2) return step(d.good, 1);
   return d.zero;
 }
 
 /** The family name a CSS font stack starts with. */
 export function firstFamily(stack: string | undefined): string {
-  return (stack ?? "").split(",")[0]!.replace(/['"]/g, "").trim();
+  const [first = ""] = (stack ?? "").split(",");
+  return first.replace(/['"]/g, "").trim();
 }
 
 /** A #rrggbbaa colour flattened onto an opaque #rrggbb ground, as the browser paints it. */
@@ -64,11 +67,9 @@ export function composite(hex: string, ground: string): string {
   const a = parseInt(hex.slice(7, 9), 16) / 255;
   const top = hexRgb(hex.slice(0, 7));
   const bottom = hexRgb(ground.slice(0, 7));
-  return `#${top
-    .map((c, i) =>
-      Math.round(c * a + bottom[i]! * (1 - a))
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  const channel = (c: number, under: number) =>
+    Math.round(c * a + under * (1 - a))
+      .toString(16)
+      .padStart(2, "0");
+  return `#${channel(top[0], bottom[0])}${channel(top[1], bottom[1])}${channel(top[2], bottom[2])}`;
 }

@@ -113,8 +113,9 @@ export function paletteRoles(values: Record<string, string>): string[] {
     Object.keys(values)
       .filter((r) => re.test(r))
       .sort((a, b) => {
-        const [x, y] = [order(a), order(b)];
-        return x[0]! - y[0]! || (x[1] ?? 0) - (y[1] ?? 0);
+        const [x0 = 0, x1 = 0] = order(a);
+        const [y0 = 0, y1 = 0] = order(b);
+        return x0 - y0 || x1 - y1;
       });
   return [...pick(/^categorical-\d+$/), ...pick(/^palette-\d+-\d+$/)];
 }

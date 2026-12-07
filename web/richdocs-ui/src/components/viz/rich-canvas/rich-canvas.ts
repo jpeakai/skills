@@ -167,7 +167,10 @@ export function canvasThemeFromCss(options: CssThemeOptions = {}): CanvasTheme {
   const fontMono = getComputedStyle(probe).fontFamily;
   probe.remove();
   const background = read("--background");
-  const [text, grid, ink, warning] = ["--foreground", "--border", "--muted-foreground", "--destructive"].map(read);
+  const text = read("--foreground");
+  const grid = read("--border");
+  const ink = read("--muted-foreground");
+  const warning = read("--destructive");
   const series = [read("--chart-1")];
   for (let i = 2; css.getPropertyValue(`--chart-${i}`).trim(); i++) series.push(read(`--chart-${i}`));
   return {

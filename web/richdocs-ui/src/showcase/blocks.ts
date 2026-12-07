@@ -26,6 +26,7 @@ import {
   SERVICES,
 } from "./fixtures";
 import type { Embedding, EmbeddingPoint } from "./payload";
+import { defined } from "@/lib/defined";
 
 type Json = Record<string, unknown>;
 
@@ -76,13 +77,13 @@ export function lineChart(tokens: Tokens): Json {
 export function highlightChart(tokens: Tokens, mode: Mode): Json {
   const p = tokens.canvas.plotly[mode];
   const greys = p.muted ?? [];
-  const accent = p.series[0]!;
+  const accent = defined(p.series[0], "categorical slot 1");
   const values = (name: string) => {
     const v = SERVICE_REQUESTS[name];
     if (!v || v.length !== MONTHS.length) throw new Error(`showcase: no monthly requests for ${name}`);
     return v;
   };
-  const end = (i: number) => values(SERVICES[i]!).at(-1)!;
+  const end = (name: string) => defined(values(name).at(-1), `the last month of ${name}`);
   const traces = SERVICES.map((name, i) => ({
     type: "scatter",
     mode: i === 0 ? "lines+markers" : "lines",
@@ -99,7 +100,7 @@ export function highlightChart(tokens: Tokens, mode: Mode): Json {
     xaxis: { range: [-0.3, MONTHS.length + 2] },
     annotations: SERVICES.map((name, i) => ({
       x: MONTHS.length - 0.9,
-      y: end(i),
+      y: end(name),
       xref: "x",
       yref: "y",
       text: name,
@@ -278,9 +279,10 @@ export function oklchBlock(tokens: Tokens, mode: Mode): Json {
   const meanLightness = p.series.reduce((sum, hex) => sum + rgbToOklch(hexToRgb(hex)).L, 0) / p.series.length;
   const series = p.series.map((hex, i) => ({ hex, label: `slot ${i + 1}` }));
   const seq = (p.sequential ?? []).map((hex, i) => ({ hex, label: `sequential ${i + 1}` }));
-  const steps = seq
-    .slice(1)
-    .map((d, i) => ({ source: project("oklch", seq[i]!.hex), target: project("oklch", d.hex) }));
+  const steps = seq.flatMap((d, i) => {
+    const next = seq[i + 1];
+    return next ? [{ source: project("oklch", d.hex), target: project("oklch", next.hex) }] : [];
+  });
   return {
     view: "orbit",
     space: "oklch",
@@ -351,7 +353,8 @@ export function japanMapBlock(tokens: Tokens, mode: Mode): Json {
   const th = tokens.themes[mode];
   const seq = p.sequential?.length ? p.sequential : [th.link ?? th.primary];
   const lastDay = Math.max(...JAPAN_STOPS.map((s) => s.day));
-  const dayColour = (day: number) => seq[Math.round(((day - 1) / (lastDay - 1)) * (seq.length - 1))]!;
+  const dayColour = (day: number) =>
+    defined(seq[Math.round(((day - 1) / (lastDay - 1)) * (seq.length - 1))], `the colour of tour day ${day}`);
   const at = new Map(JAPAN_STOPS.map((s) => [s.name, s.coordinates]));
   // The basemap follows the mode; outlines take the lighter ink, the usual white marker stroke on either basemap.
   const sum = (hex: string) => hexRgb(hex).reduce((a, v) => a + v, 0);

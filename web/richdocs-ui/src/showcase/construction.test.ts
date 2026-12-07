@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import { defined } from "@/lib/defined";
+
 import {
   expandFamilies,
   nodeLabel,
@@ -83,6 +85,6 @@ describe("expanding grouped nodes", () => {
     const out = expandFamilies(nodes, links, "categorical-NN");
     expect(out.nodes.map((n) => n.id)).toContain("categorical-NN::categorical-02");
     expect(out.links).toContainEqual({ source: "categorical-NN", target: "categorical-NN::categorical-01", reads: 1 });
-    expect(nodeLabel(out.nodes.at(-1)!, {})).toBe("--categorical-02");
+    expect(nodeLabel(defined(out.nodes.at(-1), "the last node"), {})).toBe("--categorical-02");
   });
 });

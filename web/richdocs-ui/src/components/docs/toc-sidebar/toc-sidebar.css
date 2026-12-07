@@ -305,6 +305,7 @@
   .toc-sidebar-toggle,
   .toc-sidebar-fold,
   .toc-sidebar-review {
+    /* biome-ignore lint/complexity/noImportantStyles: paper must lose the navigation whatever display a state rule or host utility set */
     display: none !important;
   }
   .toc-sidebar-fold-body[hidden] {

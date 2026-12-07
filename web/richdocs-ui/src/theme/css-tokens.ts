@@ -21,7 +21,8 @@ export function hexOf(colour: string): string {
   probe.fillStyle = "#000";
   probe.fillStyle = colour;
   probe.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = probe.getImageData(0, 0, 1, 1).data;
+  // A 1x1 read always holds four channels; the defaults only satisfy the type.
+  const [r = 0, g = 0, b = 0, a = 255] = probe.getImageData(0, 0, 1, 1).data;
   const hex = (n: number) => n.toString(16).padStart(2, "0");
   return `#${hex(r)}${hex(g)}${hex(b)}${a < 255 ? hex(a) : ""}`;
 }
@@ -132,7 +133,10 @@ function mermaidVariables({ style }: Reader): Record<string, unknown> {
     const path = key.split("-");
     const leaf = path.pop() ?? key;
     let node = out;
-    for (const part of path) node = (node[part] ??= {}) as Record<string, unknown>;
+    for (const part of path) {
+      node[part] ??= {};
+      node = node[part] as Record<string, unknown>;
+    }
     node[leaf] = typed(key, style.getPropertyValue(name).trim());
   }
   if (!Object.keys(out).length) throw new Error("richdocs: theme.css has --plotly-* surfaces but no --mermaid-* ones");

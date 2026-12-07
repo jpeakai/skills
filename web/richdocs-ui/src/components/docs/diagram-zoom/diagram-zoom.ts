@@ -104,7 +104,7 @@ export function svgZoom(svg: SVGSVGElement, widest: number = ZOOM_WIDEST): SvgZo
   const toSvg = (cx: number, cy: number): { x: number; y: number; s: number } => {
     const r = svg.getBoundingClientRect();
     const s = Math.min(r.width / vb.w, r.height / vb.h);
-    if (!(s > 0) || !isFinite(s)) return { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2, s: 0 };
+    if (!(s > 0) || !Number.isFinite(s)) return { x: vb.x + vb.w / 2, y: vb.y + vb.h / 2, s: 0 };
     const ox = r.left + (r.width - vb.w * s) / 2;
     const oy = r.top + (r.height - vb.h * s) / 2;
     return { x: vb.x + (cx - ox) / s, y: vb.y + (cy - oy) / s, s };
@@ -237,7 +237,7 @@ export function openZoom(content: ZoomContent, opener?: HTMLElement | SVGElement
     ["out", "−", "Zoom out"],
     ["fit", "Fit", "Fit to screen"],
     ["in", "+", "Zoom in"],
-  ]) {
+  ] as const) {
     const btn = doc.createElement("button");
     btn.type = "button";
     btn.setAttribute("data-diagram-zoom", what);
@@ -416,6 +416,29 @@ function zoomGraph(graph: ZoomGraph, createGraph: (options: CytoscapeOptions) =>
   }, opener);
 }
 
+type Picture = SVGSVGElement | HTMLImageElement;
+
+const isPicture = (el: Element | null): el is Picture => el instanceof SVGSVGElement || el instanceof HTMLImageElement;
+
+/** The picture a `frames` container holds, unless the container is already in the modal. */
+function framedPicture(target: Element, frames: string): Picture | null {
+  const frame = frames ? target.closest(frames) : null;
+  if (!frame || frame.closest(".diagram-zoom")) return null;
+  // The first picture in document order is the outermost one.
+  const inner = frame.querySelector("svg, img");
+  return isPicture(inner) ? inner : null;
+}
+
+/** The outermost svg is the picture; a nested svg is part of it. */
+function outermostPicture(hit: Element, pictures: string): Element {
+  let picture = hit;
+  for (let outer = hit.parentElement?.closest("svg"); outer?.closest(pictures); ) {
+    picture = outer;
+    outer = outer.parentElement?.closest("svg");
+  }
+  return picture;
+}
+
 /**
  * Wire a page. `pictures` selects the SVGs and images that open on click;
  * `exclude` names containers whose SVGs are interactive surfaces. Graphs are
@@ -429,22 +452,14 @@ export function initDiagramZoom(options: DiagramZoomOptions): DiagramZoomHandle 
   const frames = options.frames ?? "";
   if (graphOf && !createGraph) throw new Error("initDiagramZoom needs createGraph when graphOf is given");
 
-  const pictureAt = (target: Element): SVGSVGElement | HTMLImageElement | null => {
-    const frame = frames ? target.closest(frames) : null;
-    if (frame && !frame.closest(".diagram-zoom")) {
-      // The first picture in document order is the outermost one.
-      const inner = frame.querySelector("svg, img");
-      if (inner instanceof SVGSVGElement || inner instanceof HTMLImageElement) return inner;
-    }
-    let hit = target.closest(pictures);
+  const pictureAt = (target: Element): Picture | null => {
+    const framed = framedPicture(target, frames);
+    if (framed) return framed;
+    const hit = target.closest(pictures);
     if (!hit || hit.closest(".diagram-zoom")) return null;
     if (exclude && hit.closest(exclude)) return null;
-    // The outermost svg is the picture; a nested svg is part of it.
-    for (let outer = hit.parentElement?.closest("svg"); outer && outer.closest(pictures); ) {
-      hit = outer;
-      outer = outer.parentElement?.closest("svg");
-    }
-    return hit instanceof SVGSVGElement || hit instanceof HTMLImageElement ? hit : null;
+    const picture = outermostPicture(hit, pictures);
+    return isPicture(picture) ? picture : null;
   };
 
   const graphAt = (target: Element): { el: Element; graph: ZoomGraph } | null => {

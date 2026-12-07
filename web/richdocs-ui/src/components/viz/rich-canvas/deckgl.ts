@@ -92,47 +92,53 @@ const numbers = (value: unknown, what: string): number[] => {
   return value;
 };
 
+function fail(what: string): never {
+  throw new Error(`deckgl: ${what}`);
+}
+
+/** Reject a field of the wrong shape; absent fields take their defaults later. */
+function checkDeckFields(p: Json): void {
+  if (p.view !== undefined && p.view !== "orbit" && p.view !== "map") fail('view must be "orbit" or "map"');
+  if (p.space !== undefined && !isColourSpace(p.space)) fail("space must be rgb, oklab or oklch");
+  if (p.targetChroma !== undefined && typeof p.targetChroma !== "number") fail("targetChroma must be a number");
+  if (p.basemap !== undefined && p.basemap !== true && typeof p.basemap !== "string") {
+    fail("basemap must be true or a tile URL template");
+  }
+  if (p.initialViewState !== undefined && !isRecord(p.initialViewState)) fail("initialViewState must be an object");
+}
+
+function parseAnimate(raw: unknown): DeckBlock["animate"] {
+  if (raw === undefined) return undefined;
+  const a = isRecord(raw) ? raw : undefined;
+  if (!a || typeof a.loop !== "number" || a.loop <= 0) fail("animate.loop must be a positive number");
+  if (a.speed !== undefined && (typeof a.speed !== "number" || a.speed <= 0)) {
+    fail("animate.speed must be a positive number");
+  }
+  return { loop: a.loop, speed: typeof a.speed === "number" ? a.speed : 1 };
+}
+
+const basemapOf = (basemap: unknown): string | undefined =>
+  basemap === true ? OSM_TILES : typeof basemap === "string" ? basemap : undefined;
+
 export function parseDeckBlock(raw: unknown): DeckBlock {
   const p = requireRecord("deckgl", raw);
-  if (p.view !== undefined && p.view !== "orbit" && p.view !== "map") {
-    throw new Error('deckgl: view must be "orbit" or "map"');
-  }
-  if (p.space !== undefined && !isColourSpace(p.space)) throw new Error("deckgl: space must be rgb, oklab or oklch");
+  checkDeckFields(p);
   const layers = p.layers ?? [];
-  if (!Array.isArray(layers) || !layers.every(isRecord)) throw new Error("deckgl: layers must be an array of objects");
-  if (p.targetChroma !== undefined && typeof p.targetChroma !== "number") {
-    throw new Error("deckgl: targetChroma must be a number");
-  }
-  if (p.basemap !== undefined && p.basemap !== true && typeof p.basemap !== "string") {
-    throw new Error("deckgl: basemap must be true or a tile URL template");
-  }
-  if (p.initialViewState !== undefined && !isRecord(p.initialViewState)) {
-    throw new Error("deckgl: initialViewState must be an object");
-  }
-  if (p.animate !== undefined) {
-    const a = isRecord(p.animate) ? p.animate : undefined;
-    if (!a || typeof a.loop !== "number" || a.loop <= 0)
-      throw new Error("deckgl: animate.loop must be a positive number");
-    if (a.speed !== undefined && (typeof a.speed !== "number" || a.speed <= 0))
-      throw new Error("deckgl: animate.speed must be a positive number");
-  }
-  const view = p.view === "map" ? "map" : "orbit";
+  if (!Array.isArray(layers) || !layers.every(isRecord)) fail("layers must be an array of objects");
+  const basemap = basemapOf(p.basemap);
+  const animate = parseAnimate(p.animate);
   return {
-    view,
+    view: p.view === "map" ? "map" : "orbit",
     space: isColourSpace(p.space) ? p.space : "oklch",
     layers,
     gamut: numbers(p.gamut, "gamut"),
     ...(typeof p.targetChroma === "number" ? { targetChroma: p.targetChroma } : {}),
-    ...(p.basemap === true ? { basemap: OSM_TILES } : typeof p.basemap === "string" ? { basemap: p.basemap } : {}),
+    ...(basemap ? { basemap } : {}),
     ...(p.basemapStyle !== undefined ? { basemapStyle: p.basemapStyle } : {}),
     ...(isRecord(p.initialViewState) ? { initialViewState: p.initialViewState } : {}),
     controller: p.controller !== false,
     height: blockHeight("deckgl", p, 460),
-    ...(isRecord(p.animate)
-      ? {
-          animate: { loop: p.animate.loop as number, speed: typeof p.animate.speed === "number" ? p.animate.speed : 1 },
-        }
-      : {}),
+    ...(animate ? { animate } : {}),
   };
 }
 
@@ -179,49 +185,65 @@ export function buildLayers(deck: DeckLike, block: DeckBlock, pal: DeckPalette, 
   }
 
   block.layers.forEach((spec, i) => {
-    const { type, animated, ...props } = spec;
-    // An animated layer takes the scene clock; with no loop running it shows its final frame.
-    if (animated === true) props.currentTime = time ?? block.animate?.loop ?? 0;
-    const Layer: unknown = typeof type === "string" ? Reflect.get(deck, type) : undefined;
-    if (!isConstructor(Layer)) throw new Error(`deckgl: unknown layer type: ${String(type)}`);
-    props.id ??= `rich-canvas-layer-${i}`;
-    // Lit layers shade marks as solids, darkening each fill away from its own hex.
-    props.material ??= false;
-    // Hover tooltips fire only on pickable layers.
-    props.pickable ??= true;
-    const data: Datum[] = Array.isArray(props.data) ? props.data.filter(isRecord) : [];
-    const first = data[0];
-    if (orbit && typeof first?.hex === "string") {
-      // A datum carrying `hex` is its own position and colour.
-      const hexOf = (d: Datum): string => (typeof d.hex === "string" ? d.hex : "#000000");
-      props.getPosition ??= (d: Datum) => project(block.space, hexOf(d));
-      if (props.getColor === undefined && props.getFillColor === undefined) {
-        props.getColor = (d: Datum) => rgba255(hexOf(d));
-        props.getFillColor = (d: Datum) => rgba255(hexOf(d));
-      }
-      if (block.targetChroma) {
-        const hexes = data.flatMap((d) => (typeof d.hex === "string" ? [d.hex] : []));
-        layers.push(
-          new deck.LineLayer({
-            id: `${String(props.id)}-clip`,
-            data: clipSpokes(hexes, block.targetChroma, rgba255(pal.warning, 235)),
-            ...segmentAccessors,
-            getWidth: 3,
-          }),
-        );
-      }
-    } else if (first?.position !== undefined) {
-      // A point cloud outside colour space, such as an embedding, carries its own
-      // position and colour; PointCloudLayer would otherwise paint it all black.
-      props.getPosition ??= (d: Datum) => d.position;
-      if (first.color !== undefined && props.getColor === undefined && props.getFillColor === undefined) {
-        props.getColor = (d: Datum) => d.color;
-        props.getFillColor = (d: Datum) => d.color;
-      }
-    }
-    layers.push(new Layer(props));
+    layers.push(...authoredLayer(deck, block, pal, spec, i, time));
   });
   return layers;
+}
+
+/** One authored layer, preceded by its clip spokes when a colour-space layer asks for a target chroma. */
+function authoredLayer(deck: DeckLike, block: DeckBlock, pal: DeckPalette, spec: Json, i: number, time?: number) {
+  const { type, animated, ...props } = spec;
+  // An animated layer takes the scene clock; with no loop running it shows its final frame.
+  if (animated === true) props.currentTime = time ?? block.animate?.loop ?? 0;
+  const Layer: unknown = typeof type === "string" ? Reflect.get(deck, type) : undefined;
+  if (!isConstructor(Layer)) throw new Error(`deckgl: unknown layer type: ${String(type)}`);
+  props.id ??= `rich-canvas-layer-${i}`;
+  // Lit layers shade marks as solids, darkening each fill away from its own hex.
+  props.material ??= false;
+  // Hover tooltips fire only on pickable layers.
+  props.pickable ??= true;
+  const data: Datum[] = Array.isArray(props.data) ? props.data.filter(isRecord) : [];
+  const first = data[0];
+  const before: object[] = [];
+  if (block.view === "orbit" && typeof first?.hex === "string") {
+    colourSpaceAccessors(props, block);
+    if (block.targetChroma) before.push(clipLayer(deck, props, data, block.targetChroma, pal));
+  } else if (first?.position !== undefined) {
+    pointCloudAccessors(props, first);
+  }
+  return [...before, new Layer(props)];
+}
+
+const ownColour = (props: Json): boolean => props.getColor !== undefined || props.getFillColor !== undefined;
+
+/** A datum carrying `hex` is its own position and colour. */
+function colourSpaceAccessors(props: Json, block: DeckBlock): void {
+  const hexOf = (d: Datum): string => (typeof d.hex === "string" ? d.hex : "#000000");
+  props.getPosition ??= (d: Datum) => project(block.space, hexOf(d));
+  if (ownColour(props)) return;
+  props.getColor = (d: Datum) => rgba255(hexOf(d));
+  props.getFillColor = (d: Datum) => rgba255(hexOf(d));
+}
+
+function clipLayer(deck: DeckLike, props: Json, data: Datum[], targetChroma: number, pal: DeckPalette): object {
+  const hexes = data.flatMap((d) => (typeof d.hex === "string" ? [d.hex] : []));
+  return new deck.LineLayer({
+    id: `${String(props.id)}-clip`,
+    data: clipSpokes(hexes, targetChroma, rgba255(pal.warning, 235)),
+    ...segmentAccessors,
+    getWidth: 3,
+  });
+}
+
+/**
+ * A point cloud outside colour space, such as an embedding, carries its own
+ * position and colour; PointCloudLayer would otherwise paint it all black.
+ */
+function pointCloudAccessors(props: Json, first: Datum): void {
+  props.getPosition ??= (d: Datum) => d.position;
+  if (first.color === undefined || ownColour(props)) return;
+  props.getColor = (d: Datum) => d.color;
+  props.getFillColor = (d: Datum) => d.color;
 }
 
 export interface Tooltip {
@@ -258,24 +280,25 @@ export function tooltipFor(block: DeckBlock, pal: DeckPalette, theme: CanvasThem
     const hex = typeof o.hex === "string" ? o.hex : undefined;
     const label = [o.label, o.name, hex].find((v): v is string => typeof v === "string");
     if (!label) return null;
-    let body = label;
-    if (hex) {
-      const c = rgbToOklch(hexToRgb(hex));
-      const ceiling = maxChroma(c.L, c.H);
-      body += `\nL ${c.L.toFixed(3)}  C ${c.C.toFixed(3)}  H ${c.H.toFixed(1)}°`;
-      body += `\nsRGB ceiling here: ${ceiling.toFixed(3)}`;
-      // At the ceiling is a property of the hue; clipped needs a request that fell short.
-      if (c.C >= ceiling - CHROMA_EPSILON) body += "\nat the sRGB ceiling";
-      const target = block.targetChroma;
-      if (target && ceiling < target - CHROMA_EPSILON) {
-        body += `\nCLIPPED: asked ${target.toFixed(3)}, denied ${(target - ceiling).toFixed(3)}`;
-      }
-    }
     return {
-      text: body,
+      text: hex ? label + colourReadout(hex, block.targetChroma) : label,
       style: { ...box, fontFamily: theme.fontMono, fontSize: "11px", padding: "6px 8px", whiteSpace: "pre" },
     };
   };
+}
+
+/** A colour's OKLCH, its sRGB chroma ceiling, and whether a target chroma clipped. */
+function colourReadout(hex: string, target: number | undefined): string {
+  const c = rgbToOklch(hexToRgb(hex));
+  const ceiling = maxChroma(c.L, c.H);
+  let body = `\nL ${c.L.toFixed(3)}  C ${c.C.toFixed(3)}  H ${c.H.toFixed(1)}°`;
+  body += `\nsRGB ceiling here: ${ceiling.toFixed(3)}`;
+  // At the ceiling is a property of the hue; clipped needs a request that fell short.
+  if (c.C >= ceiling - CHROMA_EPSILON) body += "\nat the sRGB ceiling";
+  if (target && ceiling < target - CHROMA_EPSILON) {
+    body += `\nCLIPPED: asked ${target.toFixed(3)}, denied ${(target - ceiling).toFixed(3)}`;
+  }
+  return body;
 }
 
 /**
@@ -328,6 +351,40 @@ function loopClock(block: DeckBlock, apply: (time: number) => void): (() => void
   return () => cancelAnimationFrame(frame);
 }
 
+interface VectorMapParts {
+  deck: DeckLike;
+  maplibre: MapLibreLike | undefined;
+  pal: DeckPalette;
+  getTooltip: ReturnType<typeof tooltipFor>;
+}
+
+function vectorMapScene(el: HTMLElement, block: DeckBlock, parts: VectorMapParts): Scene {
+  const { deck, maplibre, pal, getTooltip } = parts;
+  if (!maplibre) throw new Error("deckgl: basemapStyle needs the host to pass maplibre");
+  if (!deck.MapboxOverlay) throw new Error("deckgl: basemapStyle needs deck.MapboxOverlay");
+  const v = block.initialViewState ?? {};
+  const map = new maplibre.Map({
+    container: el,
+    style: block.basemapStyle,
+    center: [num(v, "longitude", 0), num(v, "latitude", 0)],
+    zoom: num(v, "zoom", 1.2),
+    pitch: num(v, "pitch", 0),
+    bearing: num(v, "bearing", 0),
+    interactive: block.controller,
+    attributionControl: { compact: true },
+  });
+  const overlay = new deck.MapboxOverlay({
+    interleaved: false,
+    layers: buildLayers(deck, block, pal),
+    getTooltip,
+  }) as {
+    setProps?(props: Json): void;
+  };
+  map.addControl(overlay);
+  const stop = loopClock(block, (t) => overlay.setProps?.({ layers: buildLayers(deck, block, pal, t) }));
+  return { map, ...(stop ? { stop } : {}) };
+}
+
 export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<DeckBlock> {
   const { deck, maplibre } = options;
   const paletteOf = options.palette ?? deckPaletteFrom;
@@ -354,29 +411,7 @@ export function deckglRenderer(options: DeckRendererOptions): CanvasRenderer<Dec
 
       // Vector basemap: MapLibre owns the map and camera; deck rides on top as an overlay.
       if (block.view === "map" && block.basemapStyle !== undefined) {
-        if (!maplibre) throw new Error("deckgl: basemapStyle needs the host to pass maplibre");
-        if (!deck.MapboxOverlay) throw new Error("deckgl: basemapStyle needs deck.MapboxOverlay");
-        const v = block.initialViewState ?? {};
-        const map = new maplibre.Map({
-          container: el,
-          style: block.basemapStyle,
-          center: [num(v, "longitude", 0), num(v, "latitude", 0)],
-          zoom: num(v, "zoom", 1.2),
-          pitch: num(v, "pitch", 0),
-          bearing: num(v, "bearing", 0),
-          interactive: block.controller,
-          attributionControl: { compact: true },
-        });
-        const overlay = new deck.MapboxOverlay({
-          interleaved: false,
-          layers: buildLayers(deck, block, pal),
-          getTooltip,
-        }) as {
-          setProps?(props: Json): void;
-        };
-        map.addControl(overlay);
-        const stop = loopClock(block, (t) => overlay.setProps?.({ layers: buildLayers(deck, block, pal, t) }));
-        scenes.set(el, { map, ...(stop ? { stop } : {}) });
+        scenes.set(el, vectorMapScene(el, block, { deck, maplibre, pal, getTooltip }));
         return;
       }
 

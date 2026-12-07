@@ -12,6 +12,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 import { hexToRgb, rgbToOklch } from "@/components/viz/rich-canvas/colour-space";
+import { defined } from "@/lib/defined";
 import type { Mode } from "@/theme/tokens";
 import { CanvasBlock, type Renderers } from "./CanvasBlock";
 import {
@@ -105,11 +106,7 @@ function Specimen({ mode, values }: { mode: Mode; values: Record<string, string>
             <Tag>--card · --card-foreground</Tag>
             <div className="sc-sp-title">Monthly spend</div>
             <p>
-              Card text, with an inline{" "}
-              <a href="#top" onClick={(e) => e.preventDefault()}>
-                link
-              </a>{" "}
-              <Tag>--link</Tag>
+              Card text, with <a href="#ui-surfaces">an inline link</a> <Tag>--link</Tag>
             </p>
             <span className="sc-sp-badge">
               Available <Tag>badge · --link</Tag>
@@ -194,7 +191,7 @@ function Specimen({ mode, values }: { mode: Mode; values: Record<string, string>
 
 export function Surfaces({ brand }: { brand: Brand }) {
   return (
-    <Section eyebrow="shadcn/ui · neutrals by eye" title="UI Surfaces">
+    <Section eyebrow="shadcn/ui · neutrals by eye" title="UI Surfaces" id="ui-surfaces">
       <Lede>
         Real interface furniture in the profile's own shadcn roles, light and dark side by side, so the neutrals can be
         judged by eye. Every element names the variable it wears. Values come from this brand's{" "}
@@ -220,6 +217,7 @@ function sankeyBlock(d: ConstructionMode, mode: Mode, focus: string, hideDefault
     focus,
   );
   const index = new Map(nodes.map((n, i) => [n.id, i]));
+  const byId = new Map(nodes.map((n) => [n.id, n]));
   const c = FLOW[mode];
   const colourOf = (n: SankeyNode) =>
     n.kind === "stated"
@@ -268,7 +266,7 @@ function sankeyBlock(d: ConstructionMode, mode: Mode, focus: string, hideDefault
           value: links.map(() => 1),
           customdata: links.map((l) => l.reads),
           color: links.map((l) => {
-            const s = nodes[index.get(l.source)!]!;
+            const s = defined(byId.get(l.source), `the Sankey node ${l.source}`);
             const lit = focus && (l.target === focus || l.source === focus);
             return alpha(colourOf(s), lit ? 0.65 : 0.32);
           }),
@@ -286,8 +284,9 @@ function NeutralInputs({ d }: { d: ConstructionMode }) {
   const byId = new Map(d.nodes.map((n) => [n.id, n]));
   return (
     <ul className="sc-inputs">
-      {NEUTRALS.filter((r) => byId.has(r)).map((r) => {
-        const n = byId.get(r)!;
+      {NEUTRALS.flatMap((r) => {
+        const n = byId.get(r);
+        if (!n) return [];
         const inputs = d.links.filter((l) => l.target === r).map((l) => l.source.replace("param:", ""));
         return (
           <li key={r}>
@@ -350,7 +349,7 @@ function Flow({ d, mode, renderers }: { d: ConstructionMode; mode: Mode; rendere
 function paletteBlock(values: Record<string, string>) {
   const roles = paletteRoles(values);
   const point = (role: string) => {
-    const hex = values[role]!.slice(0, 7);
+    const hex = defined(values[role], `--${role}`).slice(0, 7);
     return { hex, label: `--${role}  ${hex}` };
   };
   const categorical = roles.filter((r) => r.startsWith("categorical-")).map(point);

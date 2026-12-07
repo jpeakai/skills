@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import type { Tokens } from "@/theme/canvas";
+import { defined } from "@/lib/defined";
 import { highlightChart, japanMapBlock, legTrip, mermaidSequence, STOP_RADIUS, subcategoryChart } from "./blocks";
 import { parseDeckBlock } from "@/components/viz/rich-canvas/deckgl";
 import { JAPAN_LEGS, JAPAN_STOPS, SPEND, SQL_QUERIES, TRAVEL_MODES, DEFAULT_SQL } from "./fixtures";
@@ -45,8 +46,8 @@ describe("subcategory line chart", () => {
     expect(block.data).toHaveLength(12);
     block.data.forEach((t, i) => {
       const f = Math.floor(i / 3);
-      expect(t.legendgroup).toBe(SPEND[f]!.family);
-      expect((t.line as Json).color).toBe(ramps[f]![i % 3]);
+      expect(t.legendgroup).toBe(SPEND[f]?.family);
+      expect((t.line as Json).color).toBe(ramps[f]?.[i % 3]);
       expect((t.y as number[]).length).toBe(12);
     });
   });
@@ -97,7 +98,11 @@ describe("checkout sequence diagram", () => {
 
 describe("Japan tour map", () => {
   const block = japanMapBlock(tokens, "light") as { layers: Json[]; initialViewState: Json };
-  const layer = (id: string) => block.layers.find((l) => l.id === id)!;
+  const layer = (id: string) =>
+    defined(
+      block.layers.find((l) => l.id === id),
+      `layer ${id}`,
+    );
 
   test("frames Japan", () => {
     expect(block.initialViewState.longitude as number).toBeGreaterThan(132);
@@ -119,7 +124,7 @@ describe("Japan tour map", () => {
     for (const d of data) {
       const slot = TRAVEL_MODES.indexOf(d.mode as (typeof TRAVEL_MODES)[number]);
       expect(colour(d).slice(0, 3)).toEqual(
-        [0, 1, 2].map((i) => parseInt(SERIES[slot]!.slice(1 + i * 2, 3 + i * 2), 16)),
+        [0, 1, 2].map((i) => parseInt(defined(SERIES[slot], `slot ${slot}`).slice(1 + i * 2, 3 + i * 2), 16)),
       );
     }
   });
@@ -135,7 +140,7 @@ describe("DuckDB example queries", () => {
   test("offers three distinct queries, the default first", () => {
     expect(SQL_QUERIES.length).toBeGreaterThanOrEqual(2);
     expect(SQL_QUERIES.length).toBeLessThanOrEqual(3);
-    expect(SQL_QUERIES[0]!.sql).toBe(DEFAULT_SQL);
+    expect(SQL_QUERIES[0]?.sql).toBe(DEFAULT_SQL);
     expect(new Set(SQL_QUERIES.map((q) => q.id)).size).toBe(SQL_QUERIES.length);
     for (const q of SQL_QUERIES) expect(q.sql).toContain("FROM requests");
   });
@@ -165,24 +170,29 @@ describe("DuckDB cells", () => {
 describe("muted series chart", () => {
   const block = highlightChart(tokens, "light") as { data: Json[]; layout: Json };
   const ys = block.data.map((t) => t.y as number[]);
-  const steps = (y: number[]) => y.slice(1).map((v, i) => v - y[i]!);
+  const steps = (y: number[]) => y.slice(1).map((v, i) => v - defined(y[i], `point ${i}`));
 
   test("no series is a straight line", () => {
     for (const y of ys) expect(new Set(steps(y)).size).toBeGreaterThan(1);
   });
 
   test("the accented series starts inside the pack and ends above it", () => {
-    const [accent, ...rest] = ys;
-    const first = rest.map((y) => y[0]!);
-    expect(accent![0]!).toBeGreaterThan(Math.min(...first));
-    expect(accent![0]!).toBeLessThan(Math.max(...first));
-    expect(accent!.at(-1)!).toBeGreaterThan(Math.max(...rest.map((y) => y.at(-1)!)));
+    const [accent = [], ...rest] = ys;
+    const start = (y: number[]) => defined(y[0], "the first month");
+    const end = (y: number[]) => defined(y.at(-1), "the last month");
+    const first = rest.map(start);
+    expect(start(accent)).toBeGreaterThan(Math.min(...first));
+    expect(start(accent)).toBeLessThan(Math.max(...first));
+    expect(end(accent)).toBeGreaterThan(Math.max(...rest.map(end)));
   });
 });
 
 describe("animated journey", () => {
   const block = japanMapBlock(tokens, "light") as { animate: { loop: number; speed: number }; layers: Json[] };
-  const journey = block.layers.find((l) => l.id === "japan-journey")!;
+  const journey = defined(
+    block.layers.find((l) => l.id === "japan-journey"),
+    "the japan-journey layer",
+  );
 
   test("is a TripsLayer on the block's loop, every leg timed in order", () => {
     expect(journey.type).toBe("TripsLayer");
@@ -191,8 +201,8 @@ describe("animated journey", () => {
     let last = -1;
     for (const d of data) {
       expect(d.timestamps).toHaveLength(d.path.length);
-      expect(d.timestamps[0]!).toBeGreaterThanOrEqual(last);
-      last = d.timestamps.at(-1)!;
+      expect(d.timestamps[0]).toBeGreaterThanOrEqual(last);
+      last = defined(d.timestamps.at(-1), "the last timestamp");
     }
     expect(block.animate.loop).toBeGreaterThan(last);
   });
@@ -200,8 +210,9 @@ describe("animated journey", () => {
   test("a leg starts and ends on its stops", () => {
     const { path, timestamps } = legTrip([139.7, 35.7], [139.1, 35.2], 20);
     expect(path[0]).toEqual([139.7, 35.7]);
-    expect(path.at(-1)![0]).toBeCloseTo(139.1);
-    expect(path.at(-1)![1]).toBeCloseTo(35.2);
+    const [lon = Number.NaN, lat = Number.NaN] = path.at(-1) ?? [];
+    expect(lon).toBeCloseTo(139.1);
+    expect(lat).toBeCloseTo(35.2);
     expect(timestamps[0]).toBe(20);
   });
 

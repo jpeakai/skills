@@ -14,9 +14,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { categoryColour, categorySlots } from "@/components/viz/rich-cytoscape/palette";
-import { cn } from "@/lib/utils";
 import type { StatusKey, Tokens } from "@/theme/canvas";
 import type { Mode } from "@/theme/tokens";
+import { defined } from "@/lib/defined";
 import {
   barChart,
   divergingChart,
@@ -39,12 +39,14 @@ import { CanvasBlock, type Renderers } from "./CanvasBlock";
 import { composite, deuteranopia, divergingSteps, firstFamily, inkOn } from "./colour";
 import { isLoaded, runQuery, type QueryResult } from "./duckdb";
 import { resolveDrawio } from "./drawio";
-import { GREEN_RED, JAPAN_STOPS, SPEND, SQL_QUERIES, TRAVEL_MODES } from "./fixtures";
+import { GREEN_RED, SPEND, SQL_QUERIES, TRAVEL_MODES } from "./fixtures";
 import type { Architecture, Embedding, ShowcasePayload } from "./payload";
 import { useShowcase } from "./store";
 import { Lede, Note, Panel, Section } from "./furniture";
 import { Construction, PaletteOklch, Surfaces } from "./ThemeAudit";
+import { keyed } from "./keyed";
 import { readRamps } from "./theme-vars";
+import { useThemed } from "./use-themed";
 import { hexOf } from "@/theme/css-tokens";
 
 interface Ctx {
@@ -108,11 +110,11 @@ function Hero({ name }: { name: string }) {
 
 const SURFACES = ["background", "card", "border", "mutedForeground", "foreground", "primary"] as const;
 
-function Palette({ tokens, mode, children }: Ctx & { children?: ReactNode }) {
+function Palette({ tokens, mode, ctxKey, children }: Ctx & { children?: ReactNode }) {
   const th = tokens.themes[mode];
   const series = tokens.canvas.plotly[mode].series;
   // The ramps are the live theme's variables, read after the brand and mode switch.
-  const shades = useMemo(() => readRamps(series.length, 5), [tokens, mode, series.length]);
+  const shades = useThemed(() => readRamps(series.length, 5), `${ctxKey}-${series.length}`);
   return (
     <Section eyebrow="Design tokens" title="Colour Palette">
       <h3>Theme surfaces</h3>
@@ -128,8 +130,8 @@ function Palette({ tokens, mode, children }: Ctx & { children?: ReactNode }) {
         separated. A category is simply the next slot.
       </Note>
       <Ramp label="Categorical palette slots">
-        {series.map((c, i) => (
-          <Swatch key={i} hex={c} label={String(i + 1)} sub={c} />
+        {keyed("slot", series).map((s) => (
+          <Swatch key={s.key} hex={s.value} label={String(s.at + 1)} sub={s.value} />
         ))}
       </Ramp>
       <h4>Shades</h4>
@@ -138,13 +140,16 @@ function Palette({ tokens, mode, children }: Ctx & { children?: ReactNode }) {
         for members, tones or bands within one category.
       </Note>
       {shades ? (
-        shades.map((row, f) => (
-          <Ramp key={f} label={`Shades of categorical slot ${f + 1}`}>
-            {row.map((c, j) => (
-              <Swatch key={j} hex={c} label={`${String(f + 1).padStart(2, "0")}-${j + 1}`} sub={c} height={44} />
-            ))}
-          </Ramp>
-        ))
+        shades.map((row, f) => {
+          const family = String(f + 1).padStart(2, "0");
+          return (
+            <Ramp key={`palette-${family}`} label={`Shades of categorical slot ${f + 1}`}>
+              {keyed(`palette-${family}`, row).map((s) => (
+                <Swatch key={s.key} hex={s.value} label={`${family}-${s.at + 1}`} sub={s.value} height={44} />
+              ))}
+            </Ramp>
+          );
+        })
       ) : (
         <Note>This theme sets no palette shades.</Note>
       )}
@@ -196,17 +201,17 @@ function Typography({ tokens }: Ctx) {
   );
 }
 
-function Charts({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) {
+function Charts({ tokens, mode, ctxKey, renderers }: Ctx & { renderers: Renderers }) {
   const p = tokens.canvas.plotly[mode];
   const bar = useMemo(() => barChart(tokens, mode), [tokens, mode]);
-  const line = useMemo(() => lineChart(tokens), [tokens, mode]);
+  const line = useThemed(() => lineChart(tokens), ctxKey);
   const highlight = useMemo(() => highlightChart(tokens, mode), [tokens, mode]);
   const heat = useMemo(() => heatmapChart(tokens, mode), [tokens, mode]);
   // The ramps are the live theme's variables, read after the brand and mode switch.
-  const subcategory = useMemo(() => {
+  const subcategory = useThemed(() => {
     const ramps = readRamps(SPEND.length, 3);
     return ramps ? subcategoryChart(tokens, ramps) : null;
-  }, [tokens, mode]);
+  }, ctxKey);
   const seq = p.sequential ?? [];
   return (
     <Section eyebrow="Brand colourway" title="Plotly.js: Charts">
@@ -241,8 +246,8 @@ function Charts({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) {
         directly.
       </Note>
       <Ramp label="Muted greys">
-        {(p.muted ?? []).map((c, i) => (
-          <Swatch key={i} hex={c} label={`grey ${i + 1}`} sub={c} />
+        {keyed("grey", p.muted ?? []).map((s) => (
+          <Swatch key={s.key} hex={s.value} label={`grey ${s.at + 1}`} sub={s.value} />
         ))}
       </Ramp>
       <Panel>
@@ -251,8 +256,13 @@ function Charts({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) {
       <h3>Sequential scale</h3>
       <Note>Magnitude. Lightness strictly monotone, so the steps can be ranked. Never a rainbow.</Note>
       <Ramp label="Sequential scale">
-        {seq.map((c, i) => (
-          <Swatch key={i} hex={c} label={i === 0 ? "low" : i === seq.length - 1 ? "high" : ""} sub={c} />
+        {keyed("sequential", seq).map((s) => (
+          <Swatch
+            key={s.key}
+            hex={s.value}
+            label={s.at === 0 ? "low" : s.at === seq.length - 1 ? "high" : ""}
+            sub={s.value}
+          />
         ))}
       </Ramp>
       <div>
@@ -297,8 +307,8 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
               {s.d.label ?? s.key} <span className="font-normal text-muted-foreground">· {s.note}</span>
             </h5>
             <Ramp label={`${s.d.label ?? s.key} scale`}>
-              {divergingSteps(s.d).map((c, i) => (
-                <Swatch key={i} hex={c} label={ends[i]} sub={c} />
+              {keyed(s.key, divergingSteps(s.d)).map((step) => (
+                <Swatch key={step.key} hex={step.value} label={ends[step.at]} sub={step.value} />
               ))}
             </Ramp>
           </div>
@@ -317,8 +327,8 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
           <div key={s.key} className="mb-4">
             <div className="text-sm font-semibold">{s.d.label ?? s.key}</div>
             <Ramp label={`${s.d.label ?? s.key} under deuteranopia`}>
-              {divergingSteps(s.d).map((c, i) => (
-                <Swatch key={i} hex={deuteranopia(c)} height={44} />
+              {keyed(s.key, divergingSteps(s.d)).map((step) => (
+                <Swatch key={step.key} hex={deuteranopia(step.value)} height={44} />
               ))}
             </Ramp>
           </div>
@@ -328,8 +338,8 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
             green to red · what this system refuses to ship
           </div>
           <Ramp label="Green to red under deuteranopia">
-            {greenRed.map((c, i) => (
-              <Swatch key={i} hex={deuteranopia(c)} height={44} />
+            {keyed("green-red", greenRed).map((s) => (
+              <Swatch key={s.key} hex={deuteranopia(s.value)} height={44} />
             ))}
           </Ramp>
           <div className="text-xs text-muted-foreground">
@@ -369,7 +379,7 @@ function Diverging({ tokens, mode, renderers }: Ctx & { renderers: Renderers }) 
 
 function Graph({ categories, renderers, ctxKey }: { categories: string[]; renderers: Renderers; ctxKey: string }) {
   // A new object per brand and mode, so the block redraws with the new palette.
-  const block = useMemo(() => graphBlock(categories), [categories, ctxKey]);
+  const block = useThemed(() => graphBlock(categories), `${ctxKey}-${categories.join(",")}`);
   return (
     <Section eyebrow="Dagre layout · compound nodes" title="Cytoscape.js: Network Graphs">
       <Note>Hover a service to light its flows. The button opens the graph full screen, where the wheel zooms.</Note>
@@ -531,7 +541,7 @@ function MapLegend({ tokens, mode }: { tokens: Tokens; mode: Mode }) {
   const seq = p.sequential ?? [];
   return (
     <div className="sc-map-legend">
-      <div className="sc-map-legend-group" aria-label="Travel mode">
+      <div className="sc-map-legend-group">
         <span className="sc-eyebrow">Travel mode</span>
         {TRAVEL_MODES.map((m) => (
           <span key={m} className="sc-map-key">
@@ -540,7 +550,7 @@ function MapLegend({ tokens, mode }: { tokens: Tokens; mode: Mode }) {
           </span>
         ))}
       </div>
-      <div className="sc-map-legend-group" aria-label="Stops">
+      <div className="sc-map-legend-group">
         <span className="sc-eyebrow">Stops</span>
         <span className="sc-map-key">
           <span className="sc-map-dot" style={{ width: STOP_RADIUS * 2, height: STOP_RADIUS * 2 }} />
@@ -551,7 +561,7 @@ function MapLegend({ tokens, mode }: { tokens: Tokens; mode: Mode }) {
           day trip
         </span>
       </div>
-      <div className="sc-map-legend-group" aria-label="Tour day">
+      <div className="sc-map-legend-group">
         <span className="sc-eyebrow">Tour day</span>
         <span className="sc-map-key">
           day 1
@@ -578,7 +588,7 @@ function CosineReadout({ embedding, selected }: { embedding: Embedding; selected
       </Panel>
     );
   }
-  const distance = embedding.cosine[a.idx]![b.idx]!;
+  const distance = defined(embedding.cosine[a.idx]?.[b.idx], `the cosine distance of points ${a.idx} and ${b.idx}`);
   const same = a.topic === b.topic;
   return (
     <Panel>
@@ -599,33 +609,38 @@ function CosineReadout({ embedding, selected }: { embedding: Embedding; selected
   );
 }
 
+const FIRST_QUERY = defined(SQL_QUERIES[0], "the first example SQL query");
+
 function Sql({ tokens, mode, url, renderers }: Ctx & { url: string; renderers: Renderers }) {
-  const [picked, setPicked] = useState(SQL_QUERIES[0]!.id);
-  const [sql, setSql] = useState(SQL_QUERIES[0]!.sql);
+  const [picked, setPicked] = useState(FIRST_QUERY.id);
+  const [sql, setSql] = useState(FIRST_QUERY.sql);
   const [status, setStatus] = useState("Loading DuckDB (several MB, once) to run the first query…");
   const [result, setResult] = useState<QueryResult | null>(null);
   const chart = useMemo(
     () => (result ? sqlChart(tokens, mode, result.cols, result.rows) : null),
     [tokens, mode, result],
   );
-  const run = async (text: string = sql) => {
-    setStatus(isLoaded() ? "Running…" : "Loading DuckDB (several MB, first run only)…");
-    try {
-      const r = await runQuery(url, text);
-      setResult(r);
-      setStatus(`${r.rows.length} row${r.rows.length === 1 ? "" : "s"} · DuckDB WASM, in the browser`);
-    } catch (error) {
-      setStatus(`SQL error: ${error instanceof Error ? error.message : String(error)}`);
-    }
-  };
+  const execute = useCallback(
+    async (text: string) => {
+      setStatus(isLoaded() ? "Running…" : "Loading DuckDB (several MB, first run only)…");
+      try {
+        const r = await runQuery(url, text);
+        setResult(r);
+        setStatus(`${r.rows.length} row${r.rows.length === 1 ? "" : "s"} · DuckDB WASM, in the browser`);
+      } catch (error) {
+        setStatus(`SQL error: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    },
+    [url],
+  );
+  const run = (text: string = sql) => execute(text);
   // The default query runs at rest, so the section is complete before anyone clicks.
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    void run(SQL_QUERIES[0]!.sql);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    void execute(FIRST_QUERY.sql);
+  }, [execute]);
   const pick = (id: string) => {
     const q = SQL_QUERIES.find((x) => x.id === id);
     if (!q) return;
@@ -693,8 +708,8 @@ function Sql({ tokens, mode, url, renderers }: Ctx & { url: string; renderers: R
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {result.rows.map((row, i) => (
-                  <TableRow key={i}>
+                {keyed("row", result.rows).map(({ key, value: row }) => (
+                  <TableRow key={key}>
                     {result.cols.map((c) => (
                       <TableCell key={c} className={typeof row[c] === "number" ? "font-mono" : undefined}>
                         {row[c] === null || row[c] === undefined ? "" : String(row[c])}
@@ -743,6 +758,7 @@ function ArchitectureFigure({ arch }: { arch: Architecture }) {
     <div className="pt-6">
       <h4 className="sc-subhead">{arch.title}</h4>
       <p className="sc-note">{arch.caption}</p>
+      {/* biome-ignore lint/security/noDangerouslySetInnerHtml: arch.svg is markup showcase.py composes from the vendored stencil pack, not user input */}
       <div className="sc-panel" dangerouslySetInnerHTML={{ __html: arch.svg }} />
       <div className="flex flex-wrap items-center gap-2 pt-3">
         <Button variant="outline" size="sm" className="sc-pill" onClick={() => save("svg")}>

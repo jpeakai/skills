@@ -41,13 +41,11 @@ const channels = (hex: string): [number, number, number] => {
 export function mixHex(a: string, b: string, t: number): string {
   const x = channels(a);
   const y = channels(b);
-  return `#${x
-    .map((v, i) =>
-      Math.round(v * (1 - t) + y[i]! * t)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
+  const blend = (v: number, w: number) =>
+    Math.round(v * (1 - t) + w * t)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${blend(x[0], y[0])}${blend(x[1], y[1])}${blend(x[2], y[2])}`;
 }
 
 /**

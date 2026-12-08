@@ -34,16 +34,18 @@ Missing canonical inputs fail even when other mirrors were successfully regenera
 
 The Tool's tests also enforce marketplace publication constraints.
 
-`check-worktree` permits generated mirror changes but rejects uncommitted authored files.
+`sync` also writes each plugin's version from `plugins/<plugin>/plugin.json` into its Claude and Codex manifests.
+
+`check-worktree` permits generated mirror and derived manifest changes but rejects uncommitted authored files.
 `commit --push` requires `main`, an empty staging index and only generated changes; it commits those changes and pushes normally without force.
-`tag --push` creates and pushes missing annotated version tags from the Claude plugin manifests.
+`tag --push` creates and pushes missing annotated version tags from the authored `plugins/<plugin>/plugin.json` manifests.
 Existing tags remain unchanged.
 These publication commands mutate Git state and are invoked by the main-branch workflow after validation.
 
-`version <major|minor|patch> <plugin>` fetches `origin/main`, increments the plugin's version found there and writes it to all three manifests.
+`version <major|minor|patch> <plugin>` fetches `origin/main`, increments the plugin's `plugins/<plugin>/plugin.json` version found there and writes it to that manifest.
 Repeat runs on one branch give the same version, because the base is always `origin/main`.
-It then runs `validate` and returns its status on failure, committing and pushing nothing.
-`--commit` commits only the three manifests; `--push` also commits, then pushes the current branch, and refuses `main`.
+It then runs `sync` and `validate` and returns their status on failure, committing and pushing nothing.
+`--commit` commits only `plugins/<plugin>/plugin.json`; `--push` also commits, then pushes the current branch, and refuses `main`.
 Unknown plugin names fail and list the plugins in `plugins/composition.yaml`.
 
 Run the complete local gate:

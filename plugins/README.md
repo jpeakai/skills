@@ -100,7 +100,7 @@ flowchart TB
     classDef host   fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
-The two manifests are hand-written per pack; only `skills/` and `hooks/` are generated.
+The manifests are hand-written per pack, except that sync writes the version from `plugin.json` into the Claude and Codex manifests; `skills/` and `hooks/` are generated.
 The hook test suite stays canonical and is deliberately not shipped.
 Only a pack that sets `hooks: true` in `composition.yaml` gets a `hooks/` directory.
 
@@ -141,7 +141,8 @@ It is generated output, and the next sync overwrites it.
 | Change the hook | `../hooks/` | `make fix` for validation; omit generated copies from the PR |
 | Add or remove a skill from a pack | [`composition.yaml`](composition.yaml) | `make fix` for validation; omit generated copies from the PR |
 | Update a plugin overview | that pack's `README.md` | `make docs-ci` |
-| Change a pack's name, version or blurb | that pack's three `plugin.json` files | `make ci` |
+| Bump a pack's version | that pack's root `plugin.json` only | `make fix` for validation; omit the derived manifests from the PR |
+| Change a pack's name or blurb | that pack's three `plugin.json` files | `make ci` |
 
 Each pack carries three manifests, one per ecosystem:
 
@@ -153,12 +154,13 @@ Each pack carries three manifests, one per ecosystem:
 - `plugin.json` at the pack root for Kiro.
   The [Agent Plugins](https://agent-plugins.org/) manifest that makes the pack a Kiro power; Kiro requires `keywords`.
 
+The root `plugin.json` holds the authored version; sync copies it into the other two.
 `validate_plugins.py` asserts the three agree on name and version, so a rename cannot land half-done.
 
 ## Release tags
 
 Feature PRs contain canonical skill and hook changes, composition, manifests and plugin overviews.
-Generated `plugins/*/skills/` and `plugins/*/hooks/` copies stay out of feature PRs.
+Generated `plugins/*/skills/` and `plugins/*/hooks/` copies, and the derived Claude and Codex manifest versions, stay out of feature PRs.
 The pull-request job builds them locally and runs layout validation and publication tests with read-only repository permissions.
 
 Every push to `main` runs [`tag-plugin-versions.yml`](../.github/workflows/tag-plugin-versions.yml).
@@ -172,7 +174,7 @@ Repository rules must permit the workflow token to push this generated commit.
 The workflow uses [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token), whose pushes do not trigger another workflow run.
 
 It tags the validated commit for each plugin version that has no tag yet, named without the `jpai-` prefix: `jpai-ccw` at `0.1.0` becomes `ccw/v0.1.0`.
-An existing tag is never moved, so bump the version in all three manifests to release a change.
+An existing tag is never moved, so bump the version in the pack's root `plugin.json` to release a change.
 Preview the tags with `uv run --project tools/plugin-ci plugin-ci tag --dry-run`.
 
 ## Checks

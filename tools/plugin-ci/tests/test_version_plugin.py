@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from plugin_ci.app import main
-from plugin_ci.commands.version_plugin import increment, known_plugins, write_version
+from plugin_ci.commands.manifests import write_version
+from plugin_ci.commands.version_plugin import increment, known_plugins
 
 REPO = Path(__file__).resolve().parents[3]
 

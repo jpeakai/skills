@@ -11,6 +11,7 @@ import pytest
 from ruamel.yaml import YAML
 
 from plugin_ci.app import main
+from plugin_ci.commands.manifests import DERIVED
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -80,6 +81,14 @@ def test_authored_changes_are_rejected(repo: Path, path: str) -> None:
 
 def test_check_allows_uncommitted_generated_output(repo: Path) -> None:
     (repo / "plugins/example/skills/example/SKILL.md").write_text("new\n")
+    assert invoke(repo, "check-worktree") == 0
+
+
+@pytest.mark.parametrize("derived", DERIVED)
+def test_derived_manifests_are_generated_output(repo: Path, derived: str) -> None:
+    manifest = repo / "plugins/example" / derived
+    manifest.parent.mkdir()
+    manifest.write_text('{\n  "version": "1.1.0"\n}\n')
     assert invoke(repo, "check-worktree") == 0
 
 
@@ -154,11 +163,14 @@ def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> N
     source = repo / "skills/example/SKILL.md"
     source.parent.mkdir(parents=True)
     source.write_text("canonical change\n")
-    manifest = repo / "plugins/example/.claude-plugin/plugin.json"
-    manifest.parent.mkdir()
-    manifest.write_text(json.dumps({"name": "example", "version": "1.0.0"}))
+    # The PR bumps only the authored manifest; both derived manifests still say 1.0.0.
+    (repo / "plugins/example/plugin.json").write_text(json.dumps({"name": "example", "version": "1.1.0"}, indent=2))
+    for derived in DERIVED:
+        manifest = repo / "plugins/example" / derived
+        manifest.parent.mkdir()
+        manifest.write_text(json.dumps({"name": "example", "version": "1.0.0"}, indent=2))
     run(repo, "add", ".")
-    run(repo, "commit", "-m", "canonical sources only")
+    run(repo, "commit", "-m", "canonical sources and authored version only")
     source_commit = run(repo, "rev-parse", "HEAD")
     subprocess.run(
         [sys.executable, "-m", "plugin_ci", "--project-dir", str(repo), "sync"],
@@ -174,10 +186,13 @@ def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> N
         check=True,
         capture_output=True,
     )
-    release = run(repo, "rev-parse", "example/v1.0.0^{commit}")
+    release = run(repo, "rev-parse", "example/v1.1.0^{commit}")
     assert release == run(repo, "rev-parse", "origin/main")
     assert release != source_commit
-    assert run(repo, "show", "example/v1.0.0:plugins/example/skills/example/SKILL.md") == "canonical change"
+    assert run(repo, "show", "example/v1.1.0:plugins/example/skills/example/SKILL.md") == "canonical change"
+    for derived in DERIVED:
+        published = json.loads(run(repo, "show", f"example/v1.1.0:plugins/example/{derived}"))
+        assert published["version"] == "1.1.0"
 
 
 def test_check_rejects_staged_authored_change_even_when_worktree_matches_head(

@@ -16,6 +16,7 @@ The skill identifies missing conventions rather than inventing them.
 - `wip` gathers the current user's issues, PRs, branches and worktrees, then considers backlog work when none is active.
 - A plan whose estimate exceeds the repository's pull request size rule proposes sub-issues; a branch that grows past it asks whether to split or continue.
 - `cleanup` prepares a plan and asks once before closing tickets or removing branches and worktrees.
+- Work happens one issue at a time in the current working directory unless the repository or the maintainer asks for worktrees.
 
 ## Repository-led workflow
 

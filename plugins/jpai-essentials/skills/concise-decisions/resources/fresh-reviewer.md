@@ -37,6 +37,8 @@ including every decision record the question's "Checked:" line names; search for
   A15. Does the recommendation's wording match its confidence?
 
 Part B: five-question check, as the user, from this surface alone. Do not read the repository for Part B.
+  B0. Before answering B1 to B5, restate in your own plain words, with no record IDs and no quotation:
+      the fault (what is broken and where, or "nothing is broken"), and the choice (what is being decided).
   B1. Can I make an informed decision from what is presented?
   B2. Do I understand why this question is being asked now, and why it is the most impactful one?
   B3. Do I understand why prior decisions do not already answer it, and does the question say what was checked?
@@ -55,7 +57,12 @@ the rows favour, or that the Recommendation names the lens it overrules. Report 
 
 ## Acting on the verdicts
 
-- **All twenty yes:** send the question (step 4.5).
+- **Compare the restatement first.** Before reading any verdict, compare the reviewer's B0 restatement with what
+  you meant: the same fault and the same choice. A mismatch fails B1 whatever the reviewer answered. Fix the lead or
+  the fault triage, not the options, and review the revision afresh.
+- **All twenty yes and the restatement matches:** send the question (step 4.5).
+- **A finding that asks for more detail:** put the detail in the question's appendix. A revision never grows the
+  plain-language lead; when a finding cannot be met without growing it, the question is too big, so split it.
 - **A "no" in Part A:** go back to narrowing or research, not to rewording.
 - **A "no" in Part B:** fix the question, then spawn a new reviewer for the revision. Never send a reviewer its own
   earlier verdicts.
@@ -64,3 +71,23 @@ the rows favour, or that the Recommendation names the lens it overrules. Report 
 - **An unverifiable flip claim:** verify it yourself, or name it as an assumption in `Already settled`.
 - **A verdict you disagree with:** you may overrule it only with evidence the reviewer lacked. State the overruling
   in one line above the question.
+
+## Re-asks escalate
+
+A pass is each time a question about the same problem reaches the user: the first ask, and every re-ask after a
+rejection or an `explain`, `show` or `other` route. Each pass is a sign the framing failed, so each one costs more.
+
+| Pass | Review rounds, minimum | Plain-language lead | Self-review |
+|---|---|---|---|
+| 1 | 1 | at most three sentences | the brief above |
+| 2 | 2 | shorter than pass 1, fewer record IDs and caveats | the zoom-out check first, then the brief |
+| 3 | 4 | shorter than pass 2 | as pass 2, plus the extra question below |
+| n | 2^(n-1) | shorter than pass n-1 | as pass 3 |
+
+- **Each round is a new reviewer.** Spawn it fresh; never send it earlier verdicts.
+- **From pass 2, add to the brief:** `What is this question missing in how it frames the problem, so the user can
+  follow it on the next presentation? Answer in one plain sentence.`
+- **From pass 3, the drafter's own review is harsher.** Before spawning reviewers, cut every sentence the decision
+  survives without, and name in one line what changed in the question's shape since the last pass.
+- **The zoom-out check runs first on every re-ask** (SKILL.md *Zoom out before you frame*). A re-ask is the strongest
+  sign of hyperfixation.

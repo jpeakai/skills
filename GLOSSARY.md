@@ -133,6 +133,23 @@ Each Harness reads its own manifest and hook wiring.
 
 The person responsible for the repository's Requirements and accepted decisions.
 
+## Markdown Code Fence
+
+A Markdown block opened and closed by a run of backticks or tildes, whose info string names its language, such as `mermaid`.
+A Mermaid diagram is published as MermaidJS syntax inside one.
+Never shorten it to "fence".
+
+## Markdown Frontmatter
+
+The YAML block between `---` lines at the top of a Markdown file.
+It is not the MermaidJS Frontmatter of any diagram in that file; always say which one is meant.
+
+## MermaidJS Frontmatter
+
+The YAML block between `---` lines at the top of a diagram's MermaidJS syntax, whose `config:` key carries that diagram's Mermaid configuration.
+It is the only styling a published diagram carries, because the host calls Mermaid's `initialize()` itself.
+It is not Markdown Frontmatter; always say which one is meant.
+
 ## Noise
 
 Review feedback that lacks actionable evidence or distracts from the pull request's intent.

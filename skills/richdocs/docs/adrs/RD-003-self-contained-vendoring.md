@@ -13,7 +13,7 @@
 
 #### Given
 
-A companion once shipped an unparseable `mindmap` fence, and the first fix pointed richdocs at a sibling skill's scripts.
+A companion once shipped an unparseable `mindmap` diagram in a Markdown Code Fence, and the first fix pointed richdocs at a sibling skill's scripts.
 The user overruled it: **richdocs must stand on its own; it must not rely on or be aware of sibling skills.**
 A harness registers every `SKILL.md` beneath a plugin as a skill, so a vendored `SKILL.md` declared a second skill of the same name and the whole plugin was rejected as a duplicate.
 

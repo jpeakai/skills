@@ -15,7 +15,7 @@
 
 The skill once carried its own complexity and contrast scripts.
 They were extracted into a tested, published package, now `@jpeakai/remark-lint-slopstopper`.
-It parses every fence with Mermaid's own parsers, scores visual complexity, and scores modelled text and connector contrast in light and dark, sequence diagrams included.
+It parses the MermaidJS syntax in every Markdown Code Fence with Mermaid's own parsers, scores visual complexity, and scores modelled text and connector contrast in light and dark, sequence diagrams included.
 It also carries Markdown structure and prose policies, and its CLI loads every custom policy group.
 A second local copy meant two gates that could disagree and every fix landing twice.
 
@@ -48,4 +48,4 @@ Then that capability returns as a named local check until the package recovers i
 
 - The gate needs `bunx` and registry access to npmjs.org on first use.
 - An unpinned gate can start failing on a new release with no change in the document.
-- Slopstopper's CLI takes Markdown only, so a standalone `.mmd` file is wrapped in a fence first.
+- Slopstopper's CLI takes Markdown only, so a standalone `.mmd` file is wrapped in a Markdown Code Fence first.

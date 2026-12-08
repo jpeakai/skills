@@ -187,7 +187,7 @@ FENCE_VARIABLES = ("dropShadow", "nodeShadow", "useGradient")
 
 
 def test_typescript_port_hands_the_fence_what_holds_in_both_modes(built: Path, tmp_path: Path) -> None:
-    """DT-024: a fence serves both modes, so mermaid-config pins no theme and takes no --mode.
+    """A published diagram serves both modes, so mermaid-config pins no theme and takes no --mode.
 
     It carries each fence key the producer gives the same value in light and dark.
     """

@@ -19,7 +19,7 @@ Add a row here in the same change that adds a record.
 | [ADR-0012](0012-shared-skill-make-standard.md) | Makefiles include one shared Make standard from the repository's make directory | accepted |
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
 | [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) | Every ci reports stale pins and fails on a published vulnerability advisory | accepted |
-| [ADR-0016](0016-derive-harness-manifest-versions.md) | Author each plugin version once and derive the harness manifest versions | proposed |
+| [ADR-0016](0016-derive-harness-manifest-versions.md) | Author each plugin version once and derive the harness manifest versions | accepted |
 
 ## By group
 

@@ -3,8 +3,8 @@ type: Architecture Decision
 title: Author each plugin version once and derive the harness manifest versions
 description: A PR bumps only the plugin-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
 tags: [release]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-09
 provenance: Maintainer request in issue 127 after parallel PRs conflicted on the same version bump across three manifests per plugin.
 enforced_in:
   - tools/plugin-ci/src/plugin_ci/commands/manifests.py

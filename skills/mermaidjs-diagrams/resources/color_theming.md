@@ -28,11 +28,13 @@ The profile reaches the fence through two printed outputs, pasted as printed:
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --diagram flowchart
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles --design-profile NAME --groups web,orders,billing
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles --design-profile NAME --sequence --groups "Customer side,Payment services"
+bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts body-styles --design-profile NAME < c4-body.mmd
 ```
 
 - **Frontmatter:** the `mermaid-config --diagram TYPE` output for the fence's own diagram type goes under `config:` unchanged: the profile's font, look, layout and shadows off.
   Flowchart and state fences also get `htmlLabels: false`: an SVG label's box is drawn at half opacity, so its edge label reads on the host page in either mode (DT-025).
   Add only diagram settings such as `flowchart:` spacing; never `theme`, `themeCSS`, other `themeVariables` or an `htmlLabels` the output did not print.
+  For the eight types below, the output also carries colour keys, and for C4 and tree view a `themeCSS` text outline; paste them as printed.
 - **Colours:** every colour in the fence comes from `group-styles`: a 16 percent tint fill with its root outline per category.
   Apply a `classDef` with `class id name` or `id:::name`; ER entities and composite states take `style id` with the same values.
   Sequence `box` and `rect` take the `--sequence` `rgba()` form, since they reject 8-digit hex.
@@ -40,6 +42,29 @@ bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts group-styles 
 
 `group-styles` offers only the categories whose root is the same in both modes; osakanights has eight, v2ai ten.
 The harness post-check fails a fence whose frontmatter or colours differ from these outputs.
+
+### Types whose colour keys the skill prints
+
+Mermaid's own colours fail contrast in one mode for these types, so `mermaid-config` prints keys from the profile's fence roles (design-profiles DT-028).
+Each role holds in both modes and reads on GitHub's pages and the profile's background and card.
+
+| Type | What the printed keys colour |
+|---|---|
+| `gantt` | every bar state on a lightened `paper` with one page ink, section stripes, grid |
+| `kanban` | columns and their labels, card borders and text |
+| `timeline` | sections on `paper` with page ink; the axis takes the line |
+| `treemap-beta` | sections and leaves on `wash`, with page ink |
+| `requirementDiagram` | requirement boxes, relation lines and their labels |
+| `treeView-beta` | labels and lines, with a text outline |
+| `sequenceDiagram` | lifelines, messages, notes and label boxes as tints, activations, autonumber |
+| `C4Context` | person, system and external system boxes on `paper`, with a text outline |
+
+- **Gantt has at most four categories.** Mermaid has four bar states and three stripe keys.
+- **Sequence notes and label boxes are tints.** Their text stays the host's, which MkDocs Material forces in each mode.
+- **Sequence actor fill and text stay the host's.** `actorTextColor` also labels stick figures drawn on the page.
+- **C4 needs `body-styles`.** C4 colours element text and relations only through `UpdateElementStyle` and `UpdateRelStyle`; pipe the fence body in and append the printed lines.
+  It colours `Person`, `System` and `System_Ext`, and refuses other elements.
+- **On MkDocs Material, colours are best effort.** Its stylesheet repaints plain participants, autonumber badges and some label text, which no fence key reaches; prefer `actor` or a typed participant there.
 
 ## 3. Encode meaningful categories
 
@@ -122,7 +147,7 @@ Use native theme variables and class styles rather than unauditable CSS override
 
 Apply the shared categorical mapping to meaningful participant families.
 Use supported per-participant styles, or labelled native `box` groups around related declarations.
-Take box and `rect` colours from `group-styles --sequence`, which prints the tint as `rgba(...)`.
+Take box and `rect` colours from `group-styles --sequence`, which prints each slot's fence tint as `rgba(...)`: the line keeps 3:1 across it on every page.
 Do not copy flowchart `classDef` or `style` syntax into a sequence diagram without verifying support.
 Use `rect` for execution phases; it does not replace participant-category grouping.
 

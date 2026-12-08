@@ -4,16 +4,20 @@ import { join, resolve } from "node:path";
 import {
   at,
   best_text,
+  brightened,
   composite,
   contrast,
   Curator,
   cvd_distance,
+  EXAMPLES_DIR,
+  FENCE_PAGES,
   exact_oklch,
   fit_srgb,
   GOLDEN_ANGLE,
   GROUNDS,
   grey,
   hex_of,
+  LINE_AA,
   lin_rgb,
   main,
   max_chroma,
@@ -25,6 +29,7 @@ import {
   round,
   SCRIPTS_DIR,
   SHADE_RATIOS,
+  TEXT_AA,
 } from "./profiles.ts";
 import { parse_seed_css } from "./seed_css.ts";
 
@@ -415,5 +420,56 @@ describe("Mermaid sequence numbers (DT-017)", () => {
       const number = hex(one, "mermaid-sequenceNumberColor", mode);
       expect(contrast(number, circle)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe("fence roles (DT-028)", () => {
+  const examples = ["fernline", "freshgreens", "locomotif", "osakanights", "v2ai"].map(
+    (name) => [name, curate(readFileSync(resolve(EXAMPLES_DIR, name, "seed.css"), "utf8"))] as const,
+  );
+  const fence = (c: Curator, role: string) => {
+    const light = c.values.light.get(`mermaid-fence-${role}`);
+    const dark = c.values.dark.get(`mermaid-fence-${role}`);
+    expect(dark?.hex ?? dark?.css).toBe(light?.hex ?? light?.css);
+    return (light?.hex ?? light?.css ?? "") as string;
+  };
+  const canvases = (c: Curator) => [
+    ...FENCE_PAGES,
+    ...(["light", "dark"] as const).flatMap((m) => [c.flat("background", m), c.flat("card", m)]),
+  ];
+
+  test.each(examples)("%s: every role is one value for both modes, and reads on every fence canvas", (_, c) => {
+    const line = fence(c, "line");
+    const ink = fence(c, "ink");
+    for (const bg of canvases(c)) expect(contrast(line, bg)).toBeGreaterThanOrEqual(LINE_AA);
+    expect(contrast(fence(c, "line-ink"), line)).toBeGreaterThanOrEqual(TEXT_AA);
+    for (let i = 1; i <= 10; i++) {
+      const nn = String(i).padStart(2, "0");
+      const fill = fence(c, `fill-${nn}`);
+      expect(fill).toBe(c.flat(`categorical-${nn}`, "light"));
+      expect(contrast(fence(c, `ink-${nn}`), fill)).toBeGreaterThanOrEqual(TEXT_AA);
+      const paper = fence(c, `paper-${nn}`);
+      expect(contrast(ink, paper)).toBeGreaterThanOrEqual(TEXT_AA);
+      expect(contrast(brightened(ink, 1.2), brightened(paper, 1.2))).toBeGreaterThanOrEqual(TEXT_AA);
+      const wash = fence(c, `wash-${nn}`);
+      const tint = fence(c, `tint-${nn}`);
+      expect(tint.slice(0, 7)).toBe(fill);
+      for (const bg of canvases(c)) {
+        const section = composite(`${wash}99`, bg);
+        expect(contrast(ink, section)).toBeGreaterThanOrEqual(TEXT_AA);
+        expect(contrast(ink, composite(`${wash}4c`, section))).toBeGreaterThanOrEqual(TEXT_AA);
+        expect(contrast(line, composite(tint, bg))).toBeGreaterThanOrEqual(LINE_AA);
+      }
+    }
+  });
+
+  test("a seed states any fence role, which reaches theme.css unchanged (DT-005)", () => {
+    const c = curate(":root { --primary: #3366cc; --mermaid-fence-line: #555555; }");
+    expect(fence(c, "line")).toBe("#555555");
+  });
+
+  test("brightened scales each sRGB channel and caps it at full", () => {
+    expect(brightened("#808080", 1.2)).toBe("#9a9a9a");
+    expect(brightened("#f0f0f0", 1.2)).toBe("#ffffff");
   });
 });

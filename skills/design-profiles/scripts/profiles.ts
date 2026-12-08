@@ -18,6 +18,15 @@ export const MODES: Mode[] = ["light", "dark"];
 export const STEP = 0.005;
 export const GOLDEN_ANGLE = 360 / ((1 + Math.sqrt(5)) / 2) ** 2;
 export const ROOTS = 10;
+/** GitHub's light and dark pages: every Markdown fence may meet them (DT-028). */
+export const FENCE_PAGES = ["#ffffff", "#0d1117"];
+/** WCAG AA for text, and for lines and other non-text graphics. */
+export const TEXT_AA = 4.5;
+export const LINE_AA = 3;
+/** The least contrast a fence border keeps from its own fill (DT-028). */
+export const FENCE_BORDER = 1.5;
+/** One OKLCH lightness step when lifting a fence fill (DT-028). */
+export const FENCE_LIFT = 0.01;
 export const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 export const SYSTEM_MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace";
 export const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
@@ -239,6 +248,12 @@ export function composite(fg: string, bg: string): string {
   const [b] = rgb8(bg.slice(0, 7));
   const mix = (x: number, y: number) => byte(x * alpha + y * (1 - alpha));
   return `#${mix(f[0], b[0])}${mix(f[1], b[1])}${mix(f[2], b[2])}`;
+}
+/** A CSS brightness() filter: each sRGB channel scaled, capped at full. */
+export function brightened(hex: string, amount: number): string {
+  return `#${rgb8(hex)[0]
+    .map((c) => byte(Math.min(255, c * amount)))
+    .join("")}`;
 }
 export function contrast(a: string, b: string): number {
   const lum = (hex: string) => {
@@ -963,6 +978,94 @@ export class Curator {
       ),
     ]);
     this.mermaid();
+    this.fence();
+  }
+
+  /**
+   * Fence roles: one value per role, the same in both modes, that reads on every page a
+   * Markdown fence may meet: GitHub's light and dark pages and the profile's own
+   * background and card (DT-028). A role no candidate can satisfy fails the build.
+   */
+  fence(): void {
+    const canvases = [
+      ...new Set([...FENCE_PAGES, ...MODES.flatMap((m) => [this.flat("background", m), this.flat("card", m)])]),
+    ];
+    const worst = (c: string) => Math.min(...canvases.map((bg) => contrast(c, bg)));
+    const ink = this.flat("foreground", "light");
+    const inks = [ink, this.flat("foreground", "dark"), "#000000", "#ffffff"];
+    const inkOn = (fill: string, what: string) => {
+      const hit = inks.find((c) => contrast(c, fill) >= TEXT_AA);
+      if (!hit) throw new Error(`error: no fence ink reaches ${TEXT_AA}:1 on ${what} ${fill}`);
+      return hit;
+    };
+    // Lift a colour's OKLCH lightness, holding hue and chroma, until a test passes.
+    const lift = (root: string, ok: (fill: string) => boolean, what: string) => {
+      const [L, C, h] = oklch_of(root);
+      for (let step = 0; L + step * FENCE_LIFT <= 1; step++) {
+        const fill = hex_of(fit_srgb([L + step * FENCE_LIFT, C, h]));
+        if (ok(fill)) return fill;
+      }
+      throw new Error(`error: no lift of ${what} ${root} passes`);
+    };
+    // The line: the first neutral reaching 3:1 on every canvas, its lightness then balanced
+    // for the most headroom over all of them, which also carries it across group tints.
+    const neutrals = ["border-strong", "muted-foreground", "border"].flatMap((n) => MODES.map((m) => this.flat(n, m)));
+    const start = neutrals.find((c) => worst(c) >= LINE_AA);
+    if (!start) throw new Error(`error: no neutral reaches ${LINE_AA}:1 on every fence canvas`);
+    const [, lineC, lineH] = oklch_of(start);
+    let line = start;
+    for (let l = 0.3; l <= 0.8; l += 0.005) {
+      const candidate = hex_of(fit_srgb([l, lineC, lineH]));
+      if (worst(candidate) > worst(line)) line = candidate;
+    }
+    const fixed = (value: string) => () => value;
+    const entries: [string, () => string][] = [
+      ["fence-line", fixed(line)],
+      ["fence-line-ink", fixed(inkOn(line, "the fence line"))],
+      ["fence-ink", fixed(ink)],
+      ["fence-halo", fixed(this.flat("background", "light"))],
+    ];
+    const tints: [string, () => string][] = [];
+    for (let i = 1; i <= ROOTS; i++) {
+      const nn = pad(i);
+      // The light-mode root: a fence carries one value for both modes (DT-028).
+      const fill = this.flat(`categorical-${nn}`, "light");
+      const shades = [3, 4, 5].map((j) => this.flat(`palette-${nn}-${j}`, "light"));
+      const border = shades.find((c) => contrast(c, fill) >= FENCE_BORDER) ?? (shades[2] as string);
+      // Paper: read with the page ink, also at the 120% brightness timeline events draw at.
+      const paper = lift(
+        fill,
+        (f) => contrast(ink, f) >= TEXT_AA && contrast(brightened(ink, 1.2), brightened(f, 1.2)) >= TEXT_AA,
+        `categorical-${nn}`,
+      );
+      // Wash: a treemap section at 0.6 opacity and a leaf at 0.3 over it, on every canvas.
+      const wash = lift(
+        fill,
+        (f) =>
+          canvases.every((page) => {
+            const section = composite(f + byte(0.6 * 255), page);
+            return (
+              contrast(ink, section) >= TEXT_AA && contrast(ink, composite(f + byte(0.3 * 255), section)) >= TEXT_AA
+            );
+          }),
+        `categorical-${nn}`,
+      );
+      // Tint: the group alpha, lowered until the line still reaches 3:1 across it on every canvas.
+      let alpha = this.d("alpha.primary-subtle");
+      const holds = (a: number) =>
+        canvases.every((bg) => contrast(line, composite(fill + byte(a * 255), bg)) >= LINE_AA);
+      while (alpha > 0 && !holds(alpha)) alpha = round(alpha - 0.01, 2);
+      entries.push(
+        [`fence-fill-${nn}`, fixed(fill)],
+        [`fence-ink-${nn}`, fixed(inkOn(fill, `categorical-${nn}`))],
+        [`fence-border-${nn}`, fixed(border)],
+        [`fence-paper-${nn}`, fixed(paper)],
+        [`fence-wash-${nn}`, fixed(wash)],
+      );
+      tints.push([`fence-tint-${nn}`, fixed(fill + byte(alpha * 255))]);
+    }
+    this.canvas("mermaid", entries);
+    this.canvas("mermaid", tints, "oklch");
   }
 
   /** Mermaid 12's base theme, every variable set from the profile, all of it valid in a fence's frontmatter (DT-017, DT-023). */

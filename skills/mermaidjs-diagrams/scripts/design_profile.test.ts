@@ -8,6 +8,9 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BUNDLED_THEMES,
+  bodyStyles,
+  fenceRoles,
+  KEYMAP,
   candidateDirs,
   defaultMode,
   defaultProfileName,
@@ -221,10 +224,75 @@ describe("a real profile", () => {
     expect(() => groupStyles(theme, ["no spaces"])).toThrow("not a classDef name");
   });
 
-  test("sequence boxes take the same tint as rgba()", () => {
-    const root = toHex(theme.light["categorical-01"] ?? "");
-    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(root.slice(at, at + 2), 16));
-    expect(sequenceBoxes(theme, ["Customer side"])).toEqual([`box rgba(${r}, ${g}, ${b}, 0.16) Customer side`]);
+  test("sequence boxes take each slot's fence tint as rgba() (DT-028)", () => {
+    const tint = toHex(theme.light["mermaid-fence-tint-01"] ?? "");
+    const [r, g, b, a] = [1, 3, 5, 7].map((at) => Number.parseInt(tint.slice(at, at + 2), 16));
+    expect(sequenceBoxes(theme, ["Customer side"])).toEqual([
+      `box rgba(${r}, ${g}, ${b}, ${Math.round(((a ?? 255) / 255) * 100) / 100}) Customer side`,
+    ]);
+  });
+
+  test("the fence roles are read once for both modes, and a missing or split role fails (DT-028)", () => {
+    const roles = fenceRoles(theme);
+    expect(roles.slots).toHaveLength(10);
+    expect(roles.line).toBe(toHex(theme.light["mermaid-fence-line"] ?? ""));
+    const split = structuredClone(theme);
+    split.dark["mermaid-fence-line"] = "#000000";
+    expect(() => fenceRoles(split)).toThrow("differs between modes");
+    const old = structuredClone(theme);
+    delete old.light["mermaid-fence-ink"];
+    delete old.dark["mermaid-fence-ink"];
+    expect(() => fenceRoles(old)).toThrow("rebuild the profile with design-profiles");
+  });
+
+  test("each of the 8 key-mapped types prints its keys from the fence roles", () => {
+    const r = fenceRoles(theme);
+    expect(Object.keys(KEYMAP).sort()).toEqual(
+      [
+        "C4Context",
+        "gantt",
+        "kanban",
+        "requirementDiagram",
+        "sequenceDiagram",
+        "timeline",
+        "treeView-beta",
+        "treemap-beta",
+      ].sort(),
+    );
+    const gantt = fenceConfig(theme, "gantt").themeVariables;
+    expect(gantt.taskBkgColor).toBe(r.slots[0]?.paper);
+    expect(gantt.critBkgColor).toBe(r.slots[3]?.paper);
+    expect(gantt.taskTextDarkColor).toBe(r.ink);
+    expect(gantt.gridColor).toBe(r.line);
+    const sequence = fenceConfig(theme, "sequenceDiagram").themeVariables;
+    expect(sequence.noteBkgColor).toBe(r.slots[1]?.tint);
+    expect(sequence.labelBoxBkgColor).toBe(r.slots[2]?.tint);
+    expect(sequence.sequenceNumberColor).toBe(r.lineInk);
+    expect("actorTextColor" in sequence || "noteTextColor" in sequence || "labelTextColor" in sequence).toBe(false);
+    const timeline = fenceConfig(theme, "timeline").themeVariables;
+    expect(timeline.cScale11).toBe(r.slots[1]?.paper);
+    expect(timeline.cScaleLabel11).toBe(r.line);
+    const c4 = fenceConfig(theme, "C4Context");
+    expect(c4.c4?.person_bg_color).toBe(r.slots[0]?.paper);
+    expect(c4.themeCSS).toContain("stroke: #ffffff");
+    expect(fenceConfig(theme, "treeView-beta").themeCSS).toContain(".treeView-node-label");
+    expect(fenceConfig(theme, "erDiagram").themeVariables).toEqual({
+      dropShadow: "none",
+      nodeShadow: false,
+      useGradient: false,
+    });
+  });
+
+  test("body-styles prints C4's element and relation lines, and refuses an element it cannot colour", () => {
+    const r = fenceRoles(theme);
+    const body = 'C4Context\n  Person(a, "A")\n  System_Ext(b, "B")\n  Rel(a, b, "uses")';
+    expect(bodyStyles(theme, body)).toEqual([
+      `UpdateElementStyle(a, $fontColor="${r.ink}")`,
+      `UpdateElementStyle(b, $fontColor="${r.ink}")`,
+      `UpdateRelStyle(a, b, $textColor="${r.ink}", $lineColor="${r.line}")`,
+    ]);
+    expect(() => bodyStyles(theme, 'C4Context\n  Container(c, "C")')).toThrow("no fence colours for C4 Container");
+    expect(() => bodyStyles(theme, "C4Context")).toThrow("no C4 element or relation");
   });
 
   // Mermaid 12.4's sanitizeDirective blanks any themeVariables string outside this

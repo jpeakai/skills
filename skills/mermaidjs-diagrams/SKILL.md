@@ -144,7 +144,8 @@ Follow the [fence contract](resources/color_theming.md#2-follow-the-fence-contra
 
 1. **Frontmatter:** paste `design_profile.ts mermaid-config --diagram TYPE` output under `config:` as printed, with the fence's own diagram type. It pins no theme, so the host's theme draws text, plain nodes and lines. Flowchart and state fences get `htmlLabels: false`, whose half-opacity label box lets the host page show through in either mode.
 2. **Colours:** take every colour from `design_profile.ts group-styles`: a 16 percent tint fill and its root outline per category, with `--sequence` for `box` and `rect`.
-3. **Nothing else:** no `theme`, no colour `themeVariables`, no `color:`, no `linkStyle` colour and no `%%{init}%%`.
+   For gantt, kanban, timeline, `treemap-beta`, requirement, `treeView-beta`, sequence and C4 fences, `mermaid-config` also prints the colour keys, and for C4 `body-styles` prints the element and relation lines.
+3. **Nothing else:** no `theme`, no colour `themeVariables` or `themeCSS` the output did not print, no `color:`, no `linkStyle` colour and no `%%{init}%%`.
 
 A host never sees an `mmdc -c` config or an `initialize()` call, so styling that lives only there is never published.
 A profile that was asked for and resolves nowhere stops the reader before any browser starts.

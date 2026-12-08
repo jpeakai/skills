@@ -99,6 +99,7 @@ State a scraped neutral or chart colour only when the brand clearly hand-picked 
   Every colour variable of Mermaid 12's `base` theme is set, and all of it survives a fence's frontmatter; `--mermaid-theme` pins `base` in both modes, and `--mermaid-look` and `--mermaid-layout` pin `neo` and `elk`.
   `--mermaid-groupTint-01` to `-10` are each root at the primary-subtle alpha as 8-digit hex: the fill a diagram's `classDef` gives a category.
   A Markdown fence pins no theme and carries only the mode-independent keys and the tints both modes share; the per-mode variables are the theme for hosts that apply a profile themselves (DT-024).
+  `--mermaid-fence-*` are fence roles, one value for both modes, each tested on GitHub's pages and the profile's background and card: per slot `fill`, `ink`, `border`, `paper`, `wash` and `tint`, and `line`, `line-ink`, `ink` and `halo` (DT-028). A role no candidate meets fails the build.
   A hyphen in a Mermaid key marks nesting: `--mermaid-xyChart-plotColorPalette` is `themeVariables.xyChart.plotColorPalette`.
 
 ## Rules

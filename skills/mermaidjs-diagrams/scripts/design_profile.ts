@@ -54,6 +54,8 @@ export interface FenceConfig {
   fontFamily?: string;
   htmlLabels?: false;
   themeVariables: Record<string, unknown>;
+  themeCSS?: string;
+  c4?: Record<string, string>;
 }
 
 const isFile = (path: string): boolean => {
@@ -260,7 +262,210 @@ export const fenceConfig = (theme: ThemeModes, diagram: string): FenceConfig => 
   for (const key of FENCE_CONFIG) if (light[key] !== undefined) config[key] = same(key);
   for (const key of FENCE_VARIABLES) config.themeVariables[key] = typed(key, same(key));
   if (SVG_LABELS.has(diagram)) config.htmlLabels = false;
+  const keys = KEYMAP[diagram];
+  if (keys) {
+    const { themeVariables, ...rest } = keys(fenceRoles(theme));
+    Object.assign(config.themeVariables, themeVariables);
+    Object.assign(config, rest);
+  }
   return config;
+};
+
+// ── Fence roles (design-profiles DT-028) ────────────────────────────────────
+/** One categorical slot's fence roles: each the same in both modes. */
+export interface FenceSlot {
+  fill: string;
+  ink: string;
+  border: string;
+  paper: string;
+  wash: string;
+  tint: string;
+}
+export interface FenceRoles {
+  line: string;
+  lineInk: string;
+  ink: string;
+  halo: string;
+  slots: FenceSlot[];
+}
+const FENCE_SLOT = /^fence-fill-(\d+)$/;
+
+/** The profile's --mermaid-fence-* roles, which design-profiles builds identical in both modes. */
+export const fenceRoles = (theme: ThemeModes): FenceRoles => {
+  const light = surface(theme.light, "mermaid");
+  const dark = surface(theme.dark, "mermaid");
+  const role = (key: string): string => {
+    const value = light[key];
+    if (value === undefined)
+      throw new Error(`theme.css has no --mermaid-${key}; rebuild the profile with design-profiles (DT-028)`);
+    if (dark[key] !== value) throw new Error(`--mermaid-${key} differs between modes; a fence carries one value`);
+    return toHex(value);
+  };
+  const ids = Object.keys(light)
+    .map((k) => FENCE_SLOT.exec(k)?.[1])
+    .filter((id): id is string => id !== undefined)
+    .sort((a, b) => Number(a) - Number(b));
+  if (!ids.length)
+    throw new Error("theme.css has no --mermaid-fence-fill-NN; rebuild the profile with design-profiles (DT-028)");
+  return {
+    line: role("fence-line"),
+    lineInk: role("fence-line-ink"),
+    ink: role("fence-ink"),
+    halo: role("fence-halo"),
+    slots: ids.map((id) => ({
+      fill: role(`fence-fill-${id}`),
+      ink: role(`fence-ink-${id}`),
+      border: role(`fence-border-${id}`),
+      paper: role(`fence-paper-${id}`),
+      wash: role(`fence-wash-${id}`),
+      tint: role(`fence-tint-${id}`),
+    })),
+  };
+};
+
+/** The white outline the lint models behind text drawn straight on the page. */
+const HALO = "#ffffff";
+const halo = (selector: string): string =>
+  `${selector} { paint-order: stroke; stroke: ${HALO}; stroke-width: 3px; stroke-linejoin: round; }`;
+/** `prefix0` to `prefix(n-1)`, each from its index. */
+const indexed = (prefix: string, n: number, fn: (i: number) => string): Record<string, string> =>
+  Object.fromEntries(Array.from({ length: n }, (_, i) => [`${prefix}${i}`, fn(i)]));
+/** Mermaid's cScale keys run 0 to 11. */
+const SCALE = 12;
+
+type Keys = { themeVariables: Record<string, unknown>; themeCSS?: string; c4?: Record<string, string> };
+
+/** The Mermaid 12.4 keys each type paints, each from a both-mode fence role. A type absent
+ * here keeps the host's theme. */
+export const KEYMAP: Record<string, (r: FenceRoles) => Keys> = {
+  // taskTextDarkColor colours text on active, done and crit bars and every label outside a
+  // bar, on the section stripe, so every bar takes paper and one page ink reads on all.
+  gantt: (r) => {
+    const s = (i: number) => slotOf(r, i);
+    return {
+      themeVariables: {
+        taskBkgColor: s(0).paper,
+        taskBorderColor: s(0).border,
+        taskTextColor: r.ink,
+        activeTaskBkgColor: s(1).paper,
+        activeTaskBorderColor: s(1).border,
+        doneTaskBkgColor: s(2).paper,
+        doneTaskBorderColor: s(2).border,
+        critBkgColor: s(3).paper,
+        critBorderColor: s(3).border,
+        taskTextDarkColor: r.ink,
+        sectionBkgColor: s(0).fill,
+        altSectionBkgColor: s(1).fill,
+        sectionBkgColor2: s(2).fill,
+        gridColor: r.line,
+      },
+    };
+  },
+  kanban: (r) => ({
+    themeVariables: {
+      ...indexed("cScale", SCALE, (i) => slotOf(r, i).fill),
+      ...indexed("cScaleLabel", SCALE, (i) => slotOf(r, i).ink),
+      background: r.halo,
+      nodeBorder: r.line,
+      textColor: r.ink,
+    },
+  }),
+  // Events draw at 120% brightness, so a timeline takes paper; the last label slot strokes
+  // the axis, so it carries the line.
+  timeline: (r) => ({
+    themeVariables: {
+      ...indexed("cScale", SCALE, (i) => slotOf(r, i).paper),
+      ...indexed("cScaleLabel", SCALE, () => r.ink),
+      [`cScaleLabel${SCALE - 1}`]: r.line,
+    },
+  }),
+  // Sections draw at 0.6 opacity and leaves at 0.3 over them: wash fills.
+  "treemap-beta": (r) => ({
+    themeVariables: {
+      ...indexed("cScale", SCALE, (i) => slotOf(r, i).wash),
+      ...indexed("cScalePeer", SCALE, (i) => slotOf(r, i).border),
+      ...indexed("cScaleLabel", SCALE, () => r.ink),
+    },
+  }),
+  requirementDiagram: (r) => {
+    const s = slotOf(r, 0);
+    return {
+      themeVariables: {
+        mainBkg: s.fill,
+        requirementBackground: s.fill,
+        requirementBorderColor: s.border,
+        requirementTextColor: s.ink,
+        nodeBorder: s.border,
+        nodeTextColor: s.ink,
+        relationColor: r.line,
+        lineColor: r.line,
+        relationLabelColor: r.ink,
+        textColor: r.ink,
+        edgeLabelBackground: r.halo,
+        requirementEdgeLabelBackground: r.halo,
+      },
+    };
+  },
+  "treeView-beta": (r) => ({
+    themeVariables: { treeView: { labelColor: r.ink, lineColor: r.line } },
+    themeCSS: halo(".treeView-node-label"),
+  }),
+  sequenceDiagram: (r) => ({
+    themeVariables: {
+      // actorTextColor also labels stick figures and symbol participants on the page, so
+      // actor fill and text stay the host's; only the outline is set.
+      actorBorder: r.line,
+      actorLineColor: r.line,
+      signalColor: r.line,
+      // Notes and label boxes take a tint and leave their text to the host, which a host
+      // such as MkDocs Material forces in each mode.
+      noteBkgColor: slotOf(r, 1).tint,
+      noteBorderColor: slotOf(r, 1).border,
+      // The number badge is filled with signalColor, the line.
+      sequenceNumberColor: r.lineInk,
+      // labelBoxBorderColor also draws the alt and loop frame.
+      labelBoxBkgColor: slotOf(r, 2).tint,
+      labelBoxBorderColor: slotOf(r, 2).border,
+      activationBkgColor: slotOf(r, 3).fill,
+      activationBorderColor: slotOf(r, 3).border,
+    },
+  }),
+  // C4's outline sits behind every text, which forces dark ink, so C4 takes paper.
+  C4Context: (r) => ({
+    themeVariables: {},
+    c4: {
+      person_bg_color: slotOf(r, 0).paper,
+      person_border_color: slotOf(r, 0).border,
+      system_bg_color: slotOf(r, 1).paper,
+      system_border_color: slotOf(r, 1).border,
+      external_system_bg_color: slotOf(r, 2).paper,
+      external_system_border_color: slotOf(r, 2).border,
+    },
+    themeCSS: halo("text"),
+  }),
+};
+
+/** Slot i of the profile's slots, wrapping past the last. */
+const slotOf = (r: FenceRoles, i: number): FenceSlot => r.slots[i % r.slots.length] as FenceSlot;
+
+/** The C4 elements the C4 key map colours. */
+const C4_ELEMENTS = new Set(["Person", "System", "System_Ext"]);
+
+/** C4 colours element text and relations only through body statements: one UpdateElementStyle
+ * per element and one UpdateRelStyle per relation of the fence body given. */
+export const bodyStyles = (theme: ThemeModes, body: string): string[] => {
+  const r = fenceRoles(theme);
+  const out: string[] = [];
+  for (const line of body.split("\n")) {
+    const el = /^\s*(\w+)\(\s*(\w+)/.exec(line);
+    if (el && C4_ELEMENTS.has(el[1] as string)) out.push(`UpdateElementStyle(${el[2]}, $fontColor="${r.ink}")`);
+    else if (el && /^(Person|System|Container|Component|Node|Deployment)/.test(el[1] as string))
+      throw new Error(`body-styles has no fence colours for C4 ${el[1]}; use Person, System or System_Ext`);
+    const rel = /^\s*(?:BiRel|Rel(?:_[UDLR]|_Up|_Down|_Left|_Right|_Back)?)\(\s*(\w+)\s*,\s*(\w+)/.exec(line);
+    if (rel) out.push(`UpdateRelStyle(${rel[1]}, ${rel[2]}, $textColor="${r.ink}", $lineColor="${r.line}")`);
+  }
+  if (!out.length) throw new Error("body-styles found no C4 element or relation in the body");
+  return out;
 };
 
 // Native remark configuration for the published CLI's --config.
@@ -329,11 +534,12 @@ export const groupStyles = (theme: ThemeModes, names: readonly string[]): string
   });
 };
 
-/** A sequence diagram's boxes take the same tint as rgba(): `box` and `rect` reject 8-digit hex. */
+/** A sequence diagram's boxes take each slot's fence tint as rgba(): `box` and `rect` reject
+ * 8-digit hex. The fence tint keeps the line at 3:1 across the box on every page (DT-028). */
 export const sequenceBoxes = (theme: ThemeModes, names: readonly string[]): string[] => {
-  const tints = sharedTints(theme);
+  const { slots } = fenceRoles(theme);
   return names.map((name, i) => {
-    const { tint } = tints[i % tints.length] as { root: string; tint: string };
+    const { tint } = slots[i % slots.length] as FenceSlot;
     const [r, g, b, a] = [1, 3, 5, 7].map((at) => Number.parseInt(tint.slice(at, at + 2), 16));
     return `box rgba(${r}, ${g}, ${b}, ${Math.round(((a ?? 255) / 255) * 100) / 100}) ${name}`;
   });
@@ -352,6 +558,7 @@ const HELP = [
   "  lint-config     Print native Slopstopper remark JSON configuration",
   "  palette         Print the categorical roots and their five shades as hex for --mode",
   "  group-styles    Print one classDef per --groups name: a 16% tint fill and its root outline",
+  "  body-styles     Print a C4 fence's UpdateElementStyle and UpdateRelStyle lines for the body on stdin",
   "",
   "Options:",
   "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, skill tiers,",
@@ -365,7 +572,7 @@ const HELP = [
   "  -h, --help             Show this help and exit",
 ].join("\n");
 
-type CliValues = { mode?: string; groups?: string; sequence?: boolean; diagram?: string };
+type CliValues = { mode?: string; groups?: string; sequence?: boolean; diagram?: string; body?: string };
 
 /** Group names from --groups, or the shared defaults group01..group10. */
 const groupNames = (groups: string | undefined): string[] =>
@@ -381,6 +588,7 @@ const themeCommand = (command: string, theme: ThemeModes, values: CliValues): st
   }
   // A fence is drawn in either mode, so its config and group lines take no --mode (DT-024).
   if (values.mode !== undefined) throw new Error(`${command} takes no --mode: a fence serves both modes`);
+  if (command === "body-styles") return bodyStyles(theme, values.body ?? "").join("\n");
   if (command === "group-styles") {
     return (values.sequence ? sequenceBoxes : groupStyles)(theme, groupNames(values.groups)).join("\n");
   }
@@ -389,7 +597,11 @@ const themeCommand = (command: string, theme: ThemeModes, values: CliValues): st
   return JSON.stringify(fenceConfig(theme, values.diagram), null, 2);
 };
 
-export const main = (argv: string[], roots: Roots = { project: process.cwd(), home: homedir() }): string => {
+export const main = (
+  argv: string[],
+  roots: Roots = { project: process.cwd(), home: homedir() },
+  stdin?: () => string,
+): string => {
   const { values, positionals } = parseArgs({
     args: argv,
     options: {
@@ -405,7 +617,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
   });
   const command = positionals[0];
   if (values.help || command === undefined) return HELP;
-  if (!["status", "mermaid-config", "lint-config", "palette", "group-styles"].includes(command))
+  if (!["status", "mermaid-config", "lint-config", "palette", "group-styles", "body-styles"].includes(command))
     throw new Error(`unknown command '${command}'`);
   const path = resolveProfile(values["design-profile"] ?? null, SKILL, roots);
   if (command === "status") {
@@ -413,12 +625,15 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
       ? "profile: compiled osakanights (resources/themes/osakanights/theme.css)"
       : `profile: ${path}`;
   }
-  return themeCommand(command, loadProfile(path ?? PREBUILT_PROFILE), values);
+  return themeCommand(command, loadProfile(path ?? PREBUILT_PROFILE), {
+    ...values,
+    body: command === "body-styles" ? stdin?.() : undefined,
+  });
 };
 
 if (import.meta.main) {
   try {
-    console.log(main(Bun.argv.slice(2)));
+    console.log(main(Bun.argv.slice(2), undefined, () => readFileSync(0, "utf-8")));
   } catch (err: unknown) {
     console.error(`error: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);

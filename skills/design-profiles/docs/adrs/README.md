@@ -34,3 +34,4 @@ Proposed records hold the derivations of the reasonable defaults, open for revis
 | [DT-025](DT-025-flowchart-state-fences-draw-svg-labels.md) | flowchart and state fences draw SVG labels, so edge labels read in both modes | Accepted, 2026-12-04 |
 | [DT-026](DT-026-diverging-ramp-limits.md) | diverging ramps span fixed lightness limits per mode | Accepted, 2026-12-06 |
 | [DT-027](DT-027-stated-chart-ramp-stays-in-shadcn.md) | a stated chart ramp stays in shadcn's five variables; the walk is always brand-led | Accepted, 2026-12-06 |
+| [DT-028](DT-028-fence-roles.md) | a profile builds fence roles that read in both modes, and a fence takes its colours from them | Proposed, 2026-12-09 |

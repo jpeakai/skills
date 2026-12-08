@@ -1,7 +1,8 @@
 # Question template
 
 - Fill every `<…>` angle bracket template location.
-- Delete no section. 
+- Delete no section. Two blocks are conditional: `Fault triage` when nothing is broken, and the appendix when
+  no review finding added detail.
 - The shape file you loaded tells you which variant below to apply
 - The harness adapter tells you how section 9 is bound.
 
@@ -10,7 +11,18 @@
 ````markdown
 ## <DECISION-ID> — <short noun phrase for the choice>
 
+<Plain-language lead, at most two sentences and no record IDs: what is broken or needed, and where the fault is.>
 **Decision to make:** <one complete sentence: choose <what>, for <which surface>, under <operating constraints>.>
+
+### Fault triage
+
+<Problem-driven questions only: delete this block, heading included, when nothing is broken.>
+
+| Component | Verdict | Evidence |
+|---|---|---|
+| <each component involved: a check, a generator, a rule, a config, a consumer> | <correct \| faulty \| gap> | <one line> |
+
+**Fault:** <one plain sentence naming where the fault is, or that the components disagree by design.>
 
 ### Why decide this now
 
@@ -74,6 +86,10 @@
 
 **Recommendation:** choose <B>. <One sentence of why that cites the alignment rows or the gap that decide it.> <When unsure: "I'm unsure; this hinges on <claim>.">
 
+### Appendix: detail from review
+
+<Only when a review finding added detail: the records, caveats and measurements it asked for, one bullet each. Omit otherwise.>
+
 <ANSWER CHANNEL — bound by the harness adapter. Session feed: the reply footer below. Structured picker: the picker call, with the footer's semantics.>
 
 Your reasoning becomes <DECISION-ID>'s Why; a route reply is an answer, not a decision.
@@ -86,6 +102,16 @@ Alternatively choose from <explain|show|spike|defer|handoff|other|task> and your
 
 ## Filling rules
 
+- **The lead comes first and stays plain.** At most three sentences before any table: the problem in plain words,
+  where the fault is, and the `Decision to make` sentence as the last of them. Name the physical problem ("the
+  fence states one text colour; the page can be light or dark"), never record mechanics. Record IDs appear only in
+  `Already settled` and `Lens alignment`. A question with no problem behind it may use the decision sentence alone.
+- **Triage before options when something is broken.** A problem-driven question gets one `Fault triage` row per
+  component involved, a verdict of `correct`, `faulty` or `gap`, and one line of evidence each. The `Fault:` line
+  says where the fault is in one plain sentence. A component judged by its current rules alone is not triaged: judge
+  it by what it is for.
+- **Review findings never grow the lead.** A revision keeps the lead the same length or shorter. A finding that adds
+  records, caveats or measurements goes into `Appendix: detail from review`, never into the lead or the options.
 - **Real data or nothing.** The preview is the user's own command, names,
   paths, data set. Collect it before composing; a placeholder preview fails
   the first check.

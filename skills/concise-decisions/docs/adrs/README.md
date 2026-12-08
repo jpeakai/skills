@@ -9,7 +9,7 @@ files govern the people and agents *editing* those surfaces. When a runtime surf
 is wrong — fix the surface, never edit the record.
 
 **Read the lens first.** Each ADR's lens is a forward-looking rule that answers the next question of its kind without
-re-deriving the trade-off. The list below is all thirty-nine; open a file only when you need its argument.
+re-deriving the trade-off. The list below is all forty-six; open a file only when you need its argument.
 
 ## Index
 
@@ -116,11 +116,26 @@ re-deriving the trade-off. The list below is all thirty-nine; open a file only w
   *Every record search flags ProposedNotAccepted records and Tension; a Gap is raised only for the ambiguity at hand.*
 - **[0039](0039-recorded-decisions-start-proposed.md) — Recorded decisions start Proposed**
   *The agent writes the record; only the human who carries the liability accepts it.*
+- **[0040](0040-triage-the-fault-before-framing.md) — A problem-driven question triages the fault before framing**
+  *When something is broken, say where before asking how to fix it: a verdict per component, then the fault.*
+- **[0041](0041-a-plain-language-lead-opens-every-question.md) — A plain-language lead opens every question**
+  *At most three plain sentences before any table; record IDs stay in `Already settled` and `Lens alignment`.*
+- **[0042](0042-the-reviewer-restates-the-fault-and-the-choice.md) — The reviewer restates the fault and the choice**
+  *Check 1 is tested, not asserted: a restatement that misses the intent fails it.*
+- **[0043](0043-a-revision-never-grows-the-lead.md) — A revision never grows the lead**
+  *Findings add detail to an appendix, never length to the lead; one that cannot fit splits the question.*
+- **[0044](0044-a-second-rejection-stops-the-loop.md) — A rejection changes the question's shape; a second one
+  stops the loop**
+  *Diagnose first or split after one rejection; after two, ask only what is unclear.*
+- **[0045](0045-zoom-out-before-framing.md) — Zoom out before framing: purposes decide before local rules**
+  *If the components' purposes answer it, act; a gate that conflicts with the goal is a bug, not a decision.*
+- **[0046](0046-each-re-ask-escalates.md) — Each re-ask escalates: plainer, harsher, more reviewed**
+  *Each pass at the same problem gets a shorter lead and twice the review rounds of the pass before.*
 
-All thirty-nine are **Accepted**.
+All forty-six are **Accepted**.
 ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes the table clause of ADR-0003, per
 the partial-supersession mechanism in *Adding an ADR* below; no ADR has been superseded whole, and no ADR's argument has
-been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0039 extend earlier records without superseding any clause.
+been rewritten. ADR-0021 to ADR-0029 and ADR-0031 to ADR-0046 extend earlier records without superseding any clause.
 Dates and provenance live in each file's metadata table. The literature that corroborates or contests these records
 lives in [../research.md](../research.md).
 
@@ -171,6 +186,13 @@ they say what that ADR's `In practice` clauses require.
 | 0037 | `SKILL.md` § Narrow before you frame · `question-template.md` `Tension:` · `resources/fresh-reviewer.md` |
 | 0038 | `SKILL.md` § Decision records · § Never |
 | 0039 | `SKILL.md` § After the answer 2–3 · § Never |
+| 0040 | `SKILL.md` § Zoom out before you frame · step 4.3 row 1 · § Never · `question-template.md` |
+| 0041 | `SKILL.md` step 4.3 row 1 · § Never · `question-template.md` §§ Base template, Filling rules |
+| 0042 | `SKILL.md` step 4.4 · `resources/fresh-reviewer.md` |
+| 0043 | `SKILL.md` step 4.4 · § Never · `question-template.md` · `resources/fresh-reviewer.md` |
+| 0044 | `SKILL.md` § Replies that are not answers · § Never |
+| 0045 | `SKILL.md` § Zoom out before you frame · § Never |
+| 0046 | `SKILL.md` § Replies that are not answers · `resources/fresh-reviewer.md` § Re-asks escalate |
 
 ## Adding an ADR
 

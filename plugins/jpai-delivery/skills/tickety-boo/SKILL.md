@@ -24,6 +24,11 @@ This skill only routes each command to what the file says, and never fills a gap
 5. Run each command yourself and confirm its result; never hand commands back to the user.
    For agent-session problems, such as identity mismatch or limited CLI writes, see [resources/troubleshooting.md](resources/troubleshooting.md).
 
+## Where the work happens
+
+Follow the file's section on where work happens, else the default in [resources/TICKETING-guidelines.md](resources/TICKETING-guidelines.md#where-the-work-happens).
+Never create a worktree that section does not call for.
+
 ## `create {issue description}`
 
 Deduplicate first, the way the file's deduplication section describes.
@@ -34,8 +39,9 @@ Report the URL of the ticket created or matched.
 ## `wip`
 
 Report the current user's work in progress, as `TICKETING.md` defines it:
-open assigned tickets, open PRs (draft and ready), their branches and their git worktrees.
+open assigned tickets, open PRs (draft and ready), their branches and any git worktrees.
 Group them by the stages the file names, and list anything that fits none.
+When picking up the next issue, start it where [the work happens](#where-the-work-happens).
 
 When there are no open PRs and no branches of active development, look at the backlog instead.
 Follow `TICKETING.md` for how issues relate (for example blocked-by links forming a dependency graph) and for how to choose what comes next.
@@ -61,6 +67,7 @@ The remote default branch (for example `origin/main`) is the source of truth.
 Judge what is finished against it, never against a stale local copy.
 
 Find finished work and plan only the actions the file's completion rules state.
+Plan worktree removal only for worktrees that exist; none are expected when [the work happens](#where-the-work-happens) in the working directory.
 The plan always starts by updating the local default branch to match the remote.
 If uncommitted changes would block that update, name the files in that step.
 

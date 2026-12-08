@@ -68,20 +68,21 @@ lint-cognitive:
 typecheck-py:
 	$(MYPY) --strict --ignore-missing-imports $(PY_MODULES)
 
+# Every test depends on the install composite in ci.mk, so a sibling bun.lock is installed first.
 test-py: $(PY_TEST_TARGETS) $(PY_SUITE_TARGETS)
 
 test-cov-py: $(PY_COV_TARGETS) $(PY_SUITE_COV_TARGETS)
 
-$(PY_TEST_TARGETS): test-py-%: $(THIS_DIR)test_%.py
+$(PY_TEST_TARGETS): test-py-%: $(THIS_DIR)test_%.py install
 	$(UV) $< $(PYTEST_ARGS)
 
-$(PY_COV_TARGETS): test-cov-py-%: $(THIS_DIR)test_%.py
+$(PY_COV_TARGETS): test-cov-py-%: $(THIS_DIR)test_%.py install
 	$(UV) $< $(PYTEST_ARGS) --cov=$* $(PYTEST_COV_ARGS)
 
-$(PY_SUITE_TARGETS):
+$(PY_SUITE_TARGETS): install
 	uv run --locked --project $(THIS_DIR) pytest $(PY_SUITE)
 
-$(PY_SUITE_COV_TARGETS):
+$(PY_SUITE_COV_TARGETS): install
 	uv run --locked --project $(THIS_DIR) pytest $(PY_SUITE) --cov=$(PY_PACKAGE) $(PYTEST_COV_ARGS)
 
 # Network checks on the pinned tools, any uv.lock and every PEP 723 script.

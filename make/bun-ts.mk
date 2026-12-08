@@ -13,7 +13,7 @@ TS_COVERAGE := 0.90
 
 TS_SRC := $(wildcard $(THIS_DIR)*.ts)
 
-.PHONY: format-ts format-check-ts lint-ts lint-fix-ts typecheck-ts test-ts test-cov-ts install-ts tools-ts
+.PHONY: format-ts format-check-ts lint-ts lint-fix-ts typecheck-ts test-ts test-cov-ts tools-ts
 
 format: format-ts
 format-check: format-check-ts
@@ -22,7 +22,6 @@ lint-fix: lint-fix-ts
 typecheck: typecheck-ts
 test: test-ts
 test-cov: test-cov-ts
-install: install-ts
 
 CI_TARGETS += format-check-ts lint-ts typecheck-ts test-cov-ts
 FIX_TARGETS += format-ts lint-fix-ts
@@ -40,23 +39,20 @@ lint-fix-ts: tools-ts
 	$(BIOME) lint $(BIOME_ARGS) --write $(TS_SRC)
 
 # The local tsc binary: `bunx tsc` resolves dependencies oddly when the cwd differs.
-typecheck-ts:
+typecheck-ts: install
 	$(TSC) $(TSC_ARGS)
 
 # Bun discovers every *.test.ts; the threshold applies to each file.
-test-ts:
+test-ts: install
 	bun test --cwd $(THIS_DIR)
 
-test-cov-ts:
+test-cov-ts: install
 	bun test --cwd $(THIS_DIR) --coverage --coverage-threshold=$(TS_COVERAGE)
-
-install-ts:
-	bun install --cwd $(THIS_DIR) --frozen-lockfile
 
 # A no-op once make/node_modules matches make/bun.lock.
 tools-ts:
 	@bun install --cwd $(MAKE_DIR) --frozen-lockfile --silent
 
-# Network checks on the pinned Biome and any bun.lock.
+# The locked install of any bun.lock, and network checks on it and the pinned Biome.
 BUN_PROJECTS += $(MAKE_DIR)/
 include $(MAKE_DIR)/bun.mk

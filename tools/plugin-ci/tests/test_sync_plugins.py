@@ -1,15 +1,62 @@
 """Plugin generation excludes development evals, tests and Makefiles, including stale copies."""
 
+import json
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
+
+from plugin_ci.commands.manifests import AUTHORED, DERIVED
+from plugin_ci.commands.sync_plugins import sync
+
+
+def write_manifests(plugin: Path, authored: str, derived: str) -> None:
+    plugin.mkdir(parents=True, exist_ok=True)
+    (plugin / AUTHORED).write_text(json.dumps({"name": plugin.name, "version": authored}, indent=2))
+    for name in DERIVED:
+        manifest = plugin / name
+        manifest.parent.mkdir(exist_ok=True)
+        manifest.write_text(json.dumps({"name": plugin.name, "version": derived, "keep": "authored"}, indent=2))
+
+
+def minimal_repo(tmp_path: Path) -> Path:
+    (tmp_path / "plugins").mkdir()
+    (tmp_path / "plugins/composition.yaml").write_text(
+        "plugins:\n  example:\n    skills: [example]\n    hooks: false\n"
+    )
+    (tmp_path / "skills/example").mkdir(parents=True)
+    (tmp_path / "skills/example/SKILL.md").write_text("Runtime guidance\n")
+    return tmp_path
+
+
+def test_sync_derives_harness_versions_from_the_authored_manifest(tmp_path: Path) -> None:
+    repo = minimal_repo(tmp_path)
+    plugin = repo / "plugins/example"
+    write_manifests(plugin, "1.1.0", "1.0.0")
+    assert sync(True, repo) == 1
+    assert sync(False, repo) == 0
+    for name in DERIVED:
+        data = json.loads((plugin / name).read_text())
+        assert data == {"name": "example", "version": "1.1.0", "keep": "authored"}
+    assert json.loads((plugin / AUTHORED).read_text())["version"] == "1.1.0"
+    assert sync(True, repo) == 0
+
+
+@pytest.mark.parametrize("missing", [AUTHORED, *DERIVED])
+def test_sync_fails_when_a_manifest_is_missing(tmp_path: Path, missing: str) -> None:
+    repo = minimal_repo(tmp_path)
+    write_manifests(repo / "plugins/example", "1.0.0", "1.0.0")
+    (repo / "plugins/example" / missing).unlink()
+    assert sync(False, repo) == 1
 
 
 def test_sync_removes_maintenance_files_and_preserves_canonical_sources(tmp_path: Path) -> None:
     plugins = tmp_path / "plugins"
     plugins.mkdir()
     (plugins / "composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
+    write_manifests(plugins / "example", "1.0.0", "1.0.0")
     source = tmp_path / "skills/example"
     source.mkdir(parents=True)
     (source / "SKILL.md").write_text("Runtime guidance\n")
@@ -53,6 +100,7 @@ def test_sync_never_publishes_a_tool_cache_left_by_a_skill_ci_run(tmp_path: Path
     plugins = tmp_path / "plugins"
     plugins.mkdir()
     (plugins / "composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
+    write_manifests(plugins / "example", "1.0.0", "1.0.0")
     source = tmp_path / "skills/example"
     (source / "scripts").mkdir(parents=True)
     (source / "SKILL.md").write_text("Runtime guidance\n")
@@ -81,6 +129,7 @@ def test_sync_removes_a_published_makefile_when_nothing_else_differs(tmp_path: P
     plugins = tmp_path / "plugins"
     plugins.mkdir()
     (plugins / "composition.yaml").write_text("plugins:\n  example:\n    skills: [example]\n    hooks: false\n")
+    write_manifests(plugins / "example", "1.0.0", "1.0.0")
     source = tmp_path / "skills/example"
     (source / "scripts").mkdir(parents=True)
     (source / "SKILL.md").write_text("Runtime guidance\n")

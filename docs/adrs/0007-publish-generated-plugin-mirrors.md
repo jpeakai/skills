@@ -19,6 +19,7 @@ generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 ## Relates to
 
 - Extends [ADR-0006](0006-auto-tag-plugin-versions.md) (Generates and publishes plugin copies before release tags are created.)
+- Extended by [ADR-0016](0016-derive-harness-manifest-versions.md) (Adds the derived manifest versions to the generated output that publication commits.)
 
 ## Decision
 

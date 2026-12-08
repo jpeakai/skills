@@ -115,6 +115,27 @@ It applies to standalone docs **and to in-code documentation** (comments, docstr
 - **Detect:** `grep -rniE '\bBLUF\b|\bMECE\b|\bSITREP\b'`; "TL;DR" outside a deliberately informal context.
 - **Fix:** replace with the plain word; this is a sanctioned rewrite, not a flag.
 
+### S7: Terms of art disguised as plain words
+
+- **Smell:** ordinary words used in a specialist sense, with no lead-in.
+  The sentence parses, but its meaning differs from what the words say on first reading.
+  Examples:
+  - "decisions in force", meaning the decisions that still apply.
+  - "a tombstone for each removed record", meaning a placeholder left in its place.
+  - "agents load the set", meaning agents read it into context.
+  - "the surface", meaning the place records live.
+  - "hydrate" and "land a change".
+- **Why it's slop:** nothing looks unusual, so the reader does not know they missed a meaning.
+  They stall, guess, or ask, and a turn is lost to repair it.
+  It is S6 without the acronym to warn the reader, so it hides better.
+- **Good instead:** the plain words: "the decisions that still apply", "a short placeholder for each removed record", "agents read".
+  When the term is worth keeping, give the meaning first, then the term, then use the term consistently (`prose_style.md` Part 5).
+- **Detect:** the first-reading test: would a reader outside this project take these words to mean what the author means?
+  Words in a title, heading or summary deserve the closest look, because they are read first and without context.
+  No grep exists for this smell; it needs reading.
+- **Fix:** rewrite with the plain words, or add the lead-in.
+  This is a sanctioned rewrite, not a flag.
+
 ## Capture THE WHY (the inverse failure)
 
 Slop is content that should not exist; the opposite failure is the **missing WHY**: code and docs capture *what* and *how* but not *why a thing exists*.

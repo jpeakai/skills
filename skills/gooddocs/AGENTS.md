@@ -246,9 +246,23 @@ All files ≤ 500 lines (`.claude/rules/claude_skills/index.md`).
 - **Lens:** A deterministic gate with more than one consumer lives in one published package.
   A skill pins a version of it and never vendors the source.
 
+### ADR-20: terms of art written in plain words are slop
+
+- **Status:** Proposed (2026-12-08, issue #119)
+- **Context:** An issue title said "agents load only decisions in force", and its body said "tombstones".
+  Each word is ordinary English, but each carried a specialist meaning the reader had to ask about.
+  S6 catches jargon acronyms; nothing caught jargon spelled in everyday words, which hides better because nothing looks unusual.
+- **Decision:** Add slop smell S7 (terms of art disguised as plain words).
+  Its detection is a first-reading test, not a grep.
+  Its fix is a sanctioned rewrite: plain words, or the meaning first and then the term.
+- **Consequences:** Audit and write modes catch the family through the existing catalogue load.
+  Titles, headings and summaries get the closest look, because they are read first and without context.
+- **Lens:** If a phrase means something different in context from what its words say, write what it means.
+
 ## Extension checklist
 
 - [ ] New claim types added to the SKILL.md check table define their evidence form (ADR-3).
+- [ ] No term of art in plain words without a lead-in (ADR-20, slop S7); write the plain meaning.
 - [ ] Global-audience prose applied in write mode; meaning-preserving subset only in restructure (ADR-15, `prose_style.md`); detection left tooling-agnostic.
 - [ ] ESL/translator readability is evaluated, not assumed: a proxy metric or a round-trip translation that preserves meaning (ADR-15).
 - [ ] No gravitas adjectives ("load-bearing", "hard-fought/won", "key insight", "crucially") in authored prose (ADR-14, slop S5); name the consequence.

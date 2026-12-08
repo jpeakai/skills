@@ -5,7 +5,7 @@ Each directory under `skills/` is one skill: a `SKILL.md` carrying YAML frontmat
 
 Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md), [documentation conventions](docs/CONVENTIONS.md), the [glossary](GLOSSARY.md), and the [repository decisions](docs/adrs/README.md).
 
-The skills are published as four installable plugins, so you take the pack you want rather than all of them:
+The skills are published as four installable plugins, so you take the plugin you want rather than all of them:
 
 | Plugin | For | Contains |
 |---|---|---|
@@ -18,7 +18,7 @@ The skills are published as four installable plugins, so you take the pack you w
 
 ## Installing
 
-The two plugin marketplaces install a whole pack, and `jpai-essentials` brings the hook.
+The two plugin marketplaces install a whole plugin, and `jpai-essentials` brings the hook.
 The other three routes give you finer control, down to a single skill.
 
 ### Claude Code
@@ -33,7 +33,7 @@ The other three routes give you finer control, down to a single skill.
 /plugin install jpai-principles@jpeakai
 ```
 
-To update, refresh the marketplace, then update each pack you installed:
+To update, refresh the marketplace, then update each plugin you installed:
 
 ```sh
 claude plugin marketplace update jpeakai
@@ -42,7 +42,7 @@ claude plugin update jpai-delivery@jpeakai
 ```
 
 An update applies on restart, so start a new session afterwards.
-`claude plugin list` shows the version each pack is on.
+`claude plugin list` shows the version each plugin is on.
 
 ### Codex
 
@@ -54,7 +54,7 @@ codex plugin add jpai-essentials@jpeakai
 codex plugin add jpai-delivery@jpeakai
 ```
 
-To update, refresh the marketplace snapshot, then add each pack again:
+To update, refresh the marketplace snapshot, then add each plugin again:
 
 ```sh
 codex plugin marketplace upgrade jpeakai
@@ -63,12 +63,12 @@ codex plugin add jpai-delivery@jpeakai
 ```
 
 Codex has no update command, because it caches each version of a plugin in its own directory.
-Adding a pack again installs the version the refreshed snapshot now carries.
-`codex plugin list` shows the version each pack is on.
+Adding a plugin again installs the version the refreshed snapshot now carries.
+`codex plugin list` shows the version each plugin is on.
 
 ### Kiro
 
-Each pack root carries an [Agent Plugins](https://agent-plugins.org/) `plugin.json`, so Kiro installs it as a power.
+Each plugin root carries an [Agent Plugins](https://agent-plugins.org/) `plugin.json`, so Kiro installs it as a power.
 
 ```sh
 git clone https://github.com/jpeakai/skills.git
@@ -97,7 +97,7 @@ Afterwards use the list, update and remove subcommands to manage installed skill
 
 ### apm
 
-[`apm`](https://github.com/microsoft/apm) is a dependency manager for agents, and takes either a pack or a single skill.
+[`apm`](https://github.com/microsoft/apm) is a dependency manager for agents, and takes either a plugin or a single skill.
 
 ```sh
 brew install apm    # or: curl -sSL https://aka.ms/apm-unix | sh
@@ -106,7 +106,7 @@ apm install jpeakai/skills/plugins/jpai-essentials --target claude,codex
 apm install jpeakai/skills --skill librarian
 ```
 
-The `jpai-essentials` pack form deploys the hook too, once per target.
+The `jpai-essentials` plugin form deploys the hook too, once per target.
 The `--skill` form takes one skill by name out of the canonical tree.
 Either way the dependency lands in your `apm.yml` and what resolved is recorded in `apm.lock.yaml`, so a bare `apm install` reproduces it.
 Suffix the source with `#<sha>` to pin the ref, otherwise apm warns that it is tracking the default branch.
@@ -124,7 +124,7 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 
 ## The skills
 
-| Skill | Pack | What it does |
+| Skill | Plugin | What it does |
 |---|---|---|
 | [`adr`](skills/adr) | essentials | Sets up, migrates, renders and audits architecture decision records, with a compliance audit that exits non-zero so it can gate CI |
 | [`agnostic`](skills/agnostic) | essentials | Keeps documentation generic by renaming project-, client- or company-specific names to open-source-style placeholders |
@@ -143,8 +143,8 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 ## Layout
 
 `skills/` and `hooks/` are canonical.
-The packs under `plugins/` are **generated** from them.
-[`plugins/composition.yaml`](plugins/composition.yaml) declares what each pack composes, and `tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py` copies it in.
+The plugins under `plugins/` are **generated** from them.
+[`plugins/composition.yaml`](plugins/composition.yaml) declares what each plugin composes, and `tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py` copies it in.
 
 ```mermaid
 ---
@@ -158,8 +158,8 @@ flowchart LR
     HK["hooks/<br/>tool_coach"]:::src
     CF["composition.yaml<br/>the grouping"]:::cfg
     SY["sync_plugins.py"]:::proc
-    ES["jpai-essentials"]:::pack
-    DL["jpai-delivery"]:::pack
+    ES["jpai-essentials"]:::plugin
+    DL["jpai-delivery"]:::plugin
     CC["Claude Code"]:::host
     CX["Codex"]:::host
 
@@ -176,12 +176,12 @@ flowchart LR
     classDef src   fill:#2563eb,stroke:#bfdbfe,color:#ffffff,stroke-width:2px
     classDef cfg   fill:#92400e,stroke:#fde68a,color:#ffffff,stroke-width:2px
     classDef proc  fill:#7c3aed,stroke:#ddd6fe,color:#ffffff,stroke-width:2px
-    classDef pack  fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
+    classDef plugin  fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
     classDef host  fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
 *Edit blue, declare amber, never touch green.*
-Both packs install into both agents.
+Both plugins install into both agents.
 
 <details>
 <summary>📋 Complete diagram — every skill, both marketplaces, and the gates</summary>
@@ -214,9 +214,9 @@ flowchart TB
     VL["tools/plugin-ci/src/plugin_ci/commands/validate_plugins.py"]:::gate
     TH["tools/harness-ci/src/harness_ci/assets/install.sh"]:::gate
 
-    subgraph packs["Generated packs — never edit"]
-        ES["jpai-essentials<br/>skills + hook"]:::pack
-        DL["jpai-delivery<br/>delivery skills"]:::pack
+    subgraph plugins["Generated plugins — never edit"]
+        ES["jpai-essentials<br/>skills + hook"]:::plugin
+        DL["jpai-delivery<br/>delivery skills"]:::plugin
     end
 
     subgraph mkt["Marketplace manifests"]
@@ -243,12 +243,12 @@ flowchart TB
     classDef cfg    fill:#92400e,stroke:#fde68a,color:#ffffff,stroke-width:2px
     classDef proc   fill:#7c3aed,stroke:#ddd6fe,color:#ffffff,stroke-width:2px
     classDef gate   fill:#be123c,stroke:#fecdd3,color:#ffffff,stroke-width:2px
-    classDef pack   fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
+    classDef plugin   fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
     classDef host   fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
 The CLI skill stays in the canonical tree for manual installation.
-Both packs include the decision, review-feedback and ticketing skills.
+Both plugins include the decision, review-feedback and ticketing skills.
 
 </details>
 
@@ -256,26 +256,26 @@ Both packs include the decision, review-feedback and ticketing skills.
 skills/          canonical skills, one directory each   ← edit here
 hooks/           canonical hook, its rules and tests    ← edit here
 plugins/         manifests and generated skill/hook copies
-  composition.yaml   which skills go in which pack
+  composition.yaml   which skills go in which plugin
 tools/           self-contained repository CLI subprojects
   plugin-ci/     generation, validation, publication and contract tests
   harness-ci/    isolated live harness installation checks
 pyproject.toml   root hook-test and evaluation dependencies
 ```
 
-Copies rather than symlinks, because Codex drops symlinked plugin components and installs an empty pack without erroring.
+Copies rather than symlinks, because Codex drops symlinked plugin components and installs an empty plugin without erroring.
 Git deduplicates the copies by content hash, so the repository barely notices.
 The reasoning is in [plugins/README.md](plugins/README.md#why-copies-and-not-symlinks).
 
 To change a skill, edit it under `skills/` and re-sync:
 
 ```sh
-make fix          # mirror the canonical trees into the packs
+make fix          # mirror the canonical trees into the plugins
 make ci           # require committed authored files, regenerate plugins, then run layout, publication, hook and skill gates
 make tools-ci     # local checks for every Tool subproject
 make skills-ci    # just the per-skill script gates, discovered from skills/*/scripts/Makefile
 make docs-ci      # prose, diagram-complexity and colour-contrast gates over the authored markdown
-make harness-ci   # install both packs into throwaway Claude and Codex sandboxes
+make harness-ci   # install both plugins into throwaway Claude and Codex sandboxes
 ```
 
 A skill opts into its own script gate by shipping `scripts/Makefile` with a `ci` target, and `make skills-ci` discovers it.
@@ -286,7 +286,7 @@ Dependencies split by what ships.
 Each [Tool](tools/README.md) owns its `pyproject.toml` and `uv.lock`.
 The root [`pyproject.toml`](pyproject.toml) owns hook-test and evaluation dependencies.
 
-Anything published inside a pack stays self-contained instead.
+Anything published inside a plugin stays self-contained instead.
 Every `skills/*/scripts/*.py`, its `test_*.py` sibling, and `tool_coach.py` carry their own dependencies and run under `uv run --no-project`.
 Those execute on a machine that has never seen this repo, so a shared manifest would be a dependency they could not resolve.
 
@@ -297,7 +297,7 @@ Those execute on a machine that has never seen this repo, so a shared manifest w
 Every rule in it came from a real failed or warned sync, and each names the incident.
 It exists because nothing else available locally catches these.
 `claude plugin validate --strict` passes on a tree that fails the sync.
-`make harness-ci` installs both packs happily while the tree is in breach, and the published marketplace schema declares no length limit at all.
+`make harness-ci` installs both plugins happily while the tree is in breach, and the published marketplace schema declares no length limit at all.
 So the description caps it checks are observed rather than documented, and the sync's own wording is quoted beside each one.
 
 ```sh
@@ -313,7 +313,7 @@ Every blocked call comes back with the thing to do instead, so the model stops r
 Structural checks (no deletions, no scratch space outside the project) parse the command's argv; tool-choice coaching lives in an editable rules file.
 Stdlib only: no install, no virtualenv.
 
-It is written once, in [`hooks/`](hooks), and mirrored into both packs by the same [`hooks/hooks.json`](hooks/hooks.json): installing either plugin brings it along.
+It is written once, in [`hooks/`](hooks), and mirrored into both plugins by the same [`hooks/hooks.json`](hooks/hooks.json): installing either plugin brings it along.
 See [hooks/README.md](hooks/README.md) for what it checks and how the one wiring file works for both Claude Code and Codex.
 
 ```sh

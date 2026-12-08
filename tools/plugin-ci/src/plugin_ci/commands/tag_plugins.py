@@ -13,9 +13,9 @@ def tag_name(plugin: str, version: str) -> str:
 
 
 def plugin_versions(repo: Path) -> dict[str, str]:
-    """Plugin name to version, read from each Claude manifest."""
+    """Plugin name to version, read from each authored manifest."""
     versions = {}
-    for manifest in sorted(repo.glob("plugins/*/.claude-plugin/plugin.json")):
+    for manifest in sorted(repo.glob("plugins/*/plugin.json")):
         data = json.loads(manifest.read_text(encoding="utf-8"))
         versions[data["name"]] = data["version"]
     return versions

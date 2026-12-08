@@ -10,7 +10,7 @@ Keep strict typing, cognitive complexity at most 15 and at least 90 percent cove
 Use real temporary files, Git repositories and bare remotes in tests.
 Never publish to the real remote during routine checks.
 
-Only `plugins/<plugin>/skills/` and `plugins/<plugin>/hooks/` are automatically committed generated output.
-Do not broaden that boundary to authored manifests, documentation or canonical sources.
+Only `plugins/<plugin>/skills/`, `plugins/<plugin>/hooks/` and the versions in `plugins/<plugin>/.claude-plugin/plugin.json` and `plugins/<plugin>/.codex-plugin/plugin.json` are automatically committed generated output.
+Do not broaden that boundary to other manifest fields, documentation or canonical sources.
 Preserve immutable release tags and ordinary non-force pushes.
 Keep the workflow YAML, workflow README and root Makefile aligned with CLI changes.

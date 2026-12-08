@@ -1,4 +1,4 @@
-"""Increment one plugin's version across its three manifests, relative to origin/main."""
+"""Increment one plugin's authored version, relative to origin/main; sync derives the rest."""
 
 from __future__ import annotations
 
@@ -8,15 +8,14 @@ from pathlib import Path
 
 from ruamel.yaml import YAML
 
+from .manifests import AUTHORED, write_version
 from .plugin_mirrors import git
+from .sync_plugins import sync
 from .validate_plugins import validate
 
 PARTS = ("major", "minor", "patch")
 BASE = "origin/main"
-MANIFESTS = (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "plugin.json")
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
-# Two-space indent marks the top-level key, leaving nested "version" fields untouched.
-TOP_LEVEL_VERSION = re.compile(r'^(  "version":\s*")([^"]*)(")', re.MULTILINE)
 
 
 def known_plugins(root: Path) -> list[str]:
@@ -38,25 +37,17 @@ def increment(version: str, part: str) -> str:
 
 def base_version(root: Path, plugin: str) -> str:
     git(root, "fetch", "--no-tags", "origin", "main")
-    manifest = git(root, "show", f"{BASE}:plugins/{plugin}/{MANIFESTS[0]}")
+    manifest = git(root, "show", f"{BASE}:plugins/{plugin}/{AUTHORED}")
     return str(json.loads(manifest)["version"])
 
 
-def write_version(path: Path, version: str) -> None:
-    text = path.read_text(encoding="utf-8")
-    updated, count = TOP_LEVEL_VERSION.subn(rf"\g<1>{version}\g<3>", text)
-    if count != 1:
-        raise ValueError(f"{path} has {count} top-level version fields; expected 1")
-    path.write_text(updated, encoding="utf-8")
-
-
-def commit_manifests(root: Path, paths: list[Path], plugin: str, version: str) -> None:
-    relative = [str(path.relative_to(root)) for path in paths]
-    if not git(root, "status", "--porcelain", "--", *relative):
-        print(f"{plugin} manifests already committed at {version}.")
+def commit_manifest(root: Path, path: Path, plugin: str, version: str) -> None:
+    relative = str(path.relative_to(root))
+    if not git(root, "status", "--porcelain", "--", relative):
+        print(f"{plugin} manifest already committed at {version}.")
         return
     message = f"chore({plugin}): bump to {version}"
-    git(root, "commit", "-m", message, "--", *relative)
+    git(root, "commit", "-m", message, "--", relative)
     print(f"Committed: {message}")
 
 
@@ -68,16 +59,17 @@ def version(root: Path, part: str, plugin: str, commit: bool, push: bool) -> int
         raise RuntimeError("Push version increments from a PR branch, not main or detached HEAD.")
     base = base_version(root, plugin)
     target = increment(base, part)
-    paths = [root / "plugins" / plugin / manifest for manifest in MANIFESTS]
-    for path in paths:
-        write_version(path, target)
+    path = root / "plugins" / plugin / AUTHORED
+    write_version(path, target)
     print(f"{plugin}: {base} ({BASE}) -> {target}")
-    status = validate(root)
+    # Sync derives the harness manifests and mirrors locally so validation sees the
+    # published shape; only the authored manifest is committed.
+    status = sync(False, root) or validate(root)
     if status:
         print("Validation failed; nothing committed or pushed.")
         return status
     if commit or push:
-        commit_manifests(root, paths, plugin, target)
+        commit_manifest(root, path, plugin, target)
     if push:
         git(root, "push", "-u", "origin", "HEAD")
         print("Pushed.")

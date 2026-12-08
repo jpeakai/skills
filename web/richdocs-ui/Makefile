@@ -15,7 +15,7 @@ TS_SRC := $(wildcard $(THIS_DIR)*.ts) \
 # biome.json here extends make/biome.json and only enables Tailwind's CSS directives.
 BIOME_ARGS := $(patsubst --config-path=%,--config-path=$(THIS_DIR),$(BIOME_ARGS))
 
-typecheck-ts test-ts test-cov-ts build dev: install-ts
+build dev: install
 
 # Each page is its own IIFE build, written into skills/richdocs/assets (ADR-0011).
 .PHONY: build dev

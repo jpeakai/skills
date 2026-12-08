@@ -8,6 +8,9 @@ Checks existing decisions first, captures the user's reasoning, then applies it 
 ## Asking Better Questions Framework
 
 1. Can I make an **informed decision** from what is presented?
+    - Can I restate **where the fault is** and **what the choice is** in my own words?
+      A fresh reviewer must, and a restatement that misses the intent fails this check.
+    - Does a plain lead of at most three sentences, with no record IDs, come before any table?
 2. Do I understand why **this** question is being asked **now**? 
     - Why is it **the next most impactful question** worthy of my attention?
 3. Do I understand why prior decisions do **not** already answer it?
@@ -111,7 +114,7 @@ flowchart TB
         direction TB
         E1["Pick ONE shape file: exclusive,<br/>permutations, binary, low-stakes,<br/>resolved-by-cascade"]:::stateActive
         E2["Sense the harness, load ONE adapter:<br/>claude-code, codex, session-feed"]:::stateActive
-        E3["Fill the nine-section template:<br/>real data; render visual options"]:::stateActive
+        E3["Fill the nine-section template:<br/>plain lead, fault triage,<br/>real data, rendered visuals"]:::stateActive
         E4{"Fresh reviewer: adversarial<br/>pass, five cold checks: all yes?"}:::stateWaiting
         E5["Fix the question"]:::stateActive
         E6["Send: briefing body, then<br/>ONE answer surface"]:::stateActive

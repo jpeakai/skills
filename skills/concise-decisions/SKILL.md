@@ -1,6 +1,6 @@
 ---
 name: concise-decisions
-description: "Concise Decisions. Use mid-session when two or more ambiguities have accumulated and you'd otherwise interrupt the user with several questions, and whenever a design decision must be put to the user. Self-answers first from existing decision records (ADRs, AGENTS.md lenses, plan decisions, knowledge bases), then consolidates what remains into the single highest-leverage decision question: a full briefing (decision sentence, why now and why this one first, already settled with what was checked, reversibility, complete previews on real data, pros/cons, recommendation, TBD routes explain/show/spike/defer) plus ONE answer surface that captures the choice AND the user's reasoning, then cascades the answer and its reasoning across every related ambiguity before asking another. Loads one question-shape file and one harness adapter on demand. Skip when a single trivial, reversible ambiguity is open: state a default in passing and move on."
+description: "Concise Decisions. Use mid-session when two or more ambiguities have accumulated and you'd otherwise interrupt the user with several questions, and whenever a design decision must be put to the user. Self-answers first from existing decision records (ADRs, AGENTS.md lenses, plan decisions, knowledge bases), then consolidates what remains into the single highest-leverage decision question: a full briefing (plain lead with the decision sentence, fault triage, why now and why this one first, already settled with what was checked, reversibility, complete previews on real data, pros/cons, recommendation, TBD routes explain/show/spike/defer) plus ONE answer surface that captures the choice AND the user's reasoning, then cascades the answer and its reasoning across every related ambiguity before asking another. Loads one question-shape file and one harness adapter on demand. Skip when a single trivial, reversible ambiguity is open: state a default in passing and move on."
 user-invocable: true
 ---
 
@@ -176,6 +176,25 @@ Options are chosen from evidence gathered for this decision, never from memory.
 - Show what was found: `Already settled` carries a `Researched:` line after
   `Checked:`; "nothing external bears on this" is a valid finding.
 
+## Zoom out before you frame
+
+Before composing any question, and first on every re-ask, step back from the
+working context:
+
+- **Restate each component's purpose** in one line, from the project's own
+  goals, not from its current rules.
+- **Ask whether the purposes decide it.** If those purposes together answer
+  the question, there is no question: act, and state the answer in one line.
+- **Treat local rules as suspect.** A conflict between a gate, check or
+  record and the system's goal is a bug in the gate, not a decision for the
+  user. Legacy rules left mid-rollout are the usual cause.
+- **Read it as the user, cold.** If they would ask "why is this even a
+  question?", do not ask it.
+- **Triage a problem before deciding it.** When something is broken, give
+  each component involved a verdict (correct, faulty or gap) with evidence,
+  and name where the fault is in one plain sentence. That triage leads the
+  question ([resources/question-template.md](resources/question-template.md)).
+
 ## Step 4 — composing the question
 
 A question is **one message with a fixed anatomy** followed by **one answer
@@ -207,7 +226,7 @@ surface**. Build it in this order:
 
    | # | Section | One-line contract |
    |---|---------|-------------------|
-   | 1 | Decision to make | one complete sentence: the choice and its operating constraints |
+   | 1 | Lead and Fault triage | at most three plain sentences, no record IDs, ending in the decision sentence; triage if broken |
    | 2 | Why decide this now | blocked work; downstream cascade; **why this one first** — the other open questions it outranks; what is *outside* this decision |
    | 3 | Already settled | `Checked:` the records searched; `Researched:` the sources read; what records removed; *why they do not answer it* |
    | 4 | Reversibility | low / high / asymmetric, honestly, with affected surfaces |
@@ -268,7 +287,10 @@ surface**. Build it in this order:
 
    The five-question check reads as the user, seeing only the answer surface,
    cold. All five must be yes; if any is no, fix the question — do not ask it.
-   The wording is the user's own:
+   Check 1 is tested, not asserted: the reviewer first restates the fault and
+   the choice in its own words, and a restatement that does not match what
+   you meant fails check 1. A revision never grows the lead; detail a finding
+   asks for goes in the appendix. The wording is the user's own:
 
    1. Can I make an **informed decision** from what is presented?
    2. Do I understand why **this** question is being asked **now** — why it is
@@ -357,6 +379,13 @@ surface**. Build it in this order:
   premise, options, missing evidence), fix it through narrowing, research or
   splitting, and ask a *different* decision. Never re-ask a decision the user
   rejected this session. A complaint about one unclear part is `explain`.
+- **The re-ask limit.** After one rejection, the next pass changes the
+  question's shape: diagnose first with a fault triage, or split the
+  question. Re-polishing the same core is not a new shape. A second
+  rejection on the same problem stops the loop: ask only, in one plain
+  sentence, what is unclear. Each re-ask escalates per
+  [resources/fresh-reviewer.md](resources/fresh-reviewer.md) *Re-asks
+  escalate*.
 
 ## Pragmatic default — when to skip the question
 
@@ -411,6 +440,10 @@ and within conventions you can apply. Wanting to ask a tenth-priority question
 | Citing a precedent from memory | research after framing cannot add the option it missed |
 | Appending options in reply to a follow-up | the set widens when it should narrow |
 | Resending a rejected or "too much" question in fewer words | the decision is unchanged, so the answer will be too |
+| Record IDs or record mechanics in the lead | the user needs the physical problem; IDs belong in `Already settled` and `Lens alignment` |
+| Options before a fault triage when something is broken | the user cannot choose a fix without knowing where the fault is |
+| A revision that grows the lead | each review round adds detail and the question gets harder to follow; detail goes in the appendix |
+| Asking what the components' purposes already answer | a gate that conflicts with the system's goal is a bug, not a decision |
 
 ## Resources
 

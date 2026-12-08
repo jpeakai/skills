@@ -27,12 +27,30 @@ How tickets depend on each other, how to keep that graph sound, and how to choos
 Link the contributing guide's pull request size rule from here, and say how oversized planned work splits into a parent ticket with sub-tickets.
 Without it, `wip` cannot plan from the backlog when nothing is in flight, and oversized plans or branches have no rule to check against.
 
+## Where the work happens
+
+Who chooses between the current working directory and git worktrees, and where work happens when the maintainer says nothing.
+Recommend this default when the file lacks the section:
+
+| The maintainer's request | Work happens |
+|---|---|
+| Says nothing about where | One issue at a time, in the current working directory |
+| Says "one by one" or "one at a time" | One issue at a time, in the current working directory |
+| Says "working dir" | In the current working directory |
+| Says "worktrees" | In git worktrees, one per issue, beside the main checkout |
+
+- **Worktrees suit small, well-scoped tasks:** several can run in parallel when each is easy to review.
+- **The working directory suits complex or critical work:** one issue at a time keeps the maintainer steering.
+
+The maintainer makes this choice; an agent never picks worktrees on its own.
+Without it, `wip` and `cleanup` cannot tell whether worktrees are expected.
+
 ## Works In Progress
 
-The stages work passes through, and the naming rules for branches, PRs and worktrees that tie them to a ticket.
+The stages work passes through, and the naming rules for branches, PRs and any worktrees that tie them to a ticket.
 Without it, `wip` cannot group work by stage.
 
 ## Completed Work
 
-What happens to tickets, branches and worktrees when a PR merges, when a PR closes unmerged and when a ticket closes.
+What happens to tickets, branches and any worktrees when a PR merges, when a PR closes unmerged and when a ticket closes.
 Without it, `cleanup` has nothing it may act on.

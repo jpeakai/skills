@@ -23,7 +23,7 @@ Write instead:
 | Instead of | Write |
 |---|---|
 | "That reports 52 passing cases and 96% coverage." | "The run reports the case count and the coverage." |
-| "The six skills in this pack..." | "The skills in this pack..." |
+| "The six skills in this plugin..." | "The skills in this plugin..." |
 | "Requires Python 3.12." | "See `requires-python` in `pyproject.toml`." |
 
 A number is allowed when something breaks if it drifts.

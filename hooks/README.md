@@ -236,10 +236,10 @@ Already wired: see the root [README](../README.md#installing).
 Installing `jpai-essentials`, in Claude Code or Codex, brings this hook with it.
 
 This directory is canonical.
-The sync script mirrors the hook wiring, implementation, pattern rules and this README into packs that enable hooks.
+The sync script mirrors the hook wiring, implementation, pattern rules and this README into plugins that enable hooks.
 The tests stay here and are not published.
 Edit the files here, then re-run the sync.
-Never edit the copy inside a pack.
+Never edit the copy inside a plugin.
 
 ### Standalone, in any other project
 

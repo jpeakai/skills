@@ -28,4 +28,4 @@ The skills reach the built-in agent too; the `jpai` profile adds the command all
 - **Kiro's workspace is the git root.**
   Kiro resolves `.kiro/` at the enclosing repository, so the project must be its own repo.
 
-Packs installed as Kiro powers carry skills only; see the root [README](../README.md#kiro).
+Plugins installed as Kiro powers carry skills only; see the root [README](../README.md#kiro).

@@ -142,6 +142,7 @@ The resulting lesson improves the filter for future reviews.
 
 An installable composition of Canonical Skills and optional hooks, declared in `plugins/composition.yaml`.
 Say Plugin, never "pack": "pack" is an invented synonym, not a Harness term.
+Claude Code and Codex say plugin; Kiro installs a Plugin as a [Power](#power).
 
 ## Prebuilt Theme
 

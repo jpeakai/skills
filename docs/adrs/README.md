@@ -42,7 +42,7 @@ Add a row here in the same change that adds a record.
 - [ADR-0012](0012-shared-skill-make-standard.md) - Every Makefile that checks code includes make/ fragments directly, and plugins omit them as maintenance tools
 - [ADR-0013](0013-markdown-root-decisions.md) - Root decisions are file-per-decision Markdown under docs/, with no YAML sources or renderer
 - [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) - The shared make/ fragments add a reporting stale check and a gating audit, using each package manager's native commands, to every ci
-- [ADR-0016](0016-derive-harness-manifest-versions.md) - A PR bumps only the pack-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
+- [ADR-0016](0016-derive-harness-manifest-versions.md) - A PR bumps only the plugin-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
 
 ## Relationships
 

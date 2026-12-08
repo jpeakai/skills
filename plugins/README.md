@@ -1,6 +1,6 @@
 # plugins/
 
-Installable packs, grouped by the job they do.
+Installable plugins, grouped by the job they do.
 Skill and hook copies are generated from the canonical trees at the repo root.
 Plugin READMEs and manifests are maintained here.
 See [Editing](#editing) before changing a file in this directory.
@@ -12,16 +12,16 @@ See [Editing](#editing) before changing a file in this directory.
 | [`jpai-ccw`](jpai-ccw/README.md) | `ccw-setup` | no |
 | [`jpai-principles`](jpai-principles/README.md) | `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` | no |
 
-The decision, review-feedback and ticketing skills are in both packs deliberately.
+The decision, review-feedback and ticketing skills are in both plugins deliberately.
 Each supports documentation and delivery work.
-Installing both packs is fine: each harness namespaces skills by plugin.
+Installing both plugins is fine: each harness namespaces skills by plugin.
 
 The `cli` skill is included in Essentials and remains available directly from [`../skills/cli`](../skills/cli).
 
-## How a pack is built
+## How a plugin is built
 
 `../skills/` and `../hooks/` are the source of truth.
-`composition.yaml` declares which skills each pack composes, and [`../tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py`](../tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py) copies them in.
+`composition.yaml` declares which skills each plugin composes, and [`../tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py`](../tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py) copies them in.
 
 ```mermaid
 ---
@@ -35,7 +35,7 @@ flowchart LR
     SK["../skills/"]:::src
     HK["../hooks/"]:::src
     SY["sync_plugins.py"]:::proc
-    PK["plugins/&lt;pack&gt;/<br/>real files, generated"]:::pack
+    PK["plugins/&lt;plugin&gt;/<br/>real files, generated"]:::plugin
     VL["validate_plugins.py<br/>--check"]:::gate
 
     CF --> SY
@@ -48,15 +48,15 @@ flowchart LR
     classDef cfg  fill:#92400e,stroke:#fde68a,color:#ffffff,stroke-width:2px
     classDef src  fill:#2563eb,stroke:#bfdbfe,color:#ffffff,stroke-width:2px
     classDef proc fill:#7c3aed,stroke:#ddd6fe,color:#ffffff,stroke-width:2px
-    classDef pack fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
+    classDef plugin fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
     classDef gate fill:#be123c,stroke:#fecdd3,color:#ffffff,stroke-width:2px
 ```
 
 *One direction only.*
-Content flows canonical → pack; the gate only ever reports.
+Content flows canonical → plugin; the gate only ever reports.
 
 <details>
-<summary>📋 Complete diagram — what a pack contains and who reads which part</summary>
+<summary>📋 Complete diagram — what a plugin contains and who reads which part</summary>
 
 ```mermaid
 flowchart TB
@@ -71,11 +71,11 @@ flowchart TB
         HKT["../hooks/test_tool_coach.py<br/>not published"]:::orphan
     end
 
-    subgraph pack["plugins/&lt;pack&gt;/ — generated"]
+    subgraph plugin["plugins/&lt;plugin&gt;/ — generated"]
         CPJ[".claude-plugin/plugin.json"]:::manif
         XPJ[".codex-plugin/plugin.json"]:::manif
-        PSK["skills/&lt;name&gt;/"]:::pack
-        PHK["hooks/"]:::pack
+        PSK["skills/&lt;name&gt;/"]:::plugin
+        PHK["hooks/"]:::plugin
     end
 
     CC["Claude Code<br/>auto-discovers"]:::host
@@ -95,20 +95,20 @@ flowchart TB
     classDef src    fill:#2563eb,stroke:#bfdbfe,color:#ffffff,stroke-width:2px
     classDef orphan fill:#475569,stroke:#cbd5e1,color:#ffffff,stroke-width:2px,stroke-dasharray:4 3
     classDef proc   fill:#7c3aed,stroke:#ddd6fe,color:#ffffff,stroke-width:2px
-    classDef pack   fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
+    classDef plugin   fill:#065f46,stroke:#a7f3d0,color:#ffffff,stroke-width:2px
     classDef manif  fill:#0f766e,stroke:#99f6e4,color:#ffffff,stroke-width:2px
     classDef host   fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
-The manifests are hand-written per pack, except that sync writes the version from `plugin.json` into the Claude and Codex manifests; `skills/` and `hooks/` are generated.
+The manifests are hand-written per plugin, except that sync writes the version from `plugin.json` into the Claude and Codex manifests; `skills/` and `hooks/` are generated.
 The hook test suite stays canonical and is deliberately not shipped.
-Only a pack that sets `hooks: true` in `composition.yaml` gets a `hooks/` directory.
+Only a plugin that sets `hooks: true` in `composition.yaml` gets a `hooks/` directory.
 
 </details>
 
 ### Why copies and not symlinks
 
-Symlinks are the obvious way to compose packs from one canonical tree, and Claude Code handles them.
+Symlinks are the obvious way to compose plugins from one canonical tree, and Claude Code handles them.
 It follows links at load time and reports every skill.
 
 Codex does not.
@@ -116,7 +116,7 @@ Codex does not.
 The failure is silent and total: the plugin installs, reports `installed, enabled`, and carries an **empty** `skills/` directory.
 Nothing errors on any surface.
 
-So the packs hold real files.
+So the plugins hold real files.
 The duplication is cheaper than it looks: git stores content addressed by hash, so every mirrored copy collapses onto the same object.
 Mirroring all eight skill trees left `.git` *smaller* than before.
 Three paths now carry `concise-decisions/SKILL.md`, and all three share one blob:
@@ -139,20 +139,20 @@ It is generated output, and the next sync overwrites it.
 |---|---|---|
 | Change a skill | `../skills/<name>/` | `make fix` for validation; omit generated copies from the PR |
 | Change the hook | `../hooks/` | `make fix` for validation; omit generated copies from the PR |
-| Add or remove a skill from a pack | [`composition.yaml`](composition.yaml) | `make fix` for validation; omit generated copies from the PR |
-| Update a plugin overview | that pack's `README.md` | `make docs-ci` |
-| Bump a pack's version | that pack's root `plugin.json` only | `make fix` for validation; omit the derived manifests from the PR |
-| Change a pack's name or blurb | that pack's three `plugin.json` files | `make ci` |
+| Add or remove a skill from a plugin | [`composition.yaml`](composition.yaml) | `make fix` for validation; omit generated copies from the PR |
+| Update a plugin overview | that plugin's `README.md` | `make docs-ci` |
+| Bump a plugin's version | that plugin's root `plugin.json` only | `make fix` for validation; omit the derived manifests from the PR |
+| Change a plugin's name or blurb | that plugin's three `plugin.json` files | `make ci` |
 
-Each pack carries three manifests, one per ecosystem:
+Each plugin carries three manifests, one per ecosystem:
 
 - `.claude-plugin/plugin.json` for Claude Code.
   Skills and hooks are auto-discovered, so it declares no paths.
 - `.codex-plugin/plugin.json` for Codex.
   Declares `skills` and `hooks` explicitly, plus an `interface` block for presentation.
 
-- `plugin.json` at the pack root for Kiro.
-  The [Agent Plugins](https://agent-plugins.org/) manifest that makes the pack a Kiro power; Kiro requires `keywords`.
+- `plugin.json` at the plugin root for Kiro.
+  The [Agent Plugins](https://agent-plugins.org/) manifest that makes the plugin a Kiro power; Kiro requires `keywords`.
 
 The root `plugin.json` holds the authored version; sync copies it into the other two.
 `validate_plugins.py` asserts the three agree on name and version, so a rename cannot land half-done.
@@ -174,7 +174,7 @@ Repository rules must permit the workflow token to push this generated commit.
 The workflow uses [`GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token), whose pushes do not trigger another workflow run.
 
 It tags the validated commit for each plugin version that has no tag yet, named without the `jpai-` prefix: `jpai-ccw` at `0.1.0` becomes `ccw/v0.1.0`.
-An existing tag is never moved, so bump the version in the pack's root `plugin.json` to release a change.
+An existing tag is never moved, so bump the version in the plugin's root `plugin.json` to release a change.
 Preview the tags with `uv run --project tools/plugin-ci plugin-ci tag --dry-run`.
 
 ## Checks
@@ -184,9 +184,9 @@ make ci           # authored files committed, plugins regenerated and validated
 make harness-ci   # real install into both harnesses
 ```
 
-`make ci` runs `make fix` first, then validates the regenerated packs.
+`make ci` runs `make fix` first, then validates the regenerated plugins.
 Authored files must be committed; generated plugin copies may differ from HEAD.
 
-The last one clones HEAD into a temp directory, then installs both packs into a throwaway `CLAUDE_CONFIG_DIR` and a throwaway `CODEX_HOME`.
+The last one clones HEAD into a temp directory, then installs both plugins into a throwaway `CLAUDE_CONFIG_DIR` and a throwaway `CODEX_HOME`.
 `HOME` is replaced as well, because Codex reads personal skills from `~/.agents/skills`, which `CODEX_HOME` does not cover.
 It then asserts each skill reaches the model-visible prompt and that no external skill root leaked into the sandbox.

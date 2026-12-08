@@ -1,7 +1,7 @@
 ---
 type: Architecture Decision
 title: Author each plugin version once and derive the harness manifest versions
-description: A PR bumps only the pack-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
+description: A PR bumps only the plugin-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
 tags: [release]
 status: proposed
 accepted_on:
@@ -26,11 +26,11 @@ enforced_in:
 
 #### Given
 
-Each plugin carries three manifests with one shared version, so a version bump touched three files per plugin and parallel PRs conflicted on every one of them.
+Each plugin carries three manifests with one shared version, so a version bump touched three files per plugin.
 
 #### We prefer
 
-the pack-root `plugin.json` as the only authored version, with plugin sync writing it into `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, over authoring the same version in all three manifests
+the plugin-root `plugin.json` as the only authored version, with plugin sync writing it into `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, over authoring the same version in all three manifests
 
 #### Because
 
@@ -38,13 +38,13 @@ a bump becomes a one-line change per plugin, the main-branch publisher already r
 
 #### Unless
 
-a harness needs a version that differs from the pack's release version
+a harness needs a version that differs from the plugin's release version
 
 ## Consequences
 
 ### Pros
 
-- A version bump changes one file per plugin, so parallel PRs conflict at most once per plugin.
+- A version bump changes one file per plugin.
 - Release tags read the authored version, and the tagged commit carries matching derived versions.
 
 ### Cons

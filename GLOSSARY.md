@@ -141,6 +141,7 @@ The resulting lesson improves the filter for future reviews.
 ## Plugin
 
 An installable composition of Canonical Skills and optional hooks, declared in `plugins/composition.yaml`.
+Say Plugin, never "pack": "pack" is an invented synonym, not a Harness term.
 
 ## Prebuilt Theme
 
@@ -149,7 +150,7 @@ A consumer uses it when a project has no profile of its own.
 
 ## Power
 
-Kiro's installable form of a Plugin, recognised by the Agent Plugins `plugin.json` at the pack root.
+Kiro's installable form of a Plugin, recognised by the Agent Plugins `plugin.json` at the Plugin root.
 A Power carries skills but not hooks, so Kiro hook wiring ships in `kiro-conf/`.
 
 ## Principle

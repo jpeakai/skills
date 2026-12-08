@@ -3,6 +3,8 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from .manifests import DERIVED
+
 
 def git(repo: Path, *args: str) -> str:
     result = subprocess.run(["git", "-C", str(repo), *args], text=True, capture_output=True, check=False)
@@ -23,7 +25,10 @@ GENERATED_PATH_PARTS = 4
 
 def is_generated(path: str) -> bool:
     parts = Path(path).parts
-    return len(parts) >= GENERATED_PATH_PARTS and parts[0] == "plugins" and parts[2] in {"skills", "hooks"}
+    if len(parts) < GENERATED_PATH_PARTS or parts[0] != "plugins":
+        return False
+    # Sync writes each derived manifest's version from the authored plugin.json.
+    return parts[2] in {"skills", "hooks"} or "/".join(parts[2:]) in DERIVED
 
 
 def check_worktree(repo: Path) -> list[str]:

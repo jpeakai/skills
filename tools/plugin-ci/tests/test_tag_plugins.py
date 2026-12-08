@@ -33,7 +33,7 @@ def git(repo: Path, *args: str) -> str:
 
 
 def write_manifest(repo: Path, plugin: str, version: str) -> None:
-    manifest = repo / "plugins" / plugin / ".claude-plugin" / "plugin.json"
+    manifest = repo / "plugins" / plugin / "plugin.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text(json.dumps({"name": plugin, "version": version}))
 

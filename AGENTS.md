@@ -20,7 +20,7 @@
   Run `make fix` to validate generated copies locally; omit those copies from feature PRs.
   The main-branch publication workflow commits generated plugin updates before tagging.
 - Never hand-edit `plugins/*/skills/` or `plugins/*/hooks/`.
-  Keep each plugin's three manifests consistent; version bumps remain authored changes.
+  Bump a plugin version only in `plugins/<plugin>/plugin.json`; plugin sync derives the Claude and Codex manifest versions.
 - Preserve `skills/richdocs/vendor/` as an upstream-owned snapshot.
   Refresh it through the documented procedure rather than patching individual files.
 - Keep `evals/` only in canonical skills; exclude it from vendor snapshots and plugin output.

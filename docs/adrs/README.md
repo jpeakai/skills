@@ -19,6 +19,7 @@ Add a row here in the same change that adds a record.
 | [ADR-0012](0012-shared-skill-make-standard.md) | Makefiles include one shared Make standard from the repository's make directory | accepted |
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
 | [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) | Every ci reports stale pins and fails on a published vulnerability advisory | accepted |
+| [ADR-0016](0016-derive-harness-manifest-versions.md) | Author each plugin version once and derive the harness manifest versions | accepted |
 
 ## By group
 
@@ -41,6 +42,7 @@ Add a row here in the same change that adds a record.
 - [ADR-0012](0012-shared-skill-make-standard.md) - Every Makefile that checks code includes make/ fragments directly, and plugins omit them as maintenance tools
 - [ADR-0013](0013-markdown-root-decisions.md) - Root decisions are file-per-decision Markdown under docs/, with no YAML sources or renderer
 - [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) - The shared make/ fragments add a reporting stale check and a gating audit, using each package manager's native commands, to every ci
+- [ADR-0016](0016-derive-harness-manifest-versions.md) - A PR bumps only the plugin-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
 
 ## Relationships
 
@@ -49,6 +51,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - ADR-0003 is superseded in part by ADR-0013.
 - ADR-0005 is extended by ADR-0006.
 - ADR-0006 is extended by ADR-0007.
+- ADR-0007 is extended by ADR-0016.
 - ADR-0008 is superseded in part by ADR-0012.
 - ADR-0012 is extended by ADR-0015.
 

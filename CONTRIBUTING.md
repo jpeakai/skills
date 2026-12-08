@@ -61,9 +61,14 @@ Apply each affected plugin's increment with the version command:
 uv run --project tools/plugin-ci plugin-ci version <major|minor|patch> <plugin> [--commit | --push]
 ```
 
-It reads the base version from a freshly fetched `origin/main`, writes the result to the plugin's three manifests and runs `validate`.
+It reads the base version from a freshly fetched `origin/main`, writes the result to `plugins/<plugin>/plugin.json` and runs `validate`.
 Repeat runs give the same version, so rerunning after more commits never bumps twice.
-Add `--commit` to commit the manifests, or `--push` to commit and push the PR branch; a failed validation commits nothing.
+Add `--commit` to commit that manifest, or `--push` to commit and push the PR branch; a failed validation commits nothing.
+
+`plugins/<plugin>/plugin.json` is the only file a PR changes to bump a version.
+Plugin sync writes that version into `plugins/<plugin>/.claude-plugin/plugin.json` and `plugins/<plugin>/.codex-plugin/plugin.json`.
+Those two files update automatically, so leave their version changes out of the PR, like the generated `plugins/*/skills/` copies.
+The main-branch publication workflow commits them with the mirrors before tagging ([ADR-0016](docs/adrs/0016-derive-harness-manifest-versions.md)).
 
 The PR description must state each affected plugin's base version, proposed version and semantic reason, or explain why no increment is needed.
 Reviewers check that assessment against the current base before merge.

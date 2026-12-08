@@ -23,9 +23,9 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 | `python.mk` | Ruff format and lint, complexipy, strict mypy and coverage, for PEP 723 scripts and a uv project's `src/` and `tests/` |
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
 | `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
-| `ci.mk` | The `ci`, `fix`, `all`, `clean` and `help` composites, and the `stale` and `audit` composites; include it last |
+| `ci.mk` | The `ci`, `fix`, `all`, `install`, `clean` and `help` composites, and the `stale` and `audit` composites; include it last |
 | `uv.mk` | `stale` and `audit` for a `uv.lock` and every PEP 723 script; `python.mk` includes it |
-| `bun.mk` | `stale` and `audit` for a `bun.lock`; `bun-ts.mk` includes it, and a Makefile without TypeScript includes it directly |
+| `bun.mk` | `install` of the locked `bun.lock` beside the Makefile, and `stale` and `audit` for each `bun.lock`; `bun-ts.mk` includes it, and a Makefile without TypeScript includes it directly |
 | `pyproject.toml`, `uv.lock` | The pinned Ruff, mypy and complexipy that `python.mk` runs |
 | `package.json`, `bun.lock` | The pinned Biome that `bun-ts.mk` runs |
 | `ruff.toml` | The shared Ruff configuration used by `python.mk` |
@@ -34,8 +34,8 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 Tool versions are pinned in native manifests here and locked: the Python tools in `pyproject.toml` and `uv.lock`, and Biome in `package.json` and `bun.lock`.
 The `stale` check reports each pin behind its latest release; [update stale pins and dependencies](#stale-and-audit-checks) here.
 
-Each language has one fragment, which finds every layout it supports by naming convention.
-Each package manager has one fragment for its `stale` and `audit` checks.
+Each package manager has one fragment for its locked `install` and its `stale` and `audit` checks.
+Every test target depends on `install`, so a fresh checkout installs locked dependencies before any test reads them.
 `ci.mk` holds only composites, never a language or package manager command.
 Declare every pinned tool in its package manager's own manifest and lockfile, so native commands check it; never generate a manifest at run time.
 
@@ -117,6 +117,7 @@ node-check:
 |---|---|
 | `CI_TARGETS` | `ci` |
 | `FIX_TARGETS` | `fix` |
+| `INSTALL_TARGETS` | `install`, a prerequisite of every test target |
 | `CLEAN_PATHS` | `clean`, relative to `THIS_DIR` |
 
 The lists expand when the composite runs, so an append works before or after the `ci.mk` include.

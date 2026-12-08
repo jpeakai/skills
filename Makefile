@@ -66,7 +66,6 @@ skills-ci:
 	@echo "Skill script gates ($(words $(SKILL_GATES)) opted in): $(notdir $(patsubst %/scripts,%,$(SKILL_GATES)))"
 	@for d in $(SKILL_GATES); do \
 		printf '\n── %s\n' "$$d"; \
-		if [ -f "$$d/package.json" ]; then bun install --cwd "$$d" --silent || exit 1; fi; \
 		$(MAKE) -C "$$d" ci || exit 1; \
 	done
 

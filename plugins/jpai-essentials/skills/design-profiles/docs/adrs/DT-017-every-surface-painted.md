@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Accepted, 2026-12-02 |
 | **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only |
-| **Relates to** | DT-002 (theme.css is the output), DT-016 (categorical colour), DT-018 (Mermaid); narrowed for Markdown fences by DT-024 |
+| **Relates to** | DT-002 (theme.css is the output), DT-016 (categorical colour), DT-018 (Mermaid) |
 | **Enforced in** | `scripts/profiles.ts`, `scripts/seed_css.ts` |
 
 ## Decision

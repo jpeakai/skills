@@ -6,7 +6,7 @@ Do not place legends above, below, inside or to the left of a chart.
 Keep legend labels readable and reserve enough right-side space to avoid clipping.
 For formats the script cannot inspect, verify the rendered chart manually.
 
-For every Plotly fence, explicitly set `layout.showlegend` to `true` and define `layout.legend` using the settings in [the rich block contract](../rich-blocks.md).
+For every `plotly` RichBlock, explicitly set `layout.showlegend` to `true` and define `layout.legend` using the settings in [the RichBlock contract](../rich-blocks.md).
 Required legend fields:
 
 | Field | Required value |

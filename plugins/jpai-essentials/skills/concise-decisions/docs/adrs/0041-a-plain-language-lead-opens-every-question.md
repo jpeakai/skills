@@ -19,7 +19,7 @@ versus superseding. Every name was defined and every failure measured, and the q
 
 ### Pain point
 
-The user needed the physical problem: the fence can state only one text colour, the page can be light or dark, and
+The user needed the physical problem: the MermaidJS Frontmatter can state only one text colour, the page can be light or dark, and
 the stock colours fail on one of them. Record IDs replaced that explanation instead of supporting it.
 
 ## Decision

@@ -32,7 +32,7 @@ const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const BUNDLED_THEMES = join(SCRIPT_DIR, "../resources/themes");
 export const PREBUILT_PROFILE = join(BUNDLED_THEMES, "osakanights", THEME_FILE);
 /** The mode-independent profile keys a fence carries; theme, text and plain surfaces are the
- * host's (DT-024). fontFamily is top-level config: Mermaid's directive sanitizer blanks any
+ * host's. fontFamily is top-level config: Mermaid's directive sanitizer blanks any
  * themeVariables value with a hyphen (`-apple-system`, `sans-serif`). */
 const FENCE_CONFIG = ["look", "layout", "fontFamily"] as const;
 const FENCE_VARIABLES = ["dropShadow", "nodeShadow", "useGradient"] as const;
@@ -246,7 +246,7 @@ const typed = (key: string, value: string): unknown => {
 };
 
 /** The fence frontmatter config: only the profile keys that hold in both modes. The fence pins
- * no theme, so the host's light or dark theme draws text, plain nodes and lines (DT-024). */
+ * no theme, so the host's light or dark theme draws text, plain nodes and lines. */
 export const fenceConfig = (theme: ThemeModes, diagram: string): FenceConfig => {
   if (!/^[A-Za-z][\w-]*$/.test(diagram)) throw new Error(`'${diagram}' is not a Mermaid diagram type`);
   const light = surface(theme.light, "mermaid");
@@ -304,7 +304,7 @@ export const palette = (theme: ThemeModes, mode: Mode) => {
 };
 
 /** The categorical slots whose root is the same in both modes, with its 16% tint. A fence is
- * drawn in either mode, so it uses only these (DT-024). */
+ * drawn in either mode, so it uses only these. */
 export const sharedTints = (theme: ThemeModes): { root: string; tint: string }[] => {
   const light = surface(theme.light, "mermaid");
   const dark = surface(theme.dark, "mermaid");
@@ -319,7 +319,7 @@ export const sharedTints = (theme: ThemeModes): { root: string; tint: string }[]
 };
 
 /** One classDef per group: the 16% tint as fill and the root as outline, with no color:, so labels
- * keep the host theme's text colour and the line suits both modes (DT-024). */
+ * keep the host theme's text colour and the line suits both modes. */
 export const groupStyles = (theme: ThemeModes, names: readonly string[]): string[] => {
   const tints = sharedTints(theme);
   return names.map((name, i) => {
@@ -379,7 +379,7 @@ const themeCommand = (command: string, theme: ThemeModes, values: CliValues): st
     const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
     return JSON.stringify(palette(theme, mode), null, 2);
   }
-  // A fence is drawn in either mode, so its config and group lines take no --mode (DT-024).
+  // A fence is drawn in either mode, so its config and group lines take no --mode.
   if (values.mode !== undefined) throw new Error(`${command} takes no --mode: a fence serves both modes`);
   if (command === "group-styles") {
     return (values.sequence ? sequenceBoxes : groupStyles)(theme, groupNames(values.groups)).join("\n");

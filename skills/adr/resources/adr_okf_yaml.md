@@ -66,7 +66,8 @@ Flags:
 ```
 adrs/
 ├── record.schema.json     source    — the record contract
-├── NNNN-slug.yml          source    — one record each
+├── NNNN-slug.yml          source    — one current record each
+├── superseded/NNNN-slug.yml source  : a wholly superseded record, validated and linked, never rendered
 ├── templates/             source    — one template per generated artifact
 ├── okf_render.py          source    — the generator
 │
@@ -159,7 +160,7 @@ Closed, and every relation paired with its inverse so a validator can check symm
 |---|---|---|
 | `extends` | `extended_by` | Adds a clause without replacing the earlier decision |
 | `split_from` | `split_to` | Carved out when one record grew two decisions |
-| `supersedes` | `superseded_by` | Replaces it; the earlier record stays, marked superseded |
+| `supersedes` | `superseded_by` | Replaces it whole; the earlier record is marked superseded and moves to `superseded/` |
 | `depends_on` | `depended_on_by` | Only implementable because the other holds |
 | `tests` | `tested_by` | Names how the other decision is verified |
 | `excepts` | `excepted_by` | A scoped carve-out; the rule stands everywhere else |

@@ -116,7 +116,7 @@ settled`. When no principle skill is installed, `Checked:` says so.
 are the Value System, and every search of them is an audit. Flag two things,
 once per turn, above any question:
 
-- **ProposedNotAccepted:** a record whose Status is Proposed. It is not a lens
+- **NotAccepted:** a record whose Status is Proposed. It is not a lens
   yet: it settles nothing, filters nothing and does not count toward the
   pragmatic default. Name each one with its path and remind the user,
   verbatim:

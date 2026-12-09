@@ -1,7 +1,7 @@
 ---
 name: adr
-description: "Architecture decision records: set up an ADR surface, migrate it between layouts, render an okf-yaml bundle, and audit a repo's decisions for compliance. Modes: (1) AUDIT (default): check records parse, the bundle is fresh, ids are stable, accepted records are unedited, relations resolve, supersession is marked both ways, the agent file is wired and the index covers every scoped log, exiting non-zero on a violation so it can gate CI; (2) SETUP: create a surface (single-file ADRs.md, file-per-decision, or okf-yaml) with its template and agent-file link; (3) MIGRATE: move records between layouts, keeping every id; (4) RENDER: regenerate an okf-yaml bundle from its .yml records. Use when asked to set up, check or audit ADRs or decision records, adopt okf-yaml/okf-yml, render an ADR bundle, migrate an ADR log, or on 'adr'. Skip when the ask is where documents live in general, or whether a decision's reasoning is good. Needs uv, and pypi.org on first run."
-argument-hint: "[audit [surface...] | setup [log|files|okf-yaml] | migrate <log|files|okf-yaml> | render <bundle-dir>] (default: audit)"
+description: "Architecture decision records: set up an ADR surface, migrate it between layouts, render an okf-yaml bundle, and audit a repo's decisions for compliance. Modes: (1) AUDIT (default): check records parse, the bundle is fresh, ids are stable, accepted records are unedited, relations resolve, supersession is whole and marked both ways, the agent file is wired and the index covers every scoped log, exiting non-zero on a violation so it can gate CI; (2) SETUP: create a surface (single-file ADRs.md, file-per-decision, or okf-yaml) with its template and agent-file link; (3) MIGRATE: move records between layouts, keeping every id; (4) RENDER: regenerate an okf-yaml bundle from its .yml records; (5) COMPACT: Maintainer-only purge. Use when asked to set up, check or audit ADRs or decision records, adopt okf-yaml/okf-yml, render an ADR bundle, migrate an ADR log, or on 'adr'. Skip when the ask is where documents live in general, or whether a decision's reasoning is good. Needs uv, and pypi.org on first run."
+argument-hint: "[audit [surface...] | setup [log|files|okf-yaml] | migrate <log|files|okf-yaml> | render <bundle-dir> | compact] (default: audit)"
 user-invocable: true
 ---
 
@@ -48,6 +48,7 @@ Do not infer the installation location from the harness name or assume a reposit
 - `setup [log|files|okf-yaml]`: create a surface where none exists.
 - `migrate <log|files|okf-yaml>`: move an existing surface to another layout.
 - `render <bundle-dir>`: regenerate an `okf-yaml` bundle from its records.
+- `compact`: purge `superseded/` and optionally renumber, only on the Maintainer's explicit instruction.
 
 ## Step 0: find the surface (every mode)
 
@@ -64,22 +65,25 @@ Never impose a layout over a declared or observed one: migrating is a recommenda
 Run `adr_audit.py` on the repo root.
 Name the surfaces with `--surface` (root first) only when discovery picks the wrong ones.
 It exits 1 on any 🔴 finding, so the same command gates CI.
-A changed or removed accepted record and a numbering gap are 🟡: the Maintainer may curate the set, so they never fail the exit code.
+Curation findings (a changed or removed accepted record, a numbering gap), NotAccepted and `name` are 🟡, so they never fail the exit code.
 
 | Check | 🔴 when | 🟡 when |
 |---|---|---|
-| `accepted` | a record is Proposed: no human has explicitly Accepted it (ProposedNotAccepted) | |
+| `accepted` | | a record is Proposed (NotAccepted): committing it is fine, but its exact wording is not an approved decision |
 | `schema` | an `okf-yaml` record fails its schema (the bundle's own `record.schema.json` wins); a markdown record has no Status, decision statement or reasoning | |
 | `fresh` | an `okf-yaml` generated file is missing or differs from a fresh build | a `.md` in the bundle has no `.yml` source |
 | `ids` | a number is used twice, or a record sits in a misnumbered file | the sequence has a gap: ask the Maintainer to confirm they removed those records |
 | `immutable` | | an accepted record's argument changed, or the record was removed, since the first commit that showed it accepted: ask the Maintainer to confirm the curation; the surface has no git history to check |
-| `relations` | a relation or id mention names a record that does not exist | an `okf-yaml` relation has no inverse on the far record |
-| `superseded` | a superseding record's target is not marked superseded, or a superseded record names no successor | |
+| `relations` | a relation, id mention or record link names a record that does not exist | an `okf-yaml` relation has no inverse on the far record |
+| `superseded` | a superseding record's target is not marked superseded; a superseded record names no successor; a record is partially superseded; a superseded record sits outside `superseded/`; a record in `superseded/` is not marked superseded | |
+| `name` | | a record file's slug is not 3 to 6 kebab-case words |
 | `wiring` | no root agent file, it never links the root surface, or it has no check-before-you-ask line | |
-| `index` | the root index misses a scoped log, or a file-per-decision index misses a record | |
+| `index` | the root index misses a scoped log, or a file-per-decision index misses a current record | |
 | `presence` | no surface exists | |
 
-The argument of a record is everything except its Status and Relates to lines and partial-supersession markers, so marking a record superseded is never an edit.
+Records in `<surface>/superseded/` belong to the surface: they count for ids and relation targets, and the index need not list them.
+The `superseded/` location checks apply to file-per-decision and `okf-yaml` surfaces; a single-file log keeps a superseded section in place.
+The argument of a record is everything except its Status and Relates to lines and supersession markers, so marking a record superseded and moving it is never an edit.
 For `okf-yaml` it is the title, the four lens fields and the consequences.
 
 Then run the Tension pass, which needs reading, not parsing.
@@ -90,12 +94,32 @@ Do not search for Gaps: a Gap exists only against a specific open question.
 
 Present the script's table, with the Tension rows added, as the report, then offer the fix for each row.
 Every `accepted` row carries its coaching line; repeat it to the user verbatim.
-An agent never sets a record to Accepted: only a human does, after reading it.
-An Agent writes every new record as Proposed, and never marks another record superseded by a Proposed one.
-Fixes are setup, migrate or render operations, or edits the maintainer makes to a source record.
+An Agent never sets a record to Accepted: only a human does, after reading it.
+Fixes are setup, migrate or render operations, edits the Maintainer makes to a source record, or the remedies below.
 Never rewrite an accepted record to clear an `immutable` finding.
 An `immutable` or gap finding asks the Maintainer to confirm the curation; do not revert it unasked.
 If an Agent made the change instead, revert it and propose a record that supersedes the original.
+Remedies for the new rows:
+
+- **Partial supersession:** restate the surviving parts in the successor, supersede the whole record, and move it to `superseded/`.
+- **Misplaced superseded record:** move it to `<surface>/superseded/`, keeping its file name; move a current record back out, or mark it superseded.
+- **`name`:** name new records to the rule in [Writing a record](#writing-a-record); rename an accepted record only with the Maintainer's approval.
+
+## Writing a record
+
+Applies whenever an Agent writes or proposes a record, in any mode.
+
+1. **Write it Proposed.** Committing it is fine; audit reports it as NotAccepted until a human sets Accepted, because its exact wording is not yet an approved decision.
+   A Proposed record supersedes nothing, and an Agent never marks another record superseded by one.
+2. **Name it.** The shorthand is `{prefix}-{NNN}`; the explicit name, preferred when referencing, is `{prefix}-{NNN}-{slug}` with a 3 to 6 word kebab-case slug.
+   The file is `{NNN}-{slug}.md` (or `.yml`); the digit count follows the repo's local convention.
+3. **Self-review against the glossary.** When `GLOSSARY.md` or `CONCEPTS.md` exists, read it and TitleCase each Term of Art of the Ubiquitous Language the record uses.
+   Qualify an ambiguous stem word: write Markdown Frontmatter or Mermaid Frontmatter, never a bare Frontmatter.
+4. **Supersede whole, never in part.** A partial supersession blurs what is currently true.
+   A successor that changes part of a record restates every surviving part and supersedes the whole record.
+5. **Retire the old record once a human accepts the successor.** Mark it superseded, naming the successor, and move it to `<surface>/superseded/`, keeping its file name and id.
+   Update links that pointed at its old path. For `okf-yaml`, move the `.yml`, remove its generated page, then render.
+   `<surface>/*` stays the minimal set of what is currently true; `superseded/` is a garbage-collection space.
 
 ## Setup mode
 
@@ -130,12 +154,27 @@ A one-way relation is reported and the build still succeeds.
 Fix a failure in the `.yml` record, never in the generated `.md`.
 `--schema` points at the repo's own schema once it diverges; `--group-by tag|plan_id` and `--author` shape the graph and frontmatter.
 
+## Compact mode
+
+Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction, and never proposes it unasked.
+
+1. Purge `<surface>/superseded/`: every record in it, or only those the Maintainer names.
+2. Rewrite or drop every reference to a purged record in the current records (Relates to rows, links, `okf-yaml` relations), so relations still resolve.
+3. Renumber or renamespace the log only when instructed.
+   Change every id, file name, heading, mention, link and index entry in the same change, so relations and the index stay consistent.
+4. Render an `okf-yaml` bundle, then run audit.
+   A purge shows as 🟡 `immutable` removals and `ids` gaps: report them to the Maintainer as curation to confirm, never restore them.
+   Compaction is done when no 🔴 finding remains.
+
+
 ## Cross-cutting rules
 
-- **Never judge reasoning.** The only verdicts are missing, malformed, edited after acceptance, unresolved, unmarked, unwired and unindexed.
+- **Never judge reasoning.** The only verdicts are missing, malformed, edited after acceptance, unresolved, unmarked, misplaced, partial, unwired and unindexed.
 - **Accepted means immutable to an Agent.** An Agent never rewrites an accepted argument on its own initiative: it proposes a later record that supersedes it, with links both ways.
 - **The Maintainer curates.** The Maintainer may amend, merge or remove records to keep the decision set concise.
   An Agent applies such a change only on the Maintainer's explicit instruction and approval.
-- **A new record is Proposed.** Only a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
+- **A new record is Proposed.** Committing it is fine; it is NotAccepted until a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
+- **Supersession is whole.** A record is current or wholly superseded, never partly; a superseded record moves to `<surface>/superseded/`.
+- **Compaction is Maintainer-driven.** An Agent purges `superseded/`, renumbers or renamespaces the log only on the Maintainer's explicit instruction.
 - **Generated files are never hand-edited.** Fix the source record or the template, then render.
-- **Audit is read-only**; setup, migrate and render mutate, and each finishes by running audit.
+- **Audit is read-only**; setup, migrate, render and compact mutate, and each finishes by running audit.

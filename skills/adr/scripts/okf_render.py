@@ -35,6 +35,10 @@ SCRIPT_DIR = SCRIPT.parent.resolve()
 TEMPLATE_DIR = SCRIPT_DIR / "templates"
 DEFAULT_SCHEMA = SCRIPT_DIR.parent / "resources" / "okf_yaml" / "record.schema.json"
 
+#: Wholly superseded records live in this subdirectory of the bundle: still validated and still
+#: relation targets, but never rendered, so the bundle's top level is only what is currently true.
+SUPERSEDED = "superseded"
+
 log = logging.getLogger(__name__)
 
 RESERVED_WORDS = {"y", "n", "yes", "no", "true", "false", "on", "off", "null", "~"}
@@ -270,11 +274,12 @@ def cytoscape(records: list[Record], group_by: str) -> Record:
                 }
             }
         )
+    current = {r["id"] for r in records}
     seen: set[str] = set()
     for record in records:
         for edge in record.get("relates_to", []):
             eid = f"{record['id']}-{edge['relation']}-{edge['target']}"
-            if eid in seen:
+            if eid in seen or edge["target"] not in current:  # a superseded record has no node
                 continue
             seen.add(eid)
             elements.append(
@@ -321,7 +326,9 @@ def script_json(value: Any) -> str:
     return text.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
 
-def environment(by_id: dict[str, Record], template_dir: Path = TEMPLATE_DIR) -> Environment:
+def environment(
+    by_id: dict[str, Record], template_dir: Path = TEMPLATE_DIR, retired: frozenset[str] = frozenset()
+) -> Environment:
     """Jinja environment. StrictUndefined so a missing field fails loudly."""
     env = Environment(
         loader=FileSystemLoader(template_dir),
@@ -334,8 +341,14 @@ def environment(by_id: dict[str, Record], template_dir: Path = TEMPLATE_DIR) -> 
     env.filters["yamlq"] = yamlq
     env.filters["one_sentence_per_line"] = one_sentence_per_line
     env.filters["relation_prose"] = lambda r: PROSE[r]
-    env.filters["record_link"] = lambda i: f"{i.split('-')[-1]}-{by_id[i]['slug']}.md"
+    env.filters["record_link"] = lambda i: record_link(by_id[i], superseded=i in retired)
     return env
+
+
+def record_link(record: Record, *, superseded: bool = False) -> str:
+    """A current record links its generated page; a superseded one links its source, which is never rendered."""
+    stem = f"{record['id'].split('-')[-1]}-{record['slug']}"
+    return f"{SUPERSEDED}/{stem}.yml" if superseded else f"{stem}.md"
 
 
 def render(
@@ -370,12 +383,13 @@ def build(
     if not records:
         raise ValueError(f"no records found in {source_dir}")
 
-    problems = validate(records, schema_path) + unresolved(records)
+    superseded = load(source_dir / SUPERSEDED)
+    problems = validate(records + superseded, schema_path) + unresolved(records + superseded)
     if problems:
         raise ValueError("records did not validate:\n  " + "\n  ".join(problems))
 
     by_id = {r["id"]: r for r in records}
-    env = environment(by_id, template_dir)
+    env = environment(by_id | {r["id"]: r for r in superseded}, template_dir, frozenset(r["id"] for r in superseded))
 
     # The rendered markdown is kept as it is written, so graph.html can inline it
     # and its reading pane needs no fetch. That is what makes the viewer work from

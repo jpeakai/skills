@@ -18,6 +18,7 @@ It judges the structure of the records, never the quality of their reasoning.
     - [Record states](#record-states)
     - [Who may change a record](#who-may-change-a-record)
     - [Proposing a decision](#proposing-a-decision)
+    - [Superseding and compacting](#superseding-and-compacting)
     - [Curating the decision set](#curating-the-decision-set)
   - [Reference](#reference)
     - [Troubleshooting](#troubleshooting)
@@ -64,7 +65,7 @@ Use **Back to graph** to return with the selected node still highlighted.
 
 ```mermaid
 flowchart LR
-    F["Find the surface"] --> A["Audit: 9 checks, then Tension"]
+    F["Find the surface"] --> A["Audit: 10 checks, then Tension"]
     S["Setup"] --> A
     M["Migrate"] --> A
     R["Render okf-yaml"] --> A
@@ -87,8 +88,9 @@ flowchart TD
     REC --> IDS["ids<br/>no gaps or duplicates"]
     REC --> IMM["immutable<br/>git history"]
     REC --> REL["relations<br/>targets resolve"]
-    REC --> SUP["superseded<br/>marked both ways"]
-    REC --> ACC["accepted<br/>no Proposed records"]
+    REC --> SUP["superseded<br/>whole, both ways, in superseded/"]
+    REC --> ACC["accepted<br/>🟡 NotAccepted"]
+    REC --> NAM["name<br/>🟡 3 to 6 word slug"]
     BUN["okf-yaml bundle"] --> FRE["fresh<br/>matches a build"]
     AG["AGENTS.md"] --> WIR["wiring<br/>link + ask line"]
     IDX["Index"] --> COV["index<br/>covers every log"]
@@ -96,7 +98,7 @@ flowchart TD
     classDef source fill:#f1f5f9,stroke:#64748b,color:#1e293b
     classDef check fill:#047857,stroke:#fff,color:#fff
     class REC,BUN,AG,IDX source
-    class SCH,IDS,IMM,REL,SUP,ACC,FRE,WIR,COV check
+    class SCH,IDS,IMM,REL,SUP,ACC,NAM,FRE,WIR,COV check
 ```
 
 The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.md#audit-mode).
@@ -105,13 +107,15 @@ The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.
 
 ## Decision lifecycle
 
-The skill rests on five principles:
+The skill rests on seven principles:
 
 - **Structure, never reasoning:** The audit checks that records parse, link and stay put; it never grades an argument.
-- **A new record is Proposed:** Only a human sets Accepted, after reading it.
+- **A new record is Proposed:** It may be committed, but it is NotAccepted until a human reads and accepts it.
 - **Accepted binds Agents:** An Agent changes a decision only by proposing a record that supersedes it, with links both ways.
-- **The Maintainer curates:** The Maintainer may amend, merge or remove records; the audit asks them to confirm, and never fails on it.
-- **Compute what can be computed:** One script grades every structural check, so an agent and CI get the same verdict.
+- **Supersession is whole:** A successor restates what survives, and the old record moves to `superseded/`.
+- **The folder is what is true:** `<surface>/*` holds only current records; `superseded/` is a garbage-collection space.
+- **The Maintainer curates and compacts:** The Maintainer may amend, merge, remove, purge or renumber; the audit asks them to confirm.
+- **Compute what can be computed:** One script grades every structural check, so an Agent and CI get the same verdict.
 
 ### Record states
 
@@ -119,15 +123,15 @@ The skill rests on five principles:
 stateDiagram-v2
     [*] --> Proposed: anyone drafts
     Proposed --> Accepted: a human reads and accepts
-    Accepted --> SupersededInPart: a later accepted record retires a clause
-    Accepted --> Superseded: a later accepted record replaces it
-    SupersededInPart --> Superseded: the rest is replaced
-    Accepted --> Accepted: Maintainer amends
-    Accepted --> [*]: Maintainer removes
     Proposed --> [*]: Maintainer withdraws
+    Accepted --> Accepted: Maintainer amends
+    Accepted --> Superseded: an accepted successor restates it whole
+    Accepted --> [*]: Maintainer removes
+    Superseded --> [*]: Maintainer compacts
 ```
 
-A Proposed record supersedes nothing, so the arrows into superseded states start only from an accepted successor.
+A Proposed record is NotAccepted and supersedes nothing.
+A Superseded record lives in `superseded/` until the Maintainer compacts the log.
 
 ### Who may change a record
 
@@ -169,14 +173,39 @@ sequenceDiagram
     M->>G: Asks for a change
     G->>L: Writes the record as Proposed
     G->>U: Runs the audit
-    U-->>G: 🔴 accepted: no human has accepted it
+    U-->>G: 🟡 NotAccepted: the wording is not approved
     G->>M: Repeats the coaching line verbatim
     M->>L: Reads the record and sets Accepted
     M->>U: Runs the audit
     U-->>M: Exit 0
 ```
 
-Asking for the change does not approve the record's wording, so the 🔴 stays until a human accepts it.
+Asking for the change does not approve the record's wording, so the record stays NotAccepted until a human accepts it.
+The commit is fine; the 🟡 tells every reader not to treat the wording as decided.
+
+### Superseding and compacting
+
+```mermaid
+flowchart LR
+    OLD["ADR-0007 current<br/>in surface"]
+    NEW["ADR-0042 Proposed<br/>restates what survives"]
+    ACC["Human accepts<br/>ADR-0042"]
+    MOV["ADR-0007 moves to<br/>superseded/"]
+    CMP["Maintainer compacts:<br/>purge, renumber"]
+    OLD --> NEW
+    NEW --> ACC
+    ACC --> MOV
+    MOV --> CMP
+
+    classDef agent fill:#c3affd,stroke:#645282,color:#1c1a20
+    classDef human fill:#e9b26a,stroke:#755726,color:#1c1a20
+    classDef doc fill:#63d5bd,stroke:#1a6b61,color:#1c1a20
+    class NEW agent
+    class ACC,CMP human
+    class OLD,MOV doc
+```
+
+The successor never retires a clause: it carries every surviving part, so the old record can leave the folder whole.
 
 ### Curating the decision set
 
@@ -238,6 +267,11 @@ Audit is read-only; setup, migrate and render write files and should run on a br
 | `schema` rejects keys like `lens` or `problem` | The schema dropped them. Delete the keys; the lens fields stay. |
 | Audit finds surfaces inside other repos or test data | It should not: directories with their own `.git` and every `fixtures/` are skipped. Pass `--surface` to name the surfaces explicitly. |
 | `index` flags a scoped log you meant to keep separate | The root index must reach every log. Link it from the root index, even as "scoped to packages/x". |
+| `superseded` flags a record as partially superseded | Supersession is whole. Restate the surviving parts in the successor, supersede the whole record, and move it to `superseded/`. |
+| `superseded` flags where a record sits | A superseded record belongs in `<surface>/superseded/`, and only superseded records belong there. Move it, or fix its Status. |
+| `accepted` reports 🟡 NotAccepted for a committed record | Committing a Proposed record is fine. The 🟡 says its wording is not approved until a human sets Accepted. |
+| `name` reports 🟡 for a record file | Its slug is not 3 to 6 kebab-case words. Name new records `NNN-{slug}`; rename an accepted one only with the Maintainer's approval. |
+| `immutable` and `ids` report 🟡 after a compaction | Purging `superseded/` removes accepted records, by design. The Maintainer confirms the purge. |
 | Exit 2 with "holds no decision records" | A `--surface` path has no `NNNN-*.md`, `NNNN-*.yml` or `ADRs.md` records. Check the path. |
 
 ## For maintainers

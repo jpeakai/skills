@@ -46,6 +46,9 @@ flowchart LR
     MF["Markdown Frontmatter"]:::record
     MJF["MermaidJS Frontmatter"]:::record
     RB["RichBlock"]:::info
+    CMP["Compaction"]:::rule
+    NA["NotAccepted"]:::info
+    TOA["Term of Art"]:::info
     PR["Principle"]:::rule
     PR -- packaged as --> CS
     T -- validates --> P
@@ -81,6 +84,10 @@ flowchart LR
     MCF -- carries --> MJF
     DP -- styles --> MJF
     RB -- is a --> MCF
+    M -- runs --> CMP
+    CMP -- purges superseded --> DR
+    NA -- flags --> DR
+    TOA -- names concepts in --> DR
     classDef people fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -112,6 +119,11 @@ Design Profiles use a golden-angle hue walk to generate categorical chart roots.
 
 A Claude Code session running in a cloud container that a cloud environment configures.
 Plugin, skill and AWS profile names shorten it to `ccw`.
+
+## Compaction
+
+The Maintainer-driven clean-up of a decision log: purging its `superseded/` folder, and optionally renumbering or renamespacing its Decision Records.
+An Agent compacts only on the Maintainer's explicit instruction.
 
 ## Decision Record
 
@@ -162,6 +174,11 @@ It is not Markdown Frontmatter; always say which one is meant.
 
 Review feedback that lacks actionable evidence or distracts from the pull request's intent.
 The resulting lesson improves the filter for future reviews.
+
+## NotAccepted
+
+The audit's flag on a Proposed Decision Record: it may be committed, but its exact wording is not an approved decision.
+Only a human moves it to Accepted, after reading it.
 
 ## Plugin
 
@@ -256,6 +273,11 @@ Name it Skill CI or the `ci` target, never a "gate": that word has become filler
 
 The absolute parent directory of an installed Canonical Skill, written `{SKILLS_ROOT}` in skill instructions.
 Agents resolve it from the Harness-supplied skill location or the installed `SKILL.md` path, never from a Harness directory name.
+
+## Term of Art
+
+A word with one defined meaning in this repository's ubiquitous language, written in Title Case and defined in this glossary.
+Qualify an ambiguous stem word with its domain, such as Markdown Frontmatter or MermaidJS Frontmatter.
 
 ## Theme Construction
 

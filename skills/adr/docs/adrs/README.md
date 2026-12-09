@@ -1,24 +1,29 @@
 # ADR skill decisions
 
-One file per decision, `NNNN-slug.md`, with front matter in the shape of [TEMPLATE.md](TEMPLATE.md).
+One file per Decision Record, named `NNNN-slug.md` in the shape of [TEMPLATE.md](TEMPLATE.md).
+This folder holds only what is currently true.
+A superseded record moves to `superseded/` until the Maintainer compacts the log.
 Check these before changing anything in the adr skill or asking the Maintainer to decide again.
-Each record keeps the id and wording it had in the skill's agent file; moving them here changed form only.
-Aligning their bodies to the template's lens headings is tracked separately (issue #134).
 
 Ids continue the librarian's sequence, because the records carried from the librarian keep their numbers.
-A new record takes the next number after the highest here or in the librarian's log, so no two records share an id.
+A new record takes the next number after the highest here or in the librarian's log.
 The gaps belong to the librarian's own log.
 
-| Id | Decision | Status |
+A Proposed record is NotAccepted: its exact wording is not an approved decision until a human accepts it.
+
+| Explicit name | Decision | Status |
 |---|---|---|
-| [ADR-8](0008-the-preferred-adr-format-is-a.md) | the preferred ADR format is a template the skill carries, not just a layout | Accepted, 2026-08-25; carried from librarian |
-| [ADR-11](0011-the-convention-ships-its-artifacts-and.md) | the convention ships its artifacts, and the skill goes mixed-language to run them | Accepted, 2026-08-30; carried from librarian |
-| [ADR-12](0012-the-okf-yaml-bundle-always-ships.md) | the okf-yaml bundle always ships a viewer, and it is self-contained | Accepted, 2026-09-01; carried from librarian |
-| [ADR-16](0016-the-adr-template-is-metadata-the.md) | the ADR template is metadata, the decision lens, and consequences | Accepted, 2026-10-05; carried from librarian |
-| [ADR-17](0017-every-adr-layout-carries-the-lens.md) | every ADR layout carries the lens, and every ADR surface the skill creates carries its template | Accepted, 2026-10-05; carried from librarian |
-| [ADR-23](0023-generated-record-prose-puts-one-sentence.md) | generated record prose puts one sentence on each line | Accepted, 2026-10-17; carried from librarian |
-| [ADR-25](0025-decision-records-are-their-own-skill.md) | decision records are their own skill | Accepted, 2026-10-24 |
-| [ADR-26](0026-the-audit-is-a-script-with.md) | the audit is a script with an exit code, not a reading the agent performs | Accepted, 2026-10-24; superseded in part by ADR-28 |
-| [ADR-27](0027-an-accepted-record-s-argument-is.md) | an accepted record's argument is everything supersession may not touch | Accepted, 2026-10-24 |
-| [ADR-28](0028-the-skill-carries-no-evals.md) | the skill carries no evals | Accepted, 2026-10-24 |
-| [ADR-31](0031-immutability-binds-agents-and-the-maintainer.md) | immutability binds Agents, and the Maintainer curates the decision set | Proposed, 2026-12-09 |
+| [ADR-8-skill-carries-its-record-template](0008-skill-carries-its-record-template.md) | The preferred ADR format is a template the skill carries, not just a layout | Accepted, 2026-08-25 |
+| [ADR-11-vendor-generator-with-golden-fixture](0011-vendor-generator-with-golden-fixture.md) | The convention ships its artifacts, and the skill goes mixed-language to run them | Accepted, 2026-08-30 |
+| [ADR-12-bundle-always-ships-a-viewer](0012-bundle-always-ships-a-viewer.md) | The okf-yaml bundle always ships a viewer, and it is self-contained | Accepted, 2026-09-01 |
+| [ADR-16-template-is-metadata-lens-consequences](0016-template-is-metadata-lens-consequences.md) | The ADR template is metadata, the decision lens, and consequences | Accepted, 2026-10-05 |
+| [ADR-17-every-layout-carries-its-template](0017-every-layout-carries-its-template.md) | Every ADR layout carries the lens, and every ADR surface the skill creates carries its template | Accepted, 2026-10-05 |
+| [ADR-23-one-sentence-per-line](0023-one-sentence-per-line.md) | Generated record prose puts one sentence on each line | Accepted, 2026-10-17 |
+| [ADR-25-decision-records-are-their-own-skill](0025-decision-records-are-their-own-skill.md) | Decision Records are their own skill | Accepted, 2026-10-24 |
+| [ADR-26-audit-is-a-script](0026-audit-is-a-script.md) | The audit is a script with an exit code, not a reading the Agent performs | Accepted, 2026-10-24 |
+| [ADR-27-define-an-accepted-argument](0027-define-an-accepted-argument.md) | An accepted record's argument is everything supersession may not touch | Accepted, 2026-10-24 |
+| [ADR-28-the-skill-carries-no-evals](0028-the-skill-carries-no-evals.md) | The skill carries no evals | Accepted, 2026-10-24 |
+| [ADR-31-agents-guarded-maintainer-curates](0031-agents-guarded-maintainer-curates.md) | Immutability binds Agents, and the Maintainer curates the decision set | Proposed, NotAccepted |
+| [ADR-32-audit-severity-for-human-review](0032-audit-severity-for-human-review.md) | The audit fails only on broken structure, and reports what needs a human as yellow | Proposed, NotAccepted; supersedes ADR-26 on acceptance |
+| [ADR-33-supersession-is-whole-and-collected](0033-supersession-is-whole-and-collected.md) | Supersession is whole, superseded records move aside, and the Maintainer compacts | Proposed, NotAccepted |
+| [ADR-34-explicit-names-and-glossary-review](0034-explicit-names-and-glossary-review.md) | Records are named explicitly, and a Proposed record reviews itself against the glossary | Proposed, NotAccepted |

@@ -153,6 +153,43 @@ def test_every_relation_has_an_inverse_and_a_prose_form() -> None:
 # ── cytoscape payload ───────────────────────────────────────────────────
 
 
+def retire_first(bundle: Path) -> None:
+    """REC-0002 wholly supersedes REC-0001, which moves to superseded/."""
+    old = first_record(bundle)
+    old["status"] = "superseded"
+    old["relates_to"].append({"relation": "superseded_by", "target": "REC-0002"})
+    (bundle / "superseded").mkdir()
+    write(bundle / "superseded", "0001-validate-at-the-boundary.yml", old)
+    (bundle / "0001-validate-at-the-boundary.yml").unlink()
+    new = yaml.safe_load((bundle / "0002-one-error-taxonomy.yml").read_text())
+    new["relates_to"].append({"relation": "supersedes", "target": "REC-0001"})
+    write(bundle, "0002-one-error-taxonomy.yml", new)
+
+
+def test_a_relation_into_the_superseded_folder_resolves(bundle: Path) -> None:
+    retire_first(bundle)
+    files, summary = okf_render.build(bundle)
+    assert summary["records"] == 1
+    assert "0001-validate-at-the-boundary.md" not in files
+    assert "](superseded/0001-validate-at-the-boundary.yml)" in files["0002-one-error-taxonomy.md"]
+
+
+def test_a_superseded_record_still_fails_validation_loudly(bundle: Path) -> None:
+    retire_first(bundle)
+    old = yaml.safe_load((bundle / "superseded" / "0001-validate-at-the-boundary.yml").read_text())
+    old["lens"] = "a removed key"
+    write(bundle / "superseded", "0001-validate-at-the-boundary.yml", old)
+    with pytest.raises(ValueError, match="lens"):
+        okf_render.build(bundle)
+
+
+def test_graph_edges_into_the_superseded_folder_are_left_out(bundle: Path) -> None:
+    retire_first(bundle)
+    graph = okf_render.cytoscape(okf_render.load(bundle), "tag")
+    ids = {e["data"]["id"] for e in graph["elements"]}
+    assert all(el["data"]["target"] in ids for el in graph["elements"] if "source" in el["data"])
+
+
 def test_graph_nodes_and_edges_all_resolve(bundle: Path) -> None:
     graph = okf_render.cytoscape(okf_render.load(bundle), "tag")
     ids = {e["data"]["id"] for e in graph["elements"]}

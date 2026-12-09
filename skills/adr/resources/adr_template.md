@@ -11,7 +11,8 @@ It is also the recommendation when a repo asks what good looks like.
 Never rewrite an accepted ADR to fit this shape.
 
 A new record starts as `Proposed`.
-Only a human sets it to `Accepted`, after reading it; until then audit reports it as ProposedNotAccepted.
+Only a human sets it to `Accepted`, after reading it; until then audit reports it as NotAccepted.
+Committing a Proposed record is fine: NotAccepted means its exact wording is not yet an approved decision.
 The `Accepted, YYYY-MM-DD` rows below show a record after that acceptance.
 
 What a decision *is* (Facts, Value System, Lens, Decisional Balance, the Regulating Condition) lives in [adr_decision_theory.md](adr_decision_theory.md).
@@ -21,7 +22,7 @@ That convention carries this template's fields as its schema.
 
 ----
 
-## File-per-decision: one file, `adrs/NNNN-short-name.md`
+## File-per-decision: one file, `adrs/NNNN-{slug}.md`
 
 ```markdown
 # ADR-NNNN: <the decision, as a short assertion>
@@ -145,8 +146,14 @@ Four properties, and an audit can check each one:
   The Maintainer may amend, merge or remove records to keep the decision set concise.
   An Agent applies such a change only on the Maintainer's explicit instruction and approval.
 - **A new record starts Proposed.** Only a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
-- **Supersession may be partial.** A later ADR can retire one clause of an earlier record and leave the rest standing.
-  Record that in the earlier record's Status row, its `Relates to` row, and a parenthetical marker on the affected clause, never by rewriting the clause.
+- **Supersession is whole, never partial.** A partial supersession blurs what is currently true, so a record is either current or wholly superseded.
+  A successor that changes part of a record restates every surviving part and supersedes the whole record.
+  Once a human accepts the successor, set the earlier record's Status row to superseded and name the successor in its `Relates to` row, never rewriting its argument.
+  Then move it to `<surface>/superseded/`, keeping its file name and id, so `<surface>/*` stays the minimal set of what is currently true.
+- **Name it explicitly.** The shorthand is `{prefix}-{NNN}`; the explicit name, preferred when referencing, is `{prefix}-{NNN}-{slug}`.
+  The slug is 3 to 6 kebab-case words, and the digit count follows the repo's local convention.
+- **Self-review against the glossary.** When `GLOSSARY.md` or `CONCEPTS.md` exists, TitleCase each Term of Art of the Ubiquitous Language the record uses.
+  Qualify an ambiguous stem word: Markdown Frontmatter or Mermaid Frontmatter, never a bare Frontmatter.
 - **Plain punctuation only.** Use `:` after the title number, a comma in the Status date, and comma-separated `Enforced in` values.
   The em-dash and the interpunct are AI-authorship tells that prose-quality audits flag; the template must not mandate glyphs its sibling doctrine bans.
 
@@ -155,9 +162,10 @@ Four properties, and an audit can check each one:
 Structure only, per the skill's own boundary (SKILL.md, "never judge reasoning"):
 
 - **Audit** reports a **structural** finding against a record that carries no `Status`, no decision statement, or no reasoning.
-- **Audit** reports every `Proposed` record as ProposedNotAccepted, a 🔴 finding, until a human accepts it.
+- **Audit** reports every `Proposed` record as NotAccepted, a 🟡 finding, until a human accepts it.
   It names this template as the recommended shape.
   It never reports that the reasoning is *weak*, which is a content judgement.
+- **Audit** reports a partially superseded record, and a superseded record outside `superseded/`, as 🔴; a slug off the 3 to 6 word shape as 🟡.
 - **Setup** writes the matching layout block with every new surface.
   The file-per-decision block becomes `<adr-dir>/TEMPLATE.md`, and the single-file block a closing `## Template` section of `ADRs.md`.
   Setup also records the choice as a Dialect line in `docs/CONVENTIONS.md`.

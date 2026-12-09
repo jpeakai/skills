@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Verify research citations against their sources before a blindspots explainer uses them.
+"""Verify research citations against their sources before a blindspots RichDocs Explainer uses them.
 
     verify_citations.py CITATIONS.json [--out RESULT.json]
 

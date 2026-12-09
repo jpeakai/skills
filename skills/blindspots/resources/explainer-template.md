@@ -1,9 +1,10 @@
-# Blindspots explainer template
+# Blindspots RichDocs Explainer template
 
 Copy the Markdown below into `tmp/blindspots/<subject-slug>/blindspots.md` and fill every section.
+`<subject-slug>` is three to six words in `kebab-case` describing the subject.
 Keep each section even when it is empty, and say why it is empty.
 Cite verified works by key, such as `[lovelace2024]`, and never cite a dropped one.
-The richdocs structure gate numbers the headings; write them unnumbered.
+The `/richdocs` structure gate numbers the headings; write them unnumbered.
 
 ## Template
 
@@ -39,7 +40,7 @@ The questions behind the user's questions: what they would need to know to trust
 
 ## Candidate changes, ranked
 
-| Rank | Change | Effect | Complexity | Effect per complexity | Evidence |
+| Rank | Change | Effect: Yes answers | Complexity: Yes answers | Score | Evidence |
 |---|---|---|---|---|---|
 
 ## Research Tracks
@@ -56,6 +57,23 @@ The questions behind the user's questions: what they would need to know to trust
 
 ## Ranking
 
-Score each candidate change from 1 to 3 for effect on the core value and for complexity to adopt.
-Rank by effect divided by complexity; break ties by the number of verified works behind the change.
+Never assign a candidate change a free-form score.
+Answer each closed question below Yes or No, and record the identifier of every Yes so the score can be traced.
+
+Effect on the core value, one point per Yes:
+
+- **E1:** Does it close a Blindspot listed in this RichDocs Explainer?
+- **E2:** Does it replace a rule the evidence contradicts?
+- **E3:** Does it protect or strengthen the confirmed core value?
+- **E4:** Do at least two verified works support it?
+
+Complexity to adopt, one point per Yes:
+
+- **C1:** Does it add a new step, file or mechanism to the subject?
+- **C2:** Does it change a rule backed by a recorded decision?
+- **C3:** Does it need a new dependency, service or tool?
+- **C4:** Does it change behaviour that current users rely on?
+
+Score each change as effect divided by one plus complexity, and rank by score.
+Break ties by the number of verified works behind the change.
 A change that would give up the core value is not a candidate; list it under adversarial questions instead.

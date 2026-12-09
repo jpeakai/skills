@@ -23,11 +23,12 @@ An agent restating a subject can misread it, and research built on a misreading 
 
 #### We prefer
 
+Mutual alignment and agreement before proceeding to deeper research.
 A hard stop after the Anchor, released only by the user's explicit confirmation, over proceeding on an assumed or silent approval.
 
 #### Because
 
-Correcting an Anchor costs one turn; correcting a finished explainer costs the whole research run.
+Correcting an Anchor costs one turn; correcting a finished RichDocs Explainer costs the whole research run.
 The user owns what the subject is for, so only the user can confirm it.
 
 #### Unless

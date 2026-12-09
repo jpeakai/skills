@@ -230,6 +230,11 @@ The blindspots skill gives each track its own research subagent.
 A richdocs Markdown Code Fence whose info string names a renderer that not every host supports, such as `plotly`.
 The richdocs HTML companion upgrades it into an interactive canvas; any other host shows it as a code block.
 
+## RichDocs Explainer
+
+The Markdown document `/blindspots` fills from its template, then gates and renders with `/richdocs`.
+Write it in Title Case as a term of art, never as a plain "explainer".
+
 ## Role Extension
 
 A colour role shadcn has no variable for, named in shadcn's grammar and documented as an extension.

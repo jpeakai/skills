@@ -24,6 +24,7 @@ The arXiv API and Crossref answer, without a key, whether an identifier or title
 
 #### We prefer
 
+Avoiding hallucination by doing due diligence deterministically.
 A standard-library script that looks each citation up and checks its title and first author against the source.
 The bibliography then uses the source's own metadata.
 We prefer this over asking an agent to judge citations by reading search results.

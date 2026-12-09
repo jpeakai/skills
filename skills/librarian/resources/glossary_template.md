@@ -51,7 +51,8 @@ Every Agent is bound by the instructions in [AGENTS.md](AGENTS.md).
 ## Decision Record
 
 One accepted decision in the ADR surface.
-It is never rewritten, and a later Decision Record supersedes it through a typed relation.
+An Agent never rewrites it on its own initiative; a later Decision Record supersedes it through a typed relation.
+The Maintainer may amend, merge or remove Decision Records to keep the set concise.
 
 ## Dialect
 

@@ -90,8 +90,10 @@ Do not search for Gaps: a Gap exists only against a specific open question.
 Present the script's table, with the Tension rows added, as the report, then offer the fix for each row.
 Every `accepted` row carries its coaching line; repeat it to the user verbatim.
 An agent never sets a record to Accepted: only a human does, after reading it.
+An Agent writes every new record as Proposed, and never marks another record superseded by a Proposed one.
 Fixes are setup, migrate or render operations, or edits the maintainer makes to a source record.
 Never rewrite an accepted record to clear an `immutable` finding: the remedy is a revert, or a new record that supersedes it.
+When the finding is the Maintainer's own curation, report it and let the Maintainer confirm it; do not revert it unasked.
 
 ## Setup mode
 
@@ -129,6 +131,9 @@ Fix a failure in the `.yml` record, never in the generated `.md`.
 ## Cross-cutting rules
 
 - **Never judge reasoning.** The only verdicts are missing, malformed, edited after acceptance, unresolved, unmarked, unwired and unindexed.
-- **Accepted means immutable.** A change of mind is a new record that supersedes the old one, with links both ways.
+- **Accepted means immutable to an Agent.** An Agent never rewrites an accepted argument on its own initiative: it proposes a later record that supersedes it, with links both ways.
+- **The Maintainer curates.** The Maintainer may amend, merge or remove records to keep the decision set concise.
+  An Agent applies such a change only on the Maintainer's explicit instruction and approval.
+- **A new record is Proposed.** Only a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
 - **Generated files are never hand-edited.** Fix the source record or the template, then render.
 - **Audit is read-only**; setup, migrate and render mutate, and each finishes by running audit.

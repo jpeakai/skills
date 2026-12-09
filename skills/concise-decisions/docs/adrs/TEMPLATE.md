@@ -63,5 +63,8 @@
   of mind is a new ADR that supersedes the old one, with links both ways. Supersession may be **partial**: a later ADR
   can retire one clause and leave the rest standing. Record that in the earlier ADR's Status row, its `Relates to`
   row, and a parenthetical marker on the affected bullet. Never by rewriting the clause.
+- **Immutability binds Agents; the Maintainer curates.** An Agent never rewrites an accepted argument on its own
+  initiative. The Maintainer may amend, merge or remove ADRs; an Agent does so only on their explicit instruction.
+- **A new ADR starts Proposed.** Only a human sets Accepted, after reading it. A Proposed ADR supersedes nothing.
 - **The ADR is the whole record.** Write the user's own words into `Problem` here; there is no companion ledger, log,
   or learning file to hold the evidence, and adding one fragments the store (ADR-0020).

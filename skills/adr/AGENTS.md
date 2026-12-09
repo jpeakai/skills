@@ -47,7 +47,8 @@ All prose files ≤ 500 lines (the workspace skills rule).
 ## Architecture principles
 
 - Structure only: a record's reasoning is cargo, never judged.
-- Accepted means immutable: a change of mind is a new record that supersedes the old one, both ways.
+- Accepted means immutable to an Agent: a change of mind is a new record that supersedes the old one, both ways.
+  The Maintainer curates the set and may amend, merge or remove records (ADR-31, Proposed).
 - Generated files are never hand-edited; the source record or the template is fixed instead.
 - Audit is read-only and deterministic; setup, migrate and render mutate, and each ends by running audit.
 
@@ -106,6 +107,22 @@ A new record takes the next number after the highest in either log, so no two re
 - **Consequences:** `make -C skills/adr/scripts ci` is the skill's only gate, and nothing bills an agent session before a release.
   A change to how the agent drives the modes is checked by reading SKILL.md, not by a scenario.
 - **Lens:** When a script's tests already prove a behaviour, do not add a billed agent run to prove it again.
+
+### ADR-31: immutability binds Agents, and the Maintainer curates the decision set
+
+- **Status:** Proposed (2026-12-09, issue #113); awaiting the Maintainer's acceptance.
+- **Relates to:** extends ADR-27 (what counts as an accepted record's argument); supersedes nothing.
+- **Context:** Immutability exists to stop an Agent eroding a requirement by rewriting a decision on its own initiative.
+  The glossary used to hold the rule that scopes it, and now points here for who may change a record and how.
+  A first attempt at this change wrote its own record as Accepted and marked earlier records superseded by it, copying a pattern from this log over the rule in SKILL.md.
+- **Decision:** An Agent never rewrites an accepted argument on its own initiative; it proposes a later record that supersedes it.
+  The Maintainer may amend, merge or remove records to keep the decision set concise, and an Agent applies such a change only on the Maintainer's explicit instruction and approval.
+  An Agent writes every new record as Proposed, and a Proposed record marks nothing superseded.
+  SKILL.md, the template and the root agent file state the rule; the audit's checks are unchanged.
+- **Consequences:** An `immutable` finding caused by Maintainer curation is reported for the Maintainer to confirm, not reverted by the Agent.
+  The audit does not yet read decision logs inside a skill's agent file, so a Proposed record here is not reported by it.
+- **Lens:** A request to make a change is not approval of a record's wording.
+  When a stated rule and a pattern in existing records disagree, follow the rule.
 
 ## Extension checklist
 

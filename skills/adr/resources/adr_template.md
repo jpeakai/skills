@@ -141,6 +141,10 @@ Four properties, and an audit can check each one:
 - **The record is immutable in substance.** Reformatting to a new template shape is not a change of mind.
   A change of mind is a new ADR that supersedes the old one, with links both ways.
   Adopting this template across an existing log is a reformat, and it is an APPLY operation, never a silent rewrite.
+- **Immutability binds Agents; the Maintainer curates.** An Agent never rewrites an accepted argument on its own initiative: it proposes a later record that supersedes it.
+  The Maintainer may amend, merge or remove records to keep the decision set concise.
+  An Agent applies such a change only on the Maintainer's explicit instruction and approval.
+- **A new record starts Proposed.** Only a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
 - **Supersession may be partial.** A later ADR can retire one clause of an earlier record and leave the rest standing.
   Record that in the earlier record's Status row, its `Relates to` row, and a parenthetical marker on the affected clause, never by rewriting the clause.
 - **Plain punctuation only.** Use `:` after the title number, a comma in the Status date, and comma-separated `Enforced in` values.

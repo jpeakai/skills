@@ -72,6 +72,10 @@ be partial: a later ADR can retire one clause and leave the rest standing, recor
 `Relates to` rows plus a forward marker on the affected bullet, never by rewriting the clause. Reformatting to a new
 template shape is not a change of mind.
 
+Immutability binds Agents: an Agent never rewrites an accepted argument on its own initiative. The Maintainer may
+amend, merge or remove records to keep the log concise; an Agent applies such a change only on the Maintainer's
+explicit instruction and approval. An Agent writes every new ADR as Proposed, and a Proposed ADR supersedes nothing.
+
 Every lens is listed once, in the [index](docs/adrs/README.md#index), and only there. A second copy here would have to
 be hand-edited on every new decision, which is how the two fall out of step.
 

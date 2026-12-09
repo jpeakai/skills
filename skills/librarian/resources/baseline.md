@@ -38,7 +38,9 @@ Presence alone is not compliance: key documents must reference each other.
 - **README as hub.** A thin root README routes to detailed docs that live near the code they describe.
   Every non-trivial directory earns a `README.md` index (GitHub renders it as the free landing page).
 - **ADR index → every scoped log.** Where ADR logs federate into subtrees, the root index links every scoped log, so a decision is reachable from one entry point.
-- **ADR immutability.** Accepted decisions are never rewritten; a new decision supersedes with a cross-link.
+- **ADR immutability.** An Agent never rewrites an accepted decision on its own initiative; a new decision supersedes with a cross-link.
+  The Maintainer may amend, merge or remove records, and an Agent applies such a change only on their explicit instruction and approval.
+  The adr skill holds the full rule.
 
 ## 3. Recognised locations and precedence
 

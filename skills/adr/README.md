@@ -14,6 +14,11 @@ It judges the structure of the records, never the quality of their reasoning.
   - [Table of Contents](#table-of-contents)
   - [Quickstart](#quickstart)
   - [Architecture](#architecture)
+  - [Decision lifecycle](#decision-lifecycle)
+    - [Record states](#record-states)
+    - [Who may change a record](#who-may-change-a-record)
+    - [Proposing a decision](#proposing-a-decision)
+    - [Curating the decision set](#curating-the-decision-set)
   - [Reference](#reference)
     - [Troubleshooting](#troubleshooting)
   - [For maintainers](#for-maintainers)
@@ -98,6 +103,112 @@ The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.
 
 </details>
 
+## Decision lifecycle
+
+The skill rests on five principles:
+
+- **Structure, never reasoning:** The audit checks that records parse, link and stay put; it never grades an argument.
+- **A new record is Proposed:** Only a human sets Accepted, after reading it.
+- **Accepted binds Agents:** An Agent changes a decision only by proposing a record that supersedes it, with links both ways.
+- **The Maintainer curates:** The Maintainer may amend, merge or remove records; the audit asks them to confirm, and never fails on it.
+- **Compute what can be computed:** One script grades every structural check, so an agent and CI get the same verdict.
+
+### Record states
+
+```mermaid
+stateDiagram-v2
+    [*] --> Proposed: anyone drafts
+    Proposed --> Accepted: a human reads and accepts
+    Accepted --> SupersededInPart: a later accepted record retires a clause
+    Accepted --> Superseded: a later accepted record replaces it
+    SupersededInPart --> Superseded: the rest is replaced
+    Accepted --> Accepted: Maintainer amends
+    Accepted --> [*]: Maintainer removes
+    Proposed --> [*]: Maintainer withdraws
+```
+
+A Proposed record supersedes nothing, so the arrows into superseded states start only from an accepted successor.
+
+### Who may change a record
+
+```mermaid
+flowchart TD
+    C["A decision needs to change"]
+    N{"Is it already<br/>an accepted record?"}
+    P["Agent writes a new<br/>Proposed record"]
+    H["Human reads<br/>and accepts"]
+    I{"Did the Maintainer<br/>instruct the change?"}
+    A["Agent applies<br/>the curation"]
+    Y["Audit reports 🟡<br/>Maintainer confirms"]
+    S["Agent proposes a<br/>superseding record"]
+    C --> N
+    N -->|no| P
+    N -->|yes| I
+    I -->|yes| A
+    I -->|no| S
+    A --> Y
+    S --> H
+    P --> H
+
+    classDef agent fill:#c3affd,stroke:#645282,color:#1c1a20
+    classDef human fill:#e9b26a,stroke:#755726,color:#1c1a20
+    classDef gate fill:#d6bc68,stroke:#695e26,color:#1c1a20
+    class P,A,S agent
+    class H human
+    class Y gate
+```
+
+### Proposing a decision
+
+```mermaid
+sequenceDiagram
+    actor M as Maintainer
+    participant G as Agent
+    participant L as Decision log
+    participant U as adr_audit.py
+    M->>G: Asks for a change
+    G->>L: Writes the record as Proposed
+    G->>U: Runs the audit
+    U-->>G: 🔴 accepted: no human has accepted it
+    G->>M: Repeats the coaching line verbatim
+    M->>L: Reads the record and sets Accepted
+    M->>U: Runs the audit
+    U-->>M: Exit 0
+```
+
+Asking for the change does not approve the record's wording, so the 🔴 stays until a human accepts it.
+
+### Curating the decision set
+
+<details><summary>Maintainer curation and an Agent's unasked edit, side by side</summary>
+
+```mermaid
+sequenceDiagram
+    actor M as Maintainer
+    participant G as Agent
+    participant L as Decision log
+    participant U as adr_audit.py
+    alt Maintainer instructs the curation
+        M->>G: Amend, merge or remove these records
+        G->>L: Applies the change
+        G->>U: Runs the audit
+        U-->>G: 🟡 immutable or ids: confirm the curation
+        G->>M: Asks for confirmation
+        M-->>G: Confirms
+        U-->>M: Exit 0, nothing to revert
+    else Agent edited an accepted record unasked
+        G->>L: Rewrites an accepted argument
+        G->>U: Runs the audit
+        U-->>G: 🟡 immutable: confirm the curation
+        G->>M: Asks for confirmation
+        M-->>G: Not my change
+        G->>L: Reverts the edit
+        G->>L: Writes a Proposed record that supersedes it
+    end
+```
+
+</details>
+
 ## Reference
 
 - Operating manual (modes, discovery, the check table, setup and migrate steps): [SKILL.md](SKILL.md)
@@ -131,4 +242,5 @@ Audit is read-only; setup, migrate and render write files and should run on a br
 
 ## For maintainers
 
-Design rationale, decision log and extension checklist: [AGENTS.md](AGENTS.md).
+Development contract, principles and extension checklist: [AGENTS.md](AGENTS.md).
+Decision log, one record per file: [docs/adrs/](docs/adrs/README.md).

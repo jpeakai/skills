@@ -218,17 +218,17 @@ Findings are structural only: a record's reasoning is never judged ([SKILL.md](.
 
 | Finding | Smell | Operation | Severity |
 |---|---|---|---|
-| A `.yml` record fails `record.schema.json` | - | fix the record (source, not generated) | 🔴 |
-| A generated `.md` has no frontmatter `type` | - | regenerate; if it persists, fix the template | 🔴 |
-| `relates_to` names a target that does not exist | - | fix the record | 🔴 |
-| A generated file was hand-edited (differs from a fresh build) | M-class duplication | regenerate; the edit belongs in the source | 🔴 |
-| `graph.html` is absent from the bundle | M1 (missing) | regenerate; the viewer is not optional | 🔴 |
-| `graph.html` fetches its data instead of inlining it | - | regenerate; a viewer that needs a server is not usable from `file://` | 🔴 |
-| A record exists as `.md` only, with no `.yml` source | M1 (missing) | migrate the record into the bundle | 🟡 |
-| `index.md` or `log.md` carries frontmatter | - | regenerate; reserved files take none | 🟡 |
-| A relation has no inverse on the far record | - | report; the user decides whether to add it | 🟡 |
-| `README.md` sits in the bundle without frontmatter | M-class | rename to `index.md`, or give it frontmatter, or move it out | 🟡 |
-| Regeneration is a remembered command, not a target | - | wire a `make` target | 🟡 |
+| A `.yml` record fails `record.schema.json` | - | fix the record (source, not generated) | error |
+| A generated `.md` has no frontmatter `type` | - | regenerate; if it persists, fix the template | error |
+| `relates_to` names a target that does not exist | - | fix the record | error |
+| A generated file was hand-edited (differs from a fresh build) | M-class duplication | regenerate; the edit belongs in the source | error |
+| `graph.html` is absent from the bundle | M1 (missing) | regenerate; the viewer is not optional | error |
+| `graph.html` fetches its data instead of inlining it | - | regenerate; a viewer that needs a server is not usable from `file://` | error |
+| A record exists as `.md` only, with no `.yml` source | M1 (missing) | migrate the record into the bundle | warning |
+| `index.md` or `log.md` carries frontmatter | - | regenerate; reserved files take none | warning |
+| A relation has no inverse on the far record | - | report; the user decides whether to add it | warning |
+| `README.md` sits in the bundle without frontmatter | M-class | rename to `index.md`, or give it frontmatter, or move it out | warning |
+| Regeneration is a remembered command, not a target | - | wire a `make` target | warning |
 | The convention is undeclared while the repo follows it | - | add the dialect lines to `docs/CONVENTIONS.md` | 🟣 |
 
 Generated files are build artifacts everywhere else in the audit.

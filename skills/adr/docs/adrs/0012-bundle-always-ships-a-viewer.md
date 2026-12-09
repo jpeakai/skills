@@ -51,7 +51,7 @@ The host already gives the relation graph a legible, reviewable view.
 
 ### Pros
 
-- The viewer's absence is a 🔴 finding, and the gate checks that its data blocks are inlined.
+- The viewer's absence is an error, and the gate checks that its data blocks are inlined.
 - Writing the test found that a record containing `</script>` would close the tag, so the generator escapes `</` before embedding.
 
 ### Cons

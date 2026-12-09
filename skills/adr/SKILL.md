@@ -64,10 +64,10 @@ Never impose a layout over a declared or observed one: migrating is a recommenda
 
 Run `adr_audit.py` on the repo root.
 Name the surfaces with `--surface` (root first) only when discovery picks the wrong ones.
-It exits 1 on any 🔴 finding, so the same command gates CI.
-Curation findings (a changed or removed accepted record, a numbering gap), NotAccepted and `name` are 🟡, so they never fail the exit code.
+It exits 1 on any error, so the same command gates CI.
+Curation findings (a changed or removed accepted record, a numbering gap), NotAccepted and `name` are warnings, so they never fail the exit code.
 
-| Check | 🔴 when | 🟡 when |
+| Check | Error when | Warning when |
 |---|---|---|
 | `accepted` | | a record is Proposed (NotAccepted): committing it is fine, but its exact wording is not an approved decision |
 | `schema` | an `okf-yaml` record fails its schema (the bundle's own `record.schema.json` wins); a markdown record has no Status, decision statement or reasoning | |
@@ -88,7 +88,7 @@ For `okf-yaml` it is the title, the four lens fields and the consequences.
 
 Then run the Tension pass, which needs reading, not parsing.
 Read the lens of every Accepted record, from the index when it carries them.
-Two records whose preferences compete for the same subject are in Tension: report each pair as a 🔴 `tension` row.
+Two records whose preferences compete for the same subject are in Tension: report each pair as an error `tension` row.
 Name both records and the subject they compete over; resolving it is a new record that supersedes one or both.
 Do not search for Gaps: a Gap exists only against a specific open question.
 
@@ -163,8 +163,8 @@ Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction
 3. Renumber or renamespace the log only when instructed.
    Change every id, file name, heading, mention, link and index entry in the same change, so relations and the index stay consistent.
 4. Render an `okf-yaml` bundle, then run audit.
-   A purge shows as 🟡 `immutable` removals and `ids` gaps: report them to the Maintainer as curation to confirm, never restore them.
-   Compaction is done when no 🔴 finding remains.
+   A purge shows as `immutable` removals and `ids` gaps, both warnings: report them to the Maintainer as curation to confirm, never restore them.
+   ADR Compaction is done when no error remains.
 
 
 ## Cross-cutting rules
@@ -175,6 +175,6 @@ Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction
   An Agent applies such a change only on the Maintainer's explicit instruction and approval.
 - **A new record is Proposed.** Committing it is fine; it is NotAccepted until a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
 - **Supersession is whole.** A record is current or wholly superseded, never partly; a superseded record moves to `<surface>/superseded/`.
-- **Compaction is Maintainer-driven.** An Agent purges `superseded/`, renumbers or renamespaces the log only on the Maintainer's explicit instruction.
+- **ADR Compaction is Maintainer-driven.** An Agent purges `superseded/`, renumbers or renamespaces the log only on the Maintainer's explicit instruction.
 - **Generated files are never hand-edited.** Fix the source record or the template, then render.
 - **Audit is read-only**; setup, migrate, render and compact mutate, and each finishes by running audit.

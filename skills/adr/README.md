@@ -40,7 +40,7 @@ In Claude Code:
 /adr render adrs/             # regenerate an okf-yaml bundle from its .yml records
 ```
 
-Driving the audit directly, for example as a CI step (exit 1 on any 🔴 finding):
+Driving the audit directly, for example as a CI step (exit 1 on any error):
 
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
@@ -54,7 +54,7 @@ The escape hatch is the JSON form, for picking findings out with `jq`:
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
   {SKILLS_ROOT}/adr/scripts/adr_audit.py . --json \
-  | jq -r '.findings[] | select(.severity == "🔴") | "\(.check)\t\(.where)"'
+  | jq -r '.findings[] | select(.severity == "error") | "\(.check)\t\(.where)"'
 ```
 
 ## Architecture
@@ -69,7 +69,7 @@ flowchart LR
     S["Setup"] --> A
     M["Migrate"] --> A
     R["Render okf-yaml"] --> A
-    A --> T["Findings table<br/>exit 1 on 🔴"]
+    A --> T["Findings table<br/>exit 1 on error"]
 
     classDef primary fill:#1d4ed8,stroke:#fff,color:#fff
     classDef accent fill:#047857,stroke:#fff,color:#fff
@@ -89,8 +89,8 @@ flowchart TD
     REC --> IMM["immutable<br/>git history"]
     REC --> REL["relations<br/>targets resolve"]
     REC --> SUP["superseded<br/>whole, both ways, in superseded/"]
-    REC --> ACC["accepted<br/>🟡 NotAccepted"]
-    REC --> NAM["name<br/>🟡 3 to 6 word slug"]
+    REC --> ACC["accepted<br/>warning NotAccepted"]
+    REC --> NAM["name<br/>warning 3 to 6 word slug"]
     BUN["okf-yaml bundle"] --> FRE["fresh<br/>matches a build"]
     AG["AGENTS.md"] --> WIR["wiring<br/>link + ask line"]
     IDX["Index"] --> COV["index<br/>covers every log"]
@@ -101,7 +101,7 @@ flowchart TD
     class SCH,IDS,IMM,REL,SUP,ACC,NAM,FRE,WIR,COV check
 ```
 
-The full table, with what makes each check 🔴 or 🟡, is in [SKILL.md](SKILL.md#audit-mode).
+The full table, with what makes each check error or warning, is in [SKILL.md](SKILL.md#audit-mode).
 
 </details>
 
@@ -143,7 +143,7 @@ flowchart TD
     H["Human reads<br/>and accepts"]
     I{"Did the Maintainer<br/>instruct the change?"}
     A["Agent applies<br/>the curation"]
-    Y["Audit reports 🟡<br/>Maintainer confirms"]
+    Y["Audit reports a warning<br/>Maintainer confirms"]
     S["Agent proposes a<br/>superseding record"]
     C --> N
     N -->|no| P
@@ -173,7 +173,7 @@ sequenceDiagram
     M->>G: Asks for a change
     G->>L: Writes the record as Proposed
     G->>U: Runs the audit
-    U-->>G: 🟡 NotAccepted: the wording is not approved
+    U-->>G: warning NotAccepted: the wording is not approved
     G->>M: Repeats the coaching line verbatim
     M->>L: Reads the record and sets Accepted
     M->>U: Runs the audit
@@ -181,7 +181,7 @@ sequenceDiagram
 ```
 
 Asking for the change does not approve the record's wording, so the record stays NotAccepted until a human accepts it.
-The commit is fine; the 🟡 tells every reader not to treat the wording as decided.
+The commit is fine; the warning tells every reader not to treat the wording as decided.
 
 ### Superseding and compacting
 
@@ -221,14 +221,14 @@ sequenceDiagram
         M->>G: Amend, merge or remove these records
         G->>L: Applies the change
         G->>U: Runs the audit
-        U-->>G: 🟡 immutable or ids: confirm the curation
+        U-->>G: warning immutable or ids: confirm the curation
         G->>M: Asks for confirmation
         M-->>G: Confirms
         U-->>M: Exit 0, nothing to revert
     else Agent edited an accepted record unasked
         G->>L: Rewrites an accepted argument
         G->>U: Runs the audit
-        U-->>G: 🟡 immutable: confirm the curation
+        U-->>G: warning immutable: confirm the curation
         G->>M: Asks for confirmation
         M-->>G: Not my change
         G->>L: Reverts the edit
@@ -251,7 +251,7 @@ sequenceDiagram
 Requirements:
 
 - `uv`, which resolves PyYAML, Jinja2 and jsonschema from pypi.org on the first run.
-- `git`, for the immutability check. Without history that check is a 🟡 finding, not a pass.
+- `git`, for the immutability check. Without history that check is a warning, not a pass.
 
 No mode calls a paid API.
 Audit is read-only; setup, migrate and render write files and should run on a branch.
@@ -262,16 +262,16 @@ Audit is read-only; setup, migrate and render write files and should run on a br
 |---------|-------------|
 | `immutable` flags a record you only marked superseded | The edit touched more than the Status or Relates to row. Move the rest of the change into the new record. |
 | `immutable` flags every record after a reformat | A migration to the template moves text under new headings. Accept the finding as part of that migration, in the same change. |
-| `immutable` or `ids` reports 🟡 for a record the Maintainer amended, merged or removed | Maintainer curation, so it never fails the exit code. Ask the Maintainer to confirm it; an Agent never reverts it unasked, and never makes such a change on its own initiative. |
+| `immutable` or `ids` reports a warning for a record the Maintainer amended, merged or removed | Maintainer curation, so it never fails the exit code. Ask the Maintainer to confirm it; an Agent never reverts it unasked, and never makes such a change on its own initiative. |
 | `fresh` flags `graph.html` after copying a bundle | The viewer embeds its directory name. Render the bundle again. |
 | `schema` rejects keys like `lens` or `problem` | The schema dropped them. Delete the keys; the lens fields stay. |
 | Audit finds surfaces inside other repos or test data | It should not: directories with their own `.git` and every `fixtures/` are skipped. Pass `--surface` to name the surfaces explicitly. |
 | `index` flags a scoped log you meant to keep separate | The root index must reach every log. Link it from the root index, even as "scoped to packages/x". |
 | `superseded` flags a record as partially superseded | Supersession is whole. Restate the surviving parts in the successor, supersede the whole record, and move it to `superseded/`. |
 | `superseded` flags where a record sits | A superseded record belongs in `<surface>/superseded/`, and only superseded records belong there. Move it, or fix its Status. |
-| `accepted` reports 🟡 NotAccepted for a committed record | Committing a Proposed record is fine. The 🟡 says its wording is not approved until a human sets Accepted. |
-| `name` reports 🟡 for a record file | Its slug is not 3 to 6 kebab-case words. Name new records `NNN-{slug}`; rename an accepted one only with the Maintainer's approval. |
-| `immutable` and `ids` report 🟡 after a compaction | Purging `superseded/` removes accepted records, by design. The Maintainer confirms the purge. |
+| `accepted` reports a warning NotAccepted for a committed record | Committing a Proposed record is fine. The warning says its wording is not approved until a human sets Accepted. |
+| `name` reports a warning for a record file | Its slug is not 3 to 6 kebab-case words. Name new records `NNN-{slug}`; rename an accepted one only with the Maintainer's approval. |
+| `immutable` and `ids` report warnings after an ADR Compaction | Purging `superseded/` removes accepted records, by design. The Maintainer confirms the purge. |
 | Exit 2 with "holds no decision records" | A `--surface` path has no `NNNN-*.md`, `NNNN-*.yml` or `ADRs.md` records. Check the path. |
 
 ## For maintainers

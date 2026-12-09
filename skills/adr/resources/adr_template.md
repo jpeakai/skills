@@ -162,10 +162,10 @@ Four properties, and an audit can check each one:
 Structure only, per the skill's own boundary (SKILL.md, "never judge reasoning"):
 
 - **Audit** reports a **structural** finding against a record that carries no `Status`, no decision statement, or no reasoning.
-- **Audit** reports every `Proposed` record as NotAccepted, a 🟡 finding, until a human accepts it.
+- **Audit** reports every `Proposed` record as NotAccepted, a warning, until a human accepts it.
   It names this template as the recommended shape.
   It never reports that the reasoning is *weak*, which is a content judgement.
-- **Audit** reports a partially superseded record, and a superseded record outside `superseded/`, as 🔴; a slug off the 3 to 6 word shape as 🟡.
+- **Audit** reports a partially superseded record, and a superseded record outside `superseded/`, as an error; a slug off the 3 to 6 word shape as a warning.
 - **Setup** writes the matching layout block with every new surface.
   The file-per-decision block becomes `<adr-dir>/TEMPLATE.md`, and the single-file block a closing `## Template` section of `ADRs.md`.
   Setup also records the choice as a Dialect line in `docs/CONVENTIONS.md`.

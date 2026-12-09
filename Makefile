@@ -90,13 +90,16 @@ DOCS := README.md CONTRIBUTING.md CODING_STANDARDS.md GLOSSARY.md AGENTS.md \
         tools/README.md tools/AGENTS.md $(wildcard tools/*/README.md) $(wildcard tools/*/AGENTS.md)
 SKILL_READMES := $(wildcard skills/*/README.md)
 PLUGIN_READMES := $(wildcard plugins/*/README.md)
+# Script documentation: the human-readable sibling `<script>.md` of a skill script.
+SCRIPT_DOCS := $(filter-out %/AGENTS.md %/CLAUDE.md,$(wildcard skills/*/scripts/*.md))
 
 # One published CLI checks Markdown structure, prose and Mermaid. Preserve the
-# existing prose scope; skill READMEs receive the Markdown and Mermaid checks.
+# existing prose scope; skill READMEs receive the Markdown and Mermaid checks,
+# and script documentation receives the full checks.
 SLOPSTOPPER := @jpeakai/remark-lint-slopstopper@latest
 
 docs-ci:
-	bunx $(SLOPSTOPPER) $(DOCS) $(PLUGIN_READMES)
+	bunx $(SLOPSTOPPER) $(DOCS) $(PLUGIN_READMES) $(SCRIPT_DOCS)
 	bunx $(SLOPSTOPPER) --mermaid-only $(SKILL_READMES)
 
 # The real install test: clones HEAD and installs both packs into throwaway

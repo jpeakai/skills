@@ -1,7 +1,7 @@
 ---
 type: Architecture Decision
 title: "Supersession is whole, superseded records move aside, and the Maintainer compacts"
-description: "No partial supersession; superseded records move to superseded/; compaction is Maintainer-driven"
+description: "No partial supersession; superseded records move to superseded/; ADR Compaction is Maintainer-driven"
 tags: [adr]
 status: proposed
 accepted_on:
@@ -30,13 +30,13 @@ Whole supersession and a garbage-collection folder over partial supersession and
 
 - A successor that changes part of a record restates every surviving part and supersedes the whole record.
 - A superseded record moves from `<surface>/` to `<surface>/superseded/`, so `<surface>/*` holds only what is currently true.
-- Compaction is Maintainer-driven: the Maintainer occasionally purges `superseded/`, and may renumber or renamespace the log.
+- ADR Compaction is Maintainer-driven: the Maintainer occasionally purges `superseded/`, and may renumber or renamespace the log.
 - An Agent compacts only on the Maintainer's explicit instruction, and keeps relations and the index consistent.
 
 #### Because
 
 One reading of the folder should give the current decisions, with no clause-level bookkeeping.
-Keeping superseded records until compaction preserves relation targets and history while they are still useful.
+Keeping superseded records until ADR Compaction preserves relation targets and history while they are still useful.
 
 #### Unless
 
@@ -47,7 +47,7 @@ A repo needs the full history in place, for example for an external audit trail 
 ### Pros
 
 - Reading `<surface>/*` gives the whole current decision set.
-- The audit can check placement: a superseded record outside `superseded/`, or a current one inside it, is a 🔴 finding.
+- The audit can check placement: a superseded record outside `superseded/`, or a current one inside it, is an error.
 
 ### Cons
 

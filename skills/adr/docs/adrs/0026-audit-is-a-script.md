@@ -30,8 +30,8 @@ An Agent reading records would be slow, billed and different on every run.
 
 #### We prefer
 
-`adr_audit.py` running every check with a fixed severity, and exiting 1 on any 🔴 finding, over a reading the Agent performs.
-Severity is 🔴 for violations, and 🟡 only for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
+`adr_audit.py` running every check with a fixed severity, and exiting 1 on any error, over a reading the Agent performs.
+Severity is error for violations, and warning only for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
 Freshness compares an in-memory `build()` with the files on disk, so the audit never writes.
 A bundle's own templates and schema win over the skill's:
 

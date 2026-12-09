@@ -12,16 +12,16 @@ the surface in, and an index covers every scoped log.
 
     adr_audit.py [repo] [--surface PATH ...] [--json]
 
-A changed or removed accepted record, and a gap in the numbering, are 🟡: the
+A changed or removed accepted record, and a gap in the numbering, are warnings: the
 Maintainer may curate the set, so the remedy asks them to confirm it.
 
-A Proposed record (NotAccepted) and a file name off the naming shape are 🟡 too: committing a
+A Proposed record (NotAccepted) and a file name off the naming shape are warnings too: committing a
 Proposed record is fine, and its exact wording is simply not yet an approved decision.
 
 A record is current or wholly superseded, never partly: a wholly superseded record moves to the
 surface's superseded/ folder, where it still counts for ids and relations but is no longer current.
 
-Exit codes: 0 when no 🔴 finding, 1 when any 🔴 finding, 2 on a usage error.
+Exit codes: 0 when no error, 1 when any error, 2 on a usage error.
 """
 
 from __future__ import annotations
@@ -46,8 +46,8 @@ SCRIPT_DIR = SCRIPT.parent.resolve()
 
 log = logging.getLogger(__name__)
 
-RED = "🔴"
-YELLOW = "🟡"
+ERROR = "error"
+WARNING = "warning"
 
 #: Remedies for what may be Maintainer curation: an Agent never makes these changes on its own initiative.
 CONFIRM_GAP = "ask the Maintainer to confirm they removed these records; a new record takes the next free number"
@@ -65,7 +65,16 @@ SURFACE_LOGS = {"ADRs.md", "DECISIONS.md"}
 
 #: Never descended into while discovering surfaces: vendored, generated, tool state, or test
 #: fixtures. A directory holding its own `.git` is another repo or worktree and is skipped too.
-SKIP_DIRS = {"node_modules", "vendor", "plugins", "tmp", "__pycache__", "dist", "build", "fixtures"}
+SKIP_DIRS = {
+    "node_modules",
+    "vendor",
+    "plugins",
+    "tmp",
+    "__pycache__",
+    "dist",
+    "build",
+    "fixtures",
+}
 
 #: The lens fields of an okf-yaml decision. A key the schema dropped (ADR-16 removed
 #: `in_practice`) may be deleted from an accepted record without changing its argument.
@@ -99,7 +108,7 @@ HAS_REASONING = re.compile(r"(?i)\b(because|rationale|context)\b")
 #: Lines that supersession is allowed to change on an accepted record.
 MUTABLE_LINE = re.compile(r"(?i)\b(status|relates to|superseded)\b")
 
-#: A supersession marker on a clause. It is not part of the argument; a partial one is its own 🔴 finding.
+#: A supersession marker on a clause. It is not part of the argument; a partial one is its own error.
 SUPERSESSION_MARKER = re.compile(r"\s*\((?:partly |partially )?superseded[^)]*\)", re.IGNORECASE)
 
 #: The words that make a supersession partial, in a Status line or a clause marker.
@@ -361,7 +370,14 @@ def check_structure(surface: Surface, records: list[Record], repo: Path) -> list
         loaded = okf_render.load(bundle) + okf_render.load(bundle / SUPERSEDED_DIR)
         errors = okf_render.validate(loaded, schema if schema.is_file() else okf_render.DEFAULT_SCHEMA)
         return [
-            Finding("schema", RED, str(surface.path), e, "fix the .yml record, never the generated .md") for e in errors
+            Finding(
+                "schema",
+                ERROR,
+                str(surface.path),
+                e,
+                "fix the .yml record, never the generated .md",
+            )
+            for e in errors
         ]
     out = []
     for record in records:
@@ -378,7 +394,7 @@ def check_structure(surface: Surface, records: list[Record], repo: Path) -> list
             out.append(
                 Finding(
                     "schema",
-                    RED,
+                    ERROR,
                     record.where,
                     f"{record.id} has no {', no '.join(missing)}",
                     "add the missing part in the shape of resources/adr_template.md",
@@ -399,7 +415,7 @@ def check_accepted(records: list[Record]) -> list[Finding]:
     return [
         Finding(
             "accepted",
-            YELLOW,
+            WARNING,
             record.where,
             f"NotAccepted: {record.id} is Proposed, so its exact wording is not an approved decision",
             f"{LIABILITY} A human sets its Status to Accepted, or amends it.",
@@ -427,12 +443,20 @@ def check_fresh(surface: Surface, repo: Path) -> list[Finding]:
         path = bundle / name
         where = str(surface.path / name)
         if not path.is_file():
-            out.append(Finding("fresh", RED, where, f"generated {name} is missing", "regenerate the bundle"))
+            out.append(
+                Finding(
+                    "fresh",
+                    ERROR,
+                    where,
+                    f"generated {name} is missing",
+                    "regenerate the bundle",
+                )
+            )
         elif path.read_text(encoding="utf-8") != text:
             out.append(
                 Finding(
                     "fresh",
-                    RED,
+                    ERROR,
                     where,
                     f"{name} differs from a fresh build (stale, or edited by hand)",
                     "regenerate; an edit belongs in the .yml source",
@@ -443,7 +467,7 @@ def check_fresh(surface: Surface, repo: Path) -> list[Finding]:
             out.append(
                 Finding(
                     "fresh",
-                    YELLOW,
+                    WARNING,
                     str(surface.path / path.name),
                     f"{path.name} has no .yml source",
                     "migrate it into the bundle as a record, or move it out",
@@ -463,7 +487,7 @@ def check_ids(surface: Surface, records: list[Record]) -> list[Finding]:
             out.append(
                 Finding(
                     "ids",
-                    RED,
+                    ERROR,
                     record.where,
                     f"{record.id} sits in a file numbered {digits[1]}",
                     "rename the file",
@@ -474,7 +498,7 @@ def check_ids(surface: Surface, records: list[Record]) -> list[Finding]:
             out.append(
                 Finding(
                     "ids",
-                    RED,
+                    ERROR,
                     str(surface.path),
                     f"number {number} is used by {len(ids)} records: {', '.join(ids)}",
                     "give the newer record the next free number; never renumber an accepted one",
@@ -486,7 +510,7 @@ def check_ids(surface: Surface, records: list[Record]) -> list[Finding]:
             out.append(
                 Finding(
                     "ids",
-                    YELLOW,
+                    WARNING,
                     str(surface.path),
                     f"numbers missing from the sequence: {', '.join(map(str, gaps))}",
                     CONFIRM_GAP,
@@ -501,7 +525,7 @@ def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list
         return [
             Finding(
                 "immutable",
-                YELLOW,
+                WARNING,
                 str(surface.path),
                 "no git history, so edits to accepted records cannot be checked",
                 "audit inside a git checkout",
@@ -515,7 +539,7 @@ def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list
             out.append(
                 Finding(
                     "immutable",
-                    YELLOW,
+                    WARNING,
                     accepted.where,
                     f"{rid} was accepted in {commit} and has since been removed",
                     CONFIRM_REMOVAL,
@@ -525,7 +549,7 @@ def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list
             out.append(
                 Finding(
                     "immutable",
-                    YELLOW,
+                    WARNING,
                     now.where,
                     f"{rid} changed its argument after it was accepted in {commit}",
                     CONFIRM_AMENDMENT,
@@ -549,7 +573,7 @@ def _okf_relations(records: list[Record]) -> list[Finding]:
     return [
         Finding(
             "relations",
-            RED,
+            ERROR,
             record.where,
             f"{record.id} {edge['relation']} {edge['target']}, which does not exist",
             "fix the target in the .yml record",
@@ -564,7 +588,7 @@ def _dangling_mentions(record: Record, prefixes: set[str], numbers: set[int]) ->
     return [
         Finding(
             "relations",
-            RED,
+            ERROR,
             record.where,
             f"{record.id} mentions {prefix}-{number}, which does not exist",
             "correct the reference",
@@ -578,7 +602,7 @@ def _dangling_links(record: Record, surface: Surface, repo: Path) -> list[Findin
     return [
         Finding(
             "relations",
-            RED,
+            ERROR,
             record.where,
             f"{record.id} links {target}, which does not exist",
             "correct the link",
@@ -604,7 +628,7 @@ def check_relations(surface: Surface, records: list[Record], repo: Path) -> list
 def _unmarked(old: Record, new: Record) -> Finding:
     return Finding(
         "superseded",
-        RED,
+        ERROR,
         old.where,
         f"{new.id} supersedes {old.id}, but {old.id} is not marked superseded",
         f"set {old.id}'s status to superseded, pointing at {new.id}",
@@ -612,7 +636,13 @@ def _unmarked(old: Record, new: Record) -> Finding:
 
 
 def _no_successor(record: Record, fix: str) -> Finding:
-    return Finding("superseded", RED, record.where, f"{record.id} is superseded but names no successor", fix)
+    return Finding(
+        "superseded",
+        ERROR,
+        record.where,
+        f"{record.id} is superseded but names no successor",
+        fix,
+    )
 
 
 def _okf_unmarked(record: Record, by_id: dict[str, Record]) -> list[Finding]:
@@ -633,7 +663,12 @@ def _okf_supersession(records: list[Record]) -> list[Finding]:
     for record in records:
         out += _okf_unmarked(record, by_id)
         if record.status == "superseded" and not any(e["relation"] == "superseded_by" for e in record.relations):
-            out.append(_no_successor(record, "add a superseded_by relation to the record that replaced it"))
+            out.append(
+                _no_successor(
+                    record,
+                    "add a superseded_by relation to the record that replaced it",
+                )
+            )
     return out
 
 
@@ -659,7 +694,12 @@ def _markdown_supersession(records: list[Record]) -> list[Finding]:
             if old is not record and "superseded" not in old.status
         ]
         if "superseded" in record.status and not any(n in by_number for _, n in mentions(record, prefixes)):
-            out.append(_no_successor(record, "name the record that replaced it in the Status or Relates to row"))
+            out.append(
+                _no_successor(
+                    record,
+                    "name the record that replaced it in the Status or Relates to row",
+                )
+            )
     return out
 
 
@@ -670,7 +710,7 @@ def _partial(record: Record) -> list[Finding]:
     return [
         Finding(
             "superseded",
-            RED,
+            ERROR,
             record.where,
             f"{record.id} is partially superseded, so what is currently true is unclear",
             "restate the surviving parts in the successor, supersede the whole record, "
@@ -686,7 +726,7 @@ def _misplaced(surface: Surface, record: Record) -> list[Finding]:
         return [
             Finding(
                 "superseded",
-                RED,
+                ERROR,
                 record.where,
                 f"{record.id} is superseded but sits outside {folder}",
                 f"move it to {folder}, keeping its file name",
@@ -696,7 +736,7 @@ def _misplaced(surface: Surface, record: Record) -> list[Finding]:
         return [
             Finding(
                 "superseded",
-                RED,
+                ERROR,
                 record.where,
                 f"{record.id} sits in {SUPERSEDED_DIR}/ but is not marked superseded",
                 "mark it superseded, naming its successor, or move it back to the surface if it is current",
@@ -721,7 +761,7 @@ def check_names(surface: Surface, records: list[Record]) -> list[Finding]:
     return [
         Finding(
             "name",
-            YELLOW,
+            WARNING,
             record.where,
             f"{Path(record.where).name}'s slug is not 3 to 6 kebab-case words",
             "name the file {NNN}-{slug} so its explicit name reads {prefix}-{NNN}-{slug}: "
@@ -739,7 +779,7 @@ def check_wiring(repo: Path, root: Surface) -> list[Finding]:
         return [
             Finding(
                 "wiring",
-                RED,
+                ERROR,
                 ".",
                 "no agent file (AGENTS.md or CLAUDE.md) at the repo root",
                 "create AGENTS.md, with CLAUDE.md as the single line @AGENTS.md",
@@ -752,7 +792,7 @@ def check_wiring(repo: Path, root: Surface) -> list[Finding]:
         out.append(
             Finding(
                 "wiring",
-                RED,
+                ERROR,
                 " + ".join(texts),
                 f"the agent file never links {target}",
                 f"link {target} from AGENTS.md",
@@ -762,7 +802,7 @@ def check_wiring(repo: Path, root: Surface) -> list[Finding]:
         out.append(
             Finding(
                 "wiring",
-                RED,
+                ERROR,
                 " + ".join(texts),
                 "no line tells the agent to check the decisions before asking",
                 "add a check-before-you-ask line beside the link",
@@ -793,7 +833,7 @@ def _scoped_coverage(repo: Path, root: Surface, scoped: list[Surface]) -> list[F
             out.append(
                 Finding(
                     "index",
-                    RED,
+                    ERROR,
                     where,
                     f"the root index does not cover the scoped log {surface.path}",
                     f"link {surface.path} from the root index",
@@ -811,7 +851,7 @@ def _listing(repo: Path, surface: Surface, records: list[Record]) -> list[Findin
     return [
         Finding(
             "index",
-            RED,
+            ERROR,
             str(index.relative_to(repo)),
             f"the index does not list {name}",
             f"add {name} to the index",
@@ -830,13 +870,13 @@ def check_index(repo: Path, surfaces: list[Surface], records: dict[Surface, list
 
 
 def check_symmetry(surface: Surface, repo: Path) -> list[Finding]:
-    """One-way okf-yaml relations, reported and never failed. Supersession has its own 🔴 check."""
+    """One-way okf-yaml relations, reported and never failed. Supersession has its own error check."""
     if surface.layout != "okf-yaml":
         return []
     return [
         Finding(
             "relations",
-            YELLOW,
+            WARNING,
             str(surface.path),
             f"{s['source']} {s['relation']} {s['target']} has no {s['inverse']} back-edge",
             "decide whether to add the inverse",
@@ -850,10 +890,10 @@ def check_symmetry(surface: Surface, repo: Path) -> list[Finding]:
 
 
 def audit(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
-    """Every finding for the repo's ADR surfaces, 🔴 first."""
+    """Every finding for the repo's ADR surfaces, errors first."""
     surfaces = surfaces_from(repo, given) if given else discover(repo)
     if not surfaces:
-        finding = Finding("presence", RED, ".", "no ADR surface found", "create one with /adr setup")
+        finding = Finding("presence", ERROR, ".", "no ADR surface found", "create one with /adr setup")
         return {"surfaces": [], "records": 0, "findings": [asdict(finding)]}
     findings: list[Finding] = []
     records: dict[Surface, list[Record]] = {}
@@ -872,7 +912,7 @@ def audit(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
         findings += check_symmetry(surface, repo)
     findings += check_wiring(repo, surfaces[0])
     findings += check_index(repo, surfaces, records)
-    findings.sort(key=lambda f: f.severity != RED)
+    findings.sort(key=lambda f: f.severity != ERROR)
     return {
         "surfaces": [{"path": s.path.as_posix(), "layout": s.layout} for s in surfaces],
         "records": sum(len(r) for r in records.values()),
@@ -883,8 +923,8 @@ def audit(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
 def report(result: dict[str, Any]) -> str:
     """The findings as a markdown table, in the shape of a shelving plan."""
     findings = result["findings"]
-    red = sum(f["severity"] == RED for f in findings)
-    counts = f"{red} {RED} · {len(findings) - red} {YELLOW}"
+    errors = sum(f["severity"] == ERROR for f in findings)
+    counts = f"{errors} errors · {len(findings) - errors} warnings"
     lines = [
         f"## ADR audit: {result['records']} records in {len(result['surfaces'])} surfaces · {counts}",
         "",
@@ -892,7 +932,11 @@ def report(result: dict[str, Any]) -> str:
     lines += [f"- `{s['path']}`: {s['layout']}" for s in result["surfaces"]]
     if not findings:
         return "\n".join([*lines, "", "Compliant: no findings."])
-    lines += ["", "| # | Check | Where | Finding | Operation | Severity |", "|---|---|---|---|---|---|"]
+    lines += [
+        "",
+        "| # | Check | Where | Finding | Operation | Severity |",
+        "|---|---|---|---|---|---|",
+    ]
     for i, f in enumerate(findings, 1):
         lines.append(f"| {i} | {f['check']} | `{f['where']}` | {f['finding']} | {f['operation']} | {f['severity']} |")
     return "\n".join(lines)
@@ -914,8 +958,11 @@ def main(args: argparse.Namespace) -> int:
     except ValueError as exc:
         log.error("error: %s", exc)
         return 2
-    log.info("%s", json.dumps(result, indent=2, ensure_ascii=False) if args.json else report(result))
-    return 1 if any(f["severity"] == RED for f in result["findings"]) else 0
+    log.info(
+        "%s",
+        json.dumps(result, indent=2, ensure_ascii=False) if args.json else report(result),
+    )
+    return 1 if any(f["severity"] == ERROR for f in result["findings"]) else 0
 
 
 def build_parser() -> argparse.ArgumentParser:

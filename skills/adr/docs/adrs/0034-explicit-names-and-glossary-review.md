@@ -46,7 +46,7 @@ The repo's own conventions name records another way, which wins as its Dialect.
 ### Pros
 
 - References carry their meaning, and a misnumbered reference is easier to spot.
-- The audit can report a record name outside the explicit shape as a 🟡 finding.
+- The audit can report a record name outside the explicit shape as a warning.
 
 ### Cons
 

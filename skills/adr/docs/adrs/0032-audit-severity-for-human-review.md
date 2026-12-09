@@ -37,13 +37,13 @@ The Maintainer allows a Proposed record to be committed, and curates the set the
 
 #### We prefer
 
-`adr_audit.py` running every check with a fixed severity, and exiting 1 only on a 🔴 finding, over failing on anything a human must still decide.
+`adr_audit.py` running every check with a fixed severity, and exiting 1 only on an error, over failing on anything a human must still decide.
 
-- 🔴 for broken structure, as the structural checks find it.
+- Error for broken structure, as the structural checks find it.
   Partial supersession and a record in the wrong folder for its status are broken structure.
-- 🟡 for what needs a human: a NotAccepted record, curation, and a record name outside the explicit-name shape.
+- Warning for what needs a human: a NotAccepted record, curation, and a record name outside the explicit-name shape.
   Curation is a changed or removed accepted record, or a numbering gap.
-- 🟡 also for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
+- Warning also for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
 
 Freshness compares an in-memory `build()` with the files on disk, so the audit never writes.
 A bundle's own templates and schema win over the skill's:
@@ -70,4 +70,4 @@ A check needs a judgement no script can make, or the Maintainer wants a human de
 
 ### Cons
 
-- A 🟡 finding can be ignored, so presenting the audit table remains the Agent's job.
+- A warning can be ignored, so presenting the audit table remains the Agent's job.

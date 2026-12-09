@@ -26,6 +26,7 @@ Consult it before creating, moving or renaming documentation.
 - ADR links: use relative links between decision records and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
 - Documentation audits use Slopstopper's standalone CLI with explicit file scope and native remark configuration when needed.
+- Severities and statuses are words, such as `error` and `warning`, in script output, tables and diagrams; never coloured emoji (explicitly requested).
 - Glossary: root `GLOSSARY.md`, alphabetical H2 terms and a relationship diagram (standard default).
 - Coding standards: root `CODING_STANDARDS.md`, seven baseline tenets mapped to observed tools and explicit enforcement gaps (standard default).
 - Proposals: no separate RFC surface (standard default).
@@ -66,6 +67,8 @@ Consult it before creating, moving or renaming documentation.
 ## Naming and links
 
 - Root role documents use uppercase names; skill names and new topic filenames use lowercase kebab-case.
+- In prose, name an Agent Skill as its slash command in backticks, such as `/richdocs`.
+  The name then reads as the skill, not a plain word.
 - Existing resource filenames keep their observed spelling unless a rename is explicitly requested.
 - Each authored agent file has a regular import sibling; vendored files keep their upstream layout.
 - README links to CONTRIBUTING; CONTRIBUTING and AGENTS link to CODING_STANDARDS.

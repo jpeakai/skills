@@ -23,6 +23,8 @@ flowchart LR
     GF["Generated File"]:::record
     S["Signal"]:::info
     N["Noise"]:::forbidden
+    FI["Finding"]:::record
+    PE["Persona"]:::info
     SP["Shadcn Preset"]:::record
     DP["Design Profile"]:::record
     PT["Prebuilt Theme"]:::record
@@ -61,6 +63,9 @@ flowchart LR
     DR -- renders --> GF
     S -- improves safeguards in --> CS
     N -- improves review filters for --> CS
+    PE -- reports --> FI
+    FI -- triaged into --> S
+    FI -- triaged into --> N
     SP -- resolves into --> DP
     DP -- provides --> CAT
     DP -- provides --> SEQ
@@ -127,6 +132,11 @@ The design-profiles skill builds it from one `seed.css` into one `theme.css`, wh
 
 The declared documentation layout and naming conventions in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
+## Finding
+
+One defect a code review reports: a file, a changed line quoted as evidence, a severity, a confidence, a failure scenario and a suggested fix.
+The review-pr skill produces Findings; the snr-pr skill triages them into Signal or Noise.
+
 ## Generated File
 
 A file produced from an authoritative source by a documented regeneration command.
@@ -162,6 +172,11 @@ It is not Markdown Frontmatter; always say which one is meant.
 
 Review feedback that lacks actionable evidence or distracts from the pull request's intent.
 The resulting lesson improves the filter for future reviews.
+
+## Persona
+
+A reviewer prompt with one focus, such as correctness or security, and a trigger that decides whether it runs.
+A review runs only the Personas whose triggers the change matches.
 
 ## Plugin
 

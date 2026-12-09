@@ -24,6 +24,8 @@ flowchart LR
     GF["Generated File"]:::record
     S["Signal"]:::info
     N["Noise"]:::forbidden
+    FI["Finding"]:::record
+    PE["Persona"]:::info
     SP["Shadcn Preset"]:::record
     DP["Design Profile"]:::record
     DPL["Design Profile Library"]:::record
@@ -64,6 +66,9 @@ flowchart LR
     P -- contains --> GF
     S -- improves safeguards in --> CS
     N -- improves review filters for --> CS
+    PE -- reports --> FI
+    FI -- triaged into --> S
+    FI -- triaged into --> N
     SP -- resolves into --> DP
     DPL -- supplies --> DP
     DP -- provides --> CAT
@@ -177,6 +182,11 @@ Always use the full wording, never "Profile Library".
 
 The declared documentation layout and naming conventions in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
+## Finding
+
+One defect a code review reports: a file, a changed line quoted as evidence, a severity, a confidence, a failure scenario and a suggested fix.
+The review-pr skill produces Findings; the snr-pr skill triages them into Signal or Noise.
+
 ## Finding Code
 
 The TitleCase name of one finding, `{Severity}ADR{Check}{Condition}`, such as `ErrorADRTensionConflict`.
@@ -228,6 +238,11 @@ The resulting lesson improves the filter for future reviews.
 The flag raised on a Proposed Decision Record by ADR Validate, ADR Audit and ADR Coherence.
 The record may be committed, but its exact wording is not an approved decision.
 Only a human moves it to Accepted, after reading it.
+
+## Persona
+
+A reviewer prompt with one focus, such as correctness or security, and a trigger that decides whether it runs.
+A review runs only the Personas whose triggers the change matches.
 
 ## Plugin
 

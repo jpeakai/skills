@@ -24,6 +24,7 @@ A Proposed record is NotAccepted: its exact wording is not an approved decision 
 | [ADR-27-define-an-accepted-argument](0027-define-an-accepted-argument.md) | An accepted record's argument is everything supersession may not touch | Accepted, 2026-10-24 |
 | [ADR-28-the-skill-carries-no-evals](0028-the-skill-carries-no-evals.md) | The skill carries no evals | Accepted, 2026-10-24 |
 | [ADR-31-agents-guarded-maintainer-curates](0031-agents-guarded-maintainer-curates.md) | Immutability binds Agents, and the Maintainer curates the decision set | Proposed, NotAccepted |
-| [ADR-32-audit-severity-for-human-review](0032-audit-severity-for-human-review.md) | The audit fails only on broken structure, and reports what needs a human as yellow | Proposed, NotAccepted; supersedes ADR-26 on acceptance |
+| [ADR-32-selfcheck-severity-for-human-review](0032-selfcheck-severity-for-human-review.md) | Selfcheck fails only on broken structure, and reports what needs a human as a warning | Proposed, NotAccepted; supersedes ADR-26 on acceptance |
 | [ADR-33-supersession-is-whole-and-collected](0033-supersession-is-whole-and-collected.md) | Supersession is whole, superseded records move aside, and the Maintainer compacts | Proposed, NotAccepted |
 | [ADR-34-explicit-names-and-glossary-review](0034-explicit-names-and-glossary-review.md) | Records are named explicitly, and a Proposed record reviews itself against the glossary | Proposed, NotAccepted |
+| [ADR-35-selfcheck-structure-audit-value-system](0035-selfcheck-structure-audit-value-system.md) | Selfcheck checks structure, and audit applies the compliance theory to the Value System | Proposed, NotAccepted |

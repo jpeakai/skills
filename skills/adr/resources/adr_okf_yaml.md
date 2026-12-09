@@ -8,7 +8,7 @@ Invoke it by name:
 - `/adr setup okf-yaml` adopts it in a repo with no surface.
 - `/adr migrate okf-yaml` moves an existing surface into it.
 - `/adr render <bundle-dir>` regenerates it.
-- `/adr audit` judges a surface that follows it.
+- `/adr selfcheck` judges a surface that follows it.
 
 The name is accepted spelled either `okf-yaml` or `okf-yml`; `okf-yaml` is canonical and is the spelling written into `docs/CONVENTIONS.md`, generated files and findings.
 It is one option, not the default.
@@ -211,7 +211,7 @@ Two consequences worth stating up front:
 - **Links are untyped in OKF.** The typed graph is this convention's addition, carried in `relates_to` and rendered into the body as prose plus `graph.json`.
   An OKF consumer sees ordinary links; a schema-aware one sees the edges.
 
-## Auditing against this convention
+## Self-checking against this convention
 
 Once declared, the convention is the oracle.
 Findings are structural only: a record's reasoning is never judged ([SKILL.md](../SKILL.md), cross-cutting rules).
@@ -231,7 +231,7 @@ Findings are structural only: a record's reasoning is never judged ([SKILL.md](.
 | Regeneration is a remembered command, not a target | - | wire a `make` target | warning |
 | The convention is undeclared while the repo follows it | - | add the dialect lines to `docs/CONVENTIONS.md` | 🟣 |
 
-Generated files are build artifacts everywhere else in the audit.
+Generated files are build artifacts everywhere else in selfcheck.
 They are exempt from naming and placement smells and never hand-edited.
 A stale one is a content-quality question this skill does not answer.
 

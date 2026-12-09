@@ -1,17 +1,17 @@
 ---
 type: Architecture Decision
-title: "The audit fails only on broken structure, and reports what needs a human as yellow"
-description: "Curation, NotAccepted records and record names are yellow; broken structure stays red"
+title: "Selfcheck fails only on broken structure, and reports what needs a human as a warning"
+description: "Curation, NotAccepted records and record names are warnings; broken structure stays an error"
 tags: [adr]
 status: proposed
 accepted_on:
 provenance: "Maintainer instruction in the review of PR #135, 2026-12-09; awaiting the Maintainer's acceptance"
 enforced_in:
-  - skills/adr/scripts/adr_audit.py
+  - skills/adr/scripts/adr_selfcheck.py
   - skills/adr/SKILL.md
 ---
 
-# ADR-32: The audit fails only on broken structure, and reports what needs a human as yellow
+# ADR-32: Selfcheck fails only on broken structure, and reports what needs a human as a warning
 
 ## Relates to
 
@@ -23,7 +23,7 @@ enforced_in:
 
 #### Given
 
-The audit can gate CI, and every structural check is computable:
+Selfcheck can gate CI, and every structural check is computable:
 
 - schemas
 - byte equality
@@ -32,12 +32,12 @@ The audit can gate CI, and every structural check is computable:
 - link targets
 
 An Agent reading records would be slow, billed and different on every run.
-ADR-26 fixed the severities so that a Proposed record, a curated record and a numbering gap all failed the exit code.
+ADR-26 fixed the audit's severities so that a Proposed record, a curated record and a numbering gap all failed the exit code.
 The Maintainer allows a Proposed record to be committed, and curates the set themselves.
 
 #### We prefer
 
-`adr_audit.py` running every check with a fixed severity, and exiting 1 only on an error, over failing on anything a human must still decide.
+`adr_selfcheck.py` running every check with a fixed severity, and exiting 1 only on an error, over failing on anything a human must still decide.
 
 - Error for broken structure, as the structural checks find it.
   Partial supersession and a record in the wrong folder for its status are broken structure.
@@ -45,7 +45,7 @@ The Maintainer allows a Proposed record to be committed, and curates the set the
   Curation is a changed or removed accepted record, or a numbering gap.
 - Warning also for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
 
-Freshness compares an in-memory `build()` with the files on disk, so the audit never writes.
+Freshness compares an in-memory `build()` with the files on disk, so selfcheck never writes.
 A bundle's own templates and schema win over the skill's:
 
 - `templates/`
@@ -70,4 +70,4 @@ A check needs a judgement no script can make, or the Maintainer wants a human de
 
 ### Cons
 
-- A warning can be ignored, so presenting the audit table remains the Agent's job.
+- A warning can be ignored, so presenting the selfcheck table remains the Agent's job.

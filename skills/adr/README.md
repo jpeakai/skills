@@ -1,6 +1,6 @@
 # adr
 
-Sets up, migrates, renders and audits a repo's architecture decision records.
+Sets up, migrates, renders, self-checks and audits a repo's architecture decision records.
 It turns "do our ADRs hold together?" into one command that exits non-zero, so the same check runs for an agent and in CI.
 It judges the structure of the records, never the quality of their reasoning.
 
@@ -33,18 +33,19 @@ It judges the structure of the records, never the quality of their reasoning.
 In Claude Code:
 
 ```text
-/adr                          # audit the repo's decision records
+/adr                          # audit the Value System: selfcheck, then NotAccepted and Tension
+/adr selfcheck                # the structural checks only, as CI runs them
 /adr setup files              # create adrs/ with a template, an index and the AGENTS.md link
 /adr setup log                # or a single-file ADRs.md log
 /adr migrate okf-yaml         # move an existing surface to YAML records with generated markdown
 /adr render adrs/             # regenerate an okf-yaml bundle from its .yml records
 ```
 
-Driving the audit directly, for example as a CI step (exit 1 on any error):
+Driving selfcheck directly, for example as a CI step (exit 1 on any error):
 
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
-  {SKILLS_ROOT}/adr/scripts/adr_audit.py .
+  {SKILLS_ROOT}/adr/scripts/adr_selfcheck.py .
 ```
 
 `{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
@@ -53,7 +54,7 @@ The escape hatch is the JSON form, for picking findings out with `jq`:
 
 ```sh
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema \
-  {SKILLS_ROOT}/adr/scripts/adr_audit.py . --json \
+  {SKILLS_ROOT}/adr/scripts/adr_selfcheck.py . --json \
   | jq -r '.findings[] | select(.severity == "error") | "\(.check)\t\(.where)"'
 ```
 
@@ -65,22 +66,24 @@ Use **Back to graph** to return with the selected node still highlighted.
 
 ```mermaid
 flowchart LR
-    F["Find the surface"] --> A["Audit: 10 checks, then Tension"]
+    F["Find the surface"] --> A["Selfcheck: 10 checks"]
     S["Setup"] --> A
     M["Migrate"] --> A
     R["Render okf-yaml"] --> A
     A --> T["Findings table<br/>exit 1 on error"]
+    A --> V["Audit: NotAccepted,<br/>Tension, Gap"]
 
     classDef primary fill:#1d4ed8,stroke:#fff,color:#fff
     classDef accent fill:#047857,stroke:#fff,color:#fff
     class F,S,M,R primary
-    class A,T accent
+    class A,T,V accent
 ```
 
 Every mode starts by finding the surface: a Dialect line in `docs/CONVENTIONS.md`, else the shallowest `adrs/`, `adr/`, `decisions/`, `ADRs.md` or `DECISIONS.md`.
-Every mutating mode ends by running the audit, so none is done until the audit passes.
+Every mutating mode ends by running selfcheck, so none is done until selfcheck passes.
+Audit runs selfcheck first, then reads the Value System with subagents.
 
-<details><summary>What the audit checks</summary>
+<details><summary>What selfcheck checks</summary>
 
 ```mermaid
 flowchart TD
@@ -101,7 +104,7 @@ flowchart TD
     class SCH,IDS,IMM,REL,SUP,ACC,NAM,FRE,WIR,COV check
 ```
 
-The full table, with what makes each check error or warning, is in [SKILL.md](SKILL.md#audit-mode).
+The full table, with what makes each check error or warning, is in [SKILL.md](SKILL.md#selfcheck-mode).
 
 </details>
 
@@ -109,12 +112,12 @@ The full table, with what makes each check error or warning, is in [SKILL.md](SK
 
 The skill rests on seven principles:
 
-- **Structure, never reasoning:** The audit checks that records parse, link and stay put; it never grades an argument.
+- **Structure, never reasoning:** Selfcheck checks that records parse, link and stay put; it never grades an argument.
 - **A new record is Proposed:** It may be committed, but it is NotAccepted until a human reads and accepts it.
 - **Accepted binds Agents:** An Agent changes a decision only by proposing a record that supersedes it, with links both ways.
 - **Supersession is whole:** A successor restates what survives, and the old record moves to `superseded/`.
 - **The folder is what is true:** `<surface>/*` holds only current records; `superseded/` is a garbage-collection space.
-- **The Maintainer curates and compacts:** The Maintainer may amend, merge, remove, purge or renumber; the audit asks them to confirm.
+- **The Maintainer curates and compacts:** The Maintainer may amend, merge, remove, purge or renumber; selfcheck asks them to confirm.
 - **Compute what can be computed:** One script grades every structural check, so an Agent and CI get the same verdict.
 
 ### Record states
@@ -143,7 +146,7 @@ flowchart TD
     H["Human reads<br/>and accepts"]
     I{"Did the Maintainer<br/>instruct the change?"}
     A["Agent applies<br/>the curation"]
-    Y["Audit reports a warning<br/>Maintainer confirms"]
+    Y["Selfcheck reports a warning<br/>Maintainer confirms"]
     S["Agent proposes a<br/>superseding record"]
     C --> N
     N -->|no| P
@@ -169,14 +172,14 @@ sequenceDiagram
     actor M as Maintainer
     participant G as Agent
     participant L as Decision log
-    participant U as adr_audit.py
+    participant U as adr_selfcheck.py
     M->>G: Asks for a change
     G->>L: Writes the record as Proposed
-    G->>U: Runs the audit
+    G->>U: Runs selfcheck
     U-->>G: warning NotAccepted: the wording is not approved
     G->>M: Repeats the coaching line verbatim
     M->>L: Reads the record and sets Accepted
-    M->>U: Runs the audit
+    M->>U: Runs selfcheck
     U-->>M: Exit 0
 ```
 
@@ -216,18 +219,18 @@ sequenceDiagram
     actor M as Maintainer
     participant G as Agent
     participant L as Decision log
-    participant U as adr_audit.py
+    participant U as adr_selfcheck.py
     alt Maintainer instructs the curation
         M->>G: Amend, merge or remove these records
         G->>L: Applies the change
-        G->>U: Runs the audit
+        G->>U: Runs selfcheck
         U-->>G: warning immutable or ids: confirm the curation
         G->>M: Asks for confirmation
         M-->>G: Confirms
         U-->>M: Exit 0, nothing to revert
     else Agent edited an accepted record unasked
         G->>L: Rewrites an accepted argument
-        G->>U: Runs the audit
+        G->>U: Runs selfcheck
         U-->>G: warning immutable: confirm the curation
         G->>M: Asks for confirmation
         M-->>G: Not my change
@@ -254,7 +257,7 @@ Requirements:
 - `git`, for the immutability check. Without history that check is a warning, not a pass.
 
 No mode calls a paid API.
-Audit is read-only; setup, migrate and render write files and should run on a branch.
+Selfcheck and audit are read-only; setup, migrate and render write files and should run on a branch.
 
 ### Troubleshooting
 
@@ -265,7 +268,7 @@ Audit is read-only; setup, migrate and render write files and should run on a br
 | `immutable` or `ids` reports a warning for a record the Maintainer amended, merged or removed | Maintainer curation, so it never fails the exit code. Ask the Maintainer to confirm it; an Agent never reverts it unasked, and never makes such a change on its own initiative. |
 | `fresh` flags `graph.html` after copying a bundle | The viewer embeds its directory name. Render the bundle again. |
 | `schema` rejects keys like `lens` or `problem` | The schema dropped them. Delete the keys; the lens fields stay. |
-| Audit finds surfaces inside other repos or test data | It should not: directories with their own `.git` and every `fixtures/` are skipped. Pass `--surface` to name the surfaces explicitly. |
+| Selfcheck finds surfaces inside other repos or test data | It should not: directories with their own `.git` and every `fixtures/` are skipped. Pass `--surface` to name the surfaces explicitly. |
 | `index` flags a scoped log you meant to keep separate | The root index must reach every log. Link it from the root index, even as "scoped to packages/x". |
 | `superseded` flags a record as partially superseded | Supersession is whole. Restate the surviving parts in the successor, supersede the whole record, and move it to `superseded/`. |
 | `superseded` flags where a record sits | A superseded record belongs in `<surface>/superseded/`, and only superseded records belong there. Move it, or fix its Status. |

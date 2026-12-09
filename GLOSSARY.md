@@ -267,6 +267,11 @@ The extensions are:
 A shadcn theme-variable name used for a colour role on every consumer-facing surface, such as `primary` or `muted-foreground`.
 A plain name is a background; its `-foreground` partner is the text that sits on it.
 
+## Selfcheck
+
+The adr skill's structural check of a decision log, from each record's shape to the index's coverage.
+It is a script with an exit code, so it gates CI; the adr skill's audit runs it before reading the Value System.
+
 ## Sequential Scheme
 
 A color palette used to represent ordered magnitude.
@@ -309,6 +314,11 @@ Agents resolve it from the Harness-supplied skill location or the installed `SKI
 A word with one defined meaning in this repository's ubiquitous language, written in Title Case and defined in this glossary.
 Qualify an ambiguous stem word with its domain, such as Markdown Frontmatter or MermaidJS Frontmatter.
 
+## Tension
+
+Two Accepted Decision Records or Principles in one Value System whose decisions compete over the same subject.
+It resolves through a new record that supersedes one or both records whole.
+
 ## Theme Construction
 
 The record of how one Design Profile build turns a seed.css into theme.css.
@@ -325,3 +335,8 @@ Each Tool owns its dependencies, lockfile, tests, README and agent instructions,
 
 The dev-time Vite and shadcn project under `web/richdocs-ui/` that produces the richdocs page bundles.
 Its output ships as Generated Files in `skills/richdocs/assets/`; the project itself never ships.
+
+## Value System
+
+The Accepted Decision Records of a repo together with its installed Principles.
+The adr skill's audit and the concise-decisions skill's due diligence flag its NotAccepted records and Tension.

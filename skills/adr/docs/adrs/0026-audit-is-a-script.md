@@ -1,7 +1,7 @@
 ---
 type: Architecture Decision
 title: "The audit is a script with an exit code, not a reading the Agent performs"
-description: "adr_audit.py computes every structural check and exits 1 on a red finding"
+description: "adr_audit.py computes every structural check and exits 1 on an error"
 tags: [adr]
 status: accepted
 accepted_on: 2026-10-24

@@ -3,14 +3,14 @@
 # requires-python = ">=3.12"
 # dependencies = ["PyYAML>=6.0", "Jinja2>=3.1", "jsonschema>=4.0"]
 # ///
-"""Audit a repo's ADR surface for compliance, and exit non-zero on a violation.
+"""Self-check a repo's ADR surface for structural soundness, and exit non-zero on a violation.
 
 Every check is structural. A record's reasoning is never judged, only whether the
 surface holds together: records parse, ids are stable, accepted records keep their
 argument, relations resolve, supersession is marked both ways, the agent file wires
 the surface in, and an index covers every scoped log.
 
-    adr_audit.py [repo] [--surface PATH ...] [--json]
+    adr_selfcheck.py [repo] [--surface PATH ...] [--json]
 
 A changed or removed accepted record, and a gap in the numbering, are warnings: the
 Maintainer may curate the set, so the remedy asks them to confirm it.
@@ -528,7 +528,7 @@ def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list
                 WARNING,
                 str(surface.path),
                 "no git history, so edits to accepted records cannot be checked",
-                "audit inside a git checkout",
+                "run selfcheck inside a git checkout",
             )
         ]
     current = {r.id: r for r in records}
@@ -889,7 +889,7 @@ def check_symmetry(surface: Surface, repo: Path) -> list[Finding]:
 # ── Audit ────────────────────────────────────────────────────────────────
 
 
-def audit(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
+def selfcheck(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
     """Every finding for the repo's ADR surfaces, errors first."""
     surfaces = surfaces_from(repo, given) if given else discover(repo)
     if not surfaces:
@@ -926,7 +926,7 @@ def report(result: dict[str, Any]) -> str:
     errors = sum(f["severity"] == ERROR for f in findings)
     counts = f"{errors} errors · {len(findings) - errors} warnings"
     lines = [
-        f"## ADR audit: {result['records']} records in {len(result['surfaces'])} surfaces · {counts}",
+        f"## ADR selfcheck: {result['records']} records in {len(result['surfaces'])} surfaces · {counts}",
         "",
     ]
     lines += [f"- `{s['path']}`: {s['layout']}" for s in result["surfaces"]]
@@ -954,7 +954,7 @@ def main(args: argparse.Namespace) -> int:
         force=True,
     )
     try:
-        result = audit(args.repo.resolve(), args.surface)
+        result = selfcheck(args.repo.resolve(), args.surface)
     except ValueError as exc:
         log.error("error: %s", exc)
         return 2

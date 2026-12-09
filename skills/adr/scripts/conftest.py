@@ -12,11 +12,11 @@ import importlib
 
 import pytest
 
-import adr_audit
+import adr_selfcheck
 import okf_render
 
 
 @pytest.fixture(scope="session", autouse=True)
 def _reload_for_coverage() -> None:
     importlib.reload(okf_render)
-    importlib.reload(adr_audit)
+    importlib.reload(adr_selfcheck)

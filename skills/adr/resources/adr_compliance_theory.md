@@ -12,7 +12,7 @@
 8. The collective term for `ADRs` (and `Principles`) can be termed `Value System`.
 9. A `Principle` is like an `ADR` but codified as a `principle-*` agent skill which is a portable `Decision` within a `Value System`.
 10. When `concise-decisions` is performing `Due Dilligence`, it is an event to audit the `Value System`.
-11. The `adr` skill also has an audit function which should also act as a self-check event of the Value System
+11. The `adr` skill's `audit` mode is the other event that audits the `Value System`; it runs the structural `selfcheck` first.
 12. The above two events should identify and flag: `Tension`, `NotAccepted` ADRs.
 13. It does not make sense to proactively find all `Gaps` as we would flag everything in the universe that is undecided.
     So a `Gap` is only raised in the context of a `Specific Ambiguity`.

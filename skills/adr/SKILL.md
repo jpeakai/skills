@@ -1,7 +1,7 @@
 ---
 name: adr
-description: "Architecture decision records: set up an ADR surface, migrate it between layouts, render an okf-yaml bundle, and audit a repo's decisions for compliance. Modes: (1) AUDIT (default): check records parse, the bundle is fresh, ids are stable, accepted records are unedited, relations resolve, supersession is whole and marked both ways, the agent file is wired and the index covers every scoped log, exiting non-zero on a violation so it can gate CI; (2) SETUP: create a surface (single-file ADRs.md, file-per-decision, or okf-yaml) with its template and agent-file link; (3) MIGRATE: move records between layouts, keeping every id; (4) RENDER: regenerate an okf-yaml bundle from its .yml records; (5) COMPACT: Maintainer-only purge. Use when asked to set up, check or audit ADRs or decision records, adopt okf-yaml/okf-yml, render an ADR bundle, migrate an ADR log, or on 'adr'. Skip when the ask is where documents live in general, or whether a decision's reasoning is good. Needs uv, and pypi.org on first run."
-argument-hint: "[audit [surface...] | setup [log|files|okf-yaml] | migrate <log|files|okf-yaml> | render <bundle-dir> | compact] (default: audit)"
+description: "Architecture decision records: set up an ADR surface, migrate it between layouts, render an okf-yaml bundle, self-check its structure, and audit a repo's Value System for compliance. Modes: (1) AUDIT (default): run selfcheck, then flag NotAccepted records and Tension between Accepted records and principle skills, and a Gap only against a supplied ambiguity; (2) SELFCHECK: check records parse, the bundle is fresh, ids are stable, accepted records are unedited, relations resolve, supersession is whole and marked both ways, the agent file is wired and the index covers every scoped log, exiting non-zero on a violation so it can gate CI; (3) SETUP: create a surface (single-file ADRs.md, file-per-decision, or okf-yaml) with its template and agent-file link; (4) MIGRATE: move records between layouts, keeping every id; (5) RENDER: regenerate an okf-yaml bundle from its .yml records; (6) COMPACT: Maintainer-only purge. Use when asked to set up, check, self-check or audit ADRs or decision records, adopt okf-yaml/okf-yml, render an ADR bundle, migrate an ADR log, or on 'adr'. Skip when the ask is where documents live in general, or whether a decision's reasoning is good. Needs uv, and pypi.org on first run."
+argument-hint: "[audit [ambiguity] | selfcheck [surface...] | setup [log|files|okf-yaml] | migrate <log|files|okf-yaml> | render <bundle-dir> | compact] (default: audit)"
 user-invocable: true
 ---
 
@@ -13,11 +13,11 @@ A record's reasoning is cargo: this skill checks that it is present, never wheth
 Resources (read on first use):
 - [resources/adr_template.md](resources/adr_template.md): the preferred shape of one record, one block per layout.
   It is a metadata table, then a Decision lens of Given / We prefer / Because / Unless, then Consequences.
-  Load for setup, for migrate, and when audit reports a record missing a part.
+  Load for setup, for migrate, and when selfcheck reports a record missing a part.
 - [resources/adr_decision_theory.md](resources/adr_decision_theory.md): what a decision record captures (Facts, Value System, Lens, Decisional Balance, the Regulating Condition).
   Load with the template when authoring or migrating records.
 - [resources/adr_compliance_theory.md](resources/adr_compliance_theory.md): how the Value System stays compliant (Proposed and Accepted, Tension, Gap, supersession through Given and Unless).
-  Load for audit.
+  Load for audit mode.
 - [resources/adr_okf_yaml.md](resources/adr_okf_yaml.md): the named `okf-yaml` convention: record schema, relation vocabulary, bundle layout, finding table, migration and verification gate.
   Load whenever `okf-yaml` or `okf-yml` is named, declared in `docs/CONVENTIONS.md`, or observed.
   Accept either spelling; write `okf-yaml` in everything the skill emits.
@@ -28,7 +28,7 @@ Resources (read on first use):
 Run the scripts by their installed path, resolved as [Resolve the skill location](#resolve-the-skill-location) describes:
 
 ```sh
-uv run --no-project --with PyYAML --with Jinja2 --with jsonschema {SKILLS_ROOT}/adr/scripts/adr_audit.py [repo] [--surface PATH ...] [--json]
+uv run --no-project --with PyYAML --with Jinja2 --with jsonschema {SKILLS_ROOT}/adr/scripts/adr_selfcheck.py [repo] [--surface PATH ...] [--json]
 uv run --no-project --with PyYAML --with Jinja2 --with jsonschema {SKILLS_ROOT}/adr/scripts/okf_render.py <bundle-dir>
 ```
 
@@ -44,7 +44,8 @@ Do not infer the installation location from the harness name or assume a reposit
 
 ## Mode selection
 
-- `audit` (default): run the checks and report. Read-only.
+- `audit [ambiguity]` (default): run selfcheck, then apply the compliance theory to the Value System. Read-only.
+- `selfcheck [surface...]`: run the structural checks and report. Read-only, and it gates CI.
 - `setup [log|files|okf-yaml]`: create a surface where none exists.
 - `migrate <log|files|okf-yaml>`: move an existing surface to another layout.
 - `render <bundle-dir>`: regenerate an `okf-yaml` bundle from its records.
@@ -53,16 +54,45 @@ Do not infer the installation location from the harness name or assume a reposit
 ## Step 0: find the surface (every mode)
 
 1. **Declared**: a Dialect line in `docs/CONVENTIONS.md` naming the layout and path wins.
-2. **Observed**: `adr_audit.py` discovers `adrs/`, `adr/` and `decisions/` directories and `ADRs.md` / `DECISIONS.md` logs, shallowest first, skipping nested repos and test fixtures.
+2. **Observed**: `adr_selfcheck.py` discovers `adrs/`, `adr/` and `decisions/` directories and `ADRs.md` / `DECISIONS.md` logs, shallowest first, skipping nested repos and test fixtures.
    The shallowest is the root surface; deeper ones are scoped logs.
-3. **None**: audit reports it; setup creates one.
+3. **None**: selfcheck reports it; setup creates one.
 
 Say which rung answered.
 Never impose a layout over a declared or observed one: migrating is a recommendation, not a finding.
 
 ## Audit mode
 
-Run `adr_audit.py` on the repo root.
+Audit applies [resources/adr_compliance_theory.md](resources/adr_compliance_theory.md) to the repo's Value System.
+It reports findings and never fixes them.
+
+1. **Run selfcheck first.** Structure is settled before any Agent reads a record.
+   On any selfcheck error, report the selfcheck table and stop: audit reads only a sound surface.
+2. **Gather the Value System.** It is the current Accepted records of every surface, never `superseded/`, together with every Principle.
+   A Principle is a `principle-*` skill: in the harness's skill list, at `{SKILLS_ROOT}/principle-*/SKILL.md`, or at `skills/principle-*/SKILL.md` in the repo.
+3. **Flag NotAccepted.** List every Proposed record by its explicit name and path.
+   NotAccepted is non-compliance: the record settles nothing until a human accepts it.
+   Repeat the coaching reminder to the user verbatim, once:
+
+   > AI can not be held liable for the acceptance of these decisions.
+   > Please read and explicitly Approve or amend the Decision.
+
+4. **Cross-check for Tension with subagents.** Two Accepted records or Principles whose decisions compete over the same subject are in Tension.
+   - Split the Value System into groups of related records, and give each group to a finder subagent with the We prefer line of every other record.
+   - Each finder argues adversarially that a pair competes, and returns both names, the subject and a quote from each.
+   - Give each candidate to a fresh verifier subagent that tries to reconcile the pair through their Given and Unless clauses.
+   - Report only the pairs the verifier cannot reconcile.
+5. **Raise a Gap only against a supplied ambiguity.** With an `ambiguity` argument, report a Gap when no Accepted record or Principle resolves it.
+   Without one, never hunt for Gaps.
+6. **Report.** One table of NotAccepted, Tension and Gap rows, each with its evidence, after the selfcheck summary.
+   A Tension resolves through a new Proposed record that supersedes one or both records whole, reasoning from their Given and Unless clauses.
+   Never resolve a finding unasked.
+
+Due diligence in the `concise-decisions` skill is the other audit of the Value System, and flags the same NotAccepted and Tension findings.
+
+## Selfcheck mode
+
+Run `adr_selfcheck.py` on the repo root.
 Name the surfaces with `--surface` (root first) only when discovery picks the wrong ones.
 It exits 1 on any error, so the same command gates CI.
 Curation findings (a changed or removed accepted record, a numbering gap), NotAccepted and `name` are warnings, so they never fail the exit code.
@@ -86,13 +116,7 @@ The `superseded/` location checks apply to file-per-decision and `okf-yaml` surf
 The argument of a record is everything except its Status and Relates to lines and supersession markers, so marking a record superseded and moving it is never an edit.
 For `okf-yaml` it is the title, the four lens fields and the consequences.
 
-Then run the Tension pass, which needs reading, not parsing.
-Read the lens of every Accepted record, from the index when it carries them.
-Two records whose preferences compete for the same subject are in Tension: report each pair as an error `tension` row.
-Name both records and the subject they compete over; resolving it is a new record that supersedes one or both.
-Do not search for Gaps: a Gap exists only against a specific open question.
-
-Present the script's table, with the Tension rows added, as the report, then offer the fix for each row.
+Present the script's table as the report, then offer the fix for each row.
 Every `accepted` row carries its coaching line; repeat it to the user verbatim.
 An Agent never sets a record to Accepted: only a human does, after reading it.
 Fixes are setup, migrate or render operations, edits the Maintainer makes to a source record, or the remedies below.
@@ -109,7 +133,7 @@ Remedies for the new rows:
 
 Applies whenever an Agent writes or proposes a record, in any mode.
 
-1. **Write it Proposed.** Committing it is fine; audit reports it as NotAccepted until a human sets Accepted, because its exact wording is not yet an approved decision.
+1. **Write it Proposed.** Committing it is fine; selfcheck and audit report it as NotAccepted until a human sets Accepted, because its exact wording is not yet an approved decision.
    A Proposed record supersedes nothing, and an Agent never marks another record superseded by one.
 2. **Name it.** The shorthand is `{prefix}-{NNN}`; the explicit name, preferred when referencing, is `{prefix}-{NNN}-{slug}` with a 3 to 6 word kebab-case slug.
    The file is `{NNN}-{slug}.md` (or `.yml`); the digit count follows the repo's local convention.
@@ -133,7 +157,7 @@ Applies whenever an Agent writes or proposes a record, in any mode.
 3. Wire the agent file: link the surface from `AGENTS.md` beside a line telling the agent to check existing decisions before raising a question.
    With no agent file, create `AGENTS.md` and a `CLAUDE.md` holding exactly `@AGENTS.md`.
 4. Add the layout as a Dialect line to `docs/CONVENTIONS.md` when that file exists.
-5. Run audit. Setup is done only at exit 0.
+5. Run selfcheck. Setup is done only at exit 0.
 
 ## Migrate mode
 
@@ -143,8 +167,8 @@ An opt-in operation, one commit-sized step at a time:
 2. **Text travels verbatim.** A record's argument after migration is byte-identical to before; only headings deepen or flatten to fit the layout.
 3. Log to files: one file per section, named `NNNN-slug.md`, then the index. Files to log: one section per file, in id order. Use `git mv` wherever one file maps to one file.
 4. To `okf-yaml`: follow the migration operation and verification gate in [resources/adr_okf_yaml.md](resources/adr_okf_yaml.md), and list every prose relation that becomes a typed edge before running it.
-5. Keep the old surface until the new one passes audit, then swap in one commit and update every inbound link.
-6. Update the Dialect line, then run audit. Migration is done only at exit 0.
+5. Keep the old surface until the new one passes selfcheck, then swap in one commit and update every inbound link.
+6. Update the Dialect line, then run selfcheck. Migration is done only at exit 0.
 
 ## Render mode
 
@@ -162,7 +186,7 @@ Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction
 2. Rewrite or drop every reference to a purged record in the current records (Relates to rows, links, `okf-yaml` relations), so relations still resolve.
 3. Renumber or renamespace the log only when instructed.
    Change every id, file name, heading, mention, link and index entry in the same change, so relations and the index stay consistent.
-4. Render an `okf-yaml` bundle, then run audit.
+4. Render an `okf-yaml` bundle, then run selfcheck.
    A purge shows as `immutable` removals and `ids` gaps, both warnings: report them to the Maintainer as curation to confirm, never restore them.
    ADR Compaction is done when no error remains.
 
@@ -177,4 +201,4 @@ Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction
 - **Supersession is whole.** A record is current or wholly superseded, never partly; a superseded record moves to `<surface>/superseded/`.
 - **ADR Compaction is Maintainer-driven.** An Agent purges `superseded/`, renumbers or renamespaces the log only on the Maintainer's explicit instruction.
 - **Generated files are never hand-edited.** Fix the source record or the template, then render.
-- **Audit is read-only**; setup, migrate, render and compact mutate, and each finishes by running audit.
+- **Selfcheck and audit are read-only**; setup, migrate, render and compact mutate, and each finishes by running selfcheck.

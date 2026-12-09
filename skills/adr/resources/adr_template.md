@@ -11,7 +11,7 @@ It is also the recommendation when a repo asks what good looks like.
 Never rewrite an accepted ADR to fit this shape.
 
 A new record starts as `Proposed`.
-Only a human sets it to `Accepted`, after reading it; until then audit reports it as NotAccepted.
+Only a human sets it to `Accepted`, after reading it; until then selfcheck and audit report it as NotAccepted.
 Committing a Proposed record is fine: NotAccepted means its exact wording is not yet an approved decision.
 The `Accepted, YYYY-MM-DD` rows below show a record after that acceptance.
 
@@ -114,7 +114,7 @@ The log opens with `# Decisions` and one charter sentence; each record is a sect
 
 ## Why this shape
 
-Four properties, and an audit can check each one:
+Four properties, and selfcheck can check each one:
 
 - **Headings index the hierarchy.** The record is readable out of order.
    - A reader who wants only the rule reads `We prefer` and `Unless`;
@@ -161,13 +161,13 @@ Four properties, and an audit can check each one:
 
 Structure only, per the skill's own boundary (SKILL.md, "never judge reasoning"):
 
-- **Audit** reports a **structural** finding against a record that carries no `Status`, no decision statement, or no reasoning.
-- **Audit** reports every `Proposed` record as NotAccepted, a warning, until a human accepts it.
+- **Selfcheck** reports a **structural** finding against a record that carries no `Status`, no decision statement, or no reasoning.
+- **Selfcheck** reports every `Proposed` record as NotAccepted, a warning, until a human accepts it.
   It names this template as the recommended shape.
   It never reports that the reasoning is *weak*, which is a content judgement.
-- **Audit** reports a partially superseded record, and a superseded record outside `superseded/`, as an error; a slug off the 3 to 6 word shape as a warning.
+- **Selfcheck** reports a partially superseded record, and a superseded record outside `superseded/`, as an error; a slug off the 3 to 6 word shape as a warning.
 - **Setup** writes the matching layout block with every new surface.
   The file-per-decision block becomes `<adr-dir>/TEMPLATE.md`, and the single-file block a closing `## Template` section of `ADRs.md`.
   Setup also records the choice as a Dialect line in `docs/CONVENTIONS.md`.
 - **Migrate** reformats existing records to this shape only on explicit user acceptance, preserving every id, anchor, and inbound `ADR-NNNN` citation.
-  Audit's `immutable` check compares a record's text, so a reformat shows up there; the maintainer accepts it as part of the migration.
+  Selfcheck's `immutable` check compares a record's text, so a reformat shows up there; the maintainer accepts it as part of the migration.

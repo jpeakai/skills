@@ -375,7 +375,7 @@ def build(
 ) -> tuple[dict[str, str], Record]:
     """Generate the bundle in memory: each file name mapped to its text, plus a summary.
 
-    Writes nothing, so an audit can compare a fresh build with the files on disk.
+    Writes nothing, so selfcheck can compare a fresh build with the files on disk.
     ``template_dir`` lets a bundle that carries its own templates be built with them.
     Raises ValueError if any record fails validation.
     """

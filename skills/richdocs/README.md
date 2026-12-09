@@ -148,7 +148,7 @@ Mermaid, Cytoscape and Plotly read the theme.css variables again on every theme 
 | `scripts/stencil.py` | Query/extract tinted SVG icons from the vendored draw.io packs |
 | `assets/stencils.json.zip` | AWS/GCP/Azure/K8s icon library (`assets/NOTICE` for provenance) |
 | `resources/themes/<name>/theme.css` | Built-in brands: osakanights (default), v2ai, freshgreens, locomotif, fernline; each the design-profiles build of its example seed |
-| `resources/*.md` | Deep dives: discovery, existing-document upgrades, serving, stencils, rich blocks |
+| `resources/*.md` | Deep dives: discovery, existing-document upgrades, serving, stencils, RichBlocks |
 
 A document with three or more headings gets a contents sidebar, built from its
 headings on every render, with a stable anchor per heading. The sidebar collapses

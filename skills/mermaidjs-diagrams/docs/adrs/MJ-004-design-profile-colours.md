@@ -16,7 +16,7 @@
 design-profiles is the only producer of brand colour and writes one shared store of `theme.css` files.
 A profile already sets every Mermaid theme variable in both modes, plus ten categorical roots with five shades each.
 A skill never imports another skill's code.
-GitHub fences cannot evaluate `var(...)`.
+A diagram in a Markdown Code Fence on GitHub cannot evaluate `var(...)`.
 
 #### We prefer
 

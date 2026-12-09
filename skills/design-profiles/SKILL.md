@@ -96,9 +96,8 @@ State a scraped neutral or chart colour only when the brand clearly hand-picked 
 - **Extensions in shadcn grammar:** `--link`, `--faint-foreground`, `--primary-subtle`, `--primary-border`, `--border-strong`, `--selected`, `--status-warning`, `--status-good`.
 - **A categorical palette:** `--categorical-01` to `-10`, each with shades `--palette-NN-1` to `-5`. `data-chart-palette="NN"` points `--chart-1` to `-5` at root NN.
 - **Canvas variables per mode,** named `--<surface>-<key>`: `--plotly-*`, `--cytoscape-*`, `--deckgl-*` (rgb()), `--drawio-*` and `--mermaid-*`.
-  Every colour variable of Mermaid 12's `base` theme is set, and all of it survives a fence's frontmatter; `--mermaid-theme` pins `base` in both modes, and `--mermaid-look` and `--mermaid-layout` pin `neo` and `elk`.
+  Every colour variable of Mermaid 12's `base` theme is set, and all of it survives a diagram's MermaidJS Frontmatter; `--mermaid-theme` pins `base` in both modes, and `--mermaid-look` and `--mermaid-layout` pin `neo` and `elk`.
   `--mermaid-groupTint-01` to `-10` are each root at the primary-subtle alpha as 8-digit hex: the fill a diagram's `classDef` gives a category.
-  A Markdown fence pins no theme and carries only the mode-independent keys and the tints both modes share; the per-mode variables are the theme for hosts that apply a profile themselves (DT-024).
   A hyphen in a Mermaid key marks nesting: `--mermaid-xyChart-plotColorPalette` is `themeVariables.xyChart.plotColorPalette`.
 
 ## Rules

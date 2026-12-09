@@ -315,7 +315,7 @@ describe("cli", () => {
   });
 
   test("the compiled fallback supplies the default theme and palette", () => {
-    // No theme: the host's light or dark theme draws a fence (DT-024).
+    // No theme: the host's light or dark theme draws a fence.
     expect(JSON.parse(main(["mermaid-config", "--diagram", "erDiagram"], roots())).theme).toBeUndefined();
     expect(main(["group-styles", "--groups", "a,b"], roots()).split("\n")).toHaveLength(2);
     expect(main(["group-styles", "--sequence", "--groups", "Side A"], roots())).toStartWith("box rgba(");

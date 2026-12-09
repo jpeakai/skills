@@ -18,7 +18,7 @@ A plain index of the document's own headings has no home if every sidebar counts
 
 #### We prefer
 
-The `toc-sidebar` component builds a collapsible sidebar from the rendered `h1` to `h4` headings whenever a document has three or more, after the Markdown is parsed and before any fenced block is upgraded.
+The `toc-sidebar` component builds a collapsible sidebar from the rendered `h1` to `h4` headings whenever a document has three or more, after the Markdown is parsed and before any Markdown Code Fence's RichBlock is upgraded.
 Anchors are GitHub-style slugs, unique in document order (`setup`, `setup-1`), never reusing an id on the page.
 Selecting an entry scrolls to the heading, records the fragment, marks it `aria-current` and moves focus.
 The wide layout remembers collapsed or open (`richdocs-toc`); below 72rem the sidebar is a drawer that opens closed and closes on Escape, an outside tap or a choice.

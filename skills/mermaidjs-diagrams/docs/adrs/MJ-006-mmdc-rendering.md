@@ -17,14 +17,14 @@
 The causes are the package cache, a missing browser, a sandbox denial or the network.
 An undifferentiated failure teaches an agent to blame the diagram, the one thing it can edit.
 The skill once wrapped `mmdc` in a script that classified and retried these failures.
-Slopstopper now parses every fence, so a lint-clean diagram that fails to render almost always has an environmental cause.
+Slopstopper now parses the MermaidJS syntax in every Markdown Code Fence, so a lint-clean diagram that fails to render almost always has an environmental cause.
 
 #### We prefer
 
 `npx -p @mermaid-js/mermaid-cli mmdc` run directly, two variants by default (dark on transparent, default on white).
 With a profile, `design_profile.ts mermaid-config` writes one config per mode on the profile's own theme, passed with `-c`.
 `resources/render_troubleshooting.md` holds the triage ladder: classify from stderr, apply that class's remedy, re-render, verify each output is a real image.
-Native Mermaid fences are published; rendered images stay local for inspection.
+MermaidJS syntax is published in Markdown Code Fences; rendered images stay local for inspection.
 Over a wrapper script that owns triage, or rendering with a stock theme when a profile exists.
 
 #### Because

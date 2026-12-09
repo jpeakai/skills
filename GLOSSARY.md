@@ -42,6 +42,10 @@ flowchart LR
     M -- sets --> SG
     SR["Skills Root"]:::info
     SKG["Skill CI"]:::rule
+    MCF["Markdown Code Fence"]:::record
+    MF["Markdown Frontmatter"]:::record
+    MJF["MermaidJS Frontmatter"]:::record
+    RB["RichBlock"]:::info
     PR["Principle"]:::rule
     PR -- packaged as --> CS
     T -- validates --> P
@@ -73,6 +77,10 @@ flowchart LR
     SS -- downloads from --> RT
     SR -- locates --> CS
     SKG -- checks --> CS
+    MF -- heads the file of --> MCF
+    MCF -- carries --> MJF
+    DP -- styles --> MJF
+    RB -- is a --> MCF
     classDef people fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -133,6 +141,23 @@ Each Harness reads its own manifest and hook wiring.
 
 The person responsible for the repository's Requirements and accepted decisions.
 
+## Markdown Code Fence
+
+A Markdown block opened and closed by a run of backticks or tildes, whose info string names its language, such as `mermaid`.
+A Mermaid diagram is published as MermaidJS syntax inside one.
+Never shorten it to "fence".
+
+## Markdown Frontmatter
+
+The YAML block between `---` lines at the top of a Markdown file.
+It is not the MermaidJS Frontmatter of any diagram in that file; always say which one is meant.
+
+## MermaidJS Frontmatter
+
+The YAML block between `---` lines at the top of a diagram's MermaidJS syntax, whose `config:` key carries that diagram's Mermaid configuration.
+It is the only styling a published diagram carries, because the host calls Mermaid's `initialize()` itself.
+It is not Markdown Frontmatter; always say which one is meant.
+
 ## Noise
 
 Review feedback that lacks actionable evidence or distracts from the pull request's intent.
@@ -172,6 +197,11 @@ A workflow creates it on `main`, and it is never moved.
 ## Requirement
 
 A behavior or constraint explicitly required by the Maintainer.
+
+## RichBlock
+
+A richdocs Markdown Code Fence whose info string names a renderer that not every host supports, such as `plotly`.
+The richdocs HTML companion upgrades it into an interactive canvas; any other host shows it as a code block.
 
 ## Role Extension
 

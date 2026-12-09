@@ -133,7 +133,7 @@ This table grows as new terms surface.
 
 Choose one term per concept, define it once, and reuse it. Synonym variety reads
 as a new concept to a translator. This skill already fixes its own vocabulary
-(companion, theme, canvas palette, stencil, fenced rich block); use those
+(companion, theme, canvas palette, stencil, RichBlock); use those
 exact words, not near-synonyms.
 
 **Disambiguate with determiners where a word could confuse.** richdocs prose

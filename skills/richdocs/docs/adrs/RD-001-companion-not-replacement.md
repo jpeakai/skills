@@ -19,7 +19,7 @@ Earlier attempts replaced Markdown with HTML apps that rotted.
 #### We prefer
 
 The `.md` as canonical and committed; HTML generated into gitignored `tmp/richdocs/` and regenerated at will.
-Rich blocks in Markdown Code Fences degrade on GitHub to visible code blocks.
+RichBlocks degrade on GitHub to visible code blocks.
 Over an HTML app that replaces the Markdown.
 
 #### Because

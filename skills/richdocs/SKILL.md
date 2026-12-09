@@ -291,7 +291,7 @@ in every renderer). Omit `--color` and the SVG inherits its parent's
 `color` — ideal for inlining into themed HTML. Unknown ID exits 1 with
 close-match suggestions.
 
-## Fenced rich blocks (in the rendered markdown)
+## RichBlocks (in the rendered markdown)
 
 Beyond standard markdown + ` ```mermaid `, the HTML companion renders:
 

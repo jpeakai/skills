@@ -1,4 +1,4 @@
-# Fenced Rich Blocks & the theme.css Theme
+# RichBlocks & the theme.css Theme
 
 The contract for interactive blocks inside a markdown doc rendered by
 `md2html.py`, and the theme.css that brands them.

@@ -139,6 +139,7 @@ Applies whenever an Agent writes or proposes a record, in any mode.
    The file is `{NNN}-{slug}.md` (or `.yml`); the digit count follows the repo's local convention.
 3. **Self-review against the glossary.** When `GLOSSARY.md` or `CONCEPTS.md` exists, read it and TitleCase each Term of Art of the Ubiquitous Language the record uses.
    Qualify an ambiguous stem word: write Markdown Frontmatter or Mermaid Frontmatter, never a bare Frontmatter.
+   A new Term of Art the record adds to the glossary gets the same qualifier: ADR Compaction, never a bare Compaction.
 4. **Supersede whole, never in part.** A partial supersession blurs what is currently true.
    A successor that changes part of a record restates every surviving part and supersedes the whole record.
 5. **Retire the old record once a human accepts the successor.** Mark it superseded, naming the successor, and move it to `<surface>/superseded/`, keeping its file name and id.

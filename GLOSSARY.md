@@ -81,6 +81,14 @@ flowchart LR
     MCF -- carries --> MJF
     DP -- styles --> MJF
     RB -- is a --> MCF
+    AN["Anchor"]:::record
+    RTK["Research Track"]:::pipeline
+    LT["Lateral Track"]:::pipeline
+    BS["Blindspot"]:::forbidden
+    A -- writes --> AN
+    AN -- grounds --> RTK
+    LT -- is a --> RTK
+    RTK -- reveals --> BS
     classDef people fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -92,6 +100,15 @@ flowchart LR
 ## Agent
 
 A coding assistant working under [AGENTS.md](AGENTS.md) and applicable scoped instructions.
+
+## Anchor
+
+The blindspots skill's statement of a subject's premise, intent and core value, with an inventory of its rules and the decisions behind them.
+The user confirms it before any research starts, and every finding is measured against it.
+
+## Blindspot
+
+A gap a subject cannot see from inside itself, found by research and mapped to where in the subject it arises.
 
 ## Canonical Skill
 
@@ -136,6 +153,11 @@ Edit the source, then regenerate the file.
 
 An agent host that installs Plugins and runs their hooks: Claude Code, Codex or Kiro.
 Each Harness reads its own manifest and hook wiring.
+
+## Lateral Track
+
+A Research Track into an adjacent field the subject never cites.
+Every blindspots run has at least one.
 
 ## Maintainer
 
@@ -198,10 +220,20 @@ A workflow creates it on `main`, and it is never moved.
 
 A behavior or constraint explicitly required by the Maintainer.
 
+## Research Track
+
+One research question derived from a confirmed Anchor, naming the Anchor part it tests and its kind: literature, state of the art or practitioner precedent.
+The blindspots skill gives each track its own research subagent.
+
 ## RichBlock
 
 A richdocs Markdown Code Fence whose info string names a renderer that not every host supports, such as `plotly`.
 The richdocs HTML companion upgrades it into an interactive canvas; any other host shows it as a code block.
+
+## RichDocs Explainer
+
+The Markdown document `/blindspots` fills from its template, then gates and renders with `/richdocs`.
+Write it in Title Case as a term of art, never as a plain "explainer".
 
 ## Role Extension
 

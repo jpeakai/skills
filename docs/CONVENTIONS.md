@@ -66,6 +66,8 @@ Consult it before creating, moving or renaming documentation.
 ## Naming and links
 
 - Root role documents use uppercase names; skill names and new topic filenames use lowercase kebab-case.
+- In prose, name an Agent Skill as its slash command in backticks, such as `/richdocs`.
+  The name then reads as the skill, not a plain word.
 - Existing resource filenames keep their observed spelling unless a rename is explicitly requested.
 - Each authored agent file has a regular import sibling; vendored files keep their upstream layout.
 - README links to CONTRIBUTING; CONTRIBUTING and AGENTS link to CODING_STANDARDS.

@@ -332,6 +332,52 @@ def test_an_accepted_log_section_is_tracked_by_id(tmp_path: Path) -> None:
     assert [h["where"] for h in hits] == ["ADRs.md#ADR-0001"]
 
 
+# ── Maintainer curation: confirm, never restore ─────────────────────────
+
+
+def curated(repo: Path) -> Path:
+    """The repo with a third record accepted, then the middle one removed and the first amended."""
+    write(repo, "adrs/0003-third.md", record(3, "third decision"))
+    write(repo, "adrs/README.md", "- 0001-first.md\n- 0002-second.md\n- 0003-third.md\n")
+    commit(repo, "third")
+    (repo / "adrs" / "0002-second.md").unlink()
+    write(repo, "adrs/README.md", "- 0001-first.md\n- 0003-third.md\n")
+    path = repo / "adrs" / "0001-first.md"
+    path.write_text(path.read_text().replace("X, over Y", "Z, over Y"))
+    commit(repo, "curate")
+    return repo
+
+
+def assert_asks_to_confirm(hit: dict[str, str]) -> None:
+    assert hit["severity"] == adr_audit.YELLOW
+    assert "Maintainer" in hit["operation"] and "confirm" in hit["operation"]
+    assert "restore" not in hit["operation"] and "never deleted" not in hit["operation"]
+
+
+def test_a_removed_accepted_record_asks_the_maintainer_to_confirm(repo: Path) -> None:
+    hits = [f for f in findings(curated(repo)) if f["check"] == "immutable" and "removed" in f["finding"]]
+    assert len(hits) == 1 and "ADR-0002" in hits[0]["finding"]
+    assert_asks_to_confirm(hits[0])
+
+
+def test_a_changed_accepted_argument_asks_the_maintainer_to_confirm(repo: Path) -> None:
+    hits = [f for f in findings(curated(repo)) if f["check"] == "immutable" and "changed" in f["finding"]]
+    assert len(hits) == 1 and "ADR-0001" in hits[0]["finding"]
+    assert_asks_to_confirm(hits[0])
+    assert "superseding record" in hits[0]["operation"]
+
+
+def test_a_numbering_gap_asks_the_maintainer_to_confirm(repo: Path) -> None:
+    hits = [f for f in findings(curated(repo)) if f["check"] == "ids"]
+    assert len(hits) == 1 and "missing from the sequence: 2" in hits[0]["finding"]
+    assert_asks_to_confirm(hits[0])
+
+
+def test_cli_exits_zero_when_only_curation_findings_exist(repo: Path) -> None:
+    assert {f["check"] for f in findings(curated(repo))} == {"ids", "immutable"}
+    assert run([str(repo)]) == 0
+
+
 def test_no_git_history_is_a_warning_not_a_pass(tmp_path: Path) -> None:
     write(tmp_path, "AGENTS.md", AGENTS)
     write(tmp_path, "adrs/0001-first.md", record(1, "first decision"))

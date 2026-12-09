@@ -64,14 +64,15 @@ Never impose a layout over a declared or observed one: migrating is a recommenda
 Run `adr_audit.py` on the repo root.
 Name the surfaces with `--surface` (root first) only when discovery picks the wrong ones.
 It exits 1 on any 🔴 finding, so the same command gates CI.
+A changed or removed accepted record and a numbering gap are 🟡: the Maintainer may curate the set, so they never fail the exit code.
 
 | Check | 🔴 when | 🟡 when |
 |---|---|---|
 | `accepted` | a record is Proposed: no human has explicitly Accepted it (ProposedNotAccepted) | |
 | `schema` | an `okf-yaml` record fails its schema (the bundle's own `record.schema.json` wins); a markdown record has no Status, decision statement or reasoning | |
 | `fresh` | an `okf-yaml` generated file is missing or differs from a fresh build | a `.md` in the bundle has no `.yml` source |
-| `ids` | a number is used twice, the sequence has a gap, or a record sits in a misnumbered file | |
-| `immutable` | an accepted record's argument changed, or the record was removed, since the first commit that showed it accepted | the surface has no git history to check |
+| `ids` | a number is used twice, or a record sits in a misnumbered file | the sequence has a gap: ask the Maintainer to confirm they removed those records |
+| `immutable` | | an accepted record's argument changed, or the record was removed, since the first commit that showed it accepted: ask the Maintainer to confirm the curation; the surface has no git history to check |
 | `relations` | a relation or id mention names a record that does not exist | an `okf-yaml` relation has no inverse on the far record |
 | `superseded` | a superseding record's target is not marked superseded, or a superseded record names no successor | |
 | `wiring` | no root agent file, it never links the root surface, or it has no check-before-you-ask line | |
@@ -92,8 +93,9 @@ Every `accepted` row carries its coaching line; repeat it to the user verbatim.
 An agent never sets a record to Accepted: only a human does, after reading it.
 An Agent writes every new record as Proposed, and never marks another record superseded by a Proposed one.
 Fixes are setup, migrate or render operations, or edits the maintainer makes to a source record.
-Never rewrite an accepted record to clear an `immutable` finding: the remedy is a revert, or a new record that supersedes it.
-When the finding is the Maintainer's own curation, report it and let the Maintainer confirm it; do not revert it unasked.
+Never rewrite an accepted record to clear an `immutable` finding.
+An `immutable` or gap finding asks the Maintainer to confirm the curation; do not revert it unasked.
+If an Agent made the change instead, revert it and propose a record that supersedes the original.
 
 ## Setup mode
 

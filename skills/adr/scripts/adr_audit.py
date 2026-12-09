@@ -12,6 +12,9 @@ the surface in, and an index covers every scoped log.
 
     adr_audit.py [repo] [--surface PATH ...] [--json]
 
+A changed or removed accepted record, and a gap in the numbering, are 🟡: the
+Maintainer may curate the set, so the remedy asks them to confirm it.
+
 Exit codes: 0 when no 🔴 finding, 1 when any 🔴 finding, 2 on a usage error.
 """
 
@@ -39,6 +42,16 @@ log = logging.getLogger(__name__)
 
 RED = "🔴"
 YELLOW = "🟡"
+
+#: Remedies for what may be Maintainer curation: an Agent never makes these changes on its own initiative.
+CONFIRM_GAP = "ask the Maintainer to confirm they removed these records; a new record takes the next free number"
+CONFIRM_REMOVAL = (
+    "ask the Maintainer to confirm they removed it; an Agent never removes an accepted record on its own initiative"
+)
+CONFIRM_AMENDMENT = (
+    "ask the Maintainer to confirm they amended it; "
+    "if an Agent made the edit, revert it and propose a superseding record instead"
+)
 
 #: Directory names that hold one record per file, and file names that hold a whole log.
 SURFACE_DIRS = {"adrs", "adr", "decisions"}
@@ -422,10 +435,10 @@ def check_ids(surface: Surface, records: list[Record]) -> list[Finding]:
             out.append(
                 Finding(
                     "ids",
-                    RED,
+                    YELLOW,
                     str(surface.path),
                     f"numbers missing from the sequence: {', '.join(map(str, gaps))}",
-                    "restore the removed record, marked retired; records are never deleted",
+                    CONFIRM_GAP,
                 )
             )
     return out
@@ -451,20 +464,20 @@ def check_immutable(surface: Surface, records: list[Record], repo: Path) -> list
             out.append(
                 Finding(
                     "immutable",
-                    RED,
+                    YELLOW,
                     accepted.where,
                     f"{rid} was accepted in {commit} and has since been removed",
-                    "restore it; retire or supersede instead of deleting",
+                    CONFIRM_REMOVAL,
                 )
             )
         elif now.argument != accepted.argument:
             out.append(
                 Finding(
                     "immutable",
-                    RED,
+                    YELLOW,
                     now.where,
                     f"{rid} changed its argument after it was accepted in {commit}",
-                    "revert the edit; a change of mind is a new record that supersedes this one",
+                    CONFIRM_AMENDMENT,
                 )
             )
     return out

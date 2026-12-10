@@ -23,6 +23,8 @@ Consult it before creating, moving or renaming documentation.
 - Richdocs decisions: file-per-decision in `skills/richdocs/docs/adrs/RD-NNN-slug.md`, indexed by its `README.md`.
   Fully superseded records leave the tree.
   The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).
+- Review-pr decisions: file-per-decision in `skills/review-pr/docs/adrs/NNNN-slug.md` with `RP-NNNN` ids.
+  Each record uses the Markdown Frontmatter of the root `docs/adrs/TEMPLATE.md` and is indexed by its `README.md` (explicitly requested).
 - ADR links: use relative links between decision records and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
 - Documentation audits use Slopstopper's standalone CLI with explicit file scope and native remark configuration when needed.

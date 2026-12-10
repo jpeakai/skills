@@ -1,0 +1,17 @@
+diff --git a/src/server.py b/src/server.py
+index 5901b2f..e0bc595 100644
+--- a/src/server.py
++++ b/src/server.py
+@@ -1,9 +1,11 @@
+ """A small HTTP endpoint for exporting user data."""
+ 
++import subprocess
+ from urllib.parse import parse_qs
+ 
+ 
+ def handle(query_string: str) -> str:
+     params = parse_qs(query_string)
+     name = params.get("name", ["export"])[0]
+-    return f"queued {name}"
++    subprocess.run(f"tar -czf exports/{name}.tgz data/", shell=True, check=True)
++    return f"exported {name}"

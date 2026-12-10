@@ -138,6 +138,7 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 | [`mermaidjs-diagrams`](skills/mermaidjs-diagrams) | essentials | Renders and analyses Mermaid diagrams in markdown, enforcing visual complexity limits and WCAG colour-contrast requirements |
 | [`principle-escalators-not-stairs`](skills/principle-escalators-not-stairs) | principles | Ensures every stated user requirement is treated as mandatory and implemented correctly before any graceful degradation path is considered |
 | [`principle-idioms-over-idiosyncrasies`](skills/principle-idioms-over-idiosyncrasies) | principles | Prefers the language's idioms, then mature community tooling, and writes bespoke tooling only as a last resort |
+| [`review-pr`](skills/review-pr) | none yet | Reviews a pull request, branch or patch with trigger-gated Personas and reports evidence-backed Findings with a merge verdict |
 | [`richdocs`](skills/richdocs) | essentials | Source-backed systems discovery in Markdown, live HTML, or inline HTML; rich companions for existing documents |
 | [`tickety-boo`](skills/tickety-boo) | both | Follows a repo's `TICKETING.md` to create tickets, report the current user's work in progress, and clean up finished work |
 

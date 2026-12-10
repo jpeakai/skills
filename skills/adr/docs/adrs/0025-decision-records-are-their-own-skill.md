@@ -24,7 +24,7 @@ Every docs-organisation task loaded that weight, and nobody could ask whether an
 
 #### We prefer
 
-A separate skill owning the inside of the ADR surface (setup, migrate, render and audit) over keeping Decision Records inside the librarian.
+A separate skill owning the inside of the ADR surface (setup, migrate and audit) over keeping Decision Records inside the librarian.
 The files moved with `git mv`, and the librarian's Decision Records about them moved here.
 The librarian keeps only presence and the `AGENTS.md` link, and points here by name.
 

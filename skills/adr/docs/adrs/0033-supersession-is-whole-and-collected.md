@@ -7,7 +7,7 @@ status: proposed
 accepted_on:
 provenance: "Maintainer instruction in the review of PR #135, 2026-12-09; awaiting the Maintainer's acceptance"
 enforced_in:
-  - skills/adr/scripts/adr_selfcheck.py
+  - skills/adr/scripts/adr_validate.py
   - skills/adr/SKILL.md
   - skills/adr/resources/adr_template.md
 ---

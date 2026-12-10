@@ -20,8 +20,7 @@ enforced_in:
 
 The issue asked for an audit that can gate CI, and every check it named is computable:
 
-- schemas
-- byte equality
+- record shape
 - sequences
 - git history
 - link targets
@@ -31,12 +30,7 @@ An Agent reading records would be slow, billed and different on every run.
 #### We prefer
 
 `adr_audit.py` running every check with a fixed severity, and exiting 1 on any error, over a reading the Agent performs.
-Severity is error for violations, and warning only for a one-way okf-yaml relation, a `.md` with no `.yml` source, and missing git history.
-Freshness compares an in-memory `build()` with the files on disk, so the audit never writes.
-A bundle's own templates and schema win over the skill's:
-
-- `templates/`
-- `record.schema.json`
+Severity is error for violations, and warning only for missing git history.
 
 #### Because
 
@@ -52,7 +46,6 @@ A check needs a judgement no script can make.
 ### Pros
 
 - One command serves the Agent and CI with the same verdict.
-- `okf_render.render` split into a pure `build` and a writer, and the golden bundle proved the split changed no bytes.
 
 ### Cons
 

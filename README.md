@@ -126,7 +126,7 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 
 | Skill | Plugin | What it does |
 |---|---|---|
-| [`adr`](skills/adr) | essentials | Sets up, migrates, renders and audits architecture decision records, with a structural selfcheck that exits non-zero so it can gate CI |
+| [`adr`](skills/adr) | essentials | Sets up, migrates, audits and cross-checks architecture decision records, with a structural ADR Validate that exits non-zero so it can gate CI |
 | [`agnostic`](skills/agnostic) | essentials | Keeps documentation generic by renaming project-, client- or company-specific names to open-source-style placeholders |
 | [`blindspots`](skills/blindspots) | none yet | Anchors on what a skill, plan or design looks at, confirms it with you, then researches what it misses and verifies every citation |
 | [`snr-pr`](skills/snr-pr) | both | Filters code review results into Signal and Noise, improving review filters and preventing recurring problem categories |

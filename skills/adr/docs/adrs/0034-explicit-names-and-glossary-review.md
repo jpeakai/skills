@@ -9,7 +9,7 @@ provenance: "Maintainer instruction in the review of PR #135, 2026-12-09; awaiti
 enforced_in:
   - skills/adr/SKILL.md
   - skills/adr/resources/adr_template.md
-  - skills/adr/scripts/adr_selfcheck.py
+  - skills/adr/scripts/adr_validate.py
 ---
 
 # ADR-34: Records are named explicitly, and a Proposed record reviews itself against the glossary

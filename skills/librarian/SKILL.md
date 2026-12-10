@@ -34,7 +34,7 @@ Resources (read on first use):
   Treat as already-decided; do not re-litigate.
 
 The ADR surface is one document of the core set, and this skill only checks that it exists, sits where the dialect says, and is linked.
-What happens inside it (record shape, setup, layout migration, the `okf-yaml` convention, compliance) belongs to the `adr` skill.
+What happens inside it (record shape, setup, layout migration, compliance) belongs to the `adr` skill.
 Point at `/adr setup` for a missing surface and `/adr audit` for one that may not comply; never load that skill's files.
 
 ## Resolve the skill location
@@ -57,7 +57,6 @@ Do not infer the installation location from the harness name or assume a reposit
 - `index`: curate machine-readable YAML siblings for a document set: generate them, verify the round trip, and record the arrangement as a dialect line.
   Mutating; generated files only.
   It indexes markdown in place without changing how anyone authors.
-  Asked for `index okf-yaml` (or `okf-yml`), say that convention belongs to `/adr migrate okf-yaml` and stop.
 - A path argument scopes audit/apply to that subtree (monorepo package case); the dialect is still resolved from the repo root downward.
 
 ## Step 0: Discover the dialect (every mode)
@@ -203,7 +202,6 @@ Read [resources/structured_siblings.md](resources/structured_siblings.md) first:
    Absent one, report that plain markdown is correct and stop; more structure is not a finding.
 2. **Pick the arrangement and say which.** Authored-YAML (records become data, markdown is generated) or indexed-markdown (markdown stays authoritative, YAML is generated beside it).
    Default to indexed-markdown: it changes nothing about how anyone authors, and it is reversible by deleting the artifacts.
-   Authored-YAML decision records are the `okf-yaml` convention, which belongs to `/adr migrate okf-yaml`, not to this mode.
 3. **Generate.** For indexed-markdown, one index per document:
 
    ```sh

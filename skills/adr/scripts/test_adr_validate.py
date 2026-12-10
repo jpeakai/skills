@@ -3,10 +3,9 @@
 # requires-python = ">=3.12"
 # dependencies = [
 #   "pytest>=8.0", "pytest-cov>=4.0",
-#   "PyYAML>=6.0", "Jinja2>=3.1", "jsonschema>=4.0",
 # ]
 # ///
-"""Tests for adr_selfcheck.py — real repos with real git history in tmp_path, no mocks.
+"""Tests for adr_validate.py — real repos with real git history in tmp_path, no mocks.
 
 Each check gets a compliant case and one case per violation it reports.
 """
@@ -14,19 +13,17 @@ Each check gets a compliant case and one case per violation it reports.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-import yaml
 
-import adr_selfcheck
-import okf_render
+import adr_validate
 
 SCRIPT_DIR = Path(__file__).parent.resolve()
-EXAMPLE_DIR = SCRIPT_DIR.parent / "resources" / "okf_yaml" / "example"
 
 AGENTS = "# Agents\n\nDecisions live in [adrs/](adrs/). Check them before raising a question.\n"
 
@@ -77,32 +74,12 @@ def repo(tmp_path: Path) -> Path:
     return root
 
 
-@pytest.fixture
-def bundle_repo(tmp_path: Path) -> Path:
-    """A compliant okf-yaml repo: the shipped example, built, committed."""
-    root = tmp_path / "okf"
-    shutil.copytree(EXAMPLE_DIR, root / "adrs")
-    okf_render.render(root / "adrs")  # graph.html names its bundle directory
-    git(root, "init", "-q")
-    write(root, "AGENTS.md", AGENTS)
-    commit(root, "initial")
-    return root
-
-
 def findings(root: Path, given: list[str] | None = None) -> list[dict[str, str]]:
-    return list(adr_selfcheck.selfcheck(root, given)["findings"])
+    return list(adr_validate.validate(root, given)["findings"])
 
 
 def checks(root: Path) -> set[str]:
     return {f["check"] for f in findings(root)}
-
-
-def load_yml(path: Path) -> dict:
-    return yaml.safe_load(path.read_text())
-
-
-def dump_yml(path: Path, data: dict) -> None:
-    path.write_text(yaml.safe_dump(data, sort_keys=False))
 
 
 # ── compliant surfaces ──────────────────────────────────────────────────
@@ -110,10 +87,6 @@ def dump_yml(path: Path, data: dict) -> None:
 
 def test_a_compliant_file_per_decision_repo_has_no_findings(repo: Path) -> None:
     assert findings(repo) == []
-
-
-def test_a_compliant_okf_yaml_bundle_has_no_findings(bundle_repo: Path) -> None:
-    assert findings(bundle_repo) == []
 
 
 def test_a_compliant_single_file_log_has_no_findings(tmp_path: Path) -> None:
@@ -137,17 +110,17 @@ def test_discovery_skips_nested_repos_and_fixtures(repo: Path) -> None:
     write(repo, "nested/.git", "gitdir: elsewhere\n")
     write(repo, "nested/adrs/0001-a-nested-decision.md", record(1, "nested"))
     write(repo, "evals/fixtures/case/adrs/0001-a-nested-decision.md", record(1, "fixture"))
-    assert [s.path.as_posix() for s in adr_selfcheck.discover(repo)] == ["adrs"]
+    assert [s.path.as_posix() for s in adr_validate.discover(repo)] == ["adrs"]
 
 
 def test_a_named_surface_overrides_discovery(repo: Path) -> None:
-    result = adr_selfcheck.selfcheck(repo, ["adrs"])
+    result = adr_validate.validate(repo, ["adrs"])
     assert result["surfaces"] == [{"path": "adrs", "layout": "files"}]
 
 
 def test_a_named_surface_with_no_records_is_a_usage_error(repo: Path) -> None:
     with pytest.raises(ValueError, match="holds no decision records"):
-        adr_selfcheck.selfcheck(repo, ["src"])
+        adr_validate.validate(repo, ["src"])
 
 
 # ── schema / structure ──────────────────────────────────────────────────
@@ -163,68 +136,7 @@ def test_a_markdown_record_missing_its_parts_is_reported(repo: Path) -> None:
     assert "no Status, no a decision statement, no reasoning" in hits[0]["finding"]
 
 
-def test_an_okf_record_failing_the_schema_is_reported(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0001-validate-at-the-boundary.yml"
-    data = load_yml(path)
-    data["lens"] = "a removed key"
-    dump_yml(path, data)
-    hits = [f for f in findings(bundle_repo) if f["check"] == "schema"]
-    assert hits and "lens" in hits[0]["finding"]
-
-
-def test_a_bundle_schema_wins_over_the_skills_own(bundle_repo: Path) -> None:
-    schema = json.loads(okf_render.DEFAULT_SCHEMA.read_text())
-    schema["properties"]["lens"] = {"type": "string"}
-    (bundle_repo / "adrs" / "record.schema.json").write_text(json.dumps(schema))
-    path = bundle_repo / "adrs" / "0001-validate-at-the-boundary.yml"
-    data = load_yml(path)
-    data["lens"] = "allowed here"
-    dump_yml(path, data)
-    assert "schema" not in checks(bundle_repo)
-
-
 # ── fresh ────────────────────────────────────────────────────────────────
-
-
-def test_a_hand_edited_generated_file_is_stale(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "index.md"
-    path.write_text(path.read_text() + "\nedited by hand\n")
-    hits = [f for f in findings(bundle_repo) if f["check"] == "fresh"]
-    assert [h["where"] for h in hits] == ["adrs/index.md"]
-
-
-def test_a_missing_viewer_is_reported(bundle_repo: Path) -> None:
-    shutil.move(bundle_repo / "adrs" / "graph.html", bundle_repo / "graph.html.aside")
-    hits = [f for f in findings(bundle_repo) if f["check"] == "fresh"]
-    assert hits and "graph.html is missing" in hits[0]["finding"]
-
-
-def test_markdown_with_no_yml_source_is_a_warning(bundle_repo: Path) -> None:
-    write(bundle_repo, "adrs/notes.md", "loose notes\n")
-    hits = [f for f in findings(bundle_repo) if f["check"] == "fresh"]
-    assert [(h["where"], h["severity"]) for h in hits] == [("adrs/notes.md", adr_selfcheck.WARNING)]
-
-
-def test_housekeeping_markdown_in_a_bundle_is_not_a_finding(bundle_repo: Path) -> None:
-    for name in ("README.md", "CLAUDE.md", "AGENTS.md", "log.md"):
-        write(bundle_repo, f"adrs/{name}", "housekeeping\n")
-    assert "fresh" not in checks(bundle_repo)
-
-
-def test_a_bundle_that_cannot_build_is_left_to_the_schema_check(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0001-validate-at-the-boundary.yml"
-    data = load_yml(path)
-    data["status"] = "pending"
-    dump_yml(path, data)
-    assert "fresh" not in checks(bundle_repo)
-
-
-def test_a_bundle_with_its_own_templates_is_built_with_them(bundle_repo: Path) -> None:
-    shutil.copytree(okf_render.TEMPLATE_DIR, bundle_repo / "adrs" / "templates")
-    index = bundle_repo / "adrs" / "templates" / "index.md.j2"
-    index.write_text(index.read_text() + "a local footer\n")
-    hits = [f for f in findings(bundle_repo) if f["check"] == "fresh"]
-    assert [h["where"] for h in hits] == ["adrs/index.md"]
 
 
 # ── ids ──────────────────────────────────────────────────────────────────
@@ -250,15 +162,6 @@ def test_a_gap_in_the_sequence_is_reported(repo: Path) -> None:
     )
     hits = [f for f in findings(repo) if f["check"] == "ids"]
     assert len(hits) == 1 and "3, 4" in hits[0]["finding"]
-
-
-def test_an_okf_record_in_a_misnumbered_file_is_reported(bundle_repo: Path) -> None:
-    shutil.move(
-        bundle_repo / "adrs" / "0002-one-error-taxonomy.yml",
-        bundle_repo / "adrs" / "0003-one-error-taxonomy.yml",
-    )
-    hits = [f for f in findings(bundle_repo) if f["check"] == "ids"]
-    assert hits and "sits in a file numbered 0003" in hits[0]["finding"]
 
 
 # ── immutable ────────────────────────────────────────────────────────────
@@ -326,7 +229,7 @@ def test_a_proposed_record_is_reported_as_not_accepted(repo: Path) -> None:
     )
     hits = [f for f in findings(repo) if f["check"] == "accepted"]
     assert len(hits) == 1
-    assert hits[0]["severity"] == adr_selfcheck.WARNING
+    assert hits[0]["severity"] == adr_validate.WARNING
     assert "ADR-0003" in hits[0]["finding"] and "NotAccepted" in hits[0]["finding"]
     assert "AI can not be held liable" in hits[0]["operation"]
 
@@ -343,28 +246,11 @@ def test_a_committed_proposed_record_does_not_fail_the_exit_code(repo: Path) -> 
     assert run([str(repo)]) == 0
 
 
-def test_a_proposed_okf_record_is_reported_as_not_accepted(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0002-one-error-taxonomy.yml"
-    path.write_text(path.read_text().replace("status: accepted", "status: proposed"))
-    okf_render.render(bundle_repo / "adrs")
-    hits = [f for f in findings(bundle_repo) if f["check"] == "accepted"]
-    assert len(hits) == 1 and hits[0]["severity"] == adr_selfcheck.WARNING
-
-
 def test_removing_an_accepted_record_is_reported(repo: Path) -> None:
     shutil.move(repo / "adrs" / "0002-the-second-decision.md", repo / "second.aside")
     write(repo, "adrs/README.md", "- 0001-the-first-decision.md\n")
     hits = [f for f in findings(repo) if f["check"] == "immutable"]
     assert len(hits) == 1 and "has since been removed" in hits[0]["finding"]
-
-
-def test_editing_an_accepted_okf_lens_is_reported(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0002-one-error-taxonomy.yml"
-    data = load_yml(path)
-    data["decision"]["because"] = "a different reason, written later"
-    dump_yml(path, data)
-    hits = [f for f in findings(bundle_repo) if f["check"] == "immutable"]
-    assert [h["finding"].split()[0] for h in hits] == ["REC-0002"]
 
 
 def test_an_accepted_log_section_is_tracked_by_id(tmp_path: Path) -> None:
@@ -399,7 +285,7 @@ def curated(repo: Path) -> Path:
 
 
 def assert_asks_to_confirm(hit: dict[str, str]) -> None:
-    assert hit["severity"] == adr_selfcheck.WARNING
+    assert hit["severity"] == adr_validate.WARNING
     assert "Maintainer" in hit["operation"] and "confirm" in hit["operation"]
     assert "restore" not in hit["operation"] and "never deleted" not in hit["operation"]
 
@@ -432,7 +318,7 @@ def test_no_git_history_is_a_warning_not_a_pass(tmp_path: Path) -> None:
     write(tmp_path, "AGENTS.md", AGENTS)
     write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
     hits = [f for f in findings(tmp_path) if f["check"] == "immutable"]
-    assert [h["severity"] for h in hits] == [adr_selfcheck.WARNING]
+    assert [h["severity"] for h in hits] == [adr_validate.WARNING]
 
 
 # ── relations ────────────────────────────────────────────────────────────
@@ -450,25 +336,6 @@ def test_a_broken_record_link_is_reported(repo: Path) -> None:
     path.write_text(path.read_text() + "\nSee [the first](0001-wrong-name.md).\n")
     hits = [f for f in findings(repo) if f["check"] == "relations"]
     assert hits and "links 0001-wrong-name.md" in hits[0]["finding"]
-
-
-def test_an_okf_relation_to_a_missing_record_is_reported(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0002-one-error-taxonomy.yml"
-    data = load_yml(path)
-    data["relates_to"].append({"relation": "see_also", "target": "REC-0042"})
-    dump_yml(path, data)
-    hits = [f for f in findings(bundle_repo) if f["check"] == "relations" and f["severity"] == adr_selfcheck.ERROR]
-    assert hits and "REC-0042, which does not exist" in hits[0]["finding"]
-
-
-def test_a_one_way_okf_relation_is_a_warning(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0002-one-error-taxonomy.yml"
-    data = load_yml(path)
-    data["relates_to"] = []
-    dump_yml(path, data)
-    okf_render.render(bundle_repo / "adrs")
-    hits = [f for f in findings(bundle_repo) if f["check"] == "relations"]
-    assert [h["severity"] for h in hits] == [adr_selfcheck.WARNING]
 
 
 # ── superseded ───────────────────────────────────────────────────────────
@@ -506,39 +373,6 @@ def test_a_superseded_record_naming_no_successor_is_reported(repo: Path) -> None
     assert len(hits) == 1 and "names no successor" in hits[0]["finding"]
 
 
-def okf_supersede(bundle: Path, *, mark_old: bool) -> None:
-    new = bundle / "0002-one-error-taxonomy.yml"
-    data = load_yml(new)
-    data["relates_to"].append({"relation": "supersedes", "target": "REC-0001"})
-    dump_yml(new, data)
-    old = bundle / "0001-validate-at-the-boundary.yml"
-    data = load_yml(old)
-    if mark_old:
-        data["status"] = "superseded"
-        data["relates_to"].append({"relation": "superseded_by", "target": "REC-0002"})
-    dump_yml(old, data)
-
-
-def test_an_okf_supersession_marked_both_ways_passes(bundle_repo: Path) -> None:
-    okf_move_superseded(bundle_repo / "adrs")
-    assert findings(bundle_repo) == []
-
-
-def test_an_okf_supersession_left_unmarked_is_reported(bundle_repo: Path) -> None:
-    okf_supersede(bundle_repo / "adrs", mark_old=False)
-    hits = [f for f in findings(bundle_repo) if f["check"] == "superseded"]
-    assert len(hits) == 1 and "REC-0001 is not marked superseded" in hits[0]["finding"]
-
-
-def test_an_okf_superseded_record_with_no_successor_is_reported(bundle_repo: Path) -> None:
-    path = bundle_repo / "adrs" / "0002-one-error-taxonomy.yml"
-    data = load_yml(path)
-    data["status"] = "superseded"
-    dump_yml(path, data)
-    hits = [f for f in findings(bundle_repo) if f["check"] == "superseded" and "successor" in f["finding"]]
-    assert len(hits) == 1 and "REC-0002 is superseded but names no successor" in hits[0]["finding"]
-
-
 # ── whole supersession and the superseded/ folder ──────────────────────
 
 
@@ -559,7 +393,7 @@ def test_a_partially_superseded_status_is_reported(repo: Path, status: str) -> N
     supersede_first(repo, status=status, move=False)
     write(repo, "adrs/README.md", "- 0001-the-first-decision.md\n" + INDEX_AFTER_SUPERSESSION)
     hits = [h for h in superseded_hits(repo) if "partial" in h["finding"]]
-    assert len(hits) == 1 and hits[0]["severity"] == adr_selfcheck.ERROR
+    assert len(hits) == 1 and hits[0]["severity"] == adr_validate.ERROR
     assert "ADR-0001" in hits[0]["finding"]
     assert "restate the surviving parts" in hits[0]["operation"] and "superseded/" in hits[0]["operation"]
 
@@ -568,7 +402,7 @@ def test_a_partial_supersession_marker_on_a_clause_is_reported(repo: Path) -> No
     path = supersede_first(repo)
     path.write_text(path.read_text().replace("- a cost", "- a cost (partly superseded by ADR-0003)"))
     hits = superseded_hits(repo)
-    assert len(hits) == 1 and "partial" in hits[0]["finding"] and hits[0]["severity"] == adr_selfcheck.ERROR
+    assert len(hits) == 1 and "partial" in hits[0]["finding"] and hits[0]["severity"] == adr_validate.ERROR
 
 
 def test_a_partially_superseded_log_section_is_reported(tmp_path: Path) -> None:
@@ -593,7 +427,7 @@ def test_a_superseded_record_outside_the_superseded_folder_is_reported(repo: Pat
     supersede_first(repo, move=False)
     write(repo, "adrs/README.md", "- 0001-the-first-decision.md\n" + INDEX_AFTER_SUPERSESSION)
     hits = superseded_hits(repo)
-    assert len(hits) == 1 and hits[0]["severity"] == adr_selfcheck.ERROR
+    assert len(hits) == 1 and hits[0]["severity"] == adr_validate.ERROR
     assert hits[0]["where"] == "adrs/0001-the-first-decision.md"
     assert "move it to adrs/superseded/" in hits[0]["operation"]
 
@@ -605,7 +439,7 @@ def test_a_record_in_the_superseded_folder_not_marked_superseded_is_reported(rep
     )
     write(repo, "adrs/README.md", "- 0001-the-first-decision.md\n")
     hits = superseded_hits(repo)
-    assert len(hits) == 1 and hits[0]["severity"] == adr_selfcheck.ERROR
+    assert len(hits) == 1 and hits[0]["severity"] == adr_validate.ERROR
     assert hits[0]["where"] == "adrs/superseded/0002-the-second-decision.md"
     assert "not marked superseded" in hits[0]["finding"] and "move it back" in hits[0]["operation"]
 
@@ -654,40 +488,12 @@ def test_purging_the_superseded_folder_asks_the_maintainer_to_confirm(repo: Path
     commit(repo, "compact")
     hits = findings(repo)
     assert {(h["check"], h["severity"]) for h in hits} == {
-        ("immutable", adr_selfcheck.WARNING),
-        ("ids", adr_selfcheck.WARNING),
+        ("immutable", adr_validate.WARNING),
+        ("ids", adr_validate.WARNING),
     }
     for hit in hits:
         assert_asks_to_confirm(hit)
     assert run([str(repo)]) == 0
-
-
-def okf_move_superseded(bundle: Path) -> None:
-    """REC-0002 wholly supersedes REC-0001, whose source moves to superseded/ and whose page is dropped."""
-    okf_supersede(bundle, mark_old=True)
-    (bundle / "superseded").mkdir()
-    shutil.move(
-        bundle / "0001-validate-at-the-boundary.yml", bundle / "superseded" / "0001-validate-at-the-boundary.yml"
-    )
-    shutil.move(bundle / "0001-validate-at-the-boundary.md", bundle.parent / "0001-page.aside")
-    okf_render.render(bundle)
-
-
-def test_an_okf_superseded_record_outside_the_folder_is_reported(bundle_repo: Path) -> None:
-    okf_supersede(bundle_repo / "adrs", mark_old=True)
-    okf_render.render(bundle_repo / "adrs")
-    hits = superseded_hits(bundle_repo)
-    assert [h["where"] for h in hits] == ["adrs/0001-validate-at-the-boundary.yml"]
-
-
-def test_an_okf_record_in_the_superseded_folder_not_marked_is_reported(bundle_repo: Path) -> None:
-    okf_move_superseded(bundle_repo / "adrs")
-    path = bundle_repo / "adrs" / "superseded" / "0001-validate-at-the-boundary.yml"
-    data = load_yml(path)
-    data["status"] = "accepted"
-    dump_yml(path, data)
-    hits = [h for h in superseded_hits(bundle_repo) if "superseded/ but" in h["finding"]]
-    assert [h["where"] for h in hits] == ["adrs/superseded/0001-validate-at-the-boundary.yml"]
 
 
 # ── name ─────────────────────────────────────────────────────────────────
@@ -700,7 +506,7 @@ def test_a_slug_outside_three_to_six_kebab_words_is_a_naming_warning(repo: Path,
     write(repo, f"adrs/{name}", record(3, "third"))
     write(repo, "adrs/README.md", f"- 0001-the-first-decision.md\n- 0002-the-second-decision.md\n- {name}\n")
     hits = [f for f in findings(repo) if f["check"] == "name"]
-    assert [(h["where"], h["severity"]) for h in hits] == [(f"adrs/{name}", adr_selfcheck.WARNING)]
+    assert [(h["where"], h["severity"]) for h in hits] == [(f"adrs/{name}", adr_validate.WARNING)]
     assert "{prefix}-{NNN}-{slug}" in hits[0]["operation"]
 
 
@@ -767,34 +573,48 @@ def test_a_scoped_log_linked_from_the_root_index_passes(repo: Path) -> None:
     assert "index" not in checks(repo)
 
 
-def test_a_root_surface_with_no_index_misses_every_scoped_log(bundle_repo: Path) -> None:
-    shutil.move(bundle_repo / "adrs" / "index.md", bundle_repo / "index.aside")
-    write(bundle_repo, "lib/adrs/0001-a-nested-decision.md", record(1, "lib"))
-    hits = [f for f in findings(bundle_repo) if f["check"] == "index"]
-    assert [h["where"] for h in hits] == ["adrs"]
+def test_a_root_surface_with_no_index_misses_every_scoped_log(repo: Path) -> None:
+    shutil.move(repo / "adrs" / "README.md", repo / "index.aside")
+    write(repo, "lib/adrs/0001-a-nested-decision.md", record(1, "lib"))
+    hits = [f for f in findings(repo) if f["check"] == "index"]
+    assert [h["code"] for h in hits] == ["ErrorADRIndexScopedLog"]
 
 
 # ── report and CLI ───────────────────────────────────────────────────────
 
 
 def test_the_report_says_compliant_when_clean(repo: Path) -> None:
-    assert "Compliant: no findings." in adr_selfcheck.report(adr_selfcheck.selfcheck(repo))
+    assert "Compliant: no findings." in adr_validate.report(adr_validate.validate(repo))
 
 
-def test_the_report_tabulates_red_before_yellow(tmp_path: Path) -> None:
+def test_the_report_tabulates_errors_before_warnings(tmp_path: Path) -> None:
     write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
-    text = adr_selfcheck.report(adr_selfcheck.selfcheck(tmp_path))
+    text = adr_validate.report(adr_validate.validate(tmp_path))
     rows = [line for line in text.splitlines() if line.startswith("| ") and line[2].isdigit()]
-    assert rows[0].endswith(f"{adr_selfcheck.ERROR} |") and rows[-1].endswith(f"{adr_selfcheck.WARNING} |")
+    assert rows[0].split("|")[2].strip().startswith("`ErrorADR")
+    assert rows[-1].split("|")[2].strip().startswith("`WarningADR")
+
+
+def test_every_finding_is_named_by_a_titlecase_code(tmp_path: Path) -> None:
+    write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
+    codes = {f["code"] for f in findings(tmp_path)}
+    assert {"ErrorADRWiringNoAgentFile", "WarningADRImmutableNoHistory"} <= codes
+    assert all(re.fullmatch(r"(Error|Warning)ADR(?:[A-Z][a-z]+)+", code) for code in codes)
+
+
+def test_a_finding_code_joins_severity_check_and_condition() -> None:
+    finding = adr_validate.Finding("ids", adr_validate.ERROR, "adrs", "number 1 is used twice", "renumber", "Duplicate")
+    assert finding.code == "ErrorADRIdsDuplicate"
+    assert finding.to_dict()["code"] == "ErrorADRIdsDuplicate"
 
 
 def run(argv: list[str]) -> int:
-    return adr_selfcheck.main(adr_selfcheck.build_parser().parse_args(argv))
+    return adr_validate.main(adr_validate.build_parser().parse_args(argv))
 
 
 def test_cli_exits_zero_when_compliant(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert run([str(repo)]) == 0
-    assert "ADR selfcheck: 2 records in 1 surfaces" in capsys.readouterr().out
+    assert "ADR Validate: 2 records in 1 surfaces" in capsys.readouterr().out
 
 
 def test_cli_exits_one_on_a_red_finding_and_emits_json(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:

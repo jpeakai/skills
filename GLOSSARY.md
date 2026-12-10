@@ -102,10 +102,26 @@ flowchart LR
     classDef record fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
 ```
 
+## ADR Audit
+
+The adr skill's check that a repo applies its Accepted Decision Records.
+One subagent per record looks for where the record applies and whether the repo follows it.
+It runs ADR Validate first, and reports a violation only when a fresh verifier subagent cannot clear it.
+
+## ADR Coherence
+
+The adr skill's cross-check of a Value System: subagents compare its Decision Records and Principles with each other to find Decisions in Tension.
+It runs ADR Validate first, and raises a Gap only against an ambiguity the caller supplies.
+
 ## ADR Compaction
 
 The Maintainer-driven clean-up of a decision log: purging its `superseded/` folder, and optionally renumbering or renamespacing its Decision Records.
 An Agent compacts only on the Maintainer's explicit instruction.
+
+## ADR Validate
+
+The adr skill's structural self-check of a decision log, from each record's shape to the index's coverage.
+It is a script with an exit code, so it gates CI; ADR Audit and ADR Coherence run it before any subagent reads a record.
 
 ## Agent
 
@@ -154,6 +170,11 @@ The design-profiles skill builds it from one `seed.css` into one `theme.css`, wh
 
 The declared documentation layout and naming conventions in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
+## Finding Code
+
+The TitleCase name of one finding, `{Severity}ADR{Check}{Condition}`, such as `ErrorADRTensionConflict`.
+The severity is `Error` or `Warning`; it replaces a coloured emoji or a bare severity word in output, tables and diagrams.
+
 ## Generated File
 
 A file produced from an authoritative source by a documented regeneration command.
@@ -197,7 +218,8 @@ The resulting lesson improves the filter for future reviews.
 
 ## NotAccepted
 
-The audit's flag on a Proposed Decision Record: it may be committed, but its exact wording is not an approved decision.
+The flag raised on a Proposed Decision Record by ADR Validate, ADR Audit and ADR Coherence.
+The record may be committed, but its exact wording is not an approved decision.
 Only a human moves it to Accepted, after reading it.
 
 ## Plugin
@@ -267,11 +289,6 @@ The extensions are:
 A shadcn theme-variable name used for a colour role on every consumer-facing surface, such as `primary` or `muted-foreground`.
 A plain name is a background; its `-foreground` partner is the text that sits on it.
 
-## Selfcheck
-
-The adr skill's structural check of a decision log, from each record's shape to the index's coverage.
-It is a script with an exit code, so it gates CI; the adr skill's audit runs it before reading the Value System.
-
 ## Sequential Scheme
 
 A color palette used to represent ordered magnitude.
@@ -339,4 +356,4 @@ Its output ships as Generated Files in `skills/richdocs/assets/`; the project it
 ## Value System
 
 The Accepted Decision Records of a repo together with its installed Principles.
-The adr skill's audit and the concise-decisions skill's due diligence flag its NotAccepted records and Tension.
+ADR Coherence and the concise-decisions skill's due diligence flag its NotAccepted records and Tension.

@@ -45,7 +45,6 @@ flowchart LR
         BARE["bare"]:::input
         PATH["path scope"]:::input
         FLV["minimal / standard /<br/>rigorous"]:::input
-        CONV["okf-yaml<br/>points at /adr"]:::input
     end
 
     subgraph MODES["Modes"]
@@ -75,7 +74,6 @@ flowchart LR
     PATH --> AUD
     PATH --> APP
     FLV --> INI
-    CONV --> IDX
     AUD --> BASE
     AUD --> SMELL
     AUD --> FLAV
@@ -412,12 +410,10 @@ flowchart LR
     ARG["index path"]:::input
     TRIG["Observable<br/>consumer?"]:::rule
     STOP["Report: plain<br/>markdown is correct"]:::artifact
-    OKF["okf-yaml named:<br/>point at /adr"]:::artifact
     MD["Indexed markdown<br/>md2yaml.ts"]:::resource
     GATE["Round-trip gate<br/>whole corpus"]:::step
 
     ARG --> TRIG
-    ARG -- okf-yaml --> OKF
     TRIG -- no --> STOP
     TRIG -- yes --> MD --> GATE
 
@@ -427,8 +423,6 @@ flowchart LR
     classDef resource fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
     classDef artifact fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
 ```
-
-*Authored-YAML decision records are the adr skill's `okf-yaml` convention, so index hands that request over.*
 
 <details>
 <summary>Complete diagram: the indexed-markdown arrangement end to end</summary>

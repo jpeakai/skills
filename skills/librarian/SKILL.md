@@ -33,16 +33,19 @@ Resources (read on first use):
 - `resources/learned/` (if present): prior user adjudications on placement rulings.
   Treat as already-decided; do not re-litigate.
 
-The ADR surface is one document of the core set, and this skill only checks that it exists, sits where the dialect says, and is linked.
+The ADR surface is one document of the core set.
+This skill only checks that it exists, sits where the dialect says, and is linked.
 What happens inside it (record shape, setup, layout migration, compliance) belongs to the `adr` skill.
 Point at `/adr setup` for a missing surface and `/adr audit` for one that may not comply; never load that skill's files.
 
 ## Resolve the skill location
 
 This skill works across Claude, Codex and Kiro.
+
 `{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `librarian/` directory.
 Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
 Verify that `{SKILLS_ROOT}/librarian/SKILL.md` exists before running the indexer.
+
 Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
 Keep the working directory at the target repository root.
 Do not infer the installation location from the harness name or assume a repository-local installation.
@@ -77,8 +80,13 @@ Where the repo is *internally inconsistent* (two ADR layouts, three naming style
 
 The agent-file role: `AGENTS.md` is the canonical agent file and holds every instruction.
 Beside each one sits a `CLAUDE.md` whose entire content is the single line `@AGENTS.md`, so Claude Code imports the canonical file.
-Detect `CLAUDE.md`, `AGENTS.md` or `AGENT.md` as evidence of the role.
-Each of these is smell M3:
+Detect any of these as evidence of the role:
+
+- `CLAUDE.md`
+- `AGENTS.md`
+- `AGENT.md`
+
+Each of the following is smell M3:
 
 - a `CLAUDE.md` carrying anything beyond the import line,
 - a symlink,
@@ -175,20 +183,26 @@ Execute the plan mechanically, one numbered finding per commit-sized step:
 ## Init mode
 
 Read [resources/conventions_template.md](resources/conventions_template.md) and [resources/flavours.md](resources/flavours.md).
+
 With a flavour argument (`init standard`), the preset supplies the starting dialect.
 Without one, apply the flavour-selection questions to the repo's evident use case, and say which flavour was chosen and why.
 Then infer each Dialect line from what the repo already does.
 This is rung 2 evidence: observed conventions outrank the preset.
 Fill remaining gaps from the flavour, marking those lines as defaulted so the maintainer can veto.
+
 Build the Layout map covering every doc-bearing path plus rows for missing required docs.
-Wire the root AGENTS.md references (CONVENTIONS.md, GLOSSARY.md obligations, CODING_STANDARDS.md, and the ADR surface when one exists) in the same change, and write its sibling `CLAUDE.md` as exactly `@AGENTS.md`.
+Wire the root AGENTS.md references (CONVENTIONS.md, GLOSSARY.md obligations, CODING_STANDARDS.md, and the ADR surface when one exists) in the same change.
+Write its sibling `CLAUDE.md` as exactly `@AGENTS.md`.
 An existing full `CLAUDE.md` moves into `AGENTS.md` first (`git mv`), then the stub takes its place.
+
 A missing GLOSSARY.md is written from [resources/glossary_template.md](resources/glossary_template.md) with its seed terms.
+
 A missing CODING_STANDARDS.md is written from [resources/coding_standards_template.md](resources/coding_standards_template.md).
 It carries all seven baseline tenets, then one section per language mapping each tenet to its enforcing tool or config.
 Map each tenet to the tools the repo already uses.
 A tenet with no enforcing tool yet is written as a gap for the maintainer to fill, never guessed.
 Coding rules already sitting in CONTRIBUTING or AGENTS.md move into it (smell P8).
+
 A missing ADR surface is not created here.
 Record the chosen layout as a Dialect line, and end the report by pointing at `/adr setup` to create the surface in that layout.
 Show the draft before writing when running interactively.
@@ -198,30 +212,41 @@ Show the draft before writing when running interactively.
 Curates machine-readable siblings for a document set.
 Read [resources/structured_siblings.md](resources/structured_siblings.md) first: it holds the two arrangements, the adoption triggers, the output shape, and the gotchas.
 
-1. **Check a trigger fired.** Adoption needs an observable consumer: a script, gate, or derived view that reads the records.
+1. **Check a trigger fired.**
+   Adoption needs an observable consumer: a script, gate, or derived view that reads the records.
    Absent one, report that plain markdown is correct and stop; more structure is not a finding.
-2. **Pick the arrangement and say which.** Authored-YAML (records become data, markdown is generated) or indexed-markdown (markdown stays authoritative, YAML is generated beside it).
+2. **Pick the arrangement and say which.**
+   Authored-YAML (records become data, markdown is generated) or indexed-markdown (markdown stays authoritative, YAML is generated beside it).
    Default to indexed-markdown: it changes nothing about how anyone authors, and it is reversible by deleting the artifacts.
-3. **Generate.** For indexed-markdown, one index per document:
+3. **Generate.**
+   For indexed-markdown, one index per document:
 
    ```sh
    bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts <doc.md> --out <doc.yml>
    ```
 
    `--json` emits the same index for `jq` instead of `yq`; `--check` reconstructs the markdown and exits non-zero on any drift.
-4. **Verify across the whole corpus, not a sample.** Every document must pass `--check`.
+4. **Verify across the whole corpus, not a sample.**
+   Every document must pass `--check`.
    A document that fails is reported with the construct that broke it; never "fix" the document to suit the tool.
-5. **Wire the regeneration.** A make target, and a banner in each generated file naming its generator.
+5. **Wire the regeneration.**
+   A make target, and a banner in each generated file naming its generator.
    An index regenerated by a remembered command is a stale index.
-6. **Record the dialect.** Add the arrangement, the generated-path glob, and the regeneration command to `docs/CONVENTIONS.md` so later audits treat the artifacts as generated rather than as misfiled documents.
+6. **Record the dialect.**
+   Add the arrangement, the generated-path glob, and the regeneration command to `docs/CONVENTIONS.md` so later audits treat the artifacts as generated rather than as misfiled documents.
 
 Generated siblings are build artifacts: exempt from naming and placement smells, never findings, and never hand-edited.
 
 ## Cross-cutting rules
 
-- **Never judge content.** No finding may be "this is stale/wrong/verbose"; the only verdicts are missing, misnamed, misfiled, unlinked, duplicated.
-- **Loss-free or not at all.** Every operation is reversible via git and leaves no dangling inbound link; deletion is never an operation (merge leaves a link behind).
-- **Dialect beats baseline. Declared beats observed. User beats all.** Prior adjudications in `resources/learned/` are already-decided.
+- **Never judge content.**
+  No finding may be "this is stale/wrong/verbose"; the only verdicts are missing, misnamed, misfiled, unlinked, duplicated.
+- **Loss-free or not at all.**
+  Every operation is reversible via git and leaves no dangling inbound link; deletion is never an operation (merge leaves a link behind).
+- **Dialect beats baseline.
+  Declared beats observed.
+  User beats all.**
+  Prior adjudications in `resources/learned/` are already-decided.
 - **Audit is read-only**; only apply, init and index mutate.
   Init writes only missing core documents and the reference lines that wire them.
   The core documents init writes are CONVENTIONS.md, the AGENTS.md + CLAUDE.md pair, GLOSSARY.md and CODING_STANDARDS.md.

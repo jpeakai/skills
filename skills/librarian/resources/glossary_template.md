@@ -77,16 +77,32 @@ See [ADR-NNNN](adrs/NNNN-short-name.md).
 
 ## The rules of the shape
 
-1. **Intro of four lines.** Names the repo, the Title Case rule, the same-change currency rule, and the "own H2 and a place in the diagram" rule.
+1. **Intro of four lines.**
+   Names the repo, the Title Case rule, the same-change currency rule, and the "own H2 and a place in the diagram" rule.
 2. **One relationship diagram** (`flowchart LR`) directly under the intro.
    Every term is one node, labelled with the term exactly as its H2 reads.
-   Edges are short verb phrases (`owns`, `is a kind of`, `never does`); a dotted edge marks a prohibition.
-3. **Node classes group terms by kind**, using the six `classDef` lines above: `people`, `info`, `rule`, `forbidden`, `pipeline`, `record`.
+   Edges are short verb phrases like these:
+   - `owns`
+   - `is a kind of`
+   - `never does`
+
+   A dotted edge marks a prohibition.
+3. **Node classes group terms by kind**, using the six `classDef` lines above:
+   - `people`
+   - `info`
+   - `rule`
+   - `forbidden`
+   - `pipeline`
+   - `record`
+
    Declare all six even when some are unused, so a new term never needs a new palette.
-4. **One H2 per term, in alphabetical order.** The H2 is the canonical name in Title Case; no synonyms, no qualifiers.
-5. **Definition first, one to three sentences.** Relations to other terms use their Title Case names.
+4. **One H2 per term, in alphabetical order.**
+   The H2 is the canonical name in Title Case; no synonyms, no qualifiers.
+5. **Definition first, one to three sentences.**
+   Relations to other terms use their Title Case names.
    Where a Decision Record governs the term, end with a `See [ADR-…](…)` link.
-6. **Seed terms.** Init seeds Agent, Decision Record, Dialect, Generated File, Maintainer and Requirement, then adds the repo's own domain terms.
+6. **Seed terms.**
+   Init seeds Agent, Decision Record, Dialect, Generated File, Maintainer and Requirement, then adds the repo's own domain terms.
    Drop a seed term only when the repo has no such concept.
 
 ## Audit findings

@@ -1,13 +1,13 @@
-# ADR-NNNN — <the decision, as a short assertion>
+# ADR-NNNN: <the decision, as a short assertion>
 
 | Field | Value |
 |---|---|
-| **Status** | Accepted · YYYY-MM-DD |
+| **Status** | Accepted, YYYY-MM-DD |
 | **Provenance** | <the session, rehearsal, or research that forced it: named in prose, never an id into another file> |
-| **Relates to** | <extends / supersedes / superseded by ADR-NNNN, or a one-clause relation, or `—`> |
-| **Enforced in** | <runtime surfaces only, `·`-separated: `SKILL.md` step N, §§ Name · `resources/<file>`> |
+| **Relates to** | <extends / supersedes / superseded by ADR-NNNN, or a one-clause relation, or `none`> |
+| **Enforced in** | <runtime surfaces only, comma-separated: `SKILL.md` step N, §§ Name, `resources/<file>`> |
 
-> **Lens** — <the forward-looking rule, one or two sentences.
+> **Lens:** <the forward-looking rule, one or two sentences.
 > Applied to the next decision of this kind instead of re-deriving the trade-off.>
 
 ## Problem
@@ -25,10 +25,10 @@ The behaviour, not the theory.>
 
 ### The lens
 
-- **Given** — <the context P that holds today>
-- **We prefer** — <X>, over <Y>
-- **Because** — <why the preference follows from P>
-- **Unless** — <P → Q: the condition that would invert the preference, or "never; this one is unconditional">
+- **Given:** <the context P that holds today>
+- **We prefer:** <X>, over <Y>
+- **Because:** <why the preference follows from P>
+- **Unless:** <P → Q: the condition that would invert the preference, or "never; this one is unconditional">
 
 ### In practice
 

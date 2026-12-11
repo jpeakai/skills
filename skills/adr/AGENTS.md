@@ -17,7 +17,7 @@ make -C skills/adr/scripts ci    # the gate: format-check, lint, typecheck, test
 Doc gates before handoff, also from repo root:
 
 ```sh
-bunx @jpeakai/remark-lint-slopstopper --mermaid-only skills/adr/README.md
+bunx @jpeakai/remark-lint-slopstopper skills/adr/README.md
 uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4 skills/adr/README.md
 ```
 
@@ -32,6 +32,7 @@ All prose files ≤ 500 lines (the workspace skills rule).
 | `resources/adr_template.md` | Preferred shape of one ADR, one block per layout (lazy; setup, migrate, validate) |
 | `resources/adr_decision_theory.md` | What a decision record captures; the theory behind the lens (lazy) |
 | `resources/adr_compliance_theory.md` | Value System compliance: Proposed vs Accepted, Tension, Gap (lazy) |
+| `resources/SCHEMA_TEMPLATE_CHANGELOG.md` | Every record schema version and the steps that upgrade a record to it (lazy; `migrate schema`) |
 | `scripts/adr_validate.py` | ADR Validate: discovery (including each surface's `superseded/`), the checks, the findings table with TitleCase codes, exit 1 on error |
 | `scripts/test_adr_validate.py` | pytest suite (PEP-723 entry point), real git repos in `tmp_path` |
 | `scripts/conftest.py` | Coverage reload fixture |
@@ -52,8 +53,10 @@ All prose files ≤ 500 lines (the workspace skills rule).
 - Every finding is a TitleCase code, `{Severity}ADR{Check}{Condition}` such as `ErrorADRTensionConflict`, never an emoji (ADR-35).
 - Records carry explicit names and pass a glossary self-review when proposed (ADR-34).
 - ADR Validate is read-only and deterministic; setup, migrate and compact mutate, and each ends by running ADR Validate.
-- ADR Audit and ADR Coherence run ADR Validate first, then launch subagents; they report and never fix (ADR-35).
-  ADR Audit checks the repo applies each Accepted record; ADR Coherence cross-checks records for Tension.
+- ADR Validate, ADR Coherence and ADR Audit run in that order (ADR-35).
+  Each stops on an error from the one before, and the subagent modes report and never fix.
+  ADR Coherence cross-checks records for Tension and historian records; ADR Audit checks the repo applies each Accepted record.
+- Every record and surface template declares a `schemaVersion`; a schema change is a new major version (ADR-36, Proposed).
 
 ## ADR log
 
@@ -65,8 +68,13 @@ Decision records live one per file in [docs/adrs/](docs/adrs/README.md), indexed
   Name each finding with a TitleCase code, `{Severity}ADR{Check}{Condition}`, never an emoji.
   Add a compliant test and one test per violation, and a row in SKILL.md's check table.
 - [ ] A change to the record shape lands in both layout blocks of `adr_template.md` (ADR-16/17).
+  It bumps `SCHEMA_VERSION` in `adr_validate.py` and the template's `schemaVersion`, and adds a version with its upgrade steps to `SCHEMA_TEMPLATE_CHANGELOG.md` (ADR-36).
 - [ ] A change to what supersession may edit updates `MUTABLE_LINE` and adds a passing and a failing test (ADR-27).
-- [ ] A new place a record can live (a folder like `superseded/`) updates `layout_of`, `read_current`, `read_at` and `record_name` together.
+- [ ] A new place a record can live (a folder like `superseded/`) updates these functions together:
+  - `layout_of`
+  - `read_current`
+  - `read_at`
+  - `record_name`
 - [ ] Supersession stays whole: no change reintroduces partial-supersession markers as permitted, and a purge of `superseded/` stays a warning, never an error.
 - [ ] Any change under `scripts/` leaves `make -C skills/adr/scripts ci` at exit 0, coverage ≥ 90%.
 - [ ] Prose stays brand-agnostic, and every prose file ≤ 500 lines.

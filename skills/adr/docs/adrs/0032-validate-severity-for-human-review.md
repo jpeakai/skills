@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 1
 title: "ADR Validate fails only on broken structure, and reports what needs a human as a warning"
 description: "Curation, NotAccepted records and record names are warnings; broken structure stays an error"
 tags: [adr]
@@ -15,7 +16,6 @@ enforced_in:
 
 ## Relates to
 
-- On acceptance, supersedes [ADR-26-audit-is-a-script](0026-audit-is-a-script.md) whole; this record restates every part of it that stays true.
 - Named by [ADR-35-validate-audit-coherence-three-modes](0035-validate-audit-coherence-three-modes.md).
 
 ## Decision
@@ -32,7 +32,7 @@ ADR Validate can gate CI, and every structural check is computable:
 - link targets
 
 An Agent reading records would be slow, billed and different on every run.
-ADR-26 fixed the severities so that a Proposed record, a curated record and a numbering gap all failed the exit code.
+A gate that failed on a Proposed record, a curated record or a numbering gap would block the commit that asks a human to decide.
 The Maintainer allows a Proposed record to be committed, and curates the set themselves.
 
 #### We prefer
@@ -43,7 +43,8 @@ The Maintainer allows a Proposed record to be committed, and curates the set the
   Partial supersession and a record in the wrong folder for its status are broken structure.
 - Warning for what needs a human: a NotAccepted record, curation, and a record name outside the explicit-name shape.
   Curation is a changed or removed accepted record, or a numbering gap.
-- Warning also for missing git history.
+- Warning also when the surface has no git history, such as a copy outside a git checkout.
+  The `Immutable` check then has no first accepted text to compare against, so it cannot pass or fail.
 
 ADR Validate never writes.
 

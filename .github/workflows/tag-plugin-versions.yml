@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v10.3.3
         with:
           python-version: '3.12'
@@ -29,6 +31,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2.2.0
         with:
           bun-version: 1.3.12
+      - name: Lint changed Markdown
+        run: make docs-changed DOCS_BASE=origin/${{ github.base_ref }}
       - name: Build plugin mirrors
         run: uv run --locked --project tools/plugin-ci plugin-ci sync
       - name: Validate generated plugins

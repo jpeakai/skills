@@ -96,8 +96,18 @@ STATUS_LINE = re.compile(r"(?i)\bstatus\b[*:|\s]*([^\n]*)")
 HAS_DECISION = re.compile(r"(?im)^#+\s*decision\b|\*\*decision\b|\bwe prefer\b")
 HAS_REASONING = re.compile(r"(?i)\b(because|rationale|context)\b")
 
+#: The record schema version of the skill's own template (resources/SCHEMA_TEMPLATE_CHANGELOG.md).
+SCHEMA_VERSION = 1
+
+#: A `schemaVersion: N` line in a record's or a template's Markdown Frontmatter.
+SCHEMA_LINE = re.compile(r"(?m)^schemaVersion:\s*(\d+)\s*$")
+
+#: The fields a finding carries, in the order the table shows them by default.
+FIELDS = ("code", "where", "finding", "operation", "check", "severity", "condition")
+DEFAULT_COLUMNS = ("code", "where", "finding", "operation")
+
 #: Lines that supersession is allowed to change on an accepted record.
-MUTABLE_LINE = re.compile(r"(?i)\b(status|relates to|superseded)\b")
+MUTABLE_LINE = re.compile(r"(?i)\b(status|relates to|superseded|schemaversion)\b")
 
 #: A supersession marker on a clause. It is not part of the argument; a partial one is its own error.
 SUPERSESSION_MARKER = re.compile(r"\s*\((?:partly |partially )?superseded[^)]*\)", re.IGNORECASE)
@@ -615,6 +625,48 @@ def check_supersession(surface: Surface, records: list[Record]) -> list[Finding]
     return out
 
 
+def schema_version(text: str) -> int:
+    """The declared `schemaVersion`, or 0 when the text declares none."""
+    match = SCHEMA_LINE.search(text)
+    return int(match[1]) if match else 0
+
+
+def check_schema_version(surface: Surface, records: list[Record], repo: Path) -> list[Finding]:
+    """A surface template keeps up with the skill's schema, and each current record keeps up with its template."""
+    template = repo / surface.path / "TEMPLATE.md"
+    if surface.layout != "files" or not template.is_file():
+        return []
+    where = str(surface.path / "TEMPLATE.md")
+    upgrade = "run /adr migrate schema, applying resources/SCHEMA_TEMPLATE_CHANGELOG.md"
+    have = schema_version(template.read_text(encoding="utf-8"))
+    out = []
+    if have < SCHEMA_VERSION:
+        out.append(
+            Finding(
+                "schema",
+                WARNING,
+                where,
+                f"TEMPLATE.md declares schemaVersion {have}, but the skill's template is at {SCHEMA_VERSION}",
+                f"{upgrade} from v{have} to v{SCHEMA_VERSION}",
+                "TemplateStale",
+            )
+        )
+    for record in records:
+        found = schema_version(record.text)
+        if not record.retired and found < have:
+            out.append(
+                Finding(
+                    "schema",
+                    WARNING,
+                    record.where,
+                    f"{record.id} declares schemaVersion {found}, but its TEMPLATE.md is at {have}",
+                    f"{upgrade} from v{found} to v{have}",
+                    "RecordStale",
+                )
+            )
+    return out
+
+
 def check_names(surface: Surface, records: list[Record]) -> list[Finding]:
     """A record file is named NNN-{3-6-word-kebab-case-slug}, so its explicit name reads as {prefix}-{NNN}-{slug}."""
     if surface.layout == "log":
@@ -757,6 +809,7 @@ def validate(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
         findings += check_relations(surface, recs, repo)
         findings += check_supersession(surface, recs)
         findings += check_names(surface, recs)
+        findings += check_schema_version(surface, recs, repo)
     findings += check_wiring(repo, surfaces[0])
     findings += check_index(repo, surfaces, records)
     findings.sort(key=lambda f: f.severity != ERROR)
@@ -767,10 +820,20 @@ def validate(repo: Path, given: list[str] | None = None) -> dict[str, Any]:
     }
 
 
-def report(result: dict[str, Any]) -> str:
+def select(result: dict[str, Any], severity: str | None = None, fields: list[str] | None = None) -> dict[str, Any]:
+    """The result with only the findings of one severity, and only the named fields of each."""
+    findings = [f for f in result["findings"] if severity is None or f["severity"] == severity]
+    errors = sum(f["severity"] == ERROR for f in findings)
+    if fields:
+        findings = [{name: f[name] for name in fields} for f in findings]
+    return {**result, "errors": errors, "findings": findings}
+
+
+def report(result: dict[str, Any], fields: list[str] | None = None) -> str:
     """The findings as a markdown table, in the shape of a shelving plan."""
     findings = result["findings"]
-    errors = sum(f["severity"] == ERROR for f in findings)
+    columns = fields or list(DEFAULT_COLUMNS)
+    errors = result["errors"] if "errors" in result else sum(f["severity"] == ERROR for f in findings)
     counts = f"{errors} errors · {len(findings) - errors} warnings"
     lines = [
         f"## ADR Validate: {result['records']} records in {len(result['surfaces'])} surfaces · {counts}",
@@ -781,11 +844,12 @@ def report(result: dict[str, Any]) -> str:
         return "\n".join([*lines, "", "Compliant: no findings."])
     lines += [
         "",
-        "| # | Code | Where | Finding | Operation |",
-        "|---|---|---|---|---|",
+        "| # | " + " | ".join(name.title() for name in columns) + " |",
+        "|---|" + "---|" * len(columns),
     ]
     for i, f in enumerate(findings, 1):
-        lines.append(f"| {i} | `{f['code']}` | `{f['where']}` | {f['finding']} | {f['operation']} |")
+        cells = [f"`{f[name]}`" if name in ("code", "where") else str(f[name]) for name in columns]
+        lines.append(f"| {i} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -805,9 +869,15 @@ def main(args: argparse.Namespace) -> int:
     except ValueError as exc:
         log.error("error: %s", exc)
         return 2
+    fields = args.fields.split(",") if args.fields else None
+    unknown = sorted(set(fields or []) - set(FIELDS))
+    if unknown:
+        log.error("error: unknown field %s; choose from %s", ", ".join(unknown), ", ".join(FIELDS))
+        return 2
+    shown = select(result, args.severity, fields)
     log.info(
         "%s",
-        json.dumps(result, indent=2, ensure_ascii=False) if args.json else report(result),
+        json.dumps(shown, indent=2, ensure_ascii=False) if args.json else report(shown, fields),
     )
     return 1 if any(f["severity"] == ERROR for f in result["findings"]) else 0
 
@@ -820,6 +890,8 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         help="an ADR surface relative to the repo, root log first; repeat for scoped logs (default: discover)",
     )
+    parser.add_argument("--severity", choices=(ERROR, WARNING), help="show only findings of this severity")
+    parser.add_argument("--fields", help=f"comma-separated fields to show for each finding: {', '.join(FIELDS)}")
     parser.add_argument("--json", action="store_true", help="emit the findings as JSON")
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser

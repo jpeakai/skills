@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 1
 title: "Immutability binds Agents, and the Maintainer curates the decision set"
 description: "An Agent never rewrites an accepted record unasked; the Maintainer may amend, merge or remove records"
 tags: [adr]

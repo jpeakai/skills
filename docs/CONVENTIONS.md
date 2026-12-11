@@ -26,6 +26,8 @@ Consult it before creating, moving or renaming documentation.
 - ADR links: use relative links between decision records and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
 - Documentation audits use Slopstopper's standalone CLI with explicit file scope and native remark configuration when needed.
+- Every authored Markdown file a pull request changes passes the full Slopstopper prose and Mermaid checks (explicitly requested).
+  `make docs-changed` runs them in CI, so the corpus converges one pull request at a time.
 - Statuses are words in script output, tables and diagrams, never coloured emoji (explicitly requested).
 - Findings are named by a TitleCase Finding Code, `{Severity}ADR{Check}{Condition}` such as `ErrorADRTensionConflict`, never a coloured emoji or a bare severity word (explicitly requested).
 - Glossary: root `GLOSSARY.md`, alphabetical H2 terms and a relationship diagram (standard default).

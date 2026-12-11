@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 1
 title: "An accepted record's argument is everything supersession may not touch"
 description: "The audit compares every line except the status and relation rows"
 tags: [adr]

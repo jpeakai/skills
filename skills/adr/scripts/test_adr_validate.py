@@ -580,6 +580,87 @@ def test_a_root_surface_with_no_index_misses_every_scoped_log(repo: Path) -> Non
     assert [h["code"] for h in hits] == ["ErrorADRIndexScopedLog"]
 
 
+# ── schema version ─────────────────────────────────────────────────────
+
+
+def versioned(text: str, version: int) -> str:
+    return f"---\nschemaVersion: {version}\n---\n\n{text}"
+
+
+def schema_hits(root: Path) -> list[str]:
+    return [f["code"] for f in findings(root) if f["check"] == "schema"]
+
+
+def test_a_surface_with_no_template_has_no_schema_finding(repo: Path) -> None:
+    assert schema_hits(repo) == []
+
+
+def test_a_template_with_no_schema_version_is_stale(repo: Path) -> None:
+    write(repo, "adrs/TEMPLATE.md", "# ADR-NNNN: template\n")
+    assert schema_hits(repo) == ["WarningADRSchemaTemplateStale"]
+
+
+def test_a_record_behind_its_template_is_stale(repo: Path) -> None:
+    write(repo, "adrs/TEMPLATE.md", versioned("# ADR-NNNN: template\n", adr_validate.SCHEMA_VERSION))
+    assert schema_hits(repo) == ["WarningADRSchemaRecordStale", "WarningADRSchemaRecordStale"]
+
+
+def test_records_at_the_template_version_pass(repo: Path) -> None:
+    write(repo, "adrs/TEMPLATE.md", versioned("# ADR-NNNN: template\n", adr_validate.SCHEMA_VERSION))
+    for number, slug in ((1, "the-first-decision"), (2, "the-second-decision")):
+        write(repo, f"adrs/{number:04d}-{slug}.md", versioned(record(number, slug.replace("-", " ")), 1))
+    assert schema_hits(repo) == []
+
+
+def test_upgrading_a_schema_version_is_not_an_edit(repo: Path) -> None:
+    write(repo, "adrs/0003-the-third-decision.md", versioned(record(3, "third decision"), 1))
+    commit(repo)
+    write(repo, "adrs/0003-the-third-decision.md", versioned(record(3, "third decision"), 2))
+    assert "immutable" not in checks(repo)
+
+
+def test_a_superseded_record_is_never_schema_stale(repo: Path) -> None:
+    write(repo, "adrs/TEMPLATE.md", versioned("# ADR-NNNN: template\n", adr_validate.SCHEMA_VERSION))
+    supersede_first(repo)
+    hits = [f["where"] for f in findings(repo) if f["code"] == "WarningADRSchemaRecordStale"]
+    assert hits and not any("superseded/" in where for where in hits)
+
+
+# ── filters ──────────────────────────────────────────────────────────────
+
+
+def test_select_keeps_one_severity(tmp_path: Path) -> None:
+    write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
+    shown = adr_validate.select(adr_validate.validate(tmp_path), adr_validate.WARNING)
+    assert shown["findings"] and {f["severity"] for f in shown["findings"]} == {adr_validate.WARNING}
+    assert shown["errors"] == 0
+
+
+def test_select_projects_the_named_fields(tmp_path: Path) -> None:
+    write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
+    shown = adr_validate.select(adr_validate.validate(tmp_path), fields=["code", "where"])
+    assert all(set(f) == {"code", "where"} for f in shown["findings"])
+    assert shown["errors"] >= 1
+
+
+def test_the_report_shows_only_the_named_columns(tmp_path: Path) -> None:
+    write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
+    shown = adr_validate.select(adr_validate.validate(tmp_path), fields=["code"])
+    text = adr_validate.report(shown, ["code"])
+    assert "| # | Code |" in text and "Operation" not in text
+
+
+def test_cli_filters_by_severity_and_fields(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    write(tmp_path, "adrs/0001-the-first-decision.md", record(1, "first decision"))
+    assert run([str(tmp_path), "--severity", "error", "--fields", "code", "--json"]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["findings"] == [{"code": "ErrorADRWiringNoAgentFile"}]
+
+
+def test_cli_exits_two_on_an_unknown_field(repo: Path) -> None:
+    assert run([str(repo), "--fields", "code,colour"]) == 2
+
+
 # ── report and CLI ───────────────────────────────────────────────────────
 
 

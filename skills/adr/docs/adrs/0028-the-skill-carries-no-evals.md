@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 1
 title: "The skill carries no evals"
 description: "Deterministic script tests replace billed agent eval scenarios"
 tags: [adr]
@@ -19,7 +20,7 @@ enforced_in:
 #### Given
 
 The skill shipped `evals/` with one live agent scenario per mode and seed fixtures, and `test_adr_audit.py` pinned those fixtures.
-[ADR-26-audit-is-a-script](0026-audit-is-a-script.md) had already moved every check into a deterministic script, so a live eval re-tested the Agent presenting a result the unit tests prove.
+Every structural check already ran in a deterministic script, so a live eval re-tested the Agent presenting a result the unit tests prove.
 The Maintainer ruled the evals unwanted.
 
 #### We prefer

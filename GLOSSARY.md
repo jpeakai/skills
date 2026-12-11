@@ -106,11 +106,12 @@ flowchart LR
 
 The adr skill's check that a repo applies its Accepted Decision Records.
 One subagent per record looks for where the record applies and whether the repo follows it.
-It runs ADR Validate first, and reports a violation only when a fresh verifier subagent cannot clear it.
+It runs ADR Coherence first, and stops on any Tension; it reports a violation only when a fresh verifier subagent cannot clear it.
 
 ## ADR Coherence
 
 The adr skill's cross-check of a Value System: subagents compare its Decision Records and Principles with each other to find Decisions in Tension.
+It also asks each record whether it decides how something is implemented now, or plays historian and restates exposition.
 It runs ADR Validate first, and raises a Gap only against an ambiguity the caller supplies.
 
 ## ADR Compaction
@@ -288,6 +289,11 @@ The extensions are:
 
 A shadcn theme-variable name used for a colour role on every consumer-facing surface, such as `primary` or `muted-foreground`.
 A plain name is a background; its `-foreground` partner is the text that sits on it.
+
+## Schema Version
+
+The whole number a Decision Record and its surface's `TEMPLATE.md` declare as `schemaVersion`, naming the record shape they follow.
+Every change to the shape is the next version, and ADR Validate warns on a template or record behind it.
 
 ## Sequential Scheme
 

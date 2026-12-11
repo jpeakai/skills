@@ -34,7 +34,8 @@ flowchart LR
     classDef artifact fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
 ```
 
-*Four modes, one shared dialect step.* Audit is the only read-only mode.
+*Four modes, one shared dialect step.*
+Audit is the only read-only mode.
 
 <details>
 <summary>Complete diagram: arguments, resources and outputs per mode</summary>

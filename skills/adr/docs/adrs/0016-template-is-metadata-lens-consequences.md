@@ -1,11 +1,12 @@
 ---
 type: Architecture Decision
+schemaVersion: 1
 title: "The ADR template is metadata, the decision lens, and consequences"
 description: "A record holds metadata, the Given, We prefer, Because and Unless lens, and consequences"
 tags: [adr]
 status: accepted
 accepted_on: 2026-10-05
-provenance: "Maintainer instruction, 2026-10-05; carried from the librarian when Decision Records became their own skill (ADR-25-decision-records-are-their-own-skill); reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
+provenance: "Maintainer instruction, 2026-10-05; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
 enforced_in:
   - skills/adr/resources/adr_template.md
 ---
@@ -23,9 +24,10 @@ enforced_in:
 
 #### Given
 
-The template carried a summary `Lens` blockquote, a Problem section (Symptom and Pain point) and an `In practice` list.
-The Maintainer ruled all three invented: Given, We prefer, Because and Unless is the decision lens, Problem restates Given, and In practice is Noise.
-The template also mandated an em-dash and an interpunct while its own filling rule banned both.
+[adr_decision_theory.md](../../resources/adr_decision_theory.md) defines what a decision record captures.
+A `Lens` sorts `Facts` through a `Value System` into a `Decisional Balance` of Pros and Cons.
+A `Regulating Condition` names when the preference inverts.
+[adr_compliance_theory.md](../../resources/adr_compliance_theory.md) reasons from that shape: a `Tension` resolves through the `Given` and `Unless` clauses of the records it joins.
 
 #### We prefer
 

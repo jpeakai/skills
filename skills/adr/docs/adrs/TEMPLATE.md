@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 1
 title: State the decision as a short assertion
 description: A short routing summary without a final full stop
 tags: [documentation]

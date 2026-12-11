@@ -33,12 +33,13 @@ It judges the structure of the records, whether the repo follows them, and wheth
 In Claude Code:
 
 ```text
-/adr                          # ADR Audit: one subagent per Accepted record checks the repo applies it
-/adr coherence                # ADR Coherence: subagents cross-check records for Decisions in Tension
+/adr                          # ADR Audit: after ADR Coherence passes, one subagent per Accepted record checks the repo applies it
+/adr coherence                # ADR Coherence: subagents cross-check records for Decisions in Tension and historian records
 /adr validate                 # ADR Validate: the structural checks only, as CI runs them
 /adr setup files              # create adrs/ with a template, an index and the AGENTS.md link
 /adr setup log                # or a single-file ADRs.md log
 /adr migrate log              # move an existing surface to a single-file log
+/adr migrate schema           # upgrade stale records to the template's schema version
 ```
 
 Driving ADR Validate directly, for example as a CI step (exit 1 on any error):
@@ -49,11 +50,10 @@ uv run --no-project {SKILLS_ROOT}/adr/scripts/adr_validate.py .
 
 `{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
 
-The escape hatch is the JSON form, for picking findings out with `jq`:
+Filter the findings by severity, and keep only the fields you need, in the table or as JSON:
 
 ```sh
-uv run --no-project {SKILLS_ROOT}/adr/scripts/adr_validate.py . --json \
-  | jq -r '.findings[] | select(.severity == "error") | "\(.code)\t\(.where)"'
+uv run --no-project {SKILLS_ROOT}/adr/scripts/adr_validate.py . --severity error --fields code,where
 ```
 
 Every finding is named by a TitleCase code, `{Severity}ADR{Check}{Condition}`, such as `ErrorADRIdsDuplicate`.
@@ -66,8 +66,8 @@ flowchart LR
     S["Setup"] --> A
     M["Migrate"] --> A
     A --> T["Findings table<br/>exit 1 on error"]
-    A --> U["ADR Audit: NotAccepted,<br/>violations"]
-    A --> V["ADR Coherence: NotAccepted,<br/>Tension, Gap"]
+    A --> V["ADR Coherence: NotAccepted,<br/>Tension, historian, Gap"]
+    V --> U["ADR Audit: violations,<br/>corner-case Tension"]
 
     classDef primary fill:#1d4ed8,stroke:#fff,color:#fff
     classDef accent fill:#047857,stroke:#fff,color:#fff
@@ -75,9 +75,16 @@ flowchart LR
     class A,T,U,V accent
 ```
 
-Every mode starts by finding the surface: a Dialect line in `docs/CONVENTIONS.md`, else the shallowest `adrs/`, `adr/`, `decisions/`, `ADRs.md` or `DECISIONS.md`.
+Every mode starts by finding the surface: a Dialect line in `docs/CONVENTIONS.md`, else the shallowest:
+
+- `adrs/`
+- `adr/`
+- `decisions/`
+- `ADRs.md`
+- `DECISIONS.md`
+
 Every mutating mode ends by running ADR Validate, so none is done until it passes.
-ADR Audit and ADR Coherence run ADR Validate first, then launch subagents.
+ADR Coherence runs ADR Validate first, and ADR Audit runs ADR Coherence first; each launches subagents only on a clean pass.
 
 <details><summary>What ADR Validate checks</summary>
 
@@ -246,7 +253,8 @@ sequenceDiagram
 Requirements:
 
 - `uv`, to run the standard-library script.
-- `git`, for the immutability check. Without history that check is a warning, not a pass.
+- `git`, for the immutability check.
+  Without history that check is a warning, not a pass.
 
 No mode calls a paid API.
 Validate, audit and coherence are read-only; setup, migrate and compact write files and should run on a branch.

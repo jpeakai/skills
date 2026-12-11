@@ -1,4 +1,4 @@
-.PHONY: fix ci tools-ci skills-ci docs-ci harness-ci ui-ci profile-themes codex-setup kiro-setup
+.PHONY: fix ci tools-ci skills-ci docs-ci docs-changed harness-ci ui-ci profile-themes codex-setup kiro-setup
 
 # Regenerate everything that is generated. Safe to run at any time.
 fix: profile-themes
@@ -101,6 +101,17 @@ SLOPSTOPPER := @jpeakai/remark-lint-slopstopper@latest
 docs-ci:
 	bunx $(SLOPSTOPPER) $(DOCS) $(PLUGIN_READMES) $(SCRIPT_DOCS)
 	bunx $(SLOPSTOPPER) --mermaid-only $(SKILL_READMES)
+
+# Full prose and Mermaid checks on every authored Markdown file a branch changes,
+# so the whole corpus becomes consistent one pull request at a time.
+# Generated plugin mirrors, the vendored snapshot and one-line CLAUDE.md stubs are skipped.
+DOCS_BASE ?= origin/main
+DOCS_CHANGED = $(shell git diff --name-only --diff-filter=d $(DOCS_BASE)...HEAD -- '*.md' \
+	':!plugins/*/skills/**' ':!plugins/*/hooks/**' ':!skills/richdocs/vendor/**' ':!**/CLAUDE.md' ':!CLAUDE.md')
+
+docs-changed:
+	@if [ -z "$(strip $(DOCS_CHANGED))" ]; then echo "No authored Markdown changed since $(DOCS_BASE)"; \
+	else bunx $(SLOPSTOPPER) $(DOCS_CHANGED); fi
 
 # The real install test: clones HEAD and installs both packs into throwaway
 # Claude and Codex sandboxes. Kept out of `ci` because it drives two external

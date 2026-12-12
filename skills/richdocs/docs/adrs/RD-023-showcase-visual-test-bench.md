@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: the showcase is the visual test bench for every theme and profile
+description: Every theme is checked by eye in one place, in both modes
+tags: [showcase, testing]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/showcase.py
+  - skills/richdocs/web/richdocs-ui/src/showcase/
+---
+
 # RD-023: the showcase is the visual test bench for every theme and profile
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-038 |
-| **Relates to** | RD-022 (gallery or single brand), RD-016 (the brands it checks), RD-024 (every brand's construction Sankey); applies design-profiles DT-017 and DT-019 |
-| **Enforced in** | `scripts/showcase.py`, `web/richdocs-ui/src/showcase/` |
+## Relates to
+
+- [RD-022](RD-022-showcase-gallery-or-single-brand.md) (gallery or single brand).
+- [RD-016](RD-016-built-in-brands.md) (the brands it checks).
+- [RD-024](RD-024-showcase-construction-from-seed.md) (every brand's construction Sankey).
+- Applies design-profiles DT-017 and DT-019.
 
 ## Decision
 
@@ -19,7 +32,8 @@ The showcase renders brands in light and dark across every content type, and it 
 #### We prefer
 
 The showcase as the one place to check every theme visually, in light and dark, across all content types, as a neat and clean minisite.
-It renders every role a profile defines, including a Sankey mapping seed values to the values derived from them, and shadcn/ui components shown in the colour roles each one uses.
+It renders every role a profile defines, including a Sankey mapping seed values to the values derived from them.
+shadcn/ui components are shown in the colour roles each one uses.
 Over judging themes and profiles from token files, tests or prose alone.
 
 #### Because

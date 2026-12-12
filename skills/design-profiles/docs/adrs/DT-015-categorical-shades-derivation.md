@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: each categorical root has five shades, from one reference ramp's ratios
+description: Reference ratios turn each categorical root into five shades
+tags: [colour, categorical]
+status: proposed
+accepted_on:
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-015: each categorical root has five shades, from one reference ramp's ratios
 
-| Field | Value |
-|---|---|
-| **Status** | Proposed, 2026-12-02 |
-| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting. The ratios were measured from the chart ramp of the shadcn/ui preset `b5cR4pgAc` when preset import was built |
-| **Relates to** | DT-006 (a preset brings its own ramp), DT-009 (OKLCH), DT-014 (the roots), DT-016 (categorical colour is general) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-006](DT-006-preset-string-seed.md) (a preset brings its own ramp).
+- [DT-009](DT-009-oklch-full-precision.md) (OKLCH).
+- [DT-014](DT-014-golden-walk-derivation.md) (the roots).
+- [DT-016](DT-016-categorical-colour-general.md) (categorical colour is general).
 
 ## Decision
 
@@ -27,7 +39,9 @@ The reference ramp is that preset's `chart-1` to `chart-5`, which are Tailwind v
 #### We prefer
 
 For every root `(L, C, h)` in each mode, shade `j` is `(L × Lratioⱼ, C × Cratioⱼ, h + offsetⱼ)`, then fitted to sRGB by reducing chroma only (DT-009).
-Shades are `--palette-NN-1` to `--palette-NN-5`; shade 1 is the root. shadcn's `chart-1` to `chart-5` are root 01's shades, and `data-chart-palette="NN"` on a container points them at root NN's.
+Shades are `--palette-NN-1` to `--palette-NN-5`; shade 1 is the root.
+shadcn's `chart-1` to `chart-5` are root 01's shades, and `data-chart-palette="NN"` on a container points them at root NN's.
+
 Ratios rather than absolute differences, so a dark root's shades stay above zero lightness.
 A preset seed transfers its own ramp's absolute offsets instead (DT-006).
 Over a fixed absolute ramp per hue, or no tonal families.
@@ -48,6 +62,9 @@ A brand states its own shades (DT-005).
 
 ### Cons
 
-- To revisit: the ratios come from one hue's ramp. Tailwind's ramps drift hue and chroma differently per hue (yellows warm as they darken, blues do not), so teal's +7° drift and chroma curve are applied to hues they do not suit.
-- To revisit: shades only ever get darker, by up to half the root's lightness, so a mid or dark root's deep shades go muddy, and in dark mode they sink into the background.
+- To revisit: the ratios come from one hue's ramp.
+  Tailwind's ramps drift hue and chroma differently per hue (yellows warm as they darken, blues do not).
+  So teal's +7° drift and chroma curve are applied to hues they do not suit.
+- To revisit: shades only ever get darker, by up to half the root's lightness.
+  So a mid or dark root's deep shades go muddy, and in dark mode they sink into the background.
 - To revisit: no shade is solved for contrast against the ground or against its neighbours.

@@ -1,11 +1,20 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: every diagram opens full screen and zooms deep; a plain wheel always scrolls the page
+description: Readers zoom inside a modal, so page scrolling is never captured
+tags: [diagrams]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/web/richdocs-ui/src/components/docs/diagram-zoom/
+---
+
 # RD-021: every diagram opens full screen and zooms deep; a plain wheel always scrolls the page
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-024 |
-| **Relates to** | RD-007 (one Registry Component for both pages) |
-| **Enforced in** | `web/richdocs-ui/src/components/docs/diagram-zoom/` |
+## Relates to
+
+- [RD-007](RD-007-generator-and-ui-build.md) (one Registry Component for both pages).
 
 ## Decision
 
@@ -19,10 +28,14 @@ A plain wheel could not zoom anything, so a complex diagram stayed unreadable.
 #### We prefer
 
 The `diagram-zoom` component, run by the viewer and the showcase.
-An SVG or image opens in a modal on click; a graph opens from its own "Full screen" button, because a click inside a graph drags nodes.
+An SVG or image opens in a modal on click.
+A graph opens from its own "Full screen" button, because a click inside a graph drags nodes.
 In the modal the wheel zooms about the cursor, up to 40 times the fitted view, and a drag pans.
-An SVG zooms through its `viewBox`, so it stays vector-sharp; a graph is a second, fully interactive copy built from the first one's elements and style.
-In the page, only Ctrl or Cmd + wheel (a trackpad pinch arrives as exactly this) zooms a diagram in place, never wider than its fit.
+
+An SVG zooms through its `viewBox`, so it stays vector-sharp.
+A graph is a second, fully interactive copy built from the first one's elements and style.
+In the page, only Ctrl or Cmd + wheel zooms a diagram in place, never wider than its fit.
+A trackpad pinch arrives as exactly this.
 Over a plain-wheel zoom in the page.
 
 #### Because

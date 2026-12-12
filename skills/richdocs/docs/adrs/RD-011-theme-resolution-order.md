@@ -1,11 +1,25 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: a design profile is looked up first; a project override dir and the osakanights default back it
+description: An explicit choice wins, then the project default, then the default brand
+tags: [theming]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/md2html.py
+  - skills/richdocs/scripts/showcase.py
+  - skills/richdocs/scripts/profile_resolver.py
+  - skills/richdocs/SKILL.md
+---
+
 # RD-011: a design profile is looked up first; a project override dir and the osakanights default back it
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-028, ADR-031, ADR-018 (a user adjudication) and the lookup half of ADR-041 |
-| **Relates to** | RD-010 (what a theme is), RD-012 (the Python reader); applies design-profiles DT-001 |
-| **Enforced in** | `scripts/md2html.py`, `scripts/showcase.py`, `scripts/profile_resolver.py`, `SKILL.md` |
+## Relates to
+
+- [RD-010](RD-010-one-theme-css-per-page.md) (what a theme is).
+- [RD-012](RD-012-reader-port-held-by-behaviour.md) (the Python reader).
+- Applies design-profiles DT-001.
 
 ## Decision
 
@@ -23,6 +37,7 @@ A project needs to override or add themes without editing the skill's own `resou
 `md2html.py` resolves exactly one theme.css: `--theme-css PATH` wins, then an explicit `--profile`, then an explicit `--theme`.
 With none, `.design-profiles/.default-profile` applies; with no profile, the default brand `osakanights`, whose built-in theme.css is also the compiled profile fallback (tier 5).
 A profile or theme that was asked for and cannot be found fails loudly.
+
 Named themes resolve from two roots in precedence order: the cwd-relative `tmp/richdocs/theme/<name>/` (only when it exists), then the built-in `resources/themes/`.
 `showcase.py` uses the same lookups.
 Over a brand authored separately in each skill, an unbranded default, or editing the skill's own themes per project.
@@ -31,7 +46,8 @@ Over a brand authored separately in each skill, an unbranded default, or editing
 
 Consume compiled profile values rather than maintaining a second palette authority.
 A default is a decision, not a neutral: pick the branded one.
-A project customisation point in a self-contained skill is an optional, additive override dir resolved by precedence: present, it adds; absent, the skill is exactly its built-in set.
+A project customisation point in a self-contained skill is an optional, additive override dir resolved by precedence.
+Present, it adds; absent, the skill is exactly its built-in set.
 
 #### Unless
 

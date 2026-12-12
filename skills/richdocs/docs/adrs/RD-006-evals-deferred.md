@@ -1,11 +1,20 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: evals are deferred; the deterministic gate ships first
+description: The free deterministic checks come before billed evaluation runs
+tags: [testing]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/Makefile
+---
+
 # RD-006: evals are deferred; the deterministic gate ships first
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-006 |
-| **Relates to** | RD-007 (browser behaviour the Python suite cannot see) |
-| **Enforced in** | `scripts/Makefile` |
+## Relates to
+
+- [RD-007](RD-007-generator-and-ui-build.md) (browser behaviour the Python suite cannot see).
 
 ## Decision
 
@@ -28,7 +37,8 @@ The deterministic gate is free, and the eval harness would have doubled the scop
 
 #### Unless
 
-The first regression slips past `ci`, likely a page behaviour Python tests cannot see; that is the trigger to build the eval suite. Do not wait for a second.
+The first regression slips past `ci`, likely a page behaviour Python tests cannot see; that is the trigger to build the eval suite.
+Do not wait for a second.
 
 ## Consequences
 

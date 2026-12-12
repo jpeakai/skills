@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Give every canonical skill a dual-density human overview
 description: Human entry points separate from runtime skill instructions
 tags: [documentation]
 status: accepted
 accepted_on: 2026-10-26
-provenance: Explicit maintainer requirements for repository agent files, skill overviews and documentation conventions.
 enforced_in:
   - skills/*/README.md
   - Makefile

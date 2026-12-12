@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Support Kiro through Agent Plugins manifests and kiro-conf hook wiring
 description: Kiro installs packs as powers and takes its hook from workspace configuration
 tags: [harness]
 status: accepted
 accepted_on: 2026-12-06
-provenance: Maintainer requirement to support Kiro as a harness for skills, plugins and hooks, with a kiro-setup target matching codex-setup.
 enforced_in:
   - plugins/jpai-essentials/plugin.json
   - plugins/jpai-delivery/plugin.json
@@ -24,15 +24,18 @@ generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 
 #### Given
 
-Kiro installs a directory as a power only when an Agent Plugins plugin.json sits at its root, a power carries skills but no hooks, and a Kiro PreToolUse command denies by exiting non-zero rather than by a JSON decision.
+Kiro installs a directory as a power only when an Agent Plugins plugin.json sits at its root.
+A power carries skills but no hooks, and a Kiro PreToolUse command denies by exiting non-zero rather than by a JSON decision.
 
 #### We prefer
 
-a third manifest at each pack root plus a harness flag on the shared hook, wired from kiro-conf/, over a separate Kiro pack tree or a forked hook script
+A third manifest at each pack root plus a harness flag on the shared hook, wired from kiro-conf/.
+Over a separate Kiro pack tree or a forked hook script.
 
 #### Because
 
-the existing mirror stays the single source of skills, one hook implementation keeps one set of rules, and the validator keeps all three manifests on one name and version
+The existing mirror stays the single source of skills, and one hook implementation keeps one set of rules.
+The validator keeps all three manifests on one name and version.
 
 #### Unless
 

@@ -1,11 +1,22 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: a seed may state any final value; defaults never override taste
+description: A stated value is kept verbatim and later values derive from it
+tags: [defaults]
+status: accepted
+accepted_on: 2026-12-02
+enforced_in:
+  - skills/design-profiles/scripts/seed_css.ts
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-005: a seed may state any final value; defaults never override taste
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-02 |
-| **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only |
-| **Relates to** | DT-004 (defaults), DT-008 (a stated deviation is a choice) |
-| **Enforced in** | `scripts/seed_css.ts`, `scripts/profiles.ts` |
+## Relates to
+
+- [DT-004](DT-004-one-colour-complete-seed.md) (defaults).
+- [DT-008](DT-008-defaults-maximise-contrast.md) (a stated deviation is a choice).
 
 ## Decision
 
@@ -17,7 +28,8 @@ Real brands have hand-picked values no rule reproduces: neutrals, link colours, 
 
 #### We prefer
 
-Any variable theme.css writes may be stated in seed.css under the same name, in `:root` or `.dark`. A stated value is kept verbatim, and every value derived after it derives from it.
+Any variable theme.css writes may be stated in seed.css under the same name, in `:root` or `.dark`.
+A stated value is kept verbatim, and every value derived after it derives from it.
 A stated value is never pushed to meet a contrast target, and never fails a build (DT-008).
 Over a fixed list of statable roles.
 

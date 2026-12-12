@@ -66,18 +66,17 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 
 Lives in [docs/adrs/](docs/adrs/README.md), one file per decision, shaped by [TEMPLATE.md](docs/adrs/TEMPLATE.md):
 
-- metadata table
-- Lens blockquote
-- `Problem` (Symptom / Pain point)
-- `Decision` (The lens / In practice)
+- Markdown Frontmatter, with the short lens in `description`
+- `Relates to`
+- `Decision` (Given / We prefer / Because / Unless)
 - `Consequences` (Pros / Cons)
 
-The index carries every Lens *and* a compliance map of every `Enforced in` row, so read it first and self-answer.
+The index carries every Lens *and* a compliance map of every `enforced_in` surface, so read it first and self-answer.
 Open a file only for its argument.
 
 Accepted ADRs are immutable in substance: supersede with a new file and a cross-link, never an edit.
 Supersession may be partial: a later ADR can retire one clause and leave the rest standing.
-It is recorded in the earlier ADR's Status and `Relates to` rows plus a forward marker on the affected bullet, never by rewriting the clause.
+It is recorded in the earlier ADR's `status` and `Relates to` section plus a forward marker on the affected bullet, never by rewriting the clause.
 Reformatting to a new template shape is not a change of mind.
 
 Immutability binds Agents: an Agent never rewrites an accepted argument on its own initiative.
@@ -103,10 +102,9 @@ A second copy here would have to be hand-edited on every new decision, which is 
   - adapters updated to present it
   - the canonical route line updated everywhere it appears
 - [ ] User override during a run →
-  - straight to `docs/adrs/NNNN-*.md` from [TEMPLATE.md](docs/adrs/TEMPLATE.md), in the same turn, carrying the user's own words in `Problem`
-  - a row in **both** index tables
-  - the session named in `Provenance`
-  - **and the runtime surfaces named in `Enforced in` changed in the same commit.**
+  - straight to `docs/adrs/NNNN-*.md` from [TEMPLATE.md](docs/adrs/TEMPLATE.md), in the same turn, carrying the user's own words in `Given`
+  - a row in **both** the index and the compliance map
+  - **and the runtime surfaces named in `enforced_in` changed in the same commit.**
 
   An ADR whose surfaces were not updated is the drift the log exists to prevent.
   There is no intermediate ledger to stage it in: see ADR-0020.

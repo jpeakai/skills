@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: "a profile is two files: seed.css in, theme.css out"
+description: An authored seed.css builds one theme.css, with nothing written between them
+tags: [architecture, format]
+status: accepted
+accepted_on: 2026-12-02
+enforced_in:
+  - skills/design-profiles/scripts/seed_css.ts
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-002: a profile is two files: seed.css in, theme.css out
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-02 |
-| **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only; be minimal and use the format most expressive of the problem, with the deepest tooling ecosystem |
-| **Relates to** | DT-003 (the seed.css format), DT-006 (the preset seed), DT-007 (theme.css as a shadcn superset) |
-| **Enforced in** | `scripts/seed_css.ts`, `scripts/profiles.ts` |
+## Relates to
+
+- [DT-003](DT-003-seed-css-format.md) (the seed.css format).
+- [DT-006](DT-006-preset-string-seed.md) (the preset seed).
+- [DT-007](DT-007-shadcn-superset-one-vocabulary.md) (theme.css as a shadcn superset).
 
 ## Decision
 
@@ -13,12 +25,21 @@
 
 #### Given
 
-A design profile is presentation: colours, type, radius and layout, in light and dark.
-CSS is the language of presentation. Browsers, devtools, linters, formatters and shadcn/ui already read it.
+A design profile is presentation:
+
+- colours
+- type
+- radius and layout
+- in light
+- dark
+
+CSS is the language of presentation.
+Browsers, devtools, linters, formatters and shadcn/ui already read it.
 
 #### We prefer
 
-`seed.css` as the authored input, or a shadcn/ui preset string (DT-006), and `theme.css` as the one output every consumer reads: in the browser through computed CSS variables, elsewhere by reading the custom properties in the file.
+`seed.css` as the authored input, or a shadcn/ui preset string (DT-006), and `theme.css` as the one output every consumer reads.
+A browser reads it through computed CSS variables; anything else reads the custom properties in the file.
 Curation holds its full model of every role and surface in memory for one build and writes nothing between seed and theme.
 A value is stated when the seed states it; every other value is derived.
 Over intermediate files, JSON seeds or a second token output beside theme.css.
@@ -30,7 +51,8 @@ CSS expresses the problem directly: the cascade gives modes, `var()` keeps relat
 
 #### Unless
 
-A design-token tool that cannot read CSS becomes a real consumer; then an export command writes its format from theme.css on request, never as a pipeline artefact.
+A design-token tool that cannot read CSS becomes a real consumer.
+Then an export command writes its format from theme.css on request, never as a pipeline artefact.
 
 ## Consequences
 

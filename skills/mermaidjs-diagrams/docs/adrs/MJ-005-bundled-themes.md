@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: osakanights and v2ai ship as bundled themes, reachable by name after every store tier
+description: Two bundled themes work with no profile store, and a store profile still wins
+tags: [colour]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/scripts/design_profile.ts
+  - skills/mermaidjs-diagrams/resources/themes/
+  - skills/mermaidjs-diagrams/SKILL.md
+  - Makefile
+---
+
 # MJ-005: osakanights and v2ai ship as bundled themes, reachable by name after every store tier
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates the fallback clause of ADR-010 and ADR-012 |
-| **Relates to** | MJ-004 (the reader that resolves them); design-profiles DT-019 and DT-021 (osakanights and v2ai render exactly) |
-| **Enforced in** | `scripts/design_profile.ts`, `resources/themes/`, `SKILL.md`, root `Makefile` (`profile-themes`) |
+## Relates to
+
+- [MJ-004](MJ-004-design-profile-colours.md) (the reader that resolves them).
+- Design-profiles DT-019 and DT-021 (osakanights and v2ai render exactly).
 
 ## Decision
 

@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Every ci reports stale pins and fails on a published vulnerability advisory
 description: The shared make/ fragments add a reporting stale check and a gating audit, using each package manager's native commands, to every ci
 tags: [tooling, quality, security]
 status: accepted
 accepted_on: 2026-12-07
-provenance: Maintainer requirement in issue 100, raised in review of pull request 98, that each skill's ci target keeps its own tooling from going stale and fails on a dependency with a published CVE, with the stale policy recorded.
 enforced_in:
   - make/ci.mk
   - make/uv.mk
@@ -28,19 +28,37 @@ enforced_in:
 
 #### Given
 
-The shared make/ fragments pin their tools for reproducible runs, code declares its dependencies in manifests and lockfiles such as PEP 723 scripts, uv.lock and bun.lock, nothing reported a stale pin or a published advisory, and an advisory lookup needs the network that the other checks only need on a first run.
+The shared make/ fragments pin their tools for reproducible runs.
+Code declares its dependencies in manifests and lockfiles such as PEP 723 scripts, uv.lock and bun.lock.
+Nothing reported a stale pin or a published advisory.
+An advisory lookup needs the network that the other checks only need on a first run.
 
 #### We prefer
 
-a stale check that only reports and an audit that fails ci, both run by every ci through the shared fragments with each package manager's own outdated and audit commands over committed manifests and lockfiles, an explicit OFFLINE=1 skip and a per-Makefile AUDIT_IGNORE list of accepted advisory IDs with reasons, over a failing stale check, bespoke registry or advisory scripts, manifests generated at run time, or an audit that passes silently when the advisory service is unreachable
+A stale check that only reports and an audit that fails ci, both run by every ci through the shared fragments.
+They use each package manager's own outdated and audit commands over committed manifests and lockfiles.
+An explicit OFFLINE=1 skips them, and a per-Makefile AUDIT_IGNORE lists accepted advisory IDs with reasons.
+
+Over any of these:
+
+- a failing stale check
+- bespoke registry or advisory scripts
+- manifests generated at run time
+- an audit that passes silently when the advisory service is unreachable
 
 #### Because
 
-a new release is routine and should prompt an update without blocking unrelated work, while a published advisory is a defect that ci must stop; the community tools already resolve versions and query OSV and the GitHub advisory database, so the fragments stay short, and an explicit skip keeps offline work deterministic without hiding an audit that did not run.
+A new release is routine and should prompt an update without blocking unrelated work, while a published advisory is a defect that ci must stop.
+The community tools already resolve versions and query OSV and the GitHub advisory database, so the fragments stay short.
+An explicit skip keeps offline work deterministic without hiding an audit that did not run.
 
 #### Unless
 
-uv audit leaves preview with an incompatible interface, an advisory source becomes too unreliable for a gate, or the accepted advisory lists grow faster than upstream fixes remove them
+Any of these happens:
+
+- uv audit leaves preview with an incompatible interface
+- an advisory source becomes too unreliable for a gate
+- the accepted advisory lists grow faster than upstream fixes remove them
 
 ## Consequences
 

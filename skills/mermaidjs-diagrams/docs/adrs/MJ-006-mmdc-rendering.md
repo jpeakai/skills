@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: rendering is plain mmdc, themed per mode, with triage as written procedure
+description: The Mermaid CLI runs directly, with one config per mode
+tags: [rendering]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/SKILL.md
+  - skills/mermaidjs-diagrams/resources/pattern_render_markdown.md
+  - skills/mermaidjs-diagrams/resources/render_troubleshooting.md
+---
+
 # MJ-006: rendering is plain mmdc, themed per mode, with triage as written procedure
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates ADR-002, the render clause of ADR-008, and the render clause of ADR-011 |
-| **Relates to** | MJ-004 (the config source), MJ-007 (what else left with the render wrapper) |
-| **Enforced in** | `SKILL.md`, `resources/pattern_render_markdown.md`, `resources/render_troubleshooting.md` |
+## Relates to
+
+- [MJ-004](MJ-004-design-profile-colours.md) (the config source).
+- [MJ-007](MJ-007-examples-and-evals-leave.md) (what else left with the render wrapper).
 
 ## Decision
 

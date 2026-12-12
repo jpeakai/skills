@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Declare standard documentation and render root decisions from YAML
 description: Standard documentation dialect with a generated root decision bundle
 tags: [documentation]
 status: accepted, superseded in part by ADR-0013
 accepted_on: 2026-10-26
-provenance: Explicit maintainer requirements for repository agent files, skill overviews and documentation conventions.
 enforced_in:
   - docs/CONVENTIONS.md
   - adrs/record.schema.json

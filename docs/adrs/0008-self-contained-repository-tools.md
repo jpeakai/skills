@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Organise repository automation as self-contained CLI Tool subprojects
 description: Focused Tools own their environments, commands, tests and maintenance instructions
 tags: [tooling]
 status: accepted, superseded in part by ADR-0012
 accepted_on: 2026-12-06
-provenance: Maintainer requirement for independently curated plugin-ci and harness-ci Tool subprojects.
 enforced_in:
   - tools/AGENTS.md
   - tools/plugin-ci/pyproject.toml

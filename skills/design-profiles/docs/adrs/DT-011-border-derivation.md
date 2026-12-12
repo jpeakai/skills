@@ -1,11 +1,20 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: border is a text tint, solid in light and translucent in dark; border-strong is an opaque grey solved to 3:1
+description: One border decorates and the other marks a functional boundary
+tags: [colour, defaults]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-011: border is a text tint, solid in light and translucent in dark; border-strong is an opaque grey solved to 3:1
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-06 |
-| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting. Issue #63 (B6), 2026-12-06: the maintainer's lens to follow shadcn/ui's defaults made the light border solid |
-| **Relates to** | DT-010 (neutrals) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-010](DT-010-neutral-ramp-derivation.md) (neutrals).
 
 ## Decision
 

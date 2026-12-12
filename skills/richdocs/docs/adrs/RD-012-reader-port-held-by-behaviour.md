@@ -1,11 +1,22 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: the Python profile reader is a port, held to the canonical reader by behaviour tests
+description: Tests compare the Python reader's answers with the canonical reader's
+tags: [theming, testing]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/profile_resolver.py
+---
+
 # RD-012: the Python profile reader is a port, held to the canonical reader by behaviour tests
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-029, with the theme.css reader from ADR-041 |
-| **Relates to** | RD-003 (never import another skill's code), RD-011 (the lookup it implements); applies design-profiles DT-001 and DT-020 |
-| **Enforced in** | `scripts/profile_resolver.py` |
+## Relates to
+
+- [RD-003](RD-003-self-contained-vendoring.md) (never import another skill's code).
+- [RD-011](RD-011-theme-resolution-order.md) (the lookup it implements).
+- Applies design-profiles DT-001 and DT-020.
 
 ## Decision
 

@@ -21,7 +21,8 @@ Issue titles use `(<target-skill>) <concise summary>`.
 Use the canonical skill name exactly, for example `(ccw-setup) GCP Support`.
 The issue number is supplied by GitHub and is not part of the title.
 For work spanning multiple skills, list their names separated by commas inside the parentheses, for example `(art-gen, art-edit) Import image skills`.
-For repository-wide work without a target skill, use `(repository)`.
+For work on a hook, use `(<target-hook> hook)` with the hook's script name from `hooks/`, for example `(tool_coach hook) Block Perl scripts`.
+For repository-wide work without a target skill or hook, use `(repository)`.
 
 Keep bug and feature categories in labels rather than title prefixes.
 Use `bug` for bugs and `enhancement` for features.

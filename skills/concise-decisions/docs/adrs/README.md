@@ -62,7 +62,6 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0044](0044-a-second-rejection-stops-the-loop.md) | A rejection changes the question's shape; a second one stops the loop | Diagnose first or split after one rejection; after two, ask only what is unclear | accepted |
 | [ADR-0045](0045-zoom-out-before-framing.md) | Zoom out before framing: purposes decide before local rules | If the components' purposes answer it, act; a gate that conflicts with the goal is a bug, not a decision | accepted |
 | [ADR-0046](0046-each-re-ask-escalates.md) | Each re-ask escalates: plainer, harsher, more reviewed | Each pass at the same problem gets a shorter lead and twice the review rounds of the pass before | accepted |
-| [ADR-0047](0047-records-follow-the-root-template.md) | Records in this log follow the repository's root template | One record shape across every log, with the problem in Given and the practice in We prefer | proposed |
 
 ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes the table clause of ADR-0003.
 *Adding an ADR* below describes partial supersession.
@@ -124,7 +123,6 @@ Open the named surfaces and confirm they say what that ADR's `We prefer` clauses
 | 0044 | `SKILL.md` § Replies that are not answers, § Never |
 | 0045 | `SKILL.md` § Zoom out before you frame, § Never |
 | 0046 | `SKILL.md` § Replies that are not answers, `resources/fresh-reviewer.md` § Re-asks escalate |
-| 0047 | none, dev-time only |
 
 ## Adding an ADR
 

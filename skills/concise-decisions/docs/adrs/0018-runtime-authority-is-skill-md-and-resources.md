@@ -14,7 +14,7 @@ enforced_in:
 
 ## Relates to
 
-- Why [ADR-0010](0010-headings-index-the-hierarchy-of-information.md) gives every ADR an `Enforced in` row instead of a Compliance section.
+- Why [ADR-0010](0010-headings-index-the-hierarchy-of-information.md) gives every ADR an `enforced_in` field instead of a Compliance section.
 - Superseded in part by [ADR-0020](0020-the-adr-log-is-the-only-knowledge-store.md) (the carve-out).
 
 ## Decision

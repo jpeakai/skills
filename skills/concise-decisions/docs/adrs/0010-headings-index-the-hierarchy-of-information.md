@@ -35,12 +35,7 @@ The first nine ADRs were a flat list of five bullets:
 The Lens, which is the only part reused on a later visit, sat last.
 
 The files were unreadable out of order and too wordy to skim.
-Four iterations of candidate layouts were needed before the shape was right:
-
-- removing a per-ADR `Compliance` section
-- moving metadata into a table
-- splitting Consequences into Pros and Cons
-- giving `Problem` and `Decision` their own sub-headings
+A shape of this log's own then drifted from the template the repository's other logs share.
 
 #### We prefer
 
@@ -49,16 +44,18 @@ Sub-headings that index every part, over prose signposted with bold run-in label
 Every part of a document that a reader returns to needs a name.
 Prefer a heading over a bold run-in, and a named field over a paragraph, whenever the part will be read out of order.
 
-- The file shape is fixed by [TEMPLATE.md](TEMPLATE.md), in this order:
-  - title, metadata table and Lens blockquote
-  - `Problem`, with `Symptom` and `Pain point`
-  - `Decision`, with `The lens` and `In practice`
+- The file shape is fixed by [TEMPLATE.md](TEMPLATE.md), which follows the repository's root template, in this order:
+  - Markdown Frontmatter, then the title
+  - `Relates to`, when there is a relation
+  - `Decision`, with one heading for each of the four lens clauses (ADR-0011)
   - `Consequences`, with `Pros` and `Cons`
-- Metadata is a `| Field | Value |` table, not a bullet list or a front-matter block.
-- The Lens is a blockquote directly under the metadata, above the argument that produced it.
+- Metadata is Markdown Frontmatter, not a table or a bullet list.
+- The short lens is the `description` field, above the argument that produced it.
+- `Given` opens with the context, then states what was observed and what it cost.
+- `We prefer` states the preference, then the clauses the runtime surfaces implement.
 - There is **no per-ADR `Compliance` section**.
-  The audit anchor is the single `Enforced in` metadata row, and the index in [README.md](README.md) collects those rows into one compliance map.
-- Prose folds at ≤120 characters; metadata table rows, which cannot fold, stay under 140.
+  The audit anchor is the `enforced_in` field, and [README.md](README.md) collects those surfaces into one compliance map.
+- Prose runs one sentence per line.
 
 #### Because
 
@@ -67,7 +64,7 @@ Headings index the hierarchy of information, so a reader can enter at the part t
 #### Unless
 
 Never; this one is unconditional for this log.
-A section too small to deserve a heading is a section that should be a field in the metadata table instead.
+A section too small to deserve a heading is a section that should be a Markdown Frontmatter field instead.
 
 ## Consequences
 
@@ -75,9 +72,9 @@ A section too small to deserve a heading is a section that should be a field in 
 
 - An ADR can be entered at any section without reading the ones above it.
 - Dropping the `Compliance` section cut roughly a third of every file, which was the wordiness that made the log unpleasant to read.
-- The shape is uniform enough across the log to be parsed, not only read.
+- The shape is uniform across every log in the repository, so one validator can parse them all.
 
 ### Cons
 
 - More heading levels for a short decision than a plain narrative would need.
-- `Enforced in` names surfaces without their conditions, so an audit reads the ADR *and* the surface rather than the ADR alone.
+- `enforced_in` names surfaces without their conditions, so an audit reads the ADR *and* the surface rather than the ADR alone.

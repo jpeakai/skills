@@ -20,8 +20,10 @@ Issues are subdivided into:
 Issue titles use `(<target-skill>) <concise summary>`.
 Use the canonical skill name exactly, for example `(ccw-setup) GCP Support`.
 The issue number is supplied by GitHub and is not part of the title.
+
 For work spanning multiple skills, list their names separated by commas inside the parentheses, for example `(art-gen, art-edit) Import image skills`.
-For repository-wide work without a target skill, use `(repository)`.
+For work on a hook, use `(<target-hook> hook)` with the hook's script name from `hooks/`, for example `(tool_coach hook) Block Perl scripts`.
+For repository-wide work without a target skill or hook, use `(repository)`.
 
 Keep bug and feature categories in labels rather than title prefixes.
 Use `bug` for bugs and `enhancement` for features.
@@ -84,7 +86,12 @@ gh issue list --state open --json number,title,labels,blockedBy,blocking --limit
 An issue is **ready** when every issue it is blocked by is CLOSED.
 
 To choose the next piece of work, take the ready issues in dependency order (topological order of the DAG).
-Among ready issues, prefer the one blocking the most open work, then issues labelled `bug` before those labelled `enhancement`, then the highest demand, then the lowest issue number.
+Among ready issues, prefer the one blocking the most open work.
+Break ties in this order:
+
+1. Issues labelled `bug` before those labelled `enhancement`.
+2. The highest demand.
+3. The lowest issue number.
 
 The [pull request size rule](../CONTRIBUTING.md#keep-each-pull-request-reviewable) applies when planning and while changing a branch, never as an upfront estimate of every issue.
 When a plan's estimate exceeds either limit, propose sub-issues under the issue as their parent, ordered with `blocked by` links.

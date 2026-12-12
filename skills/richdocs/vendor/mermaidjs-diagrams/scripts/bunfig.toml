@@ -1,11 +1,9 @@
 # Bun runtime configuration for the mermaidjs-diagrams skill scripts.
 #
-# Coverage threshold enforcement lives in the Makefile (`test-cov-ts` parses
-# the "All files" row and fails below 90% aggregate). Bun's own
-# `coverageThreshold` bunfig key enforces *per-file* at the time of writing,
-# which produced spurious failures when one file was at 82% but the aggregate
-# was 91% — intentional overshoot for pragmatism. Keep bun's side enabled
-# for reporting, let the Makefile own the gate.
+# Coverage threshold enforcement lives in the shared make/bun-ts.mk, whose
+# `test-cov-ts` passes `--coverage-threshold`: Bun applies it to every file,
+# so each file must reach 90 percent on its own. This file only shapes the
+# report: text output, with test files left out of the table.
 
 [test]
 coverageReporter = ["text"]

@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: an ad-hoc pair calculator stays for the pairs Slopstopper does not certify
+description: A small calculator measures any two CSS colours by hand
+tags: [contrast, tooling]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/scripts/color_contrast.ts
+  - skills/mermaidjs-diagrams/SKILL.md
+  - skills/mermaidjs-diagrams/resources/contrast_tooling.md
+---
+
 # MJ-003: an ad-hoc pair calculator stays for the pairs Slopstopper does not certify
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates the calculator clauses of ADR-004, ADR-006, ADR-007 and ADR-009 |
-| **Relates to** | MJ-001 (the gate it supplements), MJ-002 (the surfaces it measures) |
-| **Enforced in** | `scripts/color_contrast.ts`, `SKILL.md`, `resources/contrast_tooling.md` |
+## Relates to
+
+- [MJ-001](MJ-001-published-slopstopper-gates.md) (the gate it supplements).
+- [MJ-002](MJ-002-score-rendered-surfaces.md) (the surfaces it measures).
 
 ## Decision
 

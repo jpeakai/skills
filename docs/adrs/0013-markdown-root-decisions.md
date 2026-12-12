@@ -18,7 +18,7 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes the okf-yaml clause of [ADR-0003](0003-structured-root-decisions.md) (its standard documentation conventions still stand.)
+- [ADR-0003](0003-structured-root-decisions.md) (the standard documentation conventions these records follow.)
 
 ## Decision
 

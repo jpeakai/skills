@@ -36,7 +36,7 @@ A later run has to read the whole argument to find the preference it should be a
 
 #### We prefer
 
-Four named clauses with bolded keys, over a prose sentence or a Y-statement.
+Four named clauses, each under its own label, over a prose sentence or a Y-statement.
 
 A recorded preference states the context it holds in and the condition that would invert it.
 A lens without an `Unless` is an assertion, not a decision, and cannot be safely reused when the context moves.
@@ -45,13 +45,15 @@ A lens without an `Unless` is an assertion, not a decision, and cannot be safely
 - `We prefer` names X **and** the rejected Y. A preference with no named alternative is a restatement of the rule.
 - `Because` explains why the preference follows from P, not why X is good in general.
 - `Unless` states P → Q (the condition that inverts the preference) or says "never; this one is unconditional".
+- In a record, each clause is a heading (ADR-0010).
+  At runtime, each clause keeps the same name as a bold label.
 - The same four clauses are used when the skill records a user's reasoning at runtime, so the log and the loop speak one grammar.
 - The Y-statement form (*in the context of … facing … we chose … over … to achieve … accepting …*) was considered and rejected.
   It has no inversion slot, and six blanks in one sentence are not filled honestly in practice.
 
 #### Because
 
-Bolded-key bullets read as Given/When/Then, and a markdown parser can extract or replace their values like fields in a YAML document.
+Named clauses read as Given/When/Then, and a markdown parser can extract or replace their values like fields in a YAML document.
 Prose is a wall of text with no structural index.
 
 #### Unless
@@ -70,4 +72,4 @@ A grammar that applies to only some lenses cannot be parsed uniformly, which def
 ### Cons
 
 - Four clauses where a sentence would do, on decisions that genuinely have no context dependence.
-- `Given` can restate the `Problem` section if it is written loosely.
+- `Given` can drift into a history of the problem if it is written loosely.

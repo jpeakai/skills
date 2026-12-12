@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: neutrals follow the page and step to shadcn/ui's separation ratios
+description: Unstated neutrals take the page's hue and step from its lightness
+tags: [colour, defaults]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-010: neutrals follow the page and step to shadcn/ui's separation ratios
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset, 2026-12-02; decided as A2 on 2026-12-03 after comparing a solved separation ratio with fixed toe-lightness steps on five real seeds |
-| **Relates to** | DT-004 (defaults), DT-005 (a stated value feeds later derivations), DT-009 (OKLCH), DT-011 (borders), DT-012 (brand-tinted surfaces) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-004](DT-004-one-colour-complete-seed.md) (defaults).
+- [DT-005](DT-005-seed-overrides-any-value.md) (a stated value feeds later derivations).
+- [DT-009](DT-009-oklch-full-precision.md) (OKLCH).
+- [DT-011](DT-011-border-derivation.md) (borders).
+- [DT-012](DT-012-brand-roles-derivation.md) (brand-tinted surfaces).
 
 ## Decision
 
@@ -15,7 +28,8 @@
 
 A seed may state `--background` (DT-005), and every unstated neutral must then derive from it.
 Equal steps in OKLCH lightness do not look equal next to black: OKLCH lightness has no toe, so 0.12 above `#000000` renders as `#060606`.
-shadcn/ui's neutral themes and Material 3's surface containers separate their surfaces from the page by near-constant contrast ratios, about 1.1:1 for a card in both modes.
+shadcn/ui's neutral themes and Material 3's surface containers separate their surfaces from the page by near-constant contrast ratios.
+A card sits at about 1.1:1 in both modes.
 
 #### We prefer
 
@@ -36,7 +50,8 @@ Over a fixed reference that ignores the stated page, offsets in OKLCH lightness,
 
 #### Because
 
-A separation ratio is measured on the colours as displayed, so a step stays visible next to black as well as white, where fixed lightness steps collapse.
+A separation ratio is measured on the colours as displayed.
+So a step stays visible next to black as well as white, where fixed lightness steps collapse.
 shadcn/ui already uses these ratios to make its reasonable defaults, so following its conventions keeps a profile at home in any shadcn project (DT-007).
 
 #### Unless
@@ -52,6 +67,7 @@ A brand states its own neutrals (DT-005), which then hold.
 
 ### Cons
 
-- Solving is a search, not an offset. It is closed-form for greys, and bounded to 1,000 steps.
+- Solving is a search, not an offset.
+  It is closed-form for greys, and bounded to 1,000 steps.
 - On a white page the light card cannot step lighter, so it equals the page, as shadcn's card does.
 - To revisit: dark-mode `foreground` clamps to pure white, which glares on near-black.

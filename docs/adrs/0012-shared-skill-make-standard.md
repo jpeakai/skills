@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Makefiles include one shared Make standard from the repository's make directory
 description: Every Makefile that checks code includes make/ fragments directly, and plugins omit them as maintenance tools
 tags: [tooling, quality]
 status: accepted
 accepted_on: 2026-12-07
-provenance: Maintainer requirement in issue 54 to consolidate repeated Makefile targets so that every ci target guarantees the same coding standard whatever the scripting language. The maintainer extended it from skills to every Makefile that checks code in issue 110.
 enforced_in:
   - make/
   - skills/*/scripts/Makefile
@@ -20,7 +20,7 @@ generated: { by: human:maintainer, at: 2026-12-07T00:00:00Z }
 
 ## Relates to
 
-- Supersedes the quality configuration clause of [ADR-0008](0008-self-contained-repository-tools.md) (Tools still own their manifests, lockfiles, commands, tests and maintenance instructions.)
+- Shares quality configuration between the Tools of [ADR-0008](0008-self-contained-repository-tools.md) (Tools still own their manifests, lockfiles, commands, tests and maintenance instructions.)
 
 ## Decision
 
@@ -28,19 +28,25 @@ generated: { by: human:maintainer, at: 2026-12-07T00:00:00Z }
 
 #### Given
 
-Some Makefiles each restated the same format, lint, type, test, coverage and complexity rules, so every tightening needed an edit in each copy and any copy could drift from the standard, and installed skills run only their runtime scripts.
+Some Makefiles each restated the same rules for format, lint and types, and for tests, coverage and complexity.
+Every tightening needed an edit in each copy, and any copy could drift from the standard.
+Installed skills run only their runtime scripts.
 
 #### We prefer
 
-refactored common language specific fragments under make/, one per language, with shared tooling configurations, included directly by each Makefile that checks code and left out of plugin output, over local rule sets or fragment copies
+Refactored common language specific fragments under make/, one per language, with shared tooling configurations.
+Each Makefile that checks code includes them directly, and they are left out of plugin output.
+Over local rule sets or fragment copies.
 
 #### Because
 
-we want to develop all agents skills and new agent skills in a consistent and repeatable way that is robust to fragmentation and misalignment of practices.
+We want to develop all agents skills and new agent skills in a consistent and repeatable way.
+That way is robust to fragmentation and misalignment of practices.
 
 #### Unless
 
-we find this practice of centralised common Makefile fragments is adding more operational costs than the value we derive from the practice and another subsequent practice can improve upon lowering operational maintenance costs of developing and maintaining agent skills to a high quality
+We find this practice of centralised common Makefile fragments is adding more operational costs than the value we derive from the practice.
+And another subsequent practice can improve upon lowering operational maintenance costs of developing and maintaining agent skills to a high quality.
 
 ## Consequences
 

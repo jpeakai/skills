@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: one categorical palette, the profile's Golden Walk; a category is a slot
+description: Charts and diagrams take category colours from the same ordered slots
+tags: [theming, categorical]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/showcase.py
+  - skills/richdocs/web/richdocs-ui/src/theme/
+  - skills/richdocs/web/richdocs-ui/src/components/viz/
+---
+
 # RD-015: one categorical palette, the profile's Golden Walk; a category is a slot
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-023 and ADR-040 |
-| **Relates to** | RD-010 (theme.css carries the palette); applies design-profiles DT-014, DT-015 and DT-016 |
-| **Enforced in** | `scripts/showcase.py`, `web/richdocs-ui/src/theme/`, `web/richdocs-ui/src/components/viz/` |
+## Relates to
+
+- [RD-010](RD-010-one-theme-css-per-page.md) (theme.css carries the palette).
+- Applies design-profiles DT-014, DT-015 and DT-016.
 
 ## Decision
 

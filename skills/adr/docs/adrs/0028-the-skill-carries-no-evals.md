@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "The skill carries no evals"
 description: "Deterministic script tests replace billed agent eval scenarios"
 tags: [adr]
 status: accepted
 accepted_on: 2026-10-24
-provenance: "Maintainer instruction, 2026-10-24, issue #27; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
 enforced_in:
   - skills/adr/scripts/Makefile
 ---

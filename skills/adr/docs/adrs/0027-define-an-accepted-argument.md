@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "An accepted record's argument is everything supersession may not touch"
 description: "The audit compares every line except the status and relation rows"
 tags: [adr]
 status: accepted
 accepted_on: 2026-10-24
-provenance: "issue #27, 2026-10-24; the partial-supersession marker was dropped on the Maintainer's instruction that supersession is always whole; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
 enforced_in:
   - skills/adr/scripts/adr_validate.py
 ---

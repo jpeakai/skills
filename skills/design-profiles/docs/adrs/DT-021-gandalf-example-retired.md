@@ -1,11 +1,22 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: three scraped brands test the defaults; the gandalf example retires
+description: Five example seeds ship, three of them scraped brands
+tags: [examples]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/design-profiles/resources/examples/
+  - skills/design-profiles/scripts/seed_css.test.ts
+  - skills/design-profiles/SKILL.md
+---
+
 # DT-021: three scraped brands test the defaults; the gandalf example retires
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer direction to remove the gandalf theme completely, 2026-12-03 |
-| **Relates to** | supersedes in part DT-019 (gandalf as a shipped seed and a scraped brand under test) |
-| **Enforced in** | `resources/examples/`, `scripts/seed_css.test.ts`, `SKILL.md` |
+## Relates to
+
+- Removes one scraped brand from [DT-019](DT-019-exact-brands-test-defaults.md).
 
 ## Decision
 

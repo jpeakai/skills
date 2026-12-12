@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Resolve skill locations through a harness-independent SKILLS_ROOT placeholder
 description: Agent skill instructions resolve their installation path without assuming a harness directory
 tags: [skills, portability]
 status: accepted
 accepted_on: 2026-11-20
-provenance: Maintainer requirement that agent skills work across Claude, Codex and Kiro.
 enforced_in:
   - skills/richdocs/SKILL.md
   - skills/richdocs/README.md
@@ -25,7 +25,8 @@ Claude, Codex and Kiro can install the same skill in different locations, includ
 
 #### We prefer
 
-{SKILLS_ROOT} in agent skill instructions, resolved from the active harness supplied skill location or the installed SKILL.md path, over literal .claude/, .codex/, .kiro/ or .agents/ directory assumptions
+{SKILLS_ROOT} in agent skill instructions, resolved from the active harness supplied skill location or the installed SKILL.md path.
+Over literal .claude/, .codex/, .kiro/ or .agents/ directory assumptions.
 
 #### Because
 

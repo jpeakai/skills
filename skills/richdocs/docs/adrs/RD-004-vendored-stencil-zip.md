@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: the stencil pack is a vendored zip, loaded in memory
+description: Stencils are read from a vendored archive without unpacking it
+tags: [vendoring]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/stencil.py
+  - skills/richdocs/resources/stencil-library.md
+---
+
 # RD-004: the stencil pack is a vendored zip, loaded in memory
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-003 |
-| **Relates to** | RD-003 (the same vendoring posture) |
-| **Enforced in** | `scripts/stencil.py`, `resources/stencil-library.md` |
+## Relates to
+
+- [RD-003](RD-003-self-contained-vendoring.md) (the same vendoring posture).
 
 ## Decision
 

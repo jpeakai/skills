@@ -39,7 +39,7 @@ across them. Skip when the task is one diagram, a render, or an audit.
 
 Verify the selected host supports the chosen Mermaid family and syntax.
 If it does not, choose a supported representation that preserves the model or report the remaining limitation.
-Publish native Mermaid fences and keep verification images local; see `resources/gfm_beta_diagrams.md`.
+Publish native Mermaid fences and keep verification images local; see `resources/host_support.md`.
 
 ---
 
@@ -57,6 +57,11 @@ Read `resources/color_theming.md` for category assignments, five-shade families,
 Use `design_profile.ts palette --mode light` and again with `--mode dark` to read baked colors.
 Resolve CSS variables to supported concrete values before writing Mermaid; GitHub fences cannot evaluate `var(...)`.
 Keep semantic category assignments consistent across views and verify the actual rendered surfaces in both modes.
+
+Encode meaning, not layout, with color.
+Group nodes into labelled semantic subgraphs or boxes (stages, owners, outcomes, systems) before choosing colors.
+Give each group a categorical hue and its members related shades; never color by split view or by position.
+When repairing, keep and improve existing colorization; dropping it is a regression, not a fix.
 
 ## 2. Run Slopstopper before declaring the document done
 
@@ -134,16 +139,21 @@ numbered image artefact beside the output copy.
 A **design profile** is read first: `--design-profile NAME` names one, else
 `.design-profiles/.default-profile` does, else the bundled OsakaNights applies.
 The skill also bundles v2ai, so `--design-profile v2ai` works without a store.
-`design_profile.ts mermaid-config` writes one `mmdc` config per mode on the profile's own theme (normally `base`); pass it with `-c` instead of `-t`.
+The fence is the delivery, and the host draws it in light or dark mode, so a fence carries only what holds in both modes.
+Follow the [fence contract](resources/color_theming.md#2-follow-the-fence-contract) in every diagram:
+
+1. **Frontmatter:** paste `design_profile.ts mermaid-config --diagram TYPE` output under `config:` as printed, with the fence's own diagram type. It pins no theme, so the host's theme draws text, plain nodes and lines. Flowchart and state fences get `htmlLabels: false`, whose half-opacity label box lets the host page show through in either mode.
+2. **Colours:** take every colour from `design_profile.ts group-styles`: a 16 percent tint fill and its root outline per category, with `--sequence` for `box` and `rect`.
+3. **Nothing else:** no `theme`, no colour `themeVariables`, no `color:`, no `linkStyle` colour and no `%%{init}%%`.
+
+A host never sees an `mmdc -c` config or an `initialize()` call, so styling that lives only there is never published.
 A profile that was asked for and resolves nowhere stops the reader before any browser starts.
-Use the same selected profile for rendering and native lint configuration:
+Render each fence the way a host does, under Mermaid's light and dark themes, and lint with the profile's canvases:
 
 ```bash
 mkdir -p tmp/diagrams
-bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --mode dark > tmp/diagrams/mermaid-dark.json
-bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config --design-profile NAME --mode light > tmp/diagrams/mermaid-light.json
-npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/profile_dark/path/to/document.md -c tmp/diagrams/mermaid-dark.json -b transparent -e png --scale 4
-npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/profile_light/path/to/document.md -c tmp/diagrams/mermaid-light.json -b white -e png --scale 4
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/host_dark/path/to/document.md -t dark -b transparent -e png --scale 4
+npx -p @mermaid-js/mermaid-cli mmdc -i path/to/document.md -o .mmdc_cache/host_light/path/to/document.md -t default -b white -e png --scale 4
 bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper path/to/document.md --config tmp/diagrams/lint-config.json
 ```
@@ -161,22 +171,27 @@ output folder, `{theme}_{backgroundColor}_{format}`.
 > Full variant documentation, with copy-paste `mmdc` invocations for every
 > combination: `resources/pattern_render_markdown.md`
 
-## When a render fails: triage, don't bail
+## When a render fails
 
-Rendering drives a real Chromium, so it fails for reasons that have nothing to
-do with your diagram. **Classify before you touch the source** — four
-independent inputs can break, and only one of them is the diagram:
+Classify the failure before touching the source: only `DIAGRAM_SYNTAX` means edit the diagram.
+Follow [render_troubleshooting.md](resources/render_troubleshooting.md) for the stderr signatures, the routes inside a restricted sandbox and when to stop.
+Report which route verified the renders, and never claim a render from a route that did not produce decodable artifacts.
 
-| stderr signature | Class | What to do |
-|------------------|-------|-----------|
-| `EPERM` / `EACCES` / `_cacache` | `NPM_CACHE_PERMISSION` | Task-local `NPM_CONFIG_CACHE`, then retry once |
-| `Could not find Chrome`, `chrome-headless-shell` | `BROWSER_MISSING` | Point at an installed Chromium, or let Puppeteer download one — never both wrong at once |
-| `MachPortRendezvous`, `Permission denied (1100)` | `SANDBOX_DENIED` | Stop retrying; re-run **only** the render in a browser-capable execution class |
-| `ENOTFOUND` / `ETIMEDOUT` | `NETWORK_UNREACHABLE` | Ship the fences unrendered — GitHub/GitLab render them natively |
-| `Parse error`, `UnknownDiagramError` | `DIAGRAM_SYNTAX` | **The only class that means edit the diagram** |
+## Verification layers
 
-Apply each mechanical remedy at most once, and when a render genuinely cannot
-proceed, report the class, the evidence line from stderr and the remedy.
+Each layer proves one thing; never let one stand in for another:
+
+| Layer | Proves | Does not prove |
+|---|---|---|
+| Parse | Mermaid accepts the source | That it renders, or reads well |
+| Lint findings | Modeled text contrast and complexity are within budget | Unmodeled surfaces, host stylesheets or layout |
+| Render | Each fence produced a decodable image in each mode | That the image is right |
+| Inspection | You looked at both modes: clipping, routing, row alternation, category grouping, stubs | Facts survived the repair |
+| Fidelity | Every original node, label, relationship, row and value is recoverable from the views together | Anything about readability |
+
+Probe the installed tools and the actual configuration before declaring a layer unavailable; read the tool's own help or version, not a remembered support list.
+Classify a failure as invocation, dependency, authentication, browser or document before acting; only a document failure means edit the diagram.
+Report each layer's result separately, and keep unresolved findings visible: no suppression comments, no relaxed budgets, no claim that lint covers a surface it does not model.
 
 Never respond to an environmental failure by simplifying, restyling, or
 deleting a diagram that passed the gates — and never report a render as done
@@ -234,6 +249,36 @@ Ratings: **ideal** / **acceptable** / **complex** / **critical**
 When a diagram is rated **complex** or **critical**, split it into simplified and
 detailed versions. See `resources/diagram_organization.md` for the dual-density
 approach and naming conventions.
+
+## Split contract
+
+Every split ships these views, whatever the diagram family:
+
+1. **One overview first.** Fold each group to a single node and keep every cross-group relationship.
+   A split with only detail views has lost the overview; it is incomplete.
+2. **One detail per group.** Keep every node, row and relationship inside the group.
+3. **Boundary stubs in every detail.** Draw each relationship that leaves the group to a low-detail stub: the outside node's name only, with no attributes, members or children.
+   Entity-relationship details keep their relationships and cardinalities; attributes alone are not a detail view.
+4. **The same categories everywhere.** A group's hue in the overview colors its detail and its stubs elsewhere.
+5. **Every view is visible.** Give the overview and each detail its own descriptive heading, in reading order.
+   Never put split views inside `<details>`; a collapsed section is only for an optional full reference of a diagram that already fits.
+
+When the linter offers a Split Plan, start from its overview and details, then apply the semantic grouping and palette.
+Check the result against the original: every node, label, relationship and value must be recoverable from the views together.
+
+## Repair contract
+
+A repair keeps the diagram the caller supplied; it changes how the diagram reads, never what it says.
+
+- **Keep the diagram type.** Never translate a diagram into another Mermaid family to pass lint, cut complexity or dodge a renderer limit.
+  Splitting keeps the type in every view.
+  Change the type only when the caller explicitly authorizes it.
+- **When the native type cannot pass, keep it.** Report the remaining finding and the demonstrated limitation instead of claiming the repair is complete.
+- **Inventory before editing.** List the original's node identifiers, labels, kinds, descriptions, relationships with their arrow and cardinality semantics, annotations, ordered events, hierarchy roots and numeric values.
+- **Compare after editing.** Check the inventory against the complete output set, all views together.
+  Preserve parent-child relations, chronological sections and the order of events.
+  A missing fact is a defect in the repair, including one inherited from a Split Plan.
+- **Preferences for new diagrams are not repair constraints.** Choose a family freely when authoring; inherit it when repairing.
 
 ---
 
@@ -471,7 +516,7 @@ means the diagram is at fault. See `resources/render_troubleshooting.md`.
 | `resources/document-types/pr-review.md` | PR review companion: a visual diff of a change, section by section |
 | `resources/document-types/plan.md` | Implementation plan: proposed changes, laid out before the code exists |
 | `resources/document-types/educational.md` | Educational / illustrative guide: concept beats, monotonic build, shared palette, one-pager contract |
-| `resources/gfm_beta_diagrams.md` | Why `-beta` types fail on GFM hosts; render-to-PNG/SVG with sibling `.mmd` pattern; non-beta alternatives |
+| `resources/host_support.md` | Destination host capabilities, native fences first, and when an image is warranted |
 | `resources/color_theming.md` | Profile selection, categorical families, five shades, compound boundaries and renderer constraints |
 | `resources/color_palette_recipes.md` | Semantic category assignments using the selected profile |
 | `resources/color_host_themed_renderers.md` | Host-forced text, resolved surfaces and visual verification limits |
@@ -483,6 +528,5 @@ means the diagram is at fault. See `resources/render_troubleshooting.md`.
 | `scripts/design_profile.ts` | Read the selected design profile (or a bundled theme: osakanights, v2ai) as an `mmdc` config, a categorical palette, or native Slopstopper lint configuration |
 | `scripts/color_contrast.ts` | WCAG + APCA contrast calculator for arbitrary CSS color pairs (ad-hoc / stdin batch) |
 | `resources/themes/` | Bundled design-profiles builds: `osakanights` (the fallback) and `v2ai` |
-| `scripts/Makefile` | `make fix` + `make ci` SDLC loop plus `cli-demo` target showing the profile reader and the pair calculator |
 
 Worked before-and-after diagrams for every Mermaid family live in the published Slopstopper repository's `examples/` folder, beside its [rules reference](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md).

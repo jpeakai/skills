@@ -15,8 +15,7 @@ Consult it before creating, moving or renaming documentation.
 - Root ADR surface: file-per-decision in `docs/adrs/NNNN-slug.md`, shaped by `docs/adrs/TEMPLATE.md` and indexed by `docs/adrs/README.md` (explicitly requested, ADR-0013).
 - Scoped decisions: existing skill-local logs remain in their current layout and retain accepted arguments (observed).
 - Design-profiles decisions: file-per-decision in `skills/design-profiles/docs/adrs/DT-NNN-slug.md`, indexed by its `README.md`.
-  Fully superseded records leave the tree.
-  The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).
+  Fully superseded records move to `superseded/` beside the log, and the index row names the successor (explicitly requested).
 - Mermaidjs-diagrams decisions: file-per-decision in `skills/mermaidjs-diagrams/docs/adrs/MJ-NNN-slug.md`, indexed by its `README.md`.
   Fully superseded records leave the tree.
   The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).

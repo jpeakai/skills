@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: status colours use conventional hues, solved to AA text contrast
+description: Danger, warning and the other status roles keep hues readers already know
+tags: [colour, defaults]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-013: status colours use conventional hues, solved to AA text contrast
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-06 |
-| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting. Issue #63 (B3), 2026-12-06: the search start, reviewed on rendered status text for all five shipped brands |
-| **Relates to** | DT-008 (maximise contrast), DT-009 (OKLCH) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-008](DT-008-defaults-maximise-contrast.md) (maximise contrast).
+- [DT-009](DT-009-oklch-full-precision.md) (OKLCH).
 
 ## Decision
 

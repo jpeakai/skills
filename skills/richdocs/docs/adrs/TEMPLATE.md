@@ -1,11 +1,20 @@
-# RD-NNN: <the decision, as a short assertion>
+---
+type: Architecture Decision
+schemaVersion: 2
+title: State the decision as a short assertion
+description: A short routing summary without a final full stop
+tags: [documentation]
+status: proposed
+accepted_on:
+enforced_in:
+  - path/to/the/enforcing/surface
+---
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, YYYY-MM-DD |
-| **Provenance** | <the session, rehearsal, or research that forced it, named in prose> |
-| **Relates to** | <extends / supersedes / superseded by RD-NNN, or a one-clause relation, or `-`> |
-| **Enforced in** | <runtime surfaces only, comma-separated: `SKILL.md`, `scripts/<file>`> |
+# RD-NNN: State the decision as a short assertion
+
+## Relates to
+
+- Supersedes [RD-NNN](RD-NNN-slug.md) (what this record replaces; delete this section when there is no relation.)
 
 ## Decision
 
@@ -13,26 +22,26 @@
 
 #### Given
 
-<the context that holds today>
+Describe the context and relevant facts.
 
 #### We prefer
 
-<X>, over <Y>
+Name the preferred choice over the alternative.
 
 #### Because
 
-<why the preference follows from the context>
+Explain why the preference follows from the context.
 
 #### Unless
 
-<the condition that would invert the preference, or "never; this one is unconditional">
+Name the condition that would reopen the decision.
 
 ## Consequences
 
 ### Pros
 
-- <what is gained>
+- Describe the benefit.
 
 ### Cons
 
-- <what is paid>
+- Describe the cost.

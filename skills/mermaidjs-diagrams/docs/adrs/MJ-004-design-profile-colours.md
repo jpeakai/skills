@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: colours come from a design profile's theme.css, read by a local port of the resolver
+description: Diagrams read a profile's colours instead of curating their own
+tags: [colour]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/scripts/design_profile.ts
+  - skills/mermaidjs-diagrams/SKILL.md
+  - skills/mermaidjs-diagrams/resources/color_theming.md
+  - skills/mermaidjs-diagrams/resources/color_palette_recipes.md
+---
+
 # MJ-004: colours come from a design profile's theme.css, read by a local port of the resolver
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates ADR-008 and ADR-010 |
-| **Relates to** | MJ-005 (the bundled themes); design-profiles DT-001 (single producer), DT-002 (seed.css to theme.css), DT-016 (categorical colour is general) |
-| **Enforced in** | `scripts/design_profile.ts`, `SKILL.md`, `resources/color_theming.md`, `resources/color_palette_recipes.md` |
+## Relates to
+
+- [MJ-005](MJ-005-bundled-themes.md) (the bundled themes).
+- Design-profiles DT-001 (single producer), DT-002 (seed.css to theme.css), DT-016 (categorical colour is general).
 
 ## Decision
 

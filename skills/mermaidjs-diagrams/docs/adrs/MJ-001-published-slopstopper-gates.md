@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: every diagram gate runs from the published Slopstopper CLI, unpinned
+description: One published package runs every parse, complexity, contrast and prose check
+tags: [tooling, gates]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/SKILL.md
+  - skills/mermaidjs-diagrams/resources/contrast_tooling.md
+  - skills/mermaidjs-diagrams/scripts/package.json
+---
+
 # MJ-001: every diagram gate runs from the published Slopstopper CLI, unpinned
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates ADR-004, ADR-005, ADR-006 and ADR-009 |
-| **Relates to** | MJ-002 (what the contrast policy scores), MJ-003 (the checks it leaves to the calculator) |
-| **Enforced in** | `SKILL.md`, `resources/contrast_tooling.md`, `scripts/package.json` |
+## Relates to
+
+- [MJ-002](MJ-002-score-rendered-surfaces.md) (what the contrast policy scores).
+- [MJ-003](MJ-003-pair-calculator-stays.md) (the checks it leaves to the calculator).
 
 ## Decision
 
@@ -15,7 +27,9 @@
 
 The skill once carried its own complexity and contrast scripts.
 They were extracted into a tested, published package, now `@jpeakai/remark-lint-slopstopper`.
-It parses the MermaidJS syntax in every Markdown Code Fence with Mermaid's own parsers, scores visual complexity, and scores modelled text and connector contrast in light and dark, sequence diagrams included.
+It parses the MermaidJS syntax in every Markdown Code Fence with Mermaid's own parsers and scores visual complexity.
+
+It scores modelled text and connector contrast in light and dark, sequence diagrams included.
 It also carries Markdown structure and prose policies, and its CLI loads every custom policy group.
 A second local copy meant two gates that could disagree and every fix landing twice.
 

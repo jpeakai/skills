@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Name consumer-facing colour roles with shadcn's vocabulary
 description: shadcn names for shared colour roles, named extensions for the rest
 tags: [design-system, naming]
 status: accepted
 accepted_on: 2026-11-03
-provenance: Maintainer review of the osaka-shadcn comparison, after a showcase tag used the brand fill as text and the words accent and muted proved to mean different things in shadcn.
 enforced_in:
   - skills/design-profiles/scripts/profiles.ts
   - skills/design-profiles/scripts/shadcn_profile.ts
@@ -30,11 +30,25 @@ Design profiles must stay a superset of a shadcn preset.
 
 #### We prefer
 
-shadcn's names wherever shadcn has the role (background, foreground, card, muted, muted-foreground, primary, primary-foreground, border, ring), and named extensions in shadcn's grammar for the roles it lacks (link, faint-foreground, primary-subtle, border-strong, selected), over our own words for the same jobs
+shadcn's names wherever shadcn has the role:
+
+- background and foreground
+- card, muted and muted-foreground
+- primary and primary-foreground
+- border and ring
+
+Named extensions in shadcn's grammar for the roles it lacks:
+
+- link and faint-foreground
+- primary-subtle and border-strong
+- selected
+
+Over our own words for the same jobs.
 
 #### Because
 
-a word a reader already knows must not carry a different meaning and side effect, and one name per role lets a shadcn preset expand into a profile and back without translation
+A word a reader already knows must not carry a different meaning and side effect.
+One name per role lets a shadcn preset expand into a profile and back without translation.
 
 #### Unless
 

@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: diverging ramps span fixed lightness limits per mode
+description: Fixed lightness ends keep diverging steps readable in each mode
+tags: [colour]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-026: diverging ramps span fixed lightness limits per mode
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-06 |
-| **Provenance** | Issue #63 (B2): a value kept as built, reviewed on rendered ramps for all five shipped brands in both modes, 2026-12-06. The limits arrived with the original design-token import of 2026-11-02, which recorded no source |
-| **Relates to** | extends DT-017 (every surface painted), DT-013 (status hue and chroma for the negative and alternative ramps) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- Extends [DT-017](DT-017-every-surface-painted.md) (every surface painted).
+- Extends [DT-013](DT-013-status-colours-derivation.md) (status hue and chroma for the negative and alternative ramps).
 
 ## Decision
 

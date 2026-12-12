@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "The preferred ADR format is a template the skill carries, not just a layout"
 description: "The skill ships its own copy of the record template instead of describing one"
 tags: [adr]
 status: accepted
 accepted_on: 2026-08-25
-provenance: "Maintainer instruction, 2026-08-25; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
 enforced_in:
   - skills/adr/resources/adr_template.md
 ---

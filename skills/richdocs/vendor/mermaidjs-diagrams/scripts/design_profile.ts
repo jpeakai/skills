@@ -31,8 +31,16 @@ const HARNESSES = [".codex", ".claude"];
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 export const BUNDLED_THEMES = join(SCRIPT_DIR, "../resources/themes");
 export const PREBUILT_PROFILE = join(BUNDLED_THEMES, "osakanights", THEME_FILE);
-/** Mermaid keys that are config, not themeVariables. */
-const CONFIG_KEYS = ["theme", "look", "layout"];
+/** The mode-independent profile keys a fence carries; theme, text and plain surfaces are the
+ * host's. fontFamily is top-level config: Mermaid's directive sanitizer blanks any
+ * themeVariables value with a hyphen (`-apple-system`, `sans-serif`). */
+const FENCE_CONFIG = ["look", "layout", "fontFamily"] as const;
+const FENCE_VARIABLES = ["dropShadow", "nodeShadow", "useGradient"] as const;
+// Diagram types whose edge labels read better as SVG text: its box is drawn at half opacity, so
+// the host page shows through in either mode (DT-025). ER keeps HTML labels, which already pass.
+const SVG_LABELS = new Set(["flowchart", "graph", "stateDiagram", "stateDiagram-v2"]);
+/** Each categorical root at the primary-subtle alpha, for the diagram's own classDef lines. */
+const GROUP_TINT = /^groupTint-(\d+)$/;
 
 export type Vars = Record<string, string>;
 export type ThemeModes = Record<Mode, Vars>;
@@ -40,10 +48,11 @@ export interface Roots {
   project: string;
   home: string;
 }
-export interface MermaidConfig {
-  theme: string;
+export interface FenceConfig {
   look?: string;
   layout?: string;
+  fontFamily?: string;
+  htmlLabels?: false;
   themeVariables: Record<string, unknown>;
 }
 
@@ -95,17 +104,25 @@ export const resolveProfile = (name: string | null, skill: string, roots: Roots)
 };
 
 // ── theme.css reader ────────────────────────────────────────────────────────
+/** Nesting state while scanning CSS: parenthesis depth and the open quote, if any. */
+type Scan = { depth: number; quote: string };
+
+/** Advance the scan past one character that is not a top-level separator. */
+const step = (scan: Scan, ch: string | undefined): void => {
+  if (scan.quote) {
+    if (ch === scan.quote) scan.quote = "";
+  } else if (ch === '"' || ch === "'") scan.quote = ch;
+  else if (ch === "(") scan.depth++;
+  else if (ch === ")") scan.depth--;
+};
+
 /** Index of the next separator outside parentheses and quotes, or -1. */
 const next = (text: string, sep: string, from: number): number => {
-  let depth = 0;
-  let quote = "";
+  const scan: Scan = { depth: 0, quote: "" };
   for (let i = from; i < text.length; i++) {
     const ch = text[i];
-    if (quote) quote = ch === quote ? "" : quote;
-    else if (ch === '"' || ch === "'") quote = ch;
-    else if (ch === "(") depth++;
-    else if (ch === ")") depth--;
-    else if (ch === sep && depth === 0) return i;
+    if (!scan.quote && scan.depth === 0 && ch === sep) return i;
+    step(scan, ch);
   }
   return -1;
 };
@@ -228,26 +245,21 @@ const typed = (key: string, value: string): unknown => {
   return value;
 };
 
-/** An mmdc config for one mode: `--mermaid-theme`, `-look`, `-layout`, and every other
- * `--mermaid-*` as a themeVariable. A hyphen marks nesting: `xyChart-plotColorPalette`
- * is `themeVariables.xyChart.plotColorPalette`. The profile sets every key; this only reshapes. */
-export const mermaidConfig = (theme: ThemeModes, mode: Mode): MermaidConfig => {
-  const vars = surface(theme[mode], "mermaid");
-  const themeVariables: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(vars)) {
-    if (CONFIG_KEYS.includes(key)) continue;
-    const path = key.split("-");
-    const leaf = path.pop() ?? key;
-    let node = themeVariables;
-    for (const part of path) {
-      node[part] ??= {};
-      node = node[part] as Record<string, unknown>;
-    }
-    node[leaf] = typed(key, value);
-  }
-  const config: MermaidConfig = { theme: need(vars, "theme"), themeVariables };
-  if (vars.look) config.look = vars.look;
-  if (vars.layout) config.layout = vars.layout;
+/** The fence frontmatter config: only the profile keys that hold in both modes. The fence pins
+ * no theme, so the host's light or dark theme draws text, plain nodes and lines. */
+export const fenceConfig = (theme: ThemeModes, diagram: string): FenceConfig => {
+  if (!/^[A-Za-z][\w-]*$/.test(diagram)) throw new Error(`'${diagram}' is not a Mermaid diagram type`);
+  const light = surface(theme.light, "mermaid");
+  const dark = surface(theme.dark, "mermaid");
+  const same = (key: string): string => {
+    const value = need(light, key);
+    if (need(dark, key) !== value) throw new Error(`--mermaid-${key} differs between modes; a fence carries one value`);
+    return value;
+  };
+  const config: FenceConfig = { themeVariables: {} };
+  for (const key of FENCE_CONFIG) if (light[key] !== undefined) config[key] = same(key);
+  for (const key of FENCE_VARIABLES) config.themeVariables[key] = typed(key, same(key));
+  if (SVG_LABELS.has(diagram)) config.htmlLabels = false;
   return config;
 };
 
@@ -291,32 +303,101 @@ export const palette = (theme: ThemeModes, mode: Mode) => {
   };
 };
 
+/** The categorical slots whose root is the same in both modes, with its 16% tint. A fence is
+ * drawn in either mode, so it uses only these. */
+export const sharedTints = (theme: ThemeModes): { root: string; tint: string }[] => {
+  const light = surface(theme.light, "mermaid");
+  const dark = surface(theme.dark, "mermaid");
+  const shared = Object.keys(light)
+    .map((k) => GROUP_TINT.exec(k)?.[1])
+    .filter((id): id is string => id !== undefined)
+    .sort((a, b) => Number(a) - Number(b))
+    .filter((id) => light[`groupTint-${id}`] === dark[`groupTint-${id}`])
+    .map((id) => ({ root: toHex(need(theme.light, `categorical-${id}`)), tint: need(light, `groupTint-${id}`) }));
+  if (!shared.length) throw new Error("the profile has no --mermaid-groupTint-NN shared by both modes");
+  return shared;
+};
+
+/** One classDef per group: the 16% tint as fill and the root as outline, with no color:, so labels
+ * keep the host theme's text colour and the line suits both modes. */
+export const groupStyles = (theme: ThemeModes, names: readonly string[]): string[] => {
+  const tints = sharedTints(theme);
+  return names.map((name, i) => {
+    if (!/^[A-Za-z_][\w-]*$/.test(name)) throw new Error(`'${name}' is not a classDef name`);
+    const { root, tint } = tints[i % tints.length] as { root: string; tint: string };
+    return `classDef ${name} fill:${tint},stroke:${root},stroke-width:2px`;
+  });
+};
+
+/** A sequence diagram's boxes take the same tint as rgba(): `box` and `rect` reject 8-digit hex. */
+export const sequenceBoxes = (theme: ThemeModes, names: readonly string[]): string[] => {
+  const tints = sharedTints(theme);
+  return names.map((name, i) => {
+    const { tint } = tints[i % tints.length] as { root: string; tint: string };
+    const [r, g, b, a] = [1, 3, 5, 7].map((at) => Number.parseInt(tint.slice(at, at + 2), 16));
+    return `box rgba(${r}, ${g}, ${b}, ${Math.round(((a ?? 255) / 255) * 100) / 100}) ${name}`;
+  });
+};
+
 // ── CLI ─────────────────────────────────────────────────────────────────────
 const HELP = [
-  "Usage: design_profile.ts <command> [--design-profile NAME] [--mode light|dark]",
+  "Usage: design_profile.ts <command> [--design-profile NAME] [--diagram TYPE] [--mode light|dark] [--groups NAME,NAME,...] [--sequence]",
   "",
   "Read a design profile's theme.css (from the design-profiles skill) for Mermaid.",
   "With no --design-profile, .design-profiles/.default-profile names one.",
   "",
   "Commands:",
   "  status          Which theme.css resolves, or that the compiled OsakaNights applies",
-  "  mermaid-config  Print an mmdc config (theme, look, layout, themeVariables) for --mode",
+  "  mermaid-config  Print the fence frontmatter config for --diagram: what holds in both modes, no theme",
   "  lint-config     Print native Slopstopper remark JSON configuration",
   "  palette         Print the categorical roots and their five shades as hex for --mode",
+  "  group-styles    Print one classDef per --groups name: a 16% tint fill and its root outline",
   "",
   "Options:",
   "  --design-profile NAME  Profile name; resolves ./.design-profiles, ~/.design-profiles, skill tiers,",
   "                        then a bundled theme (osakanights, v2ai)",
-  "  --mode MODE            light or dark (default: the profile's --default-mode)",
+  "  --diagram TYPE         mermaid-config, required: the fence's diagram type as its first line names it,",
+  "                        such as flowchart, stateDiagram-v2 or erDiagram",
+  "  --mode MODE            palette: light or dark (default: the profile's --default-mode)",
+  "  --groups NAME,...      group-styles: your own classDef names, comma-separated, such as web,orders,billing.",
+  "                        Each takes the next shared palette colour, in order (default: group01..group10)",
+  "  --sequence             group-styles: print sequence box lines; --groups are the box labels",
   "  -h, --help             Show this help and exit",
 ].join("\n");
+
+type CliValues = { mode?: string; groups?: string; sequence?: boolean; diagram?: string };
+
+/** Group names from --groups, or the shared defaults group01..group10. */
+const groupNames = (groups: string | undefined): string[] =>
+  groups?.split(",").map((n) => n.trim()) ??
+  Array.from({ length: 10 }, (_, i) => `group${String(i + 1).padStart(2, "0")}`);
+
+/** Every command that reads a loaded theme: all of them except status. */
+const themeCommand = (command: string, theme: ThemeModes, values: CliValues): string => {
+  if (command === "lint-config") return JSON.stringify(lintConfig(theme), null, 2);
+  if (command === "palette") {
+    const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
+    return JSON.stringify(palette(theme, mode), null, 2);
+  }
+  // A fence is drawn in either mode, so its config and group lines take no --mode.
+  if (values.mode !== undefined) throw new Error(`${command} takes no --mode: a fence serves both modes`);
+  if (command === "group-styles") {
+    return (values.sequence ? sequenceBoxes : groupStyles)(theme, groupNames(values.groups)).join("\n");
+  }
+  if (values.diagram === undefined)
+    throw new Error("mermaid-config needs --diagram TYPE: the config depends on the diagram type");
+  return JSON.stringify(fenceConfig(theme, values.diagram), null, 2);
+};
 
 export const main = (argv: string[], roots: Roots = { project: process.cwd(), home: homedir() }): string => {
   const { values, positionals } = parseArgs({
     args: argv,
     options: {
       "design-profile": { type: "string" },
+      diagram: { type: "string" },
       mode: { type: "string" },
+      groups: { type: "string" },
+      sequence: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
     },
     allowPositionals: true,
@@ -324,7 +405,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
   });
   const command = positionals[0];
   if (values.help || command === undefined) return HELP;
-  if (!["status", "mermaid-config", "lint-config", "palette"].includes(command))
+  if (!["status", "mermaid-config", "lint-config", "palette", "group-styles"].includes(command))
     throw new Error(`unknown command '${command}'`);
   const path = resolveProfile(values["design-profile"] ?? null, SKILL, roots);
   if (command === "status") {
@@ -332,11 +413,7 @@ export const main = (argv: string[], roots: Roots = { project: process.cwd(), ho
       ? "profile: compiled osakanights (resources/themes/osakanights/theme.css)"
       : `profile: ${path}`;
   }
-  const theme = loadProfile(path ?? PREBUILT_PROFILE);
-  if (command === "lint-config") return JSON.stringify(lintConfig(theme), null, 2);
-  const mode = values.mode === undefined ? defaultMode(theme) : asMode(values.mode);
-  if (command === "palette") return JSON.stringify(palette(theme, mode), null, 2);
-  return JSON.stringify(mermaidConfig(theme, mode), null, 2);
+  return themeCommand(command, loadProfile(path ?? PREBUILT_PROFILE), values);
 };
 
 if (import.meta.main) {

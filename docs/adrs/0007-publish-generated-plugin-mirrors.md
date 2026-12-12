@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Publish generated plugin mirrors on main before creating release tags
 description: Feature PRs carry canonical sources while publication automation commits validated plugin copies
 tags: [release]
 status: accepted
 accepted_on: 2026-12-06
-provenance: Maintainer requirement to keep generated plugin updates outside feature PRs.
 enforced_in:
   - .github/workflows/tag-plugin-versions.yml
   - tools/plugin-ci/src/plugin_ci/commands/plugin_mirrors.py

@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Author each plugin version once and derive the harness manifest versions
 description: A PR bumps only the plugin-root plugin.json; plugin sync writes that version into the Claude and Codex manifests
 tags: [release]
 status: accepted
 accepted_on: 2026-12-09
-provenance: Maintainer request in issue 127 after parallel PRs conflicted on the same version bump across three manifests per plugin.
 enforced_in:
   - tools/plugin-ci/src/plugin_ci/commands/manifests.py
   - tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py
@@ -30,11 +30,14 @@ Each plugin carries three manifests with one shared version, so a version bump t
 
 #### We prefer
 
-the plugin-root `plugin.json` as the only authored version, with plugin sync writing it into `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`, over authoring the same version in all three manifests
+The plugin-root `plugin.json` as the only authored version.
+Plugin sync writes it into `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json`.
+Over authoring the same version in all three manifests.
 
 #### Because
 
-a bump becomes a one-line change per plugin, the main-branch publisher already regenerates and commits generated output before tagging, and every other manifest field stays authored
+A bump becomes a one-line change per plugin.
+The main-branch publisher already regenerates and commits generated output before tagging, and every other manifest field stays authored.
 
 #### Unless
 

@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: worked examples are Slopstopper's; the local gallery, Iconify catalogue and evals leave the skill
+description: The skill points at the package's examples instead of keeping its own
+tags: [documentation]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/SKILL.md
+---
+
 # MJ-007: worked examples are Slopstopper's; the local gallery, Iconify catalogue and evals leave the skill
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates the gallery, Iconify and evals clauses of ADR-011 |
-| **Relates to** | MJ-001 (the package that now owns the examples), MJ-006 (the render wrapper that left at the same time) |
-| **Enforced in** | `SKILL.md` |
+## Relates to
+
+- [MJ-001](MJ-001-published-slopstopper-gates.md) (the package that now owns the examples).
+- [MJ-006](MJ-006-mmdc-rendering.md) (the render wrapper that left at the same time).
 
 ## Decision
 

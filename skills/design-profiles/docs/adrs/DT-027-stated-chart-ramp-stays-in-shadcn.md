@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: a stated chart ramp stays in shadcn's five variables; the walk is always brand-led
+description: A stated chart ramp never re-roots the categorical palette
+tags: [colour, categorical]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+  - skills/design-profiles/scripts/shadcn_profile.ts
+---
+
 # DT-027: a stated chart ramp stays in shadcn's five variables; the walk is always brand-led
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-06 |
-| **Provenance** | Issue #63 (B5), decided by the maintainer on a rendered comparison of fernline with and without a hand-written chart ramp, 2026-12-06 |
-| **Relates to** | supersedes in part DT-006 (the preset's chart ramp seeding the walk); extends DT-005 (a seed may state any value), DT-014 (the walk), DT-015 (the shades) |
-| **Enforced in** | `scripts/profiles.ts`, `scripts/shadcn_profile.ts` |
+## Relates to
+
+- Sets how far the chart ramp of a [DT-006](DT-006-preset-string-seed.md) preset reaches.
+- Extends [DT-005](DT-005-seed-overrides-any-value.md) (a seed may state any value).
+- Extends [DT-014](DT-014-golden-walk-derivation.md) (the walk).
+- Extends [DT-015](DT-015-categorical-shades-derivation.md) (the shades).
 
 ## Decision
 

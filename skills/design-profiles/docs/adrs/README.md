@@ -3,6 +3,7 @@
 One file per decision, `DT-NNN-slug.md`, in the shape of [TEMPLATE.md](TEMPLATE.md).
 Together they describe the current design.
 Check these before changing a curation rule or asking the maintainer to decide again.
+
 An accepted decision is changed only by a new record that supersedes it, with links both ways.
 A superseded record moves to `superseded/` and keeps its file name.
 Proposed records hold the derivations of the reasonable defaults, open for revisiting.

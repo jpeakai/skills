@@ -6,7 +6,7 @@ description: "Explicit prefix-number-slug names, and Terms of Art from GLOSSARY.
 tags: [adr]
 status: accepted
 accepted_on: 2026-12-11
-provenance: "Maintainer instruction in the review of PR #135, 2026-12-09; awaiting the Maintainer's acceptance"
+provenance: "Maintainer instruction in the review of PR #135, 2026-12-09"
 enforced_in:
   - skills/adr/SKILL.md
   - skills/adr/resources/adr_template.md

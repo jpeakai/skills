@@ -341,6 +341,7 @@ Qualify an ambiguous stem word with its domain, such as Markdown Frontmatter or 
 
 Two Accepted Decision Records or Principles in one Value System whose decisions compete over the same subject.
 It resolves through a new record that supersedes one or both records whole.
+It also resolves through a Maintainer refining and rewording the existing Accepted Decision Records or Principles.
 
 ## Theme Construction
 
@@ -361,5 +362,5 @@ Its output ships as Generated Files in `skills/richdocs/assets/`; the project it
 
 ## Value System
 
-The Accepted Decision Records of a repo together with its installed Principles.
+The collective term for Accepted Decision Records and Principles.
 ADR Coherence and the concise-decisions skill's due diligence flag its NotAccepted records and Tension.

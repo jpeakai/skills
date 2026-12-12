@@ -19,8 +19,8 @@ A Proposed record is NotAccepted: its exact wording is not an approved decision 
 | [ADR-27-define-an-accepted-argument](0027-define-an-accepted-argument.md) | An accepted record's argument is everything supersession may not touch | Accepted, 2026-10-24 |
 | [ADR-28-the-skill-carries-no-evals](0028-the-skill-carries-no-evals.md) | The skill carries no evals | Accepted, 2026-10-24 |
 | [ADR-31-agents-guarded-maintainer-curates](0031-agents-guarded-maintainer-curates.md) | Immutability binds Agents, and the Maintainer curates the decision set | Proposed, NotAccepted |
-| [ADR-32-validate-severity-for-human-review](0032-validate-severity-for-human-review.md) | ADR Validate fails only on broken structure, and reports what needs a human as a warning | Proposed, NotAccepted |
+| [ADR-32-validate-severity-for-human-review](0032-validate-severity-for-human-review.md) | ADR Validate fails only on broken structure, and reports what needs a human as a warning | Accepted, 2026-12-12 |
 | [ADR-33-supersession-is-whole-and-collected](0033-supersession-is-whole-and-collected.md) | Supersession is whole, superseded records move aside, and the Maintainer compacts | Accepted, 2026-12-11 |
 | [ADR-34-explicit-names-and-glossary-review](0034-explicit-names-and-glossary-review.md) | Records are named explicitly, and a Proposed record reviews itself against the glossary | Accepted, 2026-12-11 |
-| [ADR-35-validate-audit-coherence-three-modes](0035-validate-audit-coherence-three-modes.md) | ADR Validate checks structure, ADR Audit checks application, and ADR Coherence checks Tension | Proposed, NotAccepted |
-| [ADR-36-records-declare-a-schema-version](0036-records-declare-a-schema-version.md) | Records and templates declare a schema version, and every schema change is a major version | Proposed, NotAccepted |
+| [ADR-35-validate-audit-coherence-three-modes](0035-validate-audit-coherence-three-modes.md) | ADR Validate checks structure, ADR Audit checks application, and ADR Coherence checks Tension | Accepted, 2026-12-12 |
+| [ADR-36-records-declare-a-schema-version](0036-records-declare-a-schema-version.md) | Records and templates declare a schema version, and every schema change is a major version | Accepted, 2026-12-12 |

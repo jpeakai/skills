@@ -4,9 +4,9 @@ schemaVersion: 1
 title: "Records and templates declare a schema version, and every schema change is a major version"
 description: "A schemaVersion in the Markdown Frontmatter lets ADR Validate find stale templates and records"
 tags: [adr]
-status: proposed
-accepted_on:
-provenance: "Maintainer review of PR #135, 2026-12-11; awaiting the Maintainer's acceptance"
+status: accepted
+accepted_on: 2026-12-12
+provenance: "Maintainer review of PR #135, 2026-12-11"
 enforced_in:
   - skills/adr/scripts/adr_validate.py
   - skills/adr/resources/adr_template.md

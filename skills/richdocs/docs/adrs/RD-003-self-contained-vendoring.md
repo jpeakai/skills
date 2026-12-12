@@ -4,7 +4,7 @@ schemaVersion: 2
 title: richdocs is self-contained; it vendors what it operates with and never references sibling skills
 description: What richdocs operates with is copied in, so it works alone
 tags: [architecture, vendoring]
-status: accepted, superseded in part by RD-024
+status: accepted
 accepted_on: 2026-12-03
 enforced_in:
   - skills/richdocs/SKILL.md
@@ -17,7 +17,7 @@ enforced_in:
 
 - [RD-004](RD-004-vendored-stencil-zip.md) (the same posture for the stencil zip).
 - [RD-017](RD-017-unpinned-slopstopper-gate.md) (the gate is a published package).
-- Superseded in part by [RD-024](RD-024-showcase-construction-from-seed.md) (the showcase calls the installed design-profiles skill for the theme construction).
+- [RD-024](RD-024-showcase-construction-from-seed.md) (the exempt showcase runs design-profiles for the theme construction).
 
 ## Decision
 
@@ -49,11 +49,15 @@ A directory a harness scans holds exactly one registrable entrypoint, so anythin
 
 The capability is a versioned, published package rather than another skill's files; then richdocs runs the package (RD-017).
 
+The showcase is exempt: it is a visual regression check, not the main part of richdocs.
+It may run the installed design-profiles skill (RD-024).
+Rendering a document still uses only the `theme.css` that design-profiles outputs.
+
 ## Consequences
 
 ### Pros
 
-- richdocs works wherever it is copied, with no sibling skill present.
+- richdocs renders documents wherever it is copied, with no sibling skill present.
 - The plugin validation asserts no `SKILL.md` survives below a composed skill's root, so a forgotten rename fails in CI.
 
 ### Cons

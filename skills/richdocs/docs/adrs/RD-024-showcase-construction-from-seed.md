@@ -15,7 +15,7 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes in part [RD-003](RD-003-self-contained-vendoring.md) (richdocs calls one sibling skill, design-profiles, for the theme construction).
+- Uses the showcase exemption in [RD-003](RD-003-self-contained-vendoring.md) to run design-profiles.
 - [RD-023](RD-023-showcase-visual-test-bench.md) (the Sankey every brand shows).
 - Replaces the generated construction file [RD-010](RD-010-one-theme-css-per-page.md) and [RD-016](RD-016-built-in-brands.md) name.
 - Applies design-profiles DT-001 and DT-002.

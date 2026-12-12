@@ -10,7 +10,7 @@ A fully superseded record leaves the tree: its row stays, reserving the id, name
 |---|---|---|
 | [RD-001](RD-001-companion-not-replacement.md) | the Markdown is canonical; the HTML is a regenerable companion | Accepted, 2026-12-03 |
 | [RD-002](RD-002-companion-stops-below-rung-4.md) | richdocs ships generic tools; a doc that needs routing or views graduates to its own SPA | Accepted, 2026-12-03 |
-| [RD-003](RD-003-self-contained-vendoring.md) | richdocs is self-contained; it vendors what it operates with and never references sibling skills | Accepted, 2026-12-03; superseded in part |
+| [RD-003](RD-003-self-contained-vendoring.md) | richdocs is self-contained; it vendors what it operates with and never references sibling skills | Accepted, 2026-12-03 |
 | [RD-004](RD-004-vendored-stencil-zip.md) | the stencil pack is a vendored zip, loaded in memory | Accepted, 2026-12-03 |
 | [RD-005](RD-005-pinned-cdn-lazy-loads.md) | JS libraries load from exact CDN pins, lazily, never vendored | Accepted, 2026-12-03 |
 | [RD-006](RD-006-evals-deferred.md) | evals are deferred; the deterministic gate ships first | Accepted, 2026-12-03 |

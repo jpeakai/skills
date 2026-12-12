@@ -17,6 +17,7 @@ enforced_in:
 ## Relates to
 
 - [ADR-0017](0017-reply-grammar-is-two-prose-lines.md) makes the reply footer's grammar the canonical semantics.
+- [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md) sets where the routes are named.
 
 ## Decision
 
@@ -39,7 +40,7 @@ A complete text adapter with a reply footer, over a compressed "fallback" render
 Environment degradation changes *where the answer is typed*.
 Requirement degradation is never an adapter's call.
 
-- `session-feed.md` renders all nine sections; TBD routes render as a table, which *is* the route preview card there.
+- `session-feed.md` renders all nine sections, and its reply footer names the TBD routes (ADR-0030).
 - `codex.md` routes to it in every Codex mode, and records what remains unverified about Plan mode.
 - The reply grammar is the canonical semantics that structured pickers must also honour.
 - Replies are parsed leniently, with or without a colon or dash after the letter, and in either case.

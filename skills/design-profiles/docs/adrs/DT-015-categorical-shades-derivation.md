@@ -18,6 +18,7 @@ enforced_in:
 - [DT-009](DT-009-oklch-full-precision.md) (OKLCH).
 - [DT-014](DT-014-golden-walk-derivation.md) (the roots).
 - [DT-016](DT-016-categorical-colour-general.md) (categorical colour is general).
+- [DT-027](DT-027-stated-chart-ramp-stays-in-shadcn.md) (a stated chart ramp stays in shadcn's variables).
 
 ## Decision
 
@@ -43,7 +44,7 @@ Shades are `--palette-NN-1` to `--palette-NN-5`; shade 1 is the root.
 shadcn's `chart-1` to `chart-5` are root 01's shades, and `data-chart-palette="NN"` on a container points them at root NN's.
 
 Ratios rather than absolute differences, so a dark root's shades stay above zero lightness.
-A preset seed transfers its own ramp's absolute offsets instead (DT-006).
+A preset seed uses the same ratios; its own chart ramp reaches only `--chart-1` to `--chart-5` (DT-027).
 Over a fixed absolute ramp per hue, or no tonal families.
 
 #### Because

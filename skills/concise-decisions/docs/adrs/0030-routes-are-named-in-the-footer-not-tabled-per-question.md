@@ -19,6 +19,7 @@ enforced_in:
 ## Relates to
 
 - Sets where the routes of [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md) are named.
+- Sets how the session feed of [ADR-0006](0006-text-feed-is-a-first-class-adapter.md) shows the routes.
 
 ## Decision
 

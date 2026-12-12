@@ -2,9 +2,9 @@
 type: Architecture Decision
 schemaVersion: 2
 title: The escape hatch is a route family, and `defer` is a partial decision
-description: A new "I can't answer yet" joins the route table with a what-happens-next and a decision status, never as a fourth ordinary option
+description: A new "I can't answer yet" joins the route family with a what-happens-next and a decision status, never as a fourth ordinary option
 tags: [routes]
-status: accepted, superseded in part by ADR-0030
+status: accepted
 accepted_on: 2026-08-23
 enforced_in:
   - skills/concise-decisions/SKILL.md
@@ -16,7 +16,8 @@ enforced_in:
 
 ## Relates to
 
-- Extended by [ADR-0009](0009-defer-logs-the-whole-question-as-a-ticket.md), which makes `defer` write a whole ticket; partially superseded by [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md).
+- Extended by [ADR-0009](0009-defer-logs-the-whole-question-as-a-ticket.md), which makes `defer` write a whole ticket.
+- [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md) (where a question names the routes).
 
 ## Decision
 
@@ -38,7 +39,7 @@ Answering a question and making a decision are different acts, and only one of t
 
 One option that routes to a named family, over a single free-text "other".
 
-A new kind of "I can't answer yet" joins the route table with a *what happens next* and a *decision status*.
+A new kind of "I can't answer yet" joins the route family with a *what happens next* and a *decision status*.
 It never joins as a fourth ordinary option.
 
 - The routes are the family below:
@@ -61,8 +62,7 @@ Flattening them into "other" loses which one was meant.
 #### Unless
 
 Never; this one is unconditional.
-A harness that cannot present the routes on an option routes to the session feed, where they render as a table (ADR-0006).
-*(Table clause superseded by [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md).)*.
+A harness that cannot present the routes on an option routes to the session feed, where the reply footer names them (ADR-0030).
 
 ## Consequences
 
@@ -73,4 +73,4 @@ A harness that cannot present the routes on an option routes to the session feed
 
 ### Cons
 
-- Every question carries a route table, which is a section that most answers will not use.
+- Every question names the routes, which most answers will not use.

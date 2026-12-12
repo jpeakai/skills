@@ -15,7 +15,7 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes in part [DT-006](DT-006-preset-string-seed.md) (the preset's chart ramp seeding the walk).
+- Sets how far the chart ramp of a [DT-006](DT-006-preset-string-seed.md) preset reaches.
 - Extends [DT-005](DT-005-seed-overrides-any-value.md) (a seed may state any value).
 - Extends [DT-014](DT-014-golden-walk-derivation.md) (the walk).
 - Extends [DT-015](DT-015-categorical-shades-derivation.md) (the shades).

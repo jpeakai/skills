@@ -20,7 +20,7 @@ generated: { by: human:maintainer, at: 2026-12-07T00:00:00Z }
 
 ## Relates to
 
-- Supersedes the quality configuration clause of [ADR-0008](0008-self-contained-repository-tools.md) (Tools still own their manifests, lockfiles, commands, tests and maintenance instructions.)
+- Shares quality configuration between the Tools of [ADR-0008](0008-self-contained-repository-tools.md) (Tools still own their manifests, lockfiles, commands, tests and maintenance instructions.)
 
 ## Decision
 

@@ -18,7 +18,7 @@ enforced_in:
 
 ## Relates to
 
-- Partially supersedes [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md) (the session feed "render as a table" clause).
+- Sets where the routes of [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md) are named.
 
 ## Decision
 
@@ -29,7 +29,7 @@ enforced_in:
 A reply footer and a picker option that already name every route, and a resource that defines each one.
 
 Every question carried a "TBD: answer without deciding" table of six routes, each with a per-decision "what happens next" line.
-ADR-0003 already listed the cost: a section that most answers will not use.
+It was a section that most answers will not use.
 
 The maintainer, reviewing the template: the TBD route table "does not need to be in the question template".
 The table lengthened every briefing for an answer the user rarely gives, while the footer's route line already lets the user give it.

@@ -18,7 +18,7 @@ The index below lists every one; open a file only when you need its argument.
 |---|---|---|---|
 | [ADR-0001](0001-two-surfaces-briefing-then-answer-channel.md) | A question is two surfaces: a briefing, then one answer channel | Reasoning material stays in the body; only the choice moves into the answer surface | accepted |
 | [ADR-0002](0002-no-cheap-question-form.md) | There is no cheap question form | A variant that removes a section is a defect. Shrink content, never structure | accepted |
-| [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md) | The escape hatch is a route family, and `defer` is a partial decision | A new "I can't answer yet" joins the route table with a what-happens-next and a decision status, never as a fourth ordinary option | accepted, superseded in part by ADR-0030 |
+| [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md) | The escape hatch is a route family, and `defer` is a partial decision | A new "I can't answer yet" joins the route family with a what-happens-next and a decision status, never as a fourth ordinary option | accepted |
 | [ADR-0004](0004-shapes-and-harnesses-are-separate-lazy-files.md) | Shapes and harnesses are separate lazy files | Every-shape rules live in `SKILL.md` or the template; one-harness rules live in its adapter. Delete restatements | accepted |
 | [ADR-0005](0005-no-multi-select-composing-options-become-permutations.md) | Multi-select is never used; composing options become permutations | When a surface cannot carry per-option reasoning, change the question shape, not the requirement | accepted |
 | [ADR-0006](0006-text-feed-is-a-first-class-adapter.md) | The text feed is a first-class adapter | Environment degradation changes where the answer is typed; requirement degradation is never an adapter's call | accepted |
@@ -63,9 +63,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0045](0045-zoom-out-before-framing.md) | Zoom out before framing: purposes decide before local rules | If the components' purposes answer it, act; a gate that conflicts with the goal is a bug, not a decision | accepted |
 | [ADR-0046](0046-each-re-ask-escalates.md) | Each re-ask escalates: plainer, harsher, more reviewed | Each pass at the same problem gets a shorter lead and twice the review rounds of the pass before | accepted |
 
-ADR-0030 supersedes the table clause of ADR-0003.
-*Adding an ADR* below describes partial supersession.
-No ADR has been superseded whole, and no ADR's decision has been rewritten.
+No ADR has been superseded.
 The literature that corroborates or contests these records lives in [../research.md](../research.md).
 
 ## Compliance map
@@ -130,10 +128,9 @@ Open the named surfaces and confirm they say what that ADR's `We prefer` clauses
 2. Name it `NNNN-short-name.md` with the next number.
    Add a row to the index **and** a row to the compliance map.
 3. Link a supersession both ways.
-   - **Whole:** once a human accepts the new ADR, set the earlier one's `status` to `superseded by ADR-NNNN`.
-   - **One clause:** append `superseded in part by ADR-NNNN` to the earlier `status` and name the clause in both `Relates to` sections.
-     Mark the affected clause with a parenthetical note pointing forward.
-   - Either way, the earlier ADR's argument and remaining clauses stay exactly as written, and both sides describe the relation with the same word.
+   - Supersession is whole, never of one clause: the new ADR restates whatever still holds.
+   - Once a human accepts the new ADR, set the earlier one's `status` to `superseded by ADR-NNNN` and move it to `superseded/`.
+   - The earlier ADR's argument stays exactly as written.
 4. Write the ruling that forced it, in the user's own words, into `Given`.
    There is no ledger to promote from and none to leave evidence in (ADR-0020).
 5. Change the runtime surfaces named in `enforced_in` in the same commit.

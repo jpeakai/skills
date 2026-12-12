@@ -4,7 +4,7 @@ schemaVersion: 2
 title: Organise repository automation as self-contained CLI Tool subprojects
 description: Focused Tools own their environments, commands, tests and maintenance instructions
 tags: [tooling]
-status: accepted, superseded in part by ADR-0012
+status: accepted
 accepted_on: 2026-12-06
 enforced_in:
   - tools/AGENTS.md
@@ -18,7 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 
 ## Relates to
 
-- Superseded in part by [ADR-0012](0012-shared-skill-make-standard.md) (the quality configuration clause; Tool Makefiles include the shared make/ fragments.)
+- [ADR-0012](0012-shared-skill-make-standard.md) (Tools share their quality configuration through the make/ fragments.)
 
 ## Decision
 
@@ -50,4 +50,4 @@ multiple Tools need a shared runtime package whose ownership and dependency cont
 
 ### Cons
 
-- Each Tool maintains its own dependency lockfile and quality configuration.
+- Each Tool maintains its own dependency lockfile.

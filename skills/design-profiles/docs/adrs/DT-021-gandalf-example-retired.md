@@ -16,7 +16,7 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes in part [DT-019](DT-019-exact-brands-test-defaults.md) (gandalf as a shipped seed and a scraped brand under test).
+- Removes one scraped brand from [DT-019](DT-019-exact-brands-test-defaults.md).
 
 ## Decision
 

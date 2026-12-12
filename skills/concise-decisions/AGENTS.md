@@ -75,8 +75,8 @@ The index carries every Lens *and* a compliance map of every `enforced_in` surfa
 Open a file only for its argument.
 
 Accepted ADRs are immutable in substance: supersede with a new file and a cross-link, never an edit.
-Supersession may be partial: a later ADR can retire one clause and leave the rest standing.
-It is recorded in the earlier ADR's `status` and `Relates to` section plus a forward marker on the affected bullet, never by rewriting the clause.
+Supersession is whole, never partial: the later ADR restates whatever still holds.
+It is recorded in the earlier ADR's `status` and `Relates to` section, and the earlier file moves to `superseded/`.
 Reformatting to a new template shape is not a change of mind.
 
 Immutability binds Agents: an Agent never rewrites an accepted argument on its own initiative.

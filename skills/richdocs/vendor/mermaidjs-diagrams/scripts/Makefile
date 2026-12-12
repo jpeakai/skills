@@ -8,7 +8,7 @@
 # design_profile reads a design profile for Mermaid: a port of the design-profiles
 # resolver, since this skill never imports another skill's code.
 THIS_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
-MAKE_DIR := $(abspath $(THIS_DIR)../../../make)
+MAKE_DIR := $(abspath $(THIS_DIR)../../../../../make)
 
 include $(MAKE_DIR)/bun-ts.mk
 include $(MAKE_DIR)/ci.mk

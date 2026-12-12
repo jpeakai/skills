@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: State the decision as a short assertion
 description: A short routing summary without a final full stop
 tags: [documentation]
 status: proposed
 accepted_on:
-provenance: Describe the requirement or evidence behind the decision.
 enforced_in:
   - path/to/the/enforcing/surface
 ---

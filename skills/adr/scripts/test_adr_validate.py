@@ -608,7 +608,11 @@ def test_a_record_behind_its_template_is_stale(repo: Path) -> None:
 def test_records_at_the_template_version_pass(repo: Path) -> None:
     write(repo, "adrs/TEMPLATE.md", versioned("# ADR-NNNN: template\n", adr_validate.SCHEMA_VERSION))
     for number, slug in ((1, "the-first-decision"), (2, "the-second-decision")):
-        write(repo, f"adrs/{number:04d}-{slug}.md", versioned(record(number, slug.replace("-", " ")), 1))
+        write(
+            repo,
+            f"adrs/{number:04d}-{slug}.md",
+            versioned(record(number, slug.replace("-", " ")), adr_validate.SCHEMA_VERSION),
+        )
     assert schema_hits(repo) == []
 
 
@@ -624,6 +628,36 @@ def test_a_superseded_record_is_never_schema_stale(repo: Path) -> None:
     supersede_first(repo)
     hits = [f["where"] for f in findings(repo) if f["code"] == "WarningADRSchemaRecordStale"]
     assert hits and not any("superseded/" in where for where in hits)
+
+
+# ── prefixed file names and the status field ────────────────────────────
+
+
+def prefixed(number: int, title: str, status: str = "accepted") -> str:
+    """A `DT-` record in Markdown Frontmatter whose title and description mention the word status."""
+    body = record(number, title).split("\n", 1)[1].replace("**Status**", "**Field**")
+    head = f"---\ntitle: Status colours\ndescription: How status reads\nstatus: {status}\n---\n\n"
+    return f"{head}# DT-{number:03d}: {title}\n{body}"
+
+
+def test_a_surface_of_prefixed_files_is_discovered(repo: Path) -> None:
+    write(repo, "lib/adrs/DT-001-the-first-choice.md", prefixed(1, "first choice"))
+    assert "lib/adrs" in [str(s.path) for s in adr_validate.discover(repo)]
+
+
+def test_a_prefixed_file_name_is_a_valid_name(repo: Path) -> None:
+    write(repo, "lib/adrs/DT-001-the-first-choice.md", prefixed(1, "first choice"))
+    assert not [f for f in findings(repo) if f["check"] == "name" and "lib/" in f["where"]]
+
+
+def test_a_dangling_link_to_a_prefixed_file_is_reported(repo: Path) -> None:
+    text = prefixed(1, "first choice") + "\nSee [it](DT-009-not-a-file.md).\n"
+    write(repo, "lib/adrs/DT-001-the-first-choice.md", text)
+    assert "ErrorADRRelationsDanglingLink" in [f["code"] for f in findings(repo)]
+
+
+def test_the_status_field_wins_over_a_title_naming_status() -> None:
+    assert adr_validate.status_of(prefixed(1, "first choice", "proposed")) == "proposed"
 
 
 # ── filters ──────────────────────────────────────────────────────────────

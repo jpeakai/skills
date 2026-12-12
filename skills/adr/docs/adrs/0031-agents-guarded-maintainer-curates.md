@@ -4,9 +4,9 @@ schemaVersion: 1
 title: "Immutability binds Agents, and the Maintainer curates the decision set"
 description: "An Agent never rewrites an accepted record unasked; the Maintainer may amend, merge or remove records"
 tags: [adr]
-status: proposed
-accepted_on:
-provenance: "issue #113 and the review of PR #111, 2026-12-09; awaiting the Maintainer's acceptance"
+status: accepted
+accepted_on: 2026-12-12
+provenance: "issue #113 and the review of PR #111, 2026-12-09"
 enforced_in:
   - AGENTS.md
   - skills/adr/SKILL.md

@@ -1,0 +1,49 @@
+---
+type: Architecture Decision
+schemaVersion: 1
+title: "The ADR template is metadata, the decision lens, and consequences"
+description: "A record holds metadata, the Given, We prefer, Because and Unless lens, and consequences"
+tags: [adr]
+status: accepted
+accepted_on: 2026-10-05
+provenance: "Maintainer instruction, 2026-10-05; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
+enforced_in:
+  - skills/adr/resources/adr_template.md
+---
+
+# ADR-16: The ADR template is metadata, the decision lens, and consequences
+
+## Relates to
+
+- Defines the record shape that [ADR-8-skill-carries-its-record-template](0008-skill-carries-its-record-template.md) ships.
+- Extended by [ADR-17-every-layout-carries-its-template](0017-every-layout-carries-its-template.md).
+
+## Decision
+
+### The lens
+
+#### Given
+
+[adr_decision_theory.md](../../resources/adr_decision_theory.md) defines what a decision record captures.
+A `Lens` sorts `Facts` through a `Value System` into a `Decisional Balance` of Pros and Cons.
+A `Regulating Condition` names when the preference inverts.
+[adr_compliance_theory.md](../../resources/adr_compliance_theory.md) reasons from that shape: a `Tension` resolves through the `Given` and `Unless` clauses of the records it joins.
+
+#### We prefer
+
+A template of metadata, `## Decision` with Given, We prefer, Because and Unless headings, then `## Consequences`, in plain punctuation, over extra summary and problem fields.
+
+#### Because
+
+A template field must earn its place by carrying information no other field carries.
+A field that restates another, or that an Agent added because a template had a slot for it, is removed.
+
+#### Unless
+
+A proposed field carries information no existing field holds.
+
+## Consequences
+
+### Pros
+
+- Each record states its decision once, through one lens.

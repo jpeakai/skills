@@ -15,6 +15,7 @@ Choose deliberately: they have opposite sources of truth.
 The librarian treats either as a **dialect line**, so it sits at rung 3 of the authority ladder.
 A repo that has declared or consistently demonstrated one is compliant.
 The other is never a finding against it.
+
 Generated files are never findings at all.
 They are build artifacts, exempt from naming and placement smells.
 A stale one is a content-quality question this skill does not judge.
@@ -56,7 +57,8 @@ Every generated file carries a "do not edit; regenerate" banner naming the gener
 Three capabilities plain markdown cannot offer.
 If a repo wants none of them, it does not want this arrangement.
 
-**1. Typed relations.** Prose cross-references (`"supersedes the earlier decision"`, `"relies on this"`) become `{relation, target, note}` over a closed vocabulary of paired inverses:
+**1. Typed relations.**
+Prose cross-references (`"supersedes the earlier decision"`, `"relies on this"`) become `{relation, target, note}` over a closed vocabulary of paired inverses:
 
 ```yaml
 relates_to:
@@ -76,22 +78,24 @@ The pairing lets a validator check symmetry.
 That surfaces one-way references no reader would notice.
 Expect it to find some on first run: that is the point, and they are gaps in the record set rather than migration artifacts.
 
-**2. Field-level linting.** A JSON Schema with `additionalProperties: false` turns a typo in a key into an error rather than a silently ignored field.
+**2. Field-level linting.**
+A JSON Schema with `additionalProperties: false` turns a typo in a key into an error rather than a silently ignored field.
 Constrain what is worth constraining: an id pattern, a closed `status` vocabulary, `minItems: 1` on the consequences a record must state.
 
-**3. Derived views that cannot drift.** An index and a relation graph generated from the same fields that render the markdown cannot disagree with the records.
+**3. Derived views that cannot drift.**
+An index and a relation graph generated from the same fields that render the markdown cannot disagree with the records.
 
 ### Invariants
 
-- **The generated markdown's argument must be byte-identical to what a human would have written.** Verify it, do not assume it.
-- **Templates own presentation; the schema owns structure.** A change to how a record reads is a template change and touches no record.
-- **A field only a template reads still belongs in the schema.** Undeclared fields are how a generator grows a second, undocumented contract.
-- **Metadata beats a title heading.** Putting the title in frontmatter rather than an H1 shortens every query path by one segment.
+- **The generated markdown's argument must be byte-identical to what a human would have written.**
+  Verify it, do not assume it.
+- **Templates own presentation; the schema owns structure.**
+  A change to how a record reads is a template change and touches no record.
+- **A field only a template reads still belongs in the schema.**
+  Undeclared fields are how a generator grows a second, undocumented contract.
+- **Metadata beats a title heading.**
+  Putting the title in frontmatter rather than an H1 shortens every query path by one segment.
   No root heading nests the whole document (see the path rule below).
-
-One fully-specified instance of this arrangement exists for decision records: the named **`okf-yaml`** ADR surface.
-It fixes the schema, the relation vocabulary, the bundle layout and the finding table, and it belongs to the `adr` skill.
-When the document set is decision records, point at `/adr setup okf-yaml` or `/adr migrate okf-yaml`; use the generic arrangement above when it is not.
 
 ### Migration
 
@@ -101,13 +105,15 @@ Migrating existing records into this arrangement is an opt-in APPLY operation wi
 - every anchor still resolving
 - the generated markdown diffed against the originals before the originals are touched
 
-One conversion is inherently one-way and must be called out before it runs: **turning prose relations into typed edges loses the phrasing.** `"Feeds the verdict in REC-0008"` becomes `see_also REC-0008 (feeds the verdict)`.
+One conversion is inherently one-way and must be called out before it runs: **turning prose relations into typed edges loses the phrasing.**
+`"Feeds the verdict in REC-0008"` becomes `see_also REC-0008 (feeds the verdict)`.
 The nuance survives in `note`; the sentence does not.
 Report the exact list of affected records and let the user accept it.
 
 ## Arrangement B: indexed markdown
 
-The markdown stays authoritative and a YAML index is generated beside it, so the corpus becomes queryable without changing how anyone writes. `scripts/md2yaml.ts` produces the index; its `--check` mode is the gate.
+The markdown stays authoritative and a YAML index is generated beside it, so the corpus becomes queryable without changing how anyone writes.
+`scripts/md2yaml.ts` produces the index; its `--check` mode is the gate.
 
 ### The design rule
 
@@ -158,7 +164,8 @@ sections:                 # a SEQUENCE: document order is meaning
 
 ### Querying
 
-`path` is a dotted address, so a query selects a section directly instead of recursing. `--json` emits the same index for `jq`; the YAML works with `yq` unchanged.
+`path` is a dotted address, so a query selects a section directly instead of recursing.
+`--json` emits the same index for `jq`; the YAML works with `yq` unchanged.
 
 ```sh
 # every value of one metadata-table row, across a corpus
@@ -205,14 +212,19 @@ The difference is usually a construct the reconstruction does not model (setext 
 
 ## Known gotchas
 
-- **YAML implicit typing.** An unquoted `2026-08-30` parses as a date, not a string, so a JSON Schema `"type": "string"` rejects it.
+- **YAML implicit typing.**
+  An unquoted `2026-08-30` parses as a date, not a string, so a JSON Schema `"type": "string"` rejects it.
   Validate the JSON projection, not the raw load.
   Same family as the Norway problem (`NO` → `false`), which bites country codes and single-letter values.
-- **A heading is content, not a label.** Flattening a heading to text loses `` `code` `` and emphasis.
+- **A heading is content, not a label.**
+  Flattening a heading to text loses `` `code` `` and emphasis.
   Only the slug should use flattened text.
-- **Content before the first heading is not an edge case.** In any format whose title is metadata, the document opens with a block and no heading above it.
+- **Content before the first heading is not an edge case.**
+  In any format whose title is metadata, the document opens with a block and no heading above it.
   A parser that assumes a heading comes first drops it silently.
-- **Over-blunt schema rules.** A rule banning `.` to enforce "no trailing full stop" fails any value containing a path like `~/.config`.
+- **Over-blunt schema rules.**
+  A rule banning `.` to enforce "no trailing full stop" fails any value containing a path like `~/.config`.
   Anchor the pattern.
-- **A second toolchain is a real cost.** A generator in a language the repo does not otherwise use adds an install step, a lint config, and a CI job.
+- **A second toolchain is a real cost.**
+  A generator in a language the repo does not otherwise use adds an install step, a lint config, and a CI job.
   Say so when recommending; the answer is often to port the generator to the repo's own language rather than to skip the arrangement.

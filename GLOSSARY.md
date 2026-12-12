@@ -46,6 +46,8 @@ flowchart LR
     MF["Markdown Frontmatter"]:::record
     MJF["MermaidJS Frontmatter"]:::record
     RB["RichBlock"]:::info
+    CMP["ADR Compaction"]:::rule
+    NA["NotAccepted"]:::info
     PR["Principle"]:::rule
     PR -- packaged as --> CS
     T -- validates --> P
@@ -81,6 +83,9 @@ flowchart LR
     MCF -- carries --> MJF
     DP -- styles --> MJF
     RB -- is a --> MCF
+    M -- runs --> CMP
+    CMP -- purges superseded --> DR
+    NA -- flags --> DR
     AN["Anchor"]:::record
     RTK["Research Track"]:::pipeline
     LT["Lateral Track"]:::pipeline
@@ -96,6 +101,28 @@ flowchart LR
     classDef pipeline fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
     classDef record fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
 ```
+
+## ADR Audit
+
+The adr skill's check that a repo applies its Accepted Decision Records.
+One subagent per record looks for where the record applies and whether the repo follows it.
+It runs ADR Coherence first, and stops on any Tension; it reports a violation only when a fresh verifier subagent cannot clear it.
+
+## ADR Coherence
+
+The adr skill's cross-check of a Value System: subagents compare its Decision Records and Principles with each other to find Decisions in Tension.
+It also asks each record whether it decides how something is implemented now, or plays historian and restates exposition.
+It runs ADR Validate first, and raises a Gap only against an ambiguity the caller supplies.
+
+## ADR Compaction
+
+The Maintainer-driven clean-up of a decision log: purging its `superseded/` folder, and optionally renumbering or renamespacing its Decision Records.
+An Agent compacts only on the Maintainer's explicit instruction.
+
+## ADR Validate
+
+The adr skill's structural self-check of a decision log, from each record's shape to the index's coverage.
+It is a script with an exit code, so it gates CI; ADR Audit and ADR Coherence run it before any subagent reads a record.
 
 ## Agent
 
@@ -144,6 +171,11 @@ The design-profiles skill builds it from one `seed.css` into one `theme.css`, wh
 
 The declared documentation layout and naming conventions in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
+## Finding Code
+
+The TitleCase name of one finding, `{Severity}ADR{Check}{Condition}`, such as `ErrorADRTensionConflict`.
+The severity is `Error` or `Warning`; it replaces a coloured emoji or a bare severity word in output, tables and diagrams.
+
 ## Generated File
 
 A file produced from an authoritative source by a documented regeneration command.
@@ -184,6 +216,12 @@ It is not Markdown Frontmatter; always say which one is meant.
 
 Review feedback that lacks actionable evidence or distracts from the pull request's intent.
 The resulting lesson improves the filter for future reviews.
+
+## NotAccepted
+
+The flag raised on a Proposed Decision Record by ADR Validate, ADR Audit and ADR Coherence.
+The record may be committed, but its exact wording is not an approved decision.
+Only a human moves it to Accepted, after reading it.
 
 ## Plugin
 
@@ -252,6 +290,11 @@ The extensions are:
 A shadcn theme-variable name used for a colour role on every consumer-facing surface, such as `primary` or `muted-foreground`.
 A plain name is a background; its `-foreground` partner is the text that sits on it.
 
+## Schema Version
+
+The whole number a Decision Record and its surface's `TEMPLATE.md` declare as `schemaVersion`, naming the record shape they follow.
+Every change to the shape is the next version, and ADR Validate warns on a template or record behind it.
+
 ## Sequential Scheme
 
 A color palette used to represent ordered magnitude.
@@ -289,6 +332,17 @@ Name it Skill CI or the `ci` target, never a "gate": that word has become filler
 The absolute parent directory of an installed Canonical Skill, written `{SKILLS_ROOT}` in skill instructions.
 Agents resolve it from the Harness-supplied skill location or the installed `SKILL.md` path, never from a Harness directory name.
 
+## Term of Art
+
+A word with one defined meaning in this repository's ubiquitous language, written in Title Case and defined in this glossary.
+Qualify an ambiguous stem word with its domain, such as Markdown Frontmatter or MermaidJS Frontmatter.
+
+## Tension
+
+Two Accepted Decision Records or Principles in one Value System whose decisions compete over the same subject.
+It resolves through a new record that supersedes one or both records whole.
+It also resolves through a Maintainer refining and rewording the existing Accepted Decision Records or Principles.
+
 ## Theme Construction
 
 The record of how one Design Profile build turns a seed.css into theme.css.
@@ -305,3 +359,8 @@ Each Tool owns its dependencies, lockfile, tests, README and agent instructions,
 
 The dev-time Vite and shadcn project under `web/richdocs-ui/` that produces the richdocs page bundles.
 Its output ships as Generated Files in `skills/richdocs/assets/`; the project itself never ships.
+
+## Value System
+
+The collective term for Accepted Decision Records and Principles.
+ADR Coherence and the concise-decisions skill's due diligence flag its NotAccepted records and Tension.

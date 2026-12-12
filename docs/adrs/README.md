@@ -57,7 +57,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 
 ## Scoped decision logs
 
-- [ADR skill](../../skills/adr/AGENTS.md#adr-log)
+- [ADR skill](../../skills/adr/docs/adrs/README.md)
 - [Blindspots skill](../../skills/blindspots/docs/adrs/README.md)
 - [CLI skill](../../skills/cli/AGENTS.md#adr-log)
 - [Concise Decisions skill](../../skills/concise-decisions/docs/adrs/README.md)

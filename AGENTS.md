@@ -43,11 +43,16 @@
   Propose a change as a new superseding record with reciprocal relations.
   The Maintainer curates the decision set and may amend, merge or remove records; apply such a change only on their explicit instruction and approval.
   Add each record to [docs/adrs/README.md](docs/adrs/README.md) in the same change.
+- Write every new decision record as Proposed, in any decision log.
+  Only a human sets Accepted, after reading the record; a request to make the change does not approve its wording.
+  Never mark another record superseded by a Proposed record.
+  A stated rule always wins over a pattern in existing records.
 - Run `uv run --project tools/plugin-ci plugin-ci validate` and `uv run pytest` after composition or publication changes.
 - Maintain repository CLI subprojects under `tools/` following [tools/AGENTS.md](tools/AGENTS.md).
   Run `make tools-ci` after Tool changes.
-- Run `make docs-ci` after authored documentation changes.
-  It includes every canonical skill README and checks Mermaid parsing, complexity and contrast.
+- Run `make docs-ci` and `make docs-changed` after authored documentation changes.
+  `make docs-ci` includes every canonical skill README and checks Mermaid parsing, complexity and contrast.
+  `make docs-changed` runs the full checks on every Markdown file the branch changes, so a touched file is fixed whole.
 - Run the affected skill's `scripts/Makefile` gate when changing its executable code.
 - `make ci` expects committed authored files and permits regenerated plugin changes.
   During uncommitted work, run its applicable component checks and report their actual results.

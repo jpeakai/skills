@@ -40,7 +40,7 @@ In Claude Code:
 /librarian index docs/          # curate queryable YAML siblings for a document set
 ```
 
-The ADR surface's contents (record shape, setup, migration, `okf-yaml`, compliance) belong to the `adr` skill.
+The ADR surface's contents (record shape, setup, migration, compliance) belong to the `adr` skill.
 The librarian checks only that the surface exists and is linked, and points at `/adr setup` or `/adr audit`.
 
 Driving the indexer directly (no agent needed):

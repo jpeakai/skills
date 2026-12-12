@@ -12,16 +12,16 @@
 8. The collective term for `ADRs` (and `Principles`) can be termed `Value System`.
 9. A `Principle` is like an `ADR` but codified as a `principle-*` agent skill which is a portable `Decision` within a `Value System`.
 10. When `concise-decisions` is performing `Due Dilligence`, it is an event to audit the `Value System`.
-11. The `adr` skill also has an audit function which should also act as a self-check event of the Value System
-12. The above two events should identify and flag: `Tension`, `ProposedNotAccepted` ADRs.
+11. The `adr` skill's `coherence` mode, `ADR Coherence`, is the other event that audits the `Value System`; it runs the structural `ADR Validate` first.
+12. The above two events should identify and flag: `Tension`, `NotAccepted` ADRs.
 13. It does not make sense to proactively find all `Gaps` as we would flag everything in the universe that is undecided.
     So a `Gap` is only raised in the context of a `Specific Ambiguity`.
 14. The `Given` / `Unless` clauses give permission for `ADRs` to be `Superseded` and the `Value System` to evolve.
-15. `ProposedNotAccepted` is a form of non-compliance and a stronger way of building the system to force the human-in-the-loop accountability.
+15. `NotAccepted` is a form of non-compliance and a stronger way of building the system to force the human-in-the-loop accountability.
 
-## Flagging ProposedNotAccepted
+## Flagging NotAccepted
 
-Flagging ProposedNotAccepted non-compliance is also a teaching and coaching moment.
+Flagging NotAccepted non-compliance is also a teaching and coaching moment.
 Remind the user:
 
 > AI can not be held liable for the acceptance of these decisions.

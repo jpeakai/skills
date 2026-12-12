@@ -23,7 +23,8 @@ Every project must carry these, regardless of size:
 
 Presence alone is not compliance: key documents must reference each other.
 
-- **AGENTS.md → ADR surface.** The AGENTS.md must point at the sibling ADR surface with a "check before you ask" instruction.
+- **AGENTS.md → ADR surface.**
+  The AGENTS.md must point at the sibling ADR surface with a "check before you ask" instruction.
   When facing ambiguity, the agent consults existing decisions and self-answers before raising an open question.
   New binding decisions are recorded back as ADRs.
 - **Root AGENTS.md → `docs/CONVENTIONS.md`** when that file exists (see [conventions_template.md](conventions_template.md)).
@@ -32,23 +33,40 @@ Presence alone is not compliance: key documents must reference each other.
     - (a) *cross-reference naming*: new identifiers, docs, and prose use the glossary's canonical terms, never ad-hoc synonyms
     - (b) *keep it current*: when a new domain term enters the conversation or the code, add it to the glossary in the same change.
       The glossary only works as a shared-language contract if the agent file makes both obligations explicit.
-- **README → CONTRIBUTING.** The README links contributors onward; it never absorbs contributor policy.
-- **CONTRIBUTING → CODING_STANDARDS, and AGENTS.md → CODING_STANDARDS.** Both point at it with a "follow before writing code" line; neither restates a standard.
+- **README → CONTRIBUTING.**
+  The README links contributors onward; it never absorbs contributor policy.
+- **CONTRIBUTING → CODING_STANDARDS, and AGENTS.md → CODING_STANDARDS.**
+  Both point at it with a "follow before writing code" line; neither restates a standard.
   CONTRIBUTING owns *how a change gets accepted*; CODING_STANDARDS owns *what the code in that change looks like*.
-- **README as hub.** A thin root README routes to detailed docs that live near the code they describe.
+- **README as hub.**
+  A thin root README routes to detailed docs that live near the code they describe.
   Every non-trivial directory earns a `README.md` index (GitHub renders it as the free landing page).
-- **ADR index → every scoped log.** Where ADR logs federate into subtrees, the root index links every scoped log, so a decision is reachable from one entry point.
-- **ADR immutability.** Accepted decisions are never rewritten; a new decision supersedes with a cross-link.
+- **ADR index → every scoped log.**
+  Where ADR logs federate into subtrees, the root index links every scoped log, so a decision is reachable from one entry point.
+- **ADR immutability.**
+  An Agent never rewrites an accepted decision on its own initiative; a new decision supersedes with a cross-link.
+  The Maintainer may amend, merge or remove records, and an Agent applies such a change only on their explicit instruction and approval.
+  The adr skill holds the full rule.
 
 ## 3. Recognised locations and precedence
 
 GitHub resolves community health files by precedence: **`.github/` first, then repo root, then `docs/`**, and the first match wins.
 Practical split:
 
-- **Human-first files stay at root**: `README.md`, `LICENSE`, `CHANGELOG.md`, and usually `CONTRIBUTING.md`.
+- **Human-first files stay at root**:
+  - `README.md`
+  - `LICENSE`
+  - `CHANGELOG.md`
+  - usually `CONTRIBUTING.md`
+
   Large projects keep `CONTRIBUTING.md` at root as a signpost into deeper contributor docs.
 - **Machine/process files go in `.github/`**: `CODEOWNERS`, `FUNDING.yml`, issue/PR templates (location mandatory), workflows.
-- **`SECURITY.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `GOVERNANCE.md`**: any of the three recognised locations, and root or `.github/` are both fine.
+- **These go in any of the three recognised locations**, and root or `.github/` are both fine:
+  - `SECURITY.md`
+  - `CODE_OF_CONDUCT.md`
+  - `SUPPORT.md`
+  - `GOVERNANCE.md`
+
   A *fourth* location (e.g. `docs/community/`) breaks platform surfacing and is a placement finding.
 - **`CHANGELOG.md`**: root, Keep-a-Changelog format is the de facto standard.
 
@@ -75,7 +93,8 @@ Practical split:
 ## 5. Agent-file conventions
 
 - **AGENTS.md is the canonical agent file** (cross-harness standard, Linux Foundation, 60k+ repos), and every instruction lives in it.
-- **CLAUDE.md is a one-line import stub.** Claude Code reads CLAUDE.md natively, not AGENTS.md, so each AGENTS.md has a sibling CLAUDE.md whose entire content is `@AGENTS.md`.
+- **CLAUDE.md is a one-line import stub.**
+  Claude Code reads CLAUDE.md natively, not AGENTS.md, so each AGENTS.md has a sibling CLAUDE.md whose entire content is `@AGENTS.md`.
   No harness-specific extras and no symlink: anything beyond the import line is a finding, and the content moves into AGENTS.md.
 - **Router, not warehouse**: target under ~200 lines at root.
   It carries exact build/test commands, layout by directory purpose, hard "never" boundaries, and *pointers* into `docs/`.
@@ -104,7 +123,8 @@ Both compliant; the repo declares its pick in `docs/CONVENTIONS.md`:
   A scoped log sits beside each subtree it governs, and the nearest log up the tree wins.
 - **File-per-decision** (`adrs/` or `docs/adr/` or `docs/decisions/`): diffable, linkable, explicit supersession; the scale default.
   Carry an index (`README.md` table: number, title, status, date).
-**Layout is where records live; format is what one record looks like.** The two are separate dialect lines, and a repo declares each.
+**Layout is where records live; format is what one record looks like.**
+  The two are separate dialect lines, and a repo declares each.
 
 The librarian checks only that the surface exists, sits where the dialect says, and is linked from AGENTS.md.
 Everything inside it belongs to the `adr` skill: the record format, setting a surface up, migrating between layouts, and the compliance audit.

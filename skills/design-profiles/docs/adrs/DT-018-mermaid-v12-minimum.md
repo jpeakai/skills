@@ -4,7 +4,7 @@ schemaVersion: 2
 title: Mermaid v12 is the minimum supported major version
 description: Profiles paint and test against Mermaid 12 only
 tags: [mermaid]
-status: accepted, superseded in part by DT-022
+status: accepted
 accepted_on: 2026-12-02
 enforced_in:
   - skills/design-profiles/scripts/profiles.ts
@@ -18,8 +18,7 @@ enforced_in:
 - [DT-016](DT-016-categorical-colour-general.md) (categorical colour is general).
 - [DT-017](DT-017-every-surface-painted.md) (every surface painted).
 - [DT-020](DT-020-typescript-runtime.md) (Node 22.12 or later).
-- Superseded in part by [DT-022](DT-022-mermaid-redux-colour-themes.md) (the redux colour themes replace `base`).
-- Its `base` theme restored by [DT-023](DT-023-mermaid-frontmatter-base-group-tints.md).
+- [DT-023](DT-023-mermaid-frontmatter-base-group-tints.md) (how a profile sets the `base` theme).
 
 ## Decision
 

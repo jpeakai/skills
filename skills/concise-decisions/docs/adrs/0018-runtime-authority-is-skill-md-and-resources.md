@@ -4,7 +4,7 @@ schemaVersion: 2
 title: Runtime authority is `SKILL.md` and `resources/`; everything else is dev-time
 description: A document not loaded during a run cannot constrain the run, only the people editing what is loaded
 tags: [records]
-status: accepted, superseded in part by ADR-0020
+status: accepted
 accepted_on: 2026-08-24
 enforced_in:
   - skills/concise-decisions/SKILL.md
@@ -15,7 +15,7 @@ enforced_in:
 ## Relates to
 
 - Why [ADR-0010](0010-headings-index-the-hierarchy-of-information.md) gives every ADR an `enforced_in` field instead of a Compliance section.
-- Superseded in part by [ADR-0020](0020-the-adr-log-is-the-only-knowledge-store.md) (the carve-out).
+- [ADR-0020](0020-the-adr-log-is-the-only-knowledge-store.md) (the ADR log is the only knowledge store).
 
 ## Decision
 
@@ -59,8 +59,6 @@ Write it for them, and make it point at what it governs.
   - principles
   - extension checklist
   - known gotchas
-- The skill's own adjudications remain a searchable record for step 2: the one runtime use of a dev-time file.
-  *(Superseded by [ADR-0020](0020-the-adr-log-is-the-only-knowledge-store.md): the carve-out was the loophole, the ledger is gone, and the rule now holds with no exception.)*
 
 #### Because
 

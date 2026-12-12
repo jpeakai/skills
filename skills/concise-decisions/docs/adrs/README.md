@@ -23,7 +23,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0005](0005-no-multi-select-composing-options-become-permutations.md) | Multi-select is never used; composing options become permutations | When a surface cannot carry per-option reasoning, change the question shape, not the requirement | accepted |
 | [ADR-0006](0006-text-feed-is-a-first-class-adapter.md) | The text feed is a first-class adapter | Environment degradation changes where the answer is typed; requirement degradation is never an adapter's call | accepted |
 | [ADR-0007](0007-five-question-check-is-the-acceptance-rubric.md) | The five-question check is the acceptance rubric | Grade a question cold from the answer surface, not against how it reads with full context in mind | accepted |
-| [ADR-0008](0008-check-decision-records-before-asking.md) | Decision records are searched before any question is ranked | The first cost of a question is a search, not a sentence. No `Checked:` line means you are not ready to ask | accepted, superseded in part by ADR-0020 |
+| [ADR-0008](0008-check-decision-records-before-asking.md) | Decision records are searched before any question is ranked | The first cost of a question is a search, not a sentence. No `Checked:` line means you are not ready to ask | accepted |
 | [ADR-0009](0009-defer-logs-the-whole-question-as-a-ticket.md) | `defer`/`handoff` logs the entire question as a backlog ticket | A TBD route leaves behind everything needed to take its next step without the agent present, content, never a pointer | accepted |
 | [ADR-0010](0010-headings-index-the-hierarchy-of-information.md) | Headings index the hierarchy of information in an ADR | Every part a reader returns to needs a name. Prefer a heading over a bold run-in when the part is read out of order | accepted |
 | [ADR-0011](0011-lens-grammar-given-prefer-because-unless.md) | A lens is written `Given` / `We prefer` / `Because` / `Unless` | A lens without an `Unless` is an assertion, not a decision, and cannot be safely reused when the context moves | accepted |
@@ -33,7 +33,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0015](0015-the-briefing-is-scanned-not-read.md) | The briefing is scanned, not read | Assume the reader lands mid-document. Labels and self-describing titles are how they find their place; prose is not | accepted |
 | [ADR-0016](0016-the-cascade-carries-the-lens-not-only-the-choice.md) | The cascade carries the lens, not only the choice | An answer resolves its own question; the reasoning resolves questions nobody has asked yet | accepted |
 | [ADR-0017](0017-reply-grammar-is-two-prose-lines.md) | The reply grammar is two prose lines, and a bare route name is a valid answer | A reply grammar is instructions to a person, not a parser spec. Write the sentence, then accept what they type | accepted |
-| [ADR-0018](0018-runtime-authority-is-skill-md-and-resources.md) | Runtime authority is `SKILL.md` and `resources/`; everything else is dev-time | A document not loaded during a run cannot constrain the run, only the people editing what is loaded | accepted, superseded in part by ADR-0020 |
+| [ADR-0018](0018-runtime-authority-is-skill-md-and-resources.md) | Runtime authority is `SKILL.md` and `resources/`; everything else is dev-time | A document not loaded during a run cannot constrain the run, only the people editing what is loaded | accepted |
 | [ADR-0019](0019-ranking-is-shown-not-only-performed.md) | The ranking is shown, not only performed | Claiming a question is the most important one is not evidence. Name what it outranks | accepted |
 | [ADR-0020](0020-the-adr-log-is-the-only-knowledge-store.md) | The ADR log is the only knowledge store; there is no adjudications ledger | One store, or none. Write the ruling where the rule lives, or do not write it | accepted |
 | [ADR-0021](0021-ask-only-what-records-and-precedents-leave-open.md) | Ask only what records and precedents leave open | Never offer an option a record forbids, and never ask what precedent settles. The question is the residue | accepted |
@@ -63,7 +63,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0045](0045-zoom-out-before-framing.md) | Zoom out before framing: purposes decide before local rules | If the components' purposes answer it, act; a gate that conflicts with the goal is a bug, not a decision | accepted |
 | [ADR-0046](0046-each-re-ask-escalates.md) | Each re-ask escalates: plainer, harsher, more reviewed | Each pass at the same problem gets a shorter lead and twice the review rounds of the pass before | accepted |
 
-ADR-0020 supersedes one clause each of ADR-0018 and ADR-0008, and ADR-0030 supersedes the table clause of ADR-0003.
+ADR-0030 supersedes the table clause of ADR-0003.
 *Adding an ADR* below describes partial supersession.
 No ADR has been superseded whole, and no ADR's decision has been rewritten.
 The literature that corroborates or contests these records lives in [../research.md](../research.md).

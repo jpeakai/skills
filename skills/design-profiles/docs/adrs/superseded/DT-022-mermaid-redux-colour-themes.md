@@ -17,10 +17,10 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes in part [DT-018](DT-018-mermaid-v12-minimum.md) (the `base` theme as the theme a profile pins).
-- Extends [DT-016](DT-016-categorical-colour-general.md) (categorical colour).
-- Extends [DT-017](DT-017-every-surface-painted.md) (every surface painted).
-- Superseded by [DT-023](DT-023-mermaid-frontmatter-base-group-tints.md) (MermaidJS Frontmatter drops the arrays, so base with group tints).
+- Departed from the `base` theme of [DT-018](../DT-018-mermaid-v12-minimum.md), which DT-023 keeps.
+- Extends [DT-016](../DT-016-categorical-colour-general.md) (categorical colour).
+- Extends [DT-017](../DT-017-every-surface-painted.md) (every surface painted).
+- Superseded by [DT-023](../DT-023-mermaid-frontmatter-base-group-tints.md) (MermaidJS Frontmatter drops the arrays, so base with group tints).
 
 ## Decision
 

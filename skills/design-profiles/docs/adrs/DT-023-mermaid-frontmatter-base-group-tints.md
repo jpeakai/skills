@@ -17,8 +17,8 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes [DT-022](DT-022-mermaid-redux-colour-themes.md) (the redux colour themes and their arrays).
-- Restores [DT-018](DT-018-mermaid-v12-minimum.md)'s `base` theme.
+- Supersedes [DT-022](superseded/DT-022-mermaid-redux-colour-themes.md) (the redux colour themes and their arrays).
+- Keeps [DT-018](DT-018-mermaid-v12-minimum.md)'s `base` theme.
 - Extends [DT-012](DT-012-brand-roles-derivation.md) (the primary-subtle alpha).
 - Extends [DT-016](DT-016-categorical-colour-general.md) (categorical colour).
 - Extends [DT-017](DT-017-every-surface-painted.md) (every surface painted).

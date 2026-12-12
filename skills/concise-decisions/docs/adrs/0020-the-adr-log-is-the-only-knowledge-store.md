@@ -14,7 +14,8 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes one clause each of [ADR-0018](0018-runtime-authority-is-skill-md-and-resources.md) (the carve-out) and [ADR-0008](0008-check-decision-records-before-asking.md) (backend 3).
+- Closes the exception [ADR-0018](0018-runtime-authority-is-skill-md-and-resources.md) once made for the ledger.
+- Sets what backend 3 of [ADR-0008](0008-check-decision-records-before-asking.md) holds.
 
 ## Decision
 
@@ -52,8 +53,8 @@ Write the ruling where the rule lives, or do not write it.
 - A user override during a run goes straight to a new ADR in the same turn, quoting the user in `Given`.
   The surface named in `Enforced in` changes with it.
   There is no staging area between the ruling and the ADR.
-- Decision-record backend 3, set by [ADR-0008](0008-check-decision-records-before-asking.md), loses its third clause.
-  It is the user's prior feedback this session and persisted memory, and nothing of this skill's own.
+- Decision-record backend 3, set by [ADR-0008](0008-check-decision-records-before-asking.md), is the user's prior feedback this session and persisted memory.
+  It holds nothing of this skill's own.
   ADR-0008's rule that the search runs before ranking is untouched.
 - `SKILL.md` and `resources/` are the only runtime authority, now with no exception.
 

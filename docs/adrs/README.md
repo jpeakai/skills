@@ -65,7 +65,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - [CLI skill](../../skills/cli/AGENTS.md#adr-log)
 - [Concise Decisions skill](../../skills/concise-decisions/docs/adrs/README.md)
 - [Design profiles](../../skills/design-profiles/docs/adrs/README.md)
-- [Gooddocs skill](../../skills/gooddocs/AGENTS.md)
+- [Gooddocs skill](../../skills/gooddocs/docs/adrs/README.md)
 - [Librarian skill](../../skills/librarian/AGENTS.md#adr-log)
 - [Mermaid diagrams](../../skills/mermaidjs-diagrams/docs/adrs/README.md)
 - [Richdocs](../../skills/richdocs/docs/adrs/README.md)

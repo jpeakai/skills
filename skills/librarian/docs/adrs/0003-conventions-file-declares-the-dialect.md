@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Docs/CONVENTIONS.md is the declared-dialect surface, and init describes rather than prescribes"
 description: "Init writes docs/CONVENTIONS.md by describing what the repo already does"
 tags: [librarian]
@@ -12,24 +13,41 @@ enforced_in:
 
 # ADR-3: Docs/CONVENTIONS.md is the declared-dialect surface, and init describes rather than prescribes
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 No standard docs-conventions filename exists in the wild.
 The role is filled piecemeal by `.adr-dir` (tiny pointer), GitLab's docs-about-docs directory (human meta-doc), and site-generator navs (machine manifests).
 The maintainer wants one file the root CLAUDE.md can reference so agents learn the local dialect before filing anything.
 
-## Decision
+#### We prefer
 
-Adopt `docs/CONVENTIONS.md` as this skill's convention: free-form markdown (AGENTS.md philosophy, no schema) holding Dialect lines, a path→charter→audience Layout map, naming rules, and greppable pointers.
-Init mode generates it by *describing observed practice*, marking baseline-defaulted lines for veto, and wires the root CLAUDE.md reference in the same change.
+`docs/CONVENTIONS.md` as this skill's convention, over a schema or a machine manifest.
+It is free-form markdown (AGENTS.md philosophy, no schema).
+It holds Dialect lines, a path→charter→audience Layout map, naming rules, and greppable pointers.
 
-## Consequences
+Init mode generates it by *describing observed practice*, over prescribing one.
+It marks baseline-defaulted lines for veto, and wires the root CLAUDE.md reference in the same change.
 
-The layout map becomes the misplacement oracle for all future audits.
-The evidence file honestly records that this is a defined convention composing precedents, not an adopted industry standard.
-
-## Lens
+#### Because
 
 When the skill needs a repo to declare something, the declaration is markdown a human can edit and veto.
 It is generated from what the repo already does.
 It is never a schema, and never a prescription written before observation.
+
+#### Unless
+
+Never; this one is unconditional.
+
+## Consequences
+
+### Pros
+
+- The layout map becomes the misplacement oracle for all future audits.
+
+### Cons
+
+- The evidence file honestly records that this is a defined convention composing precedents, not an adopted industry standard.

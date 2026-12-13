@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "The skill judges location, never content"
 description: "The skill reports where content belongs, never whether it is good"
 tags: [librarian]
@@ -11,31 +12,47 @@ enforced_in:
 
 # ADR-1: The skill judges location, never content
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The maintainer runs separate skills for content quality (drift/staleness, prose, within-one-file structure).
 The maintainer wants fine-grained independent control: organisation passes and quality passes must be composable without either being aware of the other.
-Mixing them would also make apply-mode diffs unreviewable (moves hiding rewrites).
 
-## Decision
+#### We prefer
 
-The librarian's verdict vocabulary is closed:
+A closed verdict vocabulary about location, over judging content:
+
 - missing
 - misnamed
 - misfiled
 - unlinked
 - duplicated
 
-Extracted/moved content travels verbatim; a section that looks wrong in transit is flagged for a content-quality pass, never fixed here.
+Extracted/moved content travels verbatim.
+A section that looks wrong in transit is flagged for a content-quality pass, never fixed here.
 The skill names no sibling skill and reads no sibling's files (skills are self-contained).
+
+#### Because
+
+Mixing organisation and quality would make apply-mode diffs unreviewable (moves hiding rewrites).
+If a candidate feature needs to read a sentence to judge its *quality* rather than its *charter*, it belongs in a different skill.
+Charter questions ("which document should hold this?") are in.
+Quality questions ("is this good/true?") are out.
+
+#### Unless
+
+Never; this one is unconditional.
 
 ## Consequences
 
+### Pros
+
 - Apply diffs are pure moves and reviewable as such.
 - The skill composes with any content-quality tooling.
+
+### Cons
+
 - Some obviously-stale text gets relocated untouched, which is correct.
-
-## Lens
-
-If a candidate feature needs to read a sentence to judge its *quality* rather than its *charter*, it belongs in a different skill.
-Charter questions ("which document should hold this?") are in; quality questions ("is this good/true?") are out.

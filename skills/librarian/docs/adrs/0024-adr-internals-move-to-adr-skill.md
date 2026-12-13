@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "The ADR surface's internals move to the `adr` skill, and the librarian keeps presence and a pointer"
 description: "The librarian keeps only presence and a pointer for decision records"
 tags: [librarian]
@@ -18,29 +19,46 @@ enforced_in:
 - The `adr` skill's log carries them forward.
 - Amends [ADR-1](0001-judge-location-never-content.md) (the adr skill may be named as a pointer) and [ADR-18](0018-init-writes-only-missing-core.md) (init no longer writes the ADR surface).
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The librarian owns placement, but decision records grew into a subsystem of their own.
 That subsystem is a record template, a schema and relation vocabulary, a generator with a viewer, layout migration, and decision theory.
 Every docs-organisation task paid for it in the description and in resources it never loaded.
 And nobody could ask "is this repo's ADR surface compliant?" on its own.
 
-## Decision
+#### We prefer
 
-The ADR resources, the generator, its templates, the golden bundle and the okf-yaml eval move to the `adr` skill with `git mv`.
+Moving the ADR internals to the `adr` skill, over keeping them in the librarian.
+The ADR resources, the generator, its templates, the golden bundle and the okf-yaml eval move with `git mv`.
 The librarian keeps the ADR surface in the required set as a presence check, plus the AGENTS.md link.
-A missing surface is a 🔴 finding whose operation is `/adr setup`; compliance is one 🟣 line pointing at `/adr audit`.
-Naming the adr skill is allowed; reading its files is not, so ADR-1's self-containment stands.
+A missing surface is a 🔴 finding whose operation is `/adr setup`.
+Compliance is one 🟣 line pointing at `/adr audit`.
 
-## Consequences
+Naming the adr skill is allowed.
+Reading its files is not, so ADR-1's self-containment stands.
 
-The librarian's scripts are TypeScript only, so its `ci` no longer needs `uv`.
-Init writes four core documents, not five, and points at `/adr setup` for the fifth.
-Index refuses `okf-yaml` with a pointer.
-The superseded records moved verbatim to the adr skill's log, and each id here keeps a one-line stub so citations still resolve.
-
-## Lens
+#### Because
 
 When a document in the required set grows its own lifecycle (setup, migration, a generator, compliance), give it its own skill.
 Keep only presence and the link here.
 Pointing at a sibling by name is fine; loading its files is not.
+
+#### Unless
+
+The document has no lifecycle of its own; then its rules stay in the librarian.
+
+## Consequences
+
+### Pros
+
+- The librarian's scripts are TypeScript only, so its `ci` no longer needs `uv`.
+- The superseded records moved verbatim to the adr skill's log, and each id here keeps a one-line stub so citations still resolve.
+
+### Cons
+
+- Init writes four core documents, not five, and points at `/adr setup` for the fifth.
+- Index refuses `okf-yaml` with a pointer.

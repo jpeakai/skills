@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Complexity is capped wherever the stack has a tool for it"
 description: "A seventh tenet caps complexity wherever the stack has a tool for it"
 tags: [librarian]
@@ -15,21 +16,37 @@ enforced_in:
 
 - Extends [ADR-20](0020-coding-standards-carry-six-tenets.md) with a seventh tenet.
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The six tenets cap formatting, lint, types and coverage, but not how tangled the code gets.
 Cyclomatic complexity and Halstead metrics (as radon reports them for Python) measure that, though not every stack has such a tool.
 
-## Decision
+#### We prefer
 
-A seventh tenet: complexity is measured and capped wherever the stack has a tool for it.
+A seventh tenet, over leaving complexity unmeasured: complexity is measured and capped wherever the stack has a tool for it.
 Thresholds live in the tool's config, and a breach fails the build.
-It is the one tenet allowed to say "no complexity tool for this stack"; per ADR-21 the template names no tool.
+Per ADR-21 the template names no tool.
+
+#### Because
+
+Where a metric exists, gate on it.
+Where it does not, say so rather than inventing a proxy.
+
+#### Unless
+
+The stack has no complexity tool.
+This is the one tenet allowed to say "no complexity tool for this stack".
 
 ## Consequences
 
-The init eval checks for the complexity tenet alongside the other six.
+### Pros
 
-## Lens
+- The init eval checks for the complexity tenet alongside the other six.
 
-Where a metric exists, gate on it; where it does not, say so rather than inventing a proxy.
+### Cons
+
+- Stacks without a tool get no complexity limit.

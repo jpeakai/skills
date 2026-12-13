@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Every permutation axis value has an eval case, and the axis map lives with the evals"
 description: "Every permutation axis value has an eval case"
 tags: [librarian]
@@ -15,21 +16,36 @@ enforced_in:
 
 - Superseded by [ADR-29](../0029-the-skill-carries-no-evals.md) (the skill carries no evals).
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The skill expands along five axes (mode, argument, dialect rung, repo state, index trigger), and nothing showed which combinations had ever been run.
 The first live sweep found two grader defects and one fixture too thin to migrate, none visible from reading SKILL.md.
 
-## Decision
+#### We prefer
 
-`ARCHITECTURE.md` diagrams each mode at two densities; `evals/README.md` holds the axis table and maps every axis value to at least one case.
+At least one eval case for every axis value, over trusting combinations nobody has run.
+`ARCHITECTURE.md` diagrams each mode at two densities, and `evals/README.md` holds the axis table and maps the cases.
 Cases are pinned to a cheap model, grade read-only modes on the final message and mutating modes on the workspace, and judge structure only (ADR-1).
+
+#### Because
+
+A permutation nobody has run is a permutation nobody has seen.
+Cover each axis value once before trusting the cross-product.
+
+#### Unless
+
+Never; this one is unconditional.
 
 ## Consequences
 
-A new mode, argument or repo-state class lands with its axis row, its case and its fixture.
-A live sweep is a release check, not a CI gate, because every case is a billed session.
+### Pros
 
-## Lens
+- A new mode, argument or repo-state class lands with its axis row, its case and its fixture.
 
-A permutation nobody has run is a permutation nobody has seen; cover each axis value once before trusting the cross-product.
+### Cons
+
+- A live sweep is a release check, not a CI gate, because every case is a billed session.

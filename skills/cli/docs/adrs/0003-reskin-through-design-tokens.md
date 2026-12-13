@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Re-skin via design tokens is the anti-repetition lever"
 description: "A viewer reads one tokens file at runtime, so a new look never forks it"
 tags: [cli]
@@ -11,20 +12,36 @@ enforced_in:
 
 # ADR-0003: Re-skin via design tokens is the anti-repetition lever
 
-## Context
-
-The most-repeated work is rebuilding a viewer for a new look.
-A viewer's JS/HTML is large; forking it per brand is the trap.
-
 ## Decision
 
-Make the viewer read a `design-tokens.json` at runtime (palette/fonts/ brand) and treat re-skinning as *editing that one file*, never forking the renderer.
+### The lens
+
+#### Given
+
+The most-repeated work is rebuilding a viewer for a new look.
+A viewer's JS and HTML is large, and forking it per brand is the trap.
+
+#### We prefer
+
+A viewer that reads a `design-tokens.json` (palette, fonts, brand) at runtime, over forking the renderer.
+Re-skinning is *editing that one file*.
+
+#### Because
+
+When a generated asset varies only cosmetically across uses, its cosmetics belong in one declarative file the artifact reads at runtime.
+The asset becomes build-once, re-skin-forever.
+
+#### Unless
+
+The asset varies in more than its cosmetics.
 
 ## Consequences
 
-One viewer implementation serves many brands; the skill's headline guidance is "re-skin, don't rebuild".
+### Pros
 
-## Lens
+- One viewer implementation serves many brands.
+- The skill's headline guidance is "re-skin, don't rebuild".
 
-When a generated asset varies only cosmetically across uses, externalise the cosmetics into one declarative file the artifact reads at runtime.
-The asset becomes build-once, re-skin-forever.
+### Cons
+
+- The viewer depends on its token file at runtime.

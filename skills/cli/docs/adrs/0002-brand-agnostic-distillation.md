@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Brand-agnostic distillation"
 description: "Name every example by its role, never by the project it came from"
 tags: [cli]
@@ -12,20 +13,35 @@ enforced_in:
 
 # ADR-0002: Brand-agnostic distillation
 
-## Context
-
-Every pattern was distilled from named, project-specific tools.
-The `agnostic_examples.md` rule forbids project nouns leaking into skills/rules.
-
 ## Decision
 
-Generalise every example: generic command names, `<pack>/<name>` stencil ids, placeholder hex codes, `tool`/`app` rather than real names.
+### The lens
+
+#### Given
+
+Every pattern was distilled from named, project-specific tools.
+The `agnostic_examples.md` rule forbids project nouns leaking into skills and rules.
+
+#### We prefer
+
+Generalising every example, over keeping names from the source tools.
+Examples use generic command names, `<pack>/<name>` stencil ids, placeholder hex codes, and `tool` or `app`.
+
+#### Because
+
+A distilled example is renamed to the *role* ("a per-slice workflow", "the gate CLI"), never the instance.
+If a reader can tell which project it came from, it isn't distilled yet.
+
+#### Unless
+
+Never; this one is unconditional.
 
 ## Consequences
 
-The skeletons read like OSS docs and transfer to any repo.
+### Pros
 
-## Lens
+- The skeletons read like OSS docs and transfer to any repo.
 
-When distilling from a real implementation, rename to the *role* ("a per-slice workflow", "the gate CLI"), never the instance.
-If a reader can tell which project it came from, it isn't distilled yet.
+### Cons
+
+- Each example has to be renamed by hand when it is distilled.

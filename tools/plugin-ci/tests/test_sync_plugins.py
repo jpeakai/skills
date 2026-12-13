@@ -14,11 +14,13 @@ from plugin_ci.commands.sync_plugins import sync
 
 def write_manifests(plugin: Path, authored: str, derived: str) -> None:
     plugin.mkdir(parents=True, exist_ok=True)
-    (plugin / AUTHORED).write_text(json.dumps({"name": plugin.name, "version": authored}, indent=2))
+    fields = {"name": plugin.name, "version": authored, "description": f'Says "{authored}" \\ more'}
+    (plugin / AUTHORED).write_text(json.dumps(fields, indent=2))
     for name in DERIVED:
         manifest = plugin / name
         manifest.parent.mkdir(exist_ok=True)
-        manifest.write_text(json.dumps({"name": plugin.name, "version": derived, "keep": "authored"}, indent=2))
+        stale = {"version": derived, "description": f'Says "{derived}" \\ more'}
+        manifest.write_text(json.dumps({**fields, **stale, "keep": "authored"}, indent=2))
 
 
 def minimal_repo(tmp_path: Path) -> Path:
@@ -31,7 +33,7 @@ def minimal_repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_sync_derives_harness_versions_from_the_authored_manifest(tmp_path: Path) -> None:
+def test_sync_derives_harness_versions_and_descriptions_from_the_authored_manifest(tmp_path: Path) -> None:
     repo = minimal_repo(tmp_path)
     plugin = repo / "plugins/example"
     write_manifests(plugin, "1.1.0", "1.0.0")
@@ -39,7 +41,12 @@ def test_sync_derives_harness_versions_from_the_authored_manifest(tmp_path: Path
     assert sync(False, repo) == 0
     for name in DERIVED:
         data = json.loads((plugin / name).read_text())
-        assert data == {"name": "example", "version": "1.1.0", "keep": "authored"}
+        assert data == {
+            "name": "example",
+            "version": "1.1.0",
+            "description": 'Says "1.1.0" \\ more',
+            "keep": "authored",
+        }
     assert json.loads((plugin / AUTHORED).read_text())["version"] == "1.1.0"
     assert sync(True, repo) == 0
 

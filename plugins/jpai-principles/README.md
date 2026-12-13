@@ -2,7 +2,7 @@
 
 Portable engineering principles, each packaged as a small `principle-*` skill.
 A principle states one reusable lens, so it applies in any repository without that repository's decision history.
-This plugin ships three skills and no hook.
+This plugin ships skills only, with no hook.
 
 ## Overview
 

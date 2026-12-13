@@ -20,7 +20,8 @@
   Run `make fix` to validate generated copies locally; omit those copies from feature PRs.
   The main-branch publication workflow commits generated plugin updates before tagging.
 - Never hand-edit `plugins/*/skills/` or `plugins/*/hooks/`.
-  Bump a plugin version only in `plugins/<plugin>/plugin.json`; plugin sync derives the Claude and Codex manifest versions.
+  Edit a plugin's version and description only in `plugins/<plugin>/plugin.json`.
+  Plugin sync derives both in the Claude and Codex manifests after merge, so leave those files out of feature PRs.
 - Preserve `skills/richdocs/vendor/` as an upstream-owned snapshot.
   Refresh it through the documented procedure rather than patching individual files.
 - Keep `evals/` only in canonical skills; exclude it from vendor snapshots and plugin output.
@@ -33,6 +34,8 @@
   Put troubleshooting and environment recovery in a skill resource, extend the existing one, and link it from `SKILL.md` in one line.
 - Every `plugins/<name>/README.md` follows the same overview and diagram format.
   Maintain it alongside plugin composition and link to its included skill READMEs.
+- Never write a count of things in the repository, such as how many skills a plugin ships.
+  Follow [rules/stale-counts.md](rules/stale-counts.md), and remove an existing count from a passage you edit rather than updating it.
 - Keep examples generic under the [agnostic skill](skills/agnostic/SKILL.md).
   Do not add client names, private repository paths or extraction history to maintained documentation.
 

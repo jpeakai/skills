@@ -37,7 +37,7 @@ def package(tmp_path: Path) -> Path:
     hooks.mkdir()
     for name in HOOK_FILES:
         (hooks / name).write_text("{}\n")
-    manifest = {"name": "example", "version": "1.0.0"}
+    manifest = {"name": "example", "version": "1.0.0", "description": "Example"}
     write_json(plugin / ".claude-plugin/plugin.json", manifest)
     write_json(
         plugin / ".codex-plugin/plugin.json",

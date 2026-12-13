@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from plugin_ci.app import main
-from plugin_ci.commands.manifests import write_version
+from plugin_ci.commands.manifests import write_field
 from plugin_ci.commands.version_plugin import increment, known_plugins
 
 REPO = Path(__file__).resolve().parents[3]
@@ -24,11 +24,11 @@ def test_rejects_non_semver() -> None:
 def test_rewrites_only_the_top_level_version(tmp_path: Path) -> None:
     manifest = tmp_path / "plugin.json"
     manifest.write_text('{\n  "version": "1.0.0",\n  "dep": {\n    "version": "9.9.9"\n  }\n}\n')
-    write_version(manifest, "1.1.0")
+    write_field(manifest, "version", "1.1.0")
     assert manifest.read_text() == ('{\n  "version": "1.1.0",\n  "dep": {\n    "version": "9.9.9"\n  }\n}\n')
     manifest.write_text("{}\n")
     with pytest.raises(ValueError, match="0 top-level version fields"):
-        write_version(manifest, "1.1.0")
+        write_field(manifest, "version", "1.1.0")
 
 
 def test_unknown_plugin_lists_composition(capsys: pytest.CaptureFixture[str]) -> None:

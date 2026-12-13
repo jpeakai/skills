@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ruamel.yaml import YAML
 
-from .manifests import AUTHORED, write_version
+from .manifests import AUTHORED, write_field
 from .plugin_mirrors import git
 from .sync_plugins import sync
 from .validate_plugins import validate
@@ -60,7 +60,7 @@ def version(root: Path, part: str, plugin: str, commit: bool, push: bool) -> int
     base = base_version(root, plugin)
     target = increment(base, part)
     path = root / "plugins" / plugin / AUTHORED
-    write_version(path, target)
+    write_field(path, "version", target)
     print(f"{plugin}: {base} ({BASE}) -> {target}")
     # Sync derives the harness manifests and mirrors locally so validation sees the
     # published shape; only the authored manifest is committed.

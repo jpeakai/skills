@@ -5,7 +5,7 @@ Each directory under `skills/` is one skill: a `SKILL.md` carrying YAML frontmat
 
 Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md), [documentation conventions](docs/CONVENTIONS.md), the [glossary](GLOSSARY.md), and the [repository decisions](docs/adrs/README.md).
 
-The skills are published as four installable plugins, so you take the plugin you want rather than all of them:
+The skills are published as installable plugins, so you take the plugin you want rather than all of them:
 
 | Plugin | For | Contains |
 |---|---|---|

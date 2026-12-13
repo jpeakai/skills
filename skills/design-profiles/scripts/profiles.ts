@@ -1316,11 +1316,13 @@ const folders = (dir: string) => {
     throw error;
   }
 };
+/** Every shipped seed by its path under examples/: `<brand>` or `<group>/<brand>` (DT-028). */
 export const examples = (): Record<string, string> =>
   Object.fromEntries(
     folders(EXAMPLES_DIR)
-      .filter((p) => resolver.isFile(join(EXAMPLES_DIR, p, "seed.css")))
-      .map((p) => [p, join(EXAMPLES_DIR, p, "seed.css")]),
+      .flatMap((p) => [p, ...folders(join(EXAMPLES_DIR, p)).map((brand) => `${p}/${brand}`)])
+      .map((p): [string, string] => [p, join(EXAMPLES_DIR, p, "seed.css")])
+      .filter(([, seed]) => resolver.isFile(seed)),
   );
 const NAME = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
 const HELP = `profiles.ts COMMAND [--store DIR | --user]

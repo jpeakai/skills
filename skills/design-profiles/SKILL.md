@@ -25,6 +25,7 @@ They say which they used.
 | A profile from a brand's colour (scraped or given) | `init <name> --primary '#5c4295'`, then `build <name>` |
 | A profile from a bare hue | `init <name> --brand-hue 295`, then `build <name>` |
 | A shipped brand as a starting point | `init <name> --example osakanights`, then `build <name>` |
+| An unofficial likeness of a well-known enterprise brand | `init <name> --example enterprises/databricks`, then `build <name>` |
 | A profile from a shadcn/ui preset code | `init <name> --preset b5cR4pgAc`, then `build <name>`; see [preset imports](resources/shadcn-presets.md) |
 | To change any value | state it in `seed.css` under its theme.css name, then `build <name>` |
 | To build one file outside the store | `build path/to/seed.css [--out path/to/theme.css]` |
@@ -57,7 +58,7 @@ node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts set-default acme
 |---|---|
 | `init <name> --primary COLOUR` | writes a seed.css stating only `--primary` (hex, `oklch()` or `rgb()`) |
 | `init <name> --brand-hue DEG` | writes a seed.css stating only `--brand-hue` (OKLCH degrees) |
-| `init <name> --example BRAND` | copies a shipped seed: `fernline`, `freshgreens`, `locomotif`, `osakanights`, `v2ai` |
+| `init <name> --example BRAND` | copies a shipped seed: `fernline`, `freshgreens`, `locomotif`, `osakanights`, `v2ai`, or `enterprises/` followed by `anthropic`, `aws`, `azure`, `databricks`, `google`, `openai` or `snowflake` |
 | `init <name> --preset CODE` | resolves a shadcn/ui preset once and writes its values as a seed.css |
 | `build [name ...]` | builds each store profile's seed.css into theme.css |
 | `build SEED.css [--out THEME.css]` | builds one file; the output defaults to `theme.css` beside it |

@@ -1,0 +1,71 @@
+/* OpenAI: observed from the stylesheets of openai.com and platform.openai.com,
+ * December 2026. Unofficial: not supplied or endorsed by OpenAI.
+ * Comments name the site's own colour steps.
+ *
+ * Monochrome interface: ink is the only fill, and colour belongs to the charts.
+ */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap");
+
+:root {
+  --default-mode: light;
+  --primary: #0d0d0d; /* gray-1000 */
+  --primary-foreground: #ffffff;
+
+  /* Google Fonts serves OpenAI Sans to OpenAI's own sites only, and refuses the whole
+     import elsewhere; Inter stands in. */
+  --font-heading: "OpenAI Sans", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "OpenAI Sans", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 8px;
+
+  --background: #ffffff;
+  --foreground: #0d0d0d; /* text-primary */
+  --card: #f9f9f9; /* gray-50 */
+  --muted: #f3f3f3; /* gray-75 */
+  --muted-foreground: #5d5d5d; /* text-secondary */
+  --border: #dfdfdf; /* gray-150 */
+  --link: var(--foreground);
+  --primary-subtle: #ededed; /* gray-100 */
+
+  /* The site's own chart theme, its fills by hue. */
+  --categorical-01: #2c67c5; /* blue-2 */
+  --categorical-02: #ee7c37; /* orange-3 */
+  --categorical-03: #7849d1; /* purple-2 */
+  --categorical-04: #53b559; /* green-3 */
+  --categorical-05: #cf6194; /* pink */
+  --categorical-06: #f6c543; /* yellow-3 */
+  --categorical-07: #133463; /* blue-1 ink */
+  --categorical-08: #ff6764; /* red */
+  --categorical-09: #539af8; /* blue-3 */
+  --categorical-10: #734615; /* yellow-1 */
+}
+
+.dark {
+  --primary: #ffffff;
+  --primary-foreground: #0d0d0d;
+  --background: #0d0d0d; /* gray-1000 */
+  --foreground: #ffffff;
+  --card: #181818; /* gray-900 */
+  --muted: #212121; /* gray-800 */
+  --muted-foreground: #afafaf; /* gray-300 */
+  --border: #303030; /* gray-700 */
+  --primary-subtle: #303030; /* gray-700 */
+
+  --categorical-01: #539af8; /* blue-3 */
+  --categorical-03: #a67df2; /* purple-3 */
+  --categorical-07: #a4cdfb; /* blue-4 */
+  --categorical-09: #9fddb1; /* green-4 */
+  --categorical-10: #b8802b; /* yellow-2 */
+}
+
+main h1, main h2, main h3, main h4,
+main .sc-section h2 {
+  color: var(--foreground);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+main h1 { font-size: 3rem; line-height: 1.12; }
+main h2 { font-size: 2rem; line-height: 1.2; margin-top: 3rem; }
+main a { text-decoration: underline; text-underline-offset: 0.2em; }
+main blockquote { border-left: 2px solid var(--foreground); }
+[data-slot="button"] { border-radius: var(--pill); font-weight: 500; }

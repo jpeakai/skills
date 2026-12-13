@@ -1,0 +1,82 @@
+/* Google: observed from the stylesheets of about.google and cloud.google.com,
+ * December 2026. Unofficial: not supplied or endorsed by Google.
+ * Comments name the site's own colour steps.
+ *
+ * White page, one blue for action, and the four logo colours first in every chart.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500&family=Google+Sans:wght@400;500;700&display=swap");
+
+:root {
+  --default-mode: light;
+  --primary: #1a73e8; /* blue-600 */
+  --primary-foreground: #ffffff;
+  --font-heading: "Google Sans", Arial, Helvetica, sans-serif;
+  --font-sans: "Google Sans", Arial, Helvetica, sans-serif;
+  --font-mono: "Google Sans Code", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+  --radius: 8px;
+
+  --background: #ffffff;
+  --foreground: #202124; /* grey-900 */
+  --card: #f8f9fa; /* grey-50 */
+  --muted: #f1f3f4; /* grey-100 */
+  --muted-foreground: #5f6368; /* grey-700 */
+  --border: #dadce0; /* grey-300 */
+  --link: #1967d2; /* blue-700 */
+  --selected: #e8f0fe; /* blue-50 */
+  --accent: #d2e3fc; /* blue-100 */
+  --primary-subtle: #e8f0fe; /* blue-50 */
+
+  --categorical-01: #4285f4; /* blue-500 */
+  --categorical-02: #ea4335; /* red-500 */
+  --categorical-03: #fbbc04; /* yellow-500 */
+  --categorical-04: #34a853; /* green-500 */
+  --categorical-05: #681da8; /* purple-900 */
+  --categorical-06: #e37400; /* yellow-900 */
+  --categorical-07: #047db7; /* secondary-50 */
+  --categorical-08: #a50e0e; /* red-900 */
+  --categorical-09: #80868b; /* grey-600 */
+  --categorical-10: #0d652d; /* green-900 */
+}
+
+.dark {
+  --primary: #8ab4f8; /* blue-300 */
+  --primary-foreground: #202124;
+  --background: #202124; /* grey-900 */
+  --foreground: #e8eaed; /* grey-200 */
+  --card: #2e3133; /* neutral-20 */
+  --muted: #3c4043; /* grey-800 */
+  --muted-foreground: #bdc1c6; /* grey-400 */
+  --border: #5f6368; /* grey-700 */
+  --link: #8ab4f8; /* blue-300 */
+  --selected: #3c4043; /* grey-800 */
+  --accent: #454749; /* neutral-30 */
+  --primary-subtle: #3c4043; /* grey-800 */
+
+  --categorical-01: #8ab4f8; /* blue-300 */
+  --categorical-02: #f28b82; /* red-300 */
+  --categorical-03: #fdd663; /* yellow-300 */
+  --categorical-04: #81c995; /* green-300 */
+  --categorical-05: #ea80fc; /* purple-100 */
+  --categorical-06: #f29900; /* yellow-700 */
+  --categorical-07: #7fcfff; /* secondary-80 */
+  --categorical-08: #ea4335; /* red-500 */
+  --categorical-09: #bdc1c6; /* grey-400 */
+  --categorical-10: #34a853; /* green-500 */
+}
+
+main h1, main h2, main h3, main h4,
+main .sc-section h2 {
+  color: var(--foreground);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+main h1 { font-size: 3rem; line-height: 1.17; }
+main h2 { font-size: 2.25rem; line-height: 1.22; margin-top: 3rem; }
+
+/* The four logo colours, as one hard-stopped rule under the page header. */
+header.sc-header, header.rd-header {
+  border-bottom: 3px solid;
+  border-image: linear-gradient(90deg, #4285f4 0 25%, #ea4335 0 50%, #fbbc04 0 75%, #34a853 0) 1;
+}
+main blockquote { border-left: 4px solid var(--primary); }
+[data-slot="button"] { border-radius: var(--pill); font-weight: 500; }

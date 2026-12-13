@@ -68,7 +68,7 @@ Edit the seed to state any value under its theme.css name, then build again.
 A seed can also start from:
 
 - `--brand-hue`, a bare hue
-- `--example`, a shipped brand
+- `--example`, a shipped brand, such as `osakanights` or `enterprises/databricks`
 - `--preset`, a shadcn/ui preset code
 
 A preset import needs the shadcn package and registry access once:
@@ -80,6 +80,17 @@ node skills/design-profiles/scripts/profiles.ts init demo --preset b5cR4pgAc --f
 
 The [runtime instructions](SKILL.md) cover every command and the seed format.
 The [preset reference](resources/shadcn-presets.md) explains how a preset becomes a seed.
+
+## Enterprise examples
+
+Seven seeds under [resources/examples/enterprises/](resources/examples/enterprises/) reproduce the look of well-known enterprise brands.
+They test how faithfully a seed can carry a real brand:
+
+- `anthropic`, `aws`, `azure` and `databricks`
+- `google`, `openai` and `snowflake`
+
+They are unofficial, observed from public stylesheets, and not supplied or endorsed by the companies named.
+Each seed states where its values came from and which public font stands in for a restricted one.
 
 ## Maintain the skill
 

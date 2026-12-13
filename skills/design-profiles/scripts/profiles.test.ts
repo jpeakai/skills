@@ -340,6 +340,7 @@ describe("CLI", () => {
     await expect(main(["init", "brand", "--primary", "#3366cc", "--store", store], out)).rejects.toThrow("--force");
     expect(await main(["init", "hue", "--brand-hue", "200", "--store", store], out)).toBe(0);
     expect(await main(["init", "night", "--example", "osakanights", "--store", store], out)).toBe(0);
+    expect(await main(["init", "lava", "--example", "enterprises/databricks", "--store", store], out)).toBe(0);
     await expect(main(["set-default", "brand", "--store", store], out)).rejects.toThrow("run build first");
     expect(await main(["build", "--store", store], out)).toBe(0);
     expect(readFileSync(join(store, "brand", "theme.css"), "utf8")).toContain("--primary: #3366cc;");

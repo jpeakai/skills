@@ -24,6 +24,7 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | `scripts/testdata/exact-brands.json` | osakanights and v2ai colours per variable per mode, which a build must reproduce (DT-019) |
 | `scripts/testdata/mermaid-12.4-colour-keys.json` | every colour variable of Mermaid 12.4's `redux-color`, `redux-dark-color` and `base` themes, read from its source (DT-018, DT-022) |
 | `resources/examples/<brand>/seed.css` | the five shipped brands; osakanights and v2ai exact, the other three test the defaults (DT-019, DT-021) |
+| `resources/examples/enterprises/<brand>/seed.css` | seven unofficial likenesses of public enterprise brands, which test how far a seed can state a brand (DT-028) |
 
 ## Invariants
 
@@ -53,10 +54,19 @@ osakanights and v2ai state whatever makes them render exactly as the brands do; 
 When either brand changes on purpose, update its seed and regenerate the fixture from a reviewed build.
 fernline, freshgreens and locomotif state only their colour, fonts, radius and layout; a test keeps it that way.
 
+## Changing the enterprise examples
+
+Each seed names the sites its values were observed on and the date.
+Copy a value from the brand's own published stylesheet or guidelines, and name its step in a comment.
+State no value a source does not show; leave it to the defaults.
+The tests hold every enterprise seed to no contrast miss, stated ones included.
+Fetch a web font's stylesheet with a `Referer` header before importing it, because some faces are refused outside their owner's sites.
+
 ## Known gotchas
 
 - **Symptom: a profile's dark surfaces are all `#000000`.** A base lightness was carried over from HSL. Bases do not transfer between spaces; increments do (DT-010).
 - **Symptom: a Mermaid diagram shows an off-brand colour.** A theme variable was left out, and Mermaid derived it from `primaryColor`. Check the key against `testdata/mermaid-12.4-colour-keys.json`.
 - **Symptom: a published diagram's groups show Mermaid's own colours.** Mermaid drops arrays from MermaidJS Frontmatter, so `borderColorArray` can never colour groups. Colour each group with a `classDef` from `--mermaid-groupTint-NN` (DT-023).
 - **Symptom: a published diagram draws in Times.** The font was under `themeVariables`, where Mermaid blanks values containing a hyphen. `fontFamily` belongs in the top-level config.
+- **Symptom: a brand page draws in a fallback face and its other web font is missing too.** Google Fonts refuses the whole import when one family in it is restricted to its owner's sites, and a request with no `Referer` still returns 200.
 - **Symptom: `var(--x) names a variable that is neither derived before it nor stated`.** A stated value refers to a role curation derives later. State that role too, or refer to an earlier one.

@@ -4,7 +4,7 @@ schemaVersion: 2
 title: In the picker, the `Other:` option carries the TBD routes
 description: One slot for every answer that is not a listed option keeps room for three real options
 tags: [routes, harnesses]
-status: accepted
+status: superseded by ADR-0047
 accepted_on: 2026-12-06
 enforced_in:
   - skills/concise-decisions/resources/harnesses/claude-code.md
@@ -15,7 +15,8 @@ enforced_in:
 
 ## Relates to
 
-- Extends [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md): the route family keeps one option, now labelled to satisfy the harness hook.
+- Extends [ADR-0003](../0003-tbd-route-family-defer-is-partial-decision.md): the route family keeps one option, now labelled to satisfy the harness hook.
+- Superseded by [ADR-0047](../0047-pick-and-reason-arrive-together.md) (the typed row carries the routes).
 
 ## Decision
 

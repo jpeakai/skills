@@ -4,7 +4,7 @@ schemaVersion: 2
 title: Multi-select is never used; composing options become permutations
 description: When a surface cannot carry per-option reasoning, change the question shape, not the requirement
 tags: [shapes]
-status: accepted
+status: superseded by ADR-0048
 accepted_on: 2026-08-23
 enforced_in:
   - skills/concise-decisions/SKILL.md
@@ -17,6 +17,7 @@ enforced_in:
 ## Relates to
 
 - A specific case of [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md): a surface that cannot carry reasoning is not used.
+- Superseded by [ADR-0048](../0048-permutations-take-one-tick.md) (a tick list may carry one exclusive pick).
 
 ## Decision
 

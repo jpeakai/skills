@@ -44,9 +44,12 @@ items:
 | `movable` | A commitment that can move if it must |
 | `milestone` | A point in time, or a date in a project |
 
-- **Use IANA zone names** such as `Europe/London`. Work out which zone "EST" or "our Sydney office" means.
-- **Ask when a date, a zone or whether a commitment can move is unclear.** Never guess one.
-- **A date-only commitment blocks the whole day** for proposals. Leave out project phases that do not stop a meeting.
+- **Use IANA zone names** such as `Europe/London`.
+  Work out which zone "EST" or "our Sydney office" means.
+- **Ask when a date, a zone or whether a commitment can move is unclear.**
+  Never guess one.
+- **A date-only commitment blocks the whole day** for proposals.
+  Leave out project phases that do not stop a meeting.
 
 ## 2. Run the script
 
@@ -58,7 +61,7 @@ Verify `{SKILLS_ROOT}/scheduliser/SKILL.md` exists, and never pass the placehold
 uv run --no-project {SKILLS_ROOT}/scheduliser/scripts/scheduliser.py SCHEDULE.yaml [--out DIR] [--profile NAME] [--mode light|dark]
 ```
 
-It writes `SCHEDULE.svg`, `SCHEDULE.png` and `SCHEDULE.txt` and prints the text.
+It writes an SVG, a PNG and a TXT file named after the schedule file, and prints the text.
 Pass `--profile` when the user names a design profile; without it, the project's default profile applies, then the bundled OsakaNights theme.
 Up to seven days draws an hourly calendar; a longer or date-only schedule draws a timeline.
 
@@ -69,8 +72,11 @@ Correct the file and rerun; never work around it.
 
 1. Open the PNG and look: nothing clipped, overlapping or unreadable.
 2. Act on each note in the text before anything is sent:
-   - **conflict**: the proposal does not work. Suggest another time.
-   - **contention**: it works only if the named commitment moves. Ask the user.
-   - **back-to-back**: it fits but leaves no buffer. Say so.
+   - **conflict**: the proposal does not work.
+     Suggest another time.
+   - **contention**: it works only if the named commitment moves.
+     Ask the user.
+   - **back-to-back**: it fits but leaves no buffer.
+     Say so.
 3. Show the text version and the paths of all three files.
    Notes name the sender's own commitments, so have the user check them before the text or picture is shared.

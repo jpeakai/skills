@@ -4,8 +4,8 @@ schemaVersion: 2
 title: a GitHub repository can be a library of profiles, copied into the store once
 description: The add command copies one seed from a repository at one commit, using the caller's git access
 tags: [format, resolution]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-13
 enforced_in:
   - skills/design-profiles/scripts/library.ts
   - skills/design-profiles/scripts/library.test.ts

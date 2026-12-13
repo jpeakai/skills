@@ -18,7 +18,7 @@ flowchart LR
     S["seed.css"]:::input --> C["Curate in memory"]:::process
     P["shadcn preset code"]:::input --> I["init --preset"]:::process
     I --> S
-    L["GitHub profile library"]:::input --> A["add"]:::process
+    L["Design Profile Library"]:::input --> A["add"]:::process
     A --> S
     C --> T["theme.css"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
@@ -83,9 +83,9 @@ node skills/design-profiles/scripts/profiles.ts init demo --preset b5cR4pgAc --f
 The [runtime instructions](SKILL.md) cover every command and the seed format.
 The [preset reference](resources/shadcn-presets.md) explains how a preset becomes a seed.
 
-## Add a profile from a library
+## Add a profile from a Design Profile Library
 
-A profile library is a GitHub repository whose folders each hold a `seed.css`.
+A Design Profile Library is a GitHub repository whose folders each hold a `seed.css`.
 Name a profile by its repository and folder, as shadcn/ui names a component:
 
 ```bash

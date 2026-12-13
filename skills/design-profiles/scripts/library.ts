@@ -1,4 +1,4 @@
-/* Profile Libraries: GitHub repositories laid out like a profile store (DT-028).
+/* Design Profile Libraries: GitHub repositories laid out like a profile store (DT-028).
  *
  * `add` copies one seed.css out of a library at one commit. Everything after the
  * copy is offline. git does the transport, so a private library needs no more

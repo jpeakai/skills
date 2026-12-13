@@ -23,7 +23,7 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | `scripts/shadcn.ts` | the network adapter for `init --preset`; the only module that imports a package (DT-006, DT-020) |
 | `scripts/shadcn_profile.ts` | a resolved preset snapshot written as a seed.css of stated values, offline (DT-006) |
 | `scripts/testdata/shadcn-preset.json` | a resolved preset snapshot, so preset tests run offline |
-| `scripts/library.ts` | reads one seed.css from a GitHub profile library at one commit, through `git` (DT-028) |
+| `scripts/library.ts` | reads one seed.css from a Design Profile Library at one commit, through `git` (DT-028) |
 | `scripts/testdata/exact-brands.json` | osakanights and v2ai colours per variable per mode, which a build must reproduce (DT-019) |
 | `scripts/testdata/mermaid-12.4-colour-keys.json` | every colour variable of Mermaid 12.4's `redux-color`, `redux-dark-color` and `base` themes, read from its source (DT-018, DT-022) |
 | `resources/examples/<brand>/seed.css` | the five shipped brands; osakanights and v2ai exact, the other three test the defaults (DT-019, DT-021) |

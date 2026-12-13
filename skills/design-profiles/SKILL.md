@@ -1,6 +1,6 @@
 ---
 name: design-profiles
-description: "Generate a shared design profile from one brand colour, a bare hue, a shipped example or a shadcn/ui preset code, or add one from a GitHub profile library such as owner/repo/path/name. A profile is two files: an authored seed.css and a built theme.css, a shadcn/ui superset with light and dark modes, a ten-root categorical palette with five shades each, and canvas variables for Plotly, Cytoscape, deck.gl, Mermaid 12 and draw.io. Use to create, add, tune, rebuild or select design profiles for richdocs and mermaidjs-diagrams. Runs as TypeScript under Node 22.18+ or Bun with no install; only a preset import needs the shadcn package, and only a library add needs git."
+description: "Generate a shared design profile from one brand colour, a bare hue, a shipped example or a shadcn/ui preset code, or add one from a Design Profile Library on GitHub, such as owner/repo/path/name. A profile is two files: an authored seed.css and a built theme.css, a shadcn/ui superset with light and dark modes, a ten-root categorical palette with five shades each, and canvas variables for Plotly, Cytoscape, deck.gl, Mermaid 12 and draw.io. Use to create, add, tune, rebuild or select design profiles for richdocs and mermaidjs-diagrams. Runs as TypeScript under Node 22.18+ or Bun with no install; only a preset import needs the shadcn package, and only a library add needs git."
 argument-hint: "init NAME --primary COLOUR | --brand-hue DEG | --example BRAND | --preset CODE [--force] | add OWNER/REPO/PATH/NAME[#REF] [--as NAME] [--force] | build [NAME... | SEED.css [--out THEME.css]] | status | set-default NAME | construction NAME|SEED.css [--out FILE]"
 user-invocable: true
 ---
@@ -25,7 +25,7 @@ They say which they used.
 | A profile from a brand's colour (scraped or given) | `init <name> --primary '#5c4295'`, then `build <name>` |
 | A profile from a bare hue | `init <name> --brand-hue 295`, then `build <name>` |
 | A shipped brand as a starting point | `init <name> --example osakanights`, then `build <name>` |
-| A profile from a GitHub profile library, given as `owner/repo/path/name` | `add owner/repo/path/name`; it builds too |
+| A profile from a Design Profile Library on GitHub, given as `owner/repo/path/name` | `add owner/repo/path/name`; it builds too |
 | A profile from a shadcn/ui preset code | `init <name> --preset b5cR4pgAc`, then `build <name>`; see [preset imports](resources/shadcn-presets.md) |
 | To change any value | state it in `seed.css` under its theme.css name, then `build <name>` |
 | To build one file outside the store | `build path/to/seed.css [--out path/to/theme.css]` |

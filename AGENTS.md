@@ -45,6 +45,7 @@
   Add each record to [docs/adrs/README.md](docs/adrs/README.md) in the same change.
 - Write every new decision record as Proposed, in any decision log.
   Only a human sets Accepted, after reading the record; a request to make the change does not approve its wording.
+  When they accept one, set its `status`, `accepted_on` and row in the log README together.
   Never mark another record superseded by a Proposed record.
   A stated rule always wins over a pattern in existing records.
 - Run `uv run --project tools/plugin-ci plugin-ci validate` and `uv run pytest` after composition or publication changes.

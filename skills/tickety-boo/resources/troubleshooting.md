@@ -42,7 +42,7 @@ These are defaults: a section of the repo's `TICKETING.md` that covers the same 
 
 ## The Harness refuses a cleanup command
 
-**Symptom:** the user approved the cleanup, but an auto-approver blocks `git branch -D`, `git branch -d` or `git worktree remove`.
+**Symptom:** the user approved the cleanup, but an auto-approver blocks a branch deletion or a worktree removal.
 
 - **The approval was probably too general.**
   Auto-approvers look for the user naming the operation and its target, and may not count the Agent's own plan text.

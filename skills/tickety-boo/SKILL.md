@@ -33,13 +33,25 @@ Never create a worktree that section does not call for.
 
 Deduplicate first, the way the file's deduplication section describes.
 When a duplicate exists, act on it as that section says and do not file a new ticket.
-Otherwise create the ticket the way `TICKETING.md` describes: its system, category, title, labels and assignee.
+Otherwise create the ticket the way `TICKETING.md` describes, covering each of these:
+
+- system
+- category
+- title
+- labels
+- assignee
+
 Report the URL of the ticket created or matched.
 
 ## `wip`
 
 Report the current user's work in progress, as `TICKETING.md` defines it:
-open assigned tickets, open PRs (draft and ready), their branches and any git worktrees.
+
+- open assigned tickets
+- open PRs, draft and ready
+- their branches
+- any git worktrees
+
 Group them by the stages the file names, and list anything that fits none.
 When picking up the next issue, start it where [the work happens](#where-the-work-happens).
 
@@ -74,7 +86,7 @@ If uncommitted changes would block that update, name the files in that step.
 Write the plan so that approving it approves each command:
 
 - **One section per trigger**, such as a closed issue or a merged PR.
-- **One item per line.** Branches, worktrees and tickets are nested lists, never a comma-joined run.
+- **One item per line:** branches, worktrees and tickets are nested lists, never a comma-joined run.
 - **Show the exact command for every item**, with the branch, path or ticket written out.
   Use the file's cleanup commands; when it has none, propose commands and recommend adding them.
 - **Mark every force deletion**, such as `git branch -D`, with the evidence that no commit is lost.

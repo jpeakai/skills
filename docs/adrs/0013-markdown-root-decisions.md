@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Author root decisions as Markdown files in docs/adrs
 description: Root decisions are file-per-decision Markdown under docs/, with no YAML sources or renderer
 tags: [documentation]
 status: accepted
 accepted_on: 2026-12-07
-provenance: Maintainer request on 2026-12-07 to migrate the root adrs/ bundle to docs/adrs/ and rewrite it from okf-yaml to file-per-decision, dropping the .yml sources and keeping the generated Markdown.
 enforced_in:
   - docs/adrs/
   - docs/adrs/TEMPLATE.md
@@ -18,7 +18,7 @@ enforced_in:
 
 ## Relates to
 
-- Supersedes the okf-yaml clause of [ADR-0003](0003-structured-root-decisions.md) (its standard documentation conventions still stand.)
+- [ADR-0003](0003-structured-root-decisions.md) (the standard documentation conventions these records follow.)
 
 ## Decision
 

@@ -14,7 +14,10 @@ import {
   lintConfig,
   loadProfile,
   main,
-  mermaidConfig,
+  fenceConfig,
+  groupStyles,
+  sequenceBoxes,
+  sharedTints,
   PREBUILT_PROFILE,
   palette,
   type Roots,
@@ -26,7 +29,8 @@ import {
 } from "./design_profile.ts";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const FIXTURE = join(SCRIPT_DIR, "testdata", "osakanights", "theme.css");
+// The bundled theme the skill ships, read in place so the test cannot drift from it.
+const FIXTURE = join(SCRIPT_DIR, "..", "resources", "themes", "osakanights", "theme.css");
 const SCRATCH = join(SCRIPT_DIR, "..", "..", "..", "tmp", "design_profile_test");
 mkdirSync(SCRATCH, { recursive: true });
 
@@ -178,28 +182,59 @@ describe("reader", () => {
 describe("a real profile", () => {
   const theme = loadProfile(FIXTURE);
 
-  test("the mermaid config carries every --mermaid-* variable, per mode", () => {
-    for (const mode of ["light", "dark"] as const) {
-      const vars = surface(theme[mode], "mermaid");
-      const config = mermaidConfig(theme, mode);
-      expect(config.theme).toBe(vars.theme ?? "");
-      expect(config.look).toBe(vars.look);
-      expect(config.layout).toBe(vars.layout);
-      const tv = config.themeVariables;
-      expect(tv.primaryColor).toBe(vars.primaryColor);
-      expect(tv.darkMode).toBe(mode === "dark");
-      expect(tv.useGradient).toBe(false);
-      expect(String(tv.fontFamily)).toContain("Fira Sans");
-      expect((tv.xyChart as Record<string, unknown>).plotColorPalette).toBe(vars["xyChart-plotColorPalette"]);
-      expect(tv.borderColorArray).toEqual((vars.borderColorArray ?? "").split(","));
-      // Every variable lands somewhere: config keys plus leaf themeVariables.
-      const leaves = (node: Record<string, unknown>): number =>
-        Object.values(node).reduce<number>(
-          (n, v) => n + (v && typeof v === "object" && !Array.isArray(v) ? leaves(v as Record<string, unknown>) : 1),
-          0,
-        );
-      expect(leaves(tv) + 3).toBe(Object.keys(vars).length);
+  test("the fence config carries only what holds in both modes, and pins no theme", () => {
+    const config = fenceConfig(theme, "erDiagram");
+    const light = surface(theme.light, "mermaid");
+    expect(Object.keys(config).sort()).toEqual(["fontFamily", "layout", "look", "themeVariables"]);
+    expect(config.fontFamily).toContain("Fira Sans");
+    expect(config.look).toBe(light.look);
+    expect(config.themeVariables).toEqual({ dropShadow: "none", nodeShadow: false, useGradient: false });
+    const differs = structuredClone(theme);
+    differs.dark["mermaid-fontFamily"] = "Other";
+    expect(() => fenceConfig(differs, "erDiagram")).toThrow("differs between modes");
+  });
+
+  test("flowchart and state fences draw SVG labels; other diagram types keep HTML labels (DT-025)", () => {
+    for (const diagram of ["flowchart", "graph", "stateDiagram", "stateDiagram-v2"]) {
+      expect(fenceConfig(theme, diagram).htmlLabels).toBe(false);
     }
+    for (const diagram of ["erDiagram", "sequenceDiagram", "classDiagram"]) {
+      expect("htmlLabels" in fenceConfig(theme, diagram)).toBe(false);
+    }
+    expect(() => fenceConfig(theme, "flow chart")).toThrow("is not a Mermaid diagram type");
+  });
+
+  test("group-styles uses only the tints both modes share, with no text colour", () => {
+    const shared = sharedTints(theme);
+    // osakanights' roots 9 and 10 differ by mode, so a fence has eight categories.
+    expect(shared).toHaveLength(8);
+    const root = toHex(theme.light["categorical-02"] ?? "");
+    const lines = groupStyles(theme, ["client", "services"]);
+    expect(lines[1]).toBe(`classDef services fill:${root}29,stroke:${root},stroke-width:2px`);
+    expect(lines.join("")).not.toContain("color:");
+    expect(
+      groupStyles(
+        theme,
+        Array.from({ length: 9 }, (_, i) => `g${i}`),
+      )[8],
+    ).toBe(groupStyles(theme, ["g0"])[0]?.replace("g0", "g8"));
+    expect(() => groupStyles(theme, ["no spaces"])).toThrow("not a classDef name");
+  });
+
+  test("sequence boxes take the same tint as rgba()", () => {
+    const root = toHex(theme.light["categorical-01"] ?? "");
+    const [r, g, b] = [1, 3, 5].map((at) => Number.parseInt(root.slice(at, at + 2), 16));
+    expect(sequenceBoxes(theme, ["Customer side"])).toEqual([`box rgba(${r}, ${g}, ${b}, 0.16) Customer side`]);
+  });
+
+  // Mermaid 12.4's sanitizeDirective blanks any themeVariables string outside this
+  // set when the config arrives through a fence's frontmatter.
+  test("every themeVariables string survives a Markdown fence's frontmatter", () => {
+    const allowed = /^[\d "#%(),.;A-Za-z]+$/;
+    const strings = Object.values(fenceConfig(theme, "flowchart").themeVariables).filter(
+      (v): v is string => typeof v === "string",
+    );
+    expect(strings.filter((v) => !allowed.test(v))).toEqual([]);
   });
 
   test("the lint config puts diagrams on the profile's Mermaid background", () => {
@@ -266,17 +301,24 @@ describe("cli", () => {
   test("mermaid-config and lint-config read the named or default profile", () => {
     const r = roots();
     store(r.project, "b");
-    const dark = JSON.parse(main(["mermaid-config", "--design-profile", "b", "--mode", "dark"], r));
-    expect(dark.themeVariables.darkMode).toBe(true);
+    const named = JSON.parse(main(["mermaid-config", "--design-profile", "b", "--diagram", "flowchart"], r));
+    expect(named.theme).toBeUndefined();
+    expect(named.htmlLabels).toBe(false);
+    expect(() =>
+      main(["mermaid-config", "--design-profile", "b", "--diagram", "flowchart", "--mode", "dark"], r),
+    ).toThrow("takes no --mode");
+    expect(() => main(["mermaid-config", "--design-profile", "b"], r)).toThrow("needs --diagram TYPE");
     setDefault(r.project, "b");
-    const byDefault = JSON.parse(main(["mermaid-config"], r));
-    expect(byDefault.themeVariables.darkMode).toBe(true); // osakanights defaults to dark
+    expect(JSON.parse(main(["mermaid-config", "--diagram", "flowchart"], r))).toEqual(named);
     expect(JSON.parse(main(["lint-config"], r)).plugins[0][1].options.canvas.light).toStartWith("#");
     expect(() => main(["palette", "--mode", "sepia"], r)).toThrow("no mode 'sepia'");
   });
 
   test("the compiled fallback supplies the default theme and palette", () => {
-    expect(JSON.parse(main(["mermaid-config"], roots())).theme).toBe("base");
+    // No theme: the host's light or dark theme draws a fence.
+    expect(JSON.parse(main(["mermaid-config", "--diagram", "erDiagram"], roots())).theme).toBeUndefined();
+    expect(main(["group-styles", "--groups", "a,b"], roots()).split("\n")).toHaveLength(2);
+    expect(main(["group-styles", "--sequence", "--groups", "Side A"], roots())).toStartWith("box rgba(");
     const colors = JSON.parse(main(["palette", "--mode", "light"], roots()));
     expect(colors.categorical.length).toBe(10);
     expect(Object.keys(colors.shades).length).toBe(10);

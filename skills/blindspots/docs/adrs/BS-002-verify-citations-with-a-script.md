@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: A bundled script verifies scholarly citations against arXiv and Crossref
 description: Citations are checked deterministically against source metadata, and unverifiable ones are dropped and counted
 tags: [blindspots, evidence]
 status: accepted
 accepted_on: 2026-12-09
-provenance: Issue 79 requires every citation to be verified against its source, with arXiv and Crossref named, and unverifiable citations dropped and counted.
 enforced_in:
   - skills/blindspots/SKILL.md
   - skills/blindspots/scripts/verify_citations.py

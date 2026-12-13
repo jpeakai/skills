@@ -1,11 +1,22 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: theme.css is a shadcn/ui superset, and shadcn names are the only vocabulary
+description: Seed, code, tests and showcase all use shadcn variable names
+tags: [naming]
+status: accepted
+accepted_on: 2026-12-02
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+  - skills/design-profiles/scripts/shadcn_profile.ts
+---
+
 # DT-007: theme.css is a shadcn/ui superset, and shadcn names are the only vocabulary
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-02 |
-| **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only; two vocabularies for one set of roles mixed design languages |
-| **Relates to** | DT-002 (theme.css is the output), DT-017 (canvas variables) |
-| **Enforced in** | `scripts/profiles.ts`, `scripts/shadcn_profile.ts` |
+## Relates to
+
+- [DT-002](DT-002-seed-css-to-theme-css.md) (theme.css is the output).
+- [DT-017](DT-017-every-surface-painted.md) (canvas variables).
 
 ## Decision
 
@@ -17,8 +28,29 @@ shadcn/ui defines a theme-variable contract that its components and much of the 
 
 #### We prefer
 
-theme.css supplies every shadcn variable in both modes: background and foreground pairs, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, `chart-1` to `chart-5`, the sidebar set and `--radius`. `--accent` keeps shadcn's meaning, the hover tint.
-A role shadcn lacks is an extension named in shadcn's grammar: a thing, `-foreground` for text on it, and plain modifiers such as `-subtle` and `-strong` (`link`, `faint-foreground`, `primary-subtle`, `border-strong`, `selected`, the categorical palette, canvas variables).
+theme.css supplies every shadcn variable in both modes:
+
+- background and foreground pairs
+- `primary` and `secondary`
+- `muted` and `accent`
+- `destructive`
+- `border` and `input`
+- `ring`
+- `chart-1` to `chart-5`
+- the sidebar set
+- `--radius`
+
+`--accent` keeps shadcn's meaning, the hover tint.
+A role shadcn lacks is an extension named in shadcn's grammar.
+That grammar is a thing, `-foreground` for text on it, and plain modifiers such as `-subtle` and `-strong`.
+The extensions are:
+
+- `link` and `faint-foreground`
+- `primary-subtle` and `border-strong`
+- `selected`
+- the categorical palette
+- canvas variables
+
 The same names are used in the seed, in curation's code, in tests and in the showcase.
 Over an internal vocabulary translated to shadcn at the edge.
 

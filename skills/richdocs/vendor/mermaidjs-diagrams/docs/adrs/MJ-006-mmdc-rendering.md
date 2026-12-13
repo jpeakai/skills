@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: rendering is plain mmdc, themed per mode, with triage as written procedure
+description: The Mermaid CLI runs directly, with one config per mode
+tags: [rendering]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/SKILL.md
+  - skills/mermaidjs-diagrams/resources/pattern_render_markdown.md
+  - skills/mermaidjs-diagrams/resources/render_troubleshooting.md
+---
+
 # MJ-006: rendering is plain mmdc, themed per mode, with triage as written procedure
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates ADR-002, the render clause of ADR-008, and the render clause of ADR-011 |
-| **Relates to** | MJ-004 (the config source), MJ-007 (what else left with the render wrapper) |
-| **Enforced in** | `SKILL.md`, `resources/pattern_render_markdown.md`, `resources/render_troubleshooting.md` |
+## Relates to
+
+- [MJ-004](MJ-004-design-profile-colours.md) (the config source).
+- [MJ-007](MJ-007-examples-and-evals-leave.md) (what else left with the render wrapper).
 
 ## Decision
 
@@ -17,14 +29,14 @@
 The causes are the package cache, a missing browser, a sandbox denial or the network.
 An undifferentiated failure teaches an agent to blame the diagram, the one thing it can edit.
 The skill once wrapped `mmdc` in a script that classified and retried these failures.
-Slopstopper now parses every fence, so a lint-clean diagram that fails to render almost always has an environmental cause.
+Slopstopper now parses the MermaidJS syntax in every Markdown Code Fence, so a lint-clean diagram that fails to render almost always has an environmental cause.
 
 #### We prefer
 
 `npx -p @mermaid-js/mermaid-cli mmdc` run directly, two variants by default (dark on transparent, default on white).
 With a profile, `design_profile.ts mermaid-config` writes one config per mode on the profile's own theme, passed with `-c`.
 `resources/render_troubleshooting.md` holds the triage ladder: classify from stderr, apply that class's remedy, re-render, verify each output is a real image.
-Native Mermaid fences are published; rendered images stay local for inspection.
+MermaidJS syntax is published in Markdown Code Fences; rendered images stay local for inspection.
 Over a wrapper script that owns triage, or rendering with a stock theme when a profile exists.
 
 #### Because

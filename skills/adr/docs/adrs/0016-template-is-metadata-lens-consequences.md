@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "The ADR template is metadata, the decision lens, and consequences"
 description: "A record holds metadata, the Given, We prefer, Because and Unless lens, and consequences"
 tags: [adr]
 status: accepted
 accepted_on: 2026-10-05
-provenance: "Maintainer instruction, 2026-10-05; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
 enforced_in:
   - skills/adr/resources/adr_template.md
 ---

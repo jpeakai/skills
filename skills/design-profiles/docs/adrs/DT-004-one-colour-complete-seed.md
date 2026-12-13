@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: one brand colour is a complete seed; reasonable defaults derive everything else
+description: Stating only the primary colour builds a whole profile
+tags: [defaults]
+status: accepted
+accepted_on: 2026-12-02
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-004: one brand colour is a complete seed; reasonable defaults derive everything else
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-02 |
-| **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only |
-| **Relates to** | DT-005 (a seed may override any value), DT-009 to DT-014 (how each default is derived) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-005](DT-005-seed-overrides-any-value.md) (a seed may override any value).
+- [DT-009](DT-009-oklch-full-precision.md) to [DT-014](DT-014-golden-walk-derivation.md) (how each default is derived).
 
 ## Decision
 
@@ -13,11 +23,13 @@
 
 #### Given
 
-Most brands start from one colour, often scraped from a website. A profile still needs every role and surface in both modes.
+Most brands start from one colour, often scraped from a website.
+A profile still needs every role and surface in both modes.
 
 #### We prefer
 
-A seed of one colour, `--primary`, is enough. Curation derives every other value from it by the rules in DT-009 to DT-014.
+A seed of one colour, `--primary`, is enough.
+Curation derives every other value from it by the rules in DT-009 to DT-014.
 A bare hue is also accepted (`--brand-hue`); the fill then takes the hue's most colourful in-gamut point (DT-012).
 Non-colour parameters default to:
 

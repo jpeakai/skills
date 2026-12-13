@@ -245,7 +245,9 @@
   --mermaid-activationBkgColor: #ffe3ac;
   --mermaid-commitLabelBackground: #ffe3ac;
   --mermaid-quadrant2Fill: #ffe3ac;
+  --mermaid-secondBkg: #ffe3ac;
   --mermaid-tertiaryColor: #f3f3f3;
+  --mermaid-labelBackground: #f3f3f3;
   --mermaid-clusterBkg: #f3f3f3;
   --mermaid-altBackground: #f3f3f3;
   --mermaid-rectBkgColor: #f3f3f3;
@@ -261,6 +263,7 @@
   --mermaid-quadrant4Fill: #ebebeb;
   --mermaid-compositeBackground: #ffffff;
   --mermaid-edgeLabelBackground: #ffffff;
+  --mermaid-stateEdgeLabelBackground: #ffffff;
   --mermaid-relationLabelBackground: #ffffff;
   --mermaid-erEdgeLabelBackground: #ffffff;
   --mermaid-requirementEdgeLabelBackground: #ffffff;
@@ -303,6 +306,10 @@
   --mermaid-commitLabelColor: #1a1818;
   --mermaid-scaleLabelColor: #1a1818;
   --mermaid-branchLabelColor: #1a1818;
+  --mermaid-mainContrastColor: #1a1818;
+  --mermaid-darkTextColor: #1a1818;
+  --mermaid-rootLabelColor: #1a1818;
+  --mermaid-filterColor: #1a1818;
   --mermaid-primaryBorderColor: #ac8000;
   --mermaid-nodeBorder: #ac8000;
   --mermaid-stateBorder: #ac8000;
@@ -317,6 +324,7 @@
   --mermaid-quadrantExternalBorderStrokeFill: #ac8000;
   --mermaid-taskBorderColor: #ac8000;
   --mermaid-activeTaskBorderColor: #ac8000;
+  --mermaid-border1: #ac8000;
   --mermaid-gradientStart: #ac8000;
   --mermaid-secondaryBorderColor: #ac8000;
   --mermaid-activationBorderColor: #ac8000;
@@ -521,13 +529,23 @@
   --mermaid-xyChart-yAxisTickColor: #878787;
   --mermaid-xyChart-yAxisLineColor: #878787;
   --mermaid-xyChart-plotColorPalette: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff;
-  --mermaid-borderColorArray: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff,#ffc000,#70dcff;
-  --mermaid-bkgColorArray: #fff5d6,#e8f9ff,#fff3f6,#edfbe8,#f4f6ff,#fff4ed,#d6fbfa,#fff1ff,#faf7db,#eff8ff,#fff5d6,#e8f9ff;
+  --mermaid-groupTint-01: #ffc00029;
+  --mermaid-groupTint-02: #70dcff29;
+  --mermaid-groupTint-03: #ffb2c929;
+  --mermaid-groupTint-04: #92e56f29;
+  --mermaid-groupTint-05: #bbc8ff29;
+  --mermaid-groupTint-06: #ffb98f29;
+  --mermaid-groupTint-07: #00e9e029;
+  --mermaid-groupTint-08: #ffa7fe29;
+  --mermaid-groupTint-09: #ddd01f29;
+  --mermaid-groupTint-10: #99d3ff29;
   --mermaid-theme: base;
   --mermaid-look: neo;
   --mermaid-layout: elk;
   --mermaid-darkMode: false;
   --mermaid-useGradient: false;
+  --mermaid-dropShadow: none;
+  --mermaid-nodeShadow: false;
   --mermaid-fontFamily: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -773,7 +791,9 @@
   --mermaid-activationBkgColor: #1d1300;
   --mermaid-commitLabelBackground: #1d1300;
   --mermaid-quadrant2Fill: #1d1300;
+  --mermaid-secondBkg: #1d1300;
   --mermaid-tertiaryColor: #212121;
+  --mermaid-labelBackground: #212121;
   --mermaid-clusterBkg: #212121;
   --mermaid-altBackground: #212121;
   --mermaid-rectBkgColor: #212121;
@@ -789,6 +809,7 @@
   --mermaid-quadrant4Fill: #1a1818;
   --mermaid-compositeBackground: #000000;
   --mermaid-edgeLabelBackground: #000000;
+  --mermaid-stateEdgeLabelBackground: #000000;
   --mermaid-relationLabelBackground: #000000;
   --mermaid-erEdgeLabelBackground: #000000;
   --mermaid-requirementEdgeLabelBackground: #000000;
@@ -831,6 +852,10 @@
   --mermaid-commitLabelColor: #ebebeb;
   --mermaid-scaleLabelColor: #ebebeb;
   --mermaid-branchLabelColor: #ebebeb;
+  --mermaid-mainContrastColor: #ebebeb;
+  --mermaid-darkTextColor: #ebebeb;
+  --mermaid-rootLabelColor: #ebebeb;
+  --mermaid-filterColor: #ebebeb;
   --mermaid-primaryBorderColor: #ffc000;
   --mermaid-nodeBorder: #ffc000;
   --mermaid-stateBorder: #ffc000;
@@ -845,6 +870,7 @@
   --mermaid-quadrantExternalBorderStrokeFill: #ffc000;
   --mermaid-taskBorderColor: #ffc000;
   --mermaid-activeTaskBorderColor: #ffc000;
+  --mermaid-border1: #ffc000;
   --mermaid-gradientStart: #ffc000;
   --mermaid-secondaryBorderColor: #ffc000;
   --mermaid-activationBorderColor: #ffc000;
@@ -1049,13 +1075,23 @@
   --mermaid-xyChart-yAxisTickColor: #6c6c6c;
   --mermaid-xyChart-yAxisLineColor: #6c6c6c;
   --mermaid-xyChart-plotColorPalette: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff;
-  --mermaid-borderColorArray: #ffc000,#70dcff,#ffb2c9,#92e56f,#bbc8ff,#ffb98f,#00e9e0,#ffa7fe,#ddd01f,#99d3ff,#ffc000,#70dcff;
-  --mermaid-bkgColorArray: #291f00,#122329,#291d20,#172512,#1e2029,#291e17,#002524,#291b29,#242105,#192229,#291f00,#122329;
+  --mermaid-groupTint-01: #ffc00029;
+  --mermaid-groupTint-02: #70dcff29;
+  --mermaid-groupTint-03: #ffb2c929;
+  --mermaid-groupTint-04: #92e56f29;
+  --mermaid-groupTint-05: #bbc8ff29;
+  --mermaid-groupTint-06: #ffb98f29;
+  --mermaid-groupTint-07: #00e9e029;
+  --mermaid-groupTint-08: #ffa7fe29;
+  --mermaid-groupTint-09: #ddd01f29;
+  --mermaid-groupTint-10: #99d3ff29;
   --mermaid-theme: base;
   --mermaid-look: neo;
   --mermaid-layout: elk;
   --mermaid-darkMode: true;
   --mermaid-useGradient: false;
+  --mermaid-dropShadow: none;
+  --mermaid-nodeShadow: false;
   --mermaid-fontFamily: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 

@@ -1,11 +1,20 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: defaults maximise text contrast; a stated deviation is reported, never failed
+description: A miss in a default fails the build, while a miss the seed chose is information
+tags: [contrast, defaults]
+status: accepted
+accepted_on: 2026-12-02
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-008: defaults maximise text contrast; a stated deviation is reported, never failed
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-02 |
-| **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only |
-| **Relates to** | DT-005 (a seed may state any value) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-005](DT-005-seed-overrides-any-value.md) (a seed may state any value).
 
 ## Decision
 

@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Tag every plugin version automatically on main, named without the jpai- prefix
 description: A workflow creates each missing release tag, so no release waits on a person with tag access
 tags: [release]
 status: accepted
 accepted_on: 2026-12-06
-provenance: Maintainer requirement in issue 49 after the ccw/v0.1.0 tag from ADR-0005 went missing, with tags named without the jpai- prefix.
 enforced_in:
   - .github/workflows/tag-plugin-versions.yml
   - tools/plugin-ci/src/plugin_ci/commands/tag_plugins.py
@@ -30,11 +30,14 @@ Plugin versions change in their manifests, the ccw-setup stub downloads from a c
 
 #### We prefer
 
-a workflow on every push to main that tags each plugin version not yet tagged, named the plugin without its jpai- prefix then /vX.Y.Z, over tagging by hand or one repository-wide version tag
+A workflow on every push to main that tags each plugin version not yet tagged.
+Each tag is `<plugin>/vX.Y.Z`, with the plugin's jpai- prefix dropped.
+Over tagging by hand or one repository-wide version tag.
 
 #### Because
 
-a version bump that merges is released without a manual step, each plugin versions on its own, and ccw/ tags keep the name ADR-0005's stub already pins
+A version bump that merges is released without a manual step, and each plugin versions on its own.
+The ccw/ tags keep the name ADR-0005's stub already pins.
 
 #### Unless
 

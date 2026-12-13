@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: JS libraries load from exact CDN pins, lazily, never vendored
+description: Each page fetches only the pinned libraries its blocks use
+tags: [architecture]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/md2html.py
+  - skills/richdocs/resources/serving.md
+---
+
 # RD-005: JS libraries load from exact CDN pins, lazily, never vendored
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-005 |
-| **Relates to** | RD-017 (the viewer's Mermaid pin and the gate) |
-| **Enforced in** | `scripts/md2html.py`, `resources/serving.md` |
+## Relates to
+
+- [RD-017](RD-017-unpinned-slopstopper-gate.md) (the viewer's Mermaid pin and the gate).
 
 ## Decision
 
@@ -18,7 +28,8 @@ Local viewing has network; offline is an announced degradation.
 
 #### We prefer
 
-Exact-version jsdelivr pins (table in `serving.md`); a renderer is injected only when a doc uses its block; a fetch failure logs to the console and renders a visible error block.
+Exact-version jsdelivr pins (table in `serving.md`), with a renderer injected only when a doc uses its block.
+A fetch failure logs to the console and renders a visible error block.
 Over vendoring the JS libraries.
 
 #### Because

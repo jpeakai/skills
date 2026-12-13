@@ -7,12 +7,12 @@ Add a row here in the same change that adds a record.
 |---|---|---|
 | [ADR-0001](0001-canonical-agent-instructions.md) | Keep agent instructions canonical in AGENTS.md | accepted |
 | [ADR-0002](0002-human-skill-overviews.md) | Give every canonical skill a dual-density human overview | accepted |
-| [ADR-0003](0003-structured-root-decisions.md) | Declare standard documentation and render root decisions from YAML | accepted, superseded in part |
+| [ADR-0003](0003-structured-root-decisions.md) | Declare standard documentation conventions | accepted |
 | [ADR-0004](0004-shadcn-role-names.md) | Name consumer-facing colour roles with shadcn's vocabulary | accepted |
 | [ADR-0005](0005-cloud-setup-script-in-skill.md) | Ship the cloud setup script inside the ccw-setup skill and release it under ccw/ tags | accepted |
 | [ADR-0006](0006-auto-tag-plugin-versions.md) | Tag every plugin version automatically on main, named without the jpai- prefix | accepted |
 | [ADR-0007](0007-publish-generated-plugin-mirrors.md) | Publish generated plugin mirrors on main before creating release tags | accepted |
-| [ADR-0008](0008-self-contained-repository-tools.md) | Organise repository automation as self-contained CLI Tool subprojects | accepted, superseded in part |
+| [ADR-0008](0008-self-contained-repository-tools.md) | Organise repository automation as self-contained CLI Tool subprojects | accepted |
 | [ADR-0009](0009-resolve-skill-paths-across-harnesses.md) | Resolve skill locations through a harness-independent SKILLS_ROOT placeholder | accepted |
 | [ADR-0010](0010-kiro-harness-support.md) | Support Kiro through Agent Plugins manifests and kiro-conf hook wiring | accepted |
 | [ADR-0011](0011-richdocs-ui-build.md) | Build the richdocs pages with a dev-time Vite and shadcn project outside the skill | accepted |
@@ -31,7 +31,7 @@ Add a row here in the same change that adds a record.
 
 - [ADR-0001](0001-canonical-agent-instructions.md) - One instruction source shared by agent harnesses
 - [ADR-0002](0002-human-skill-overviews.md) - Human entry points separate from runtime skill instructions
-- [ADR-0003](0003-structured-root-decisions.md) - Standard documentation dialect with a generated root decision bundle
+- [ADR-0003](0003-structured-root-decisions.md) - One declared documentation dialect and layout for the repository
 - [ADR-0005](0005-cloud-setup-script-in-skill.md) - Machine setup is downloaded from an immutable tag, and per-session state is applied by a skill
 - [ADR-0006](0006-auto-tag-plugin-versions.md) - A workflow creates each missing release tag, so no release waits on a person with tag access
 - [ADR-0007](0007-publish-generated-plugin-mirrors.md) - Feature PRs carry canonical sources while publication automation commits validated plugin copies
@@ -48,11 +48,11 @@ Add a row here in the same change that adds a record.
 
 Each record's `Relates to` section is the source; keep both ends in step.
 
-- ADR-0003 is superseded in part by ADR-0013.
+- ADR-0003 relates to ADR-0013, which sets where root decisions live.
 - ADR-0005 is extended by ADR-0006.
 - ADR-0006 is extended by ADR-0007.
 - ADR-0007 is extended by ADR-0016.
-- ADR-0008 is superseded in part by ADR-0012.
+- ADR-0008 relates to ADR-0012, which shares quality configuration between Tools.
 - ADR-0012 is extended by ADR-0015.
 
 ## Scoped decision logs

@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Research starts only after the user confirms the Anchor
 description: The Anchor phase ends in a hard stop that only explicit user confirmation releases
 tags: [blindspots, workflow]
 status: accepted
 accepted_on: 2026-12-09
-provenance: Issue 79 acceptance criterion that the Anchor phase needs explicit user confirmation before research begins, from an ad hoc lateral review that worked when its grounding was agreed first.
 enforced_in:
   - skills/blindspots/SKILL.md
 ---

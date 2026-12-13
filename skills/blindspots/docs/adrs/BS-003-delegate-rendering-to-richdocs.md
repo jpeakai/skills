@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: The RichDocs Explainer is filled from a template and rendered by the richdocs skill
 description: blindspots owns the RichDocs Explainer's content and delegates structure gates, lint and rendering to richdocs
 tags: [blindspots, documentation]
 status: accepted
 accepted_on: 2026-12-09
-provenance: Issue 79 names a richdocs explainer as the output and requires it to pass the richdocs structure and lint gates; the maintainer asked to delegate rendering rather than duplicate it.
 enforced_in:
   - skills/blindspots/SKILL.md
   - skills/blindspots/resources/explainer-template.md

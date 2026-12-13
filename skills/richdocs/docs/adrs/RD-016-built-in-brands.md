@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: five built-in brands; osakanights and v2ai render exactly, three scraped brands test the defaults
+description: Two exact brands and three default-testing brands ship with the skill
+tags: [theming, examples]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/resources/themes/
+  - Makefile
+---
+
 # RD-016: five built-in brands; osakanights and v2ai render exactly, three scraped brands test the defaults
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-039 and ADR-043 |
-| **Relates to** | RD-010 (each built-in is the producer's build), RD-024 (each built-in ships its seed.css); applies design-profiles DT-019 and DT-021 |
-| **Enforced in** | `resources/themes/`, root `Makefile` `profile-themes` |
+## Relates to
+
+- [RD-010](RD-010-one-theme-css-per-page.md) (each built-in is the producer's build).
+- [RD-024](RD-024-showcase-construction-from-seed.md) (each built-in ships its seed.css).
+- Applies design-profiles DT-019 and DT-021.
 
 ## Decision
 

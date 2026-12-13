@@ -26,3 +26,15 @@ Upgrade from no version:
 1. Add `schemaVersion: 1` after `type` in the Markdown Frontmatter.
 2. A record with no Markdown Frontmatter moves its metadata table into one first, keeping every value.
    This reshapes an accepted record, so ADR Validate reports it for the Maintainer to confirm.
+
+## Version 2
+
+Removes the `provenance` field, because a record states the decision that holds today, not the history behind it.
+
+Upgrade from version 1:
+
+1. Delete the `provenance` line from the Markdown Frontmatter, or the Provenance row from a single-file record's metadata table.
+   Do not move its text elsewhere; git history keeps it.
+2. Set `schemaVersion: 2`.
+
+Removing the line changes an accepted record's text, so ADR Validate reports it for the Maintainer to confirm.

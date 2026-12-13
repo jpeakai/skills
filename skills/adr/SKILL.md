@@ -208,7 +208,7 @@ Applies whenever an Agent writes or proposes a record, in any mode.
    A new Term of Art the record adds to the glossary gets the same qualifier: ADR Compaction, never a bare Compaction.
 4. **Record a current decision, never history.**
    Ask whether the record decides how something is implemented now, or plays historian and restates exposition.
-   Provenance belongs in the `provenance` field; the Given states the context that holds today.
+   The Given states the context that holds today; git history keeps what came before.
 5. **Supersede whole, never in part.**
    A partial supersession blurs what is currently true.
    A successor that changes part of a record restates every surviving part and supersedes the whole record.

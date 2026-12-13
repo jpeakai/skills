@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Build the richdocs pages with a dev-time Vite and shadcn project outside the skill
 description: A dev-time UI Build produces the richdocs viewer and showcase as generated assets
 tags: [richdocs, ui]
 status: accepted
 accepted_on: 2026-12-06
-provenance: Maintainer requirement for a mini Vite project using shadcn to rebuild the richdocs showcase and base template, kept external to the skill, with bespoke components curated in the jpeakai/ui registry.
 enforced_in:
   - web/richdocs-ui/
   - skills/richdocs/assets/viewer.html
@@ -22,11 +22,13 @@ generated: { by: human:maintainer, at: 2026-12-06T00:00:00Z }
 
 #### Given
 
-The richdocs viewer and showcase are hand-written vanilla files assembled by stdlib Python, and the maintainer wants them rebuilt from shadcn components while installed skills stay stdlib-only.
+The richdocs viewer and showcase are hand-written vanilla files assembled by stdlib Python.
+The maintainer wants them rebuilt from shadcn components while installed skills stay stdlib-only.
 
 #### We prefer
 
-a Vite, React, Tailwind and shadcn project under web/richdocs-ui/ whose built IIFE bundles ship as generated files in skills/richdocs/assets/ over hand-written assets or a build step inside the skill
+A Vite, React, Tailwind and shadcn project under web/richdocs-ui/ whose built IIFE bundles ship as generated files in skills/richdocs/assets/.
+Over hand-written assets or a build step inside the skill.
 
 #### Because
 

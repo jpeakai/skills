@@ -26,13 +26,12 @@ This file only owns the shape of one record.
 ```markdown
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: <the decision, as a short assertion>
 description: <a short routing summary without a final full stop>
 tags: [<area>]
 status: proposed
 accepted_on:
-provenance: <the session, rehearsal, or research that forced it, named in prose, never an id into another file>
 enforced_in:
   - <runtime surfaces only: `SKILL.md`, `resources/<file>`>
 ---
@@ -84,8 +83,7 @@ The log opens with `# Decisions` and one charter sentence; each record is a sect
 | Field | Value |
 |---|---|
 | **Status** | Proposed |
-| **Schema version** | 1 |
-| **Provenance** | <the session, rehearsal, or research that forced it, named in prose, never an id into another file> |
+| **Schema version** | 2 |
 | **Relates to** | <extends / supersedes / superseded by ADR-NNNN, or a one-clause relation, or `-`> |
 | **Enforced in** | <runtime surfaces only, comma-separated: `SKILL.md` step N, `resources/<file>`> |
 
@@ -153,9 +151,9 @@ ADR Validate checks each of these properties:
 - **`Enforced in` names surfaces, not conditions.**
   What a surface must *do* belongs in that surface.
   The row is an index into the thing being governed, not a specification of it.
-- **`Provenance` is prose.**
-  Name the session, rehearsal, or research that forced the decision.
-  Never an id pointing into a companion ledger: the ADR is the whole record, and a second store of the same rulings fragments the log.
+- **The record states what holds today, not its history.**
+  The ADR is the whole record.
+  It has no field for the session or issue that forced it, and no id pointing into a companion ledger.
 - **The record is immutable in substance.**
   Reformatting to a new template shape is not a change of mind.
   A change of mind is a new ADR that supersedes the old one, with links both ways.

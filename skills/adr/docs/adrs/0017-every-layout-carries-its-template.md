@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "Every ADR layout carries the lens, and every ADR surface the skill creates carries its template"
 description: "One copyable template block per layout, written into every surface the skill creates"
 tags: [adr]
 status: accepted
 accepted_on: 2026-10-05
-provenance: "Maintainer instruction, 2026-10-05; reshaped to the lens template on the Maintainer's instruction, 2026-12-09"
 enforced_in:
   - skills/adr/resources/adr_template.md
   - skills/adr/SKILL.md

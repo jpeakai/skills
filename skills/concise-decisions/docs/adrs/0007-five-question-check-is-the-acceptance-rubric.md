@@ -1,44 +1,61 @@
-# ADR-0007 — The five-question check is the acceptance rubric
+---
+type: Architecture Decision
+schemaVersion: 2
+title: The five-question check is the acceptance rubric
+description: Grade a question cold from the answer surface, not against how it reads with full context in mind
+tags: [review]
+status: accepted
+accepted_on: 2026-08-23
+enforced_in:
+  - skills/concise-decisions/SKILL.md
+---
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted · 2026-08-23 |
-| **Provenance** | the user's grading of every rehearsal, 2026-08-23 |
-| **Relates to** | check 3 is given teeth by ADR-0008; check 4 by ADR-0013; check 2 by ADR-0019 |
-| **Enforced in** | `SKILL.md` step 4.4 · step 4.5 |
+# ADR-0007: The five-question check is the acceptance rubric
 
-> **Lens** — Grade a question cold, from the answer surface, with the five checks. Never grade it against how it reads
-> with the full context already in mind.
+## Relates to
 
-## Problem
-
-### Symptom
-
-The user graded every rehearsal with the same five questions, and those five explained every verdict — pass
-and fail — across two harnesses and five shapes.
-
-### Pain point
-
-Without a fixed rubric, question quality is the author's judgement, and the author is the one person who cannot judge
-it: they have the context the reader lacks. A question that reads well to its writer is the default failure.
+- [ADR-0008](0008-check-decision-records-before-asking.md) gives teeth to check 3.
+- [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md) gives teeth to check 4.
+- [ADR-0019](0019-ranking-is-shown-not-only-performed.md) gives teeth to check 2.
 
 ## Decision
 
 ### The lens
 
-- **Given** — a question that has been composed and is about to be sent
-- **We prefer** — grading it cold against five fixed checks, over the author's sense that it reads well
-- **Because** — the author holds context the user does not, so only a cold reading from the answer surface predicts
-  whether the user can act on it
-- **Unless** — never; this one is unconditional. The rubric also grades proposed template changes and evals, not only
-  live questions.
+#### Given
 
-### In practice
+A question that has been composed and is about to be sent.
 
-- The five checks, in the user's own wording: informed decision? why this, why now? why do prior decisions not answer
-  it, and were records checked? can I attach my reasoning? can I give a TBD answer?
-- All five must be yes. A "no" means the question is fixed, not sent.
+The user graded every rehearsal with the same five questions, and those five explained every verdict (pass and fail) across two harnesses and five shapes.
+
+Without a fixed rubric, question quality is the author's judgement.
+The author is the one person who cannot judge it: they have the context the reader lacks.
+A question that reads well to its writer is the default failure.
+
+#### We prefer
+
+Grading it cold against five fixed checks, over the author's sense that it reads well.
+
+Grade a question cold, from the answer surface, with the five checks.
+Never grade it against how it reads with the full context already in mind.
+
+- The five checks, in the user's own wording: informed decision?
+  why this, why now?
+  why do prior decisions not answer it, and were records checked?
+  can I attach my reasoning?
+  can I give a TBD answer?
+- All five must be yes.
+  A "no" means the question is fixed, not sent.
 - The same five are the rubric for evals and for any future rehearsal sign-off.
+
+#### Because
+
+The author holds context the user does not, so only a cold reading from the answer surface predicts whether the user can act on it.
+
+#### Unless
+
+Never; this one is unconditional.
+The rubric also grades proposed template changes and evals, not only live questions.
 
 ## Consequences
 

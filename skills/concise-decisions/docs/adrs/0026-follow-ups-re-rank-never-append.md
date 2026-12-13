@@ -1,41 +1,52 @@
-# ADR-0026 — A follow-up question re-ranks the options; it never appends to them
+---
+type: Architecture Decision
+schemaVersion: 2
+title: A follow-up question re-ranks the options; it never appends to them
+description: A follow-up narrows the decision; a new candidate enters only by replacing a weaker one
+tags: [re-asking]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/concise-decisions/SKILL.md
+---
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted · 2026-12-06 |
-| **Provenance** | a colour-defaults decision session, 2026-12-03 (issue #62) |
-| **Relates to** | extends ADR-0003: `explain` already revises rather than appends; this covers questions asked in passing |
-| **Enforced in** | `SKILL.md` § After the answer · § Never |
+# ADR-0026: A follow-up question re-ranks the options; it never appends to them
 
-> **Lens** — A follow-up about a pending decision narrows it. Answer the follow-up, then re-rank the same options;
-> a new candidate enters only by replacing a weaker one.
+## Relates to
 
-## Problem
-
-### Symptom
-
-When the user asked follow-up questions about a pending decision, the agent listed five more candidate options
-instead of ranking and filtering the ones it had.
-
-### Pain point
-
-The maintainer: "don't keep giving me more options... that defeats the point of /jpai-essentials:concise-decisions".
-Each appended option grows the set the user must weigh, which is the opposite of what the skill exists to do.
+- Extends [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md): `explain` already revises rather than appends; this covers questions asked in passing.
 
 ## Decision
 
 ### The lens
 
-- **Given** — a pending decision and a user follow-up that is not itself an answer
-- **We prefer** — answering the follow-up and re-ranking the existing options, over appending the candidates
-  it surfaces
-- **Because** — the user asked to understand the options better, not to have more of them
-- **Unless** — the follow-up shows every option is wrong; then the question is rebuilt from narrowing, not extended
+#### Given
 
-### In practice
+A pending decision and a user follow-up that is not itself an answer.
+
+The user asked follow-up questions about a pending decision.
+The agent listed five more candidate options instead of ranking and filtering the ones it had.
+
+The maintainer: "don't keep giving me more options... that defeats the point of /jpai-essentials:concise-decisions".
+Each appended option grows the set the user must weigh, which is the opposite of what the skill exists to do.
+
+#### We prefer
+
+Answering the follow-up and re-ranking the existing options, over appending the candidates it surfaces.
+
+A follow-up about a pending decision narrows it.
+Answer the follow-up, then re-rank the same options; a new candidate enters only by replacing a weaker one.
 
 - Answer the follow-up directly, then present the same option set, re-ranked if the answer changed the ranking.
 - A newly found candidate replaces the weakest option only when it beats it; the set never grows past three.
+
+#### Because
+
+The user asked to understand the options better, not to have more of them.
+
+#### Unless
+
+The follow-up shows every option is wrong; then the question is rebuilt from narrowing, not extended.
 
 ## Consequences
 

@@ -1,11 +1,11 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: Keep agent instructions canonical in AGENTS.md
 description: One instruction source shared by agent harnesses
 tags: [documentation]
 status: accepted
 accepted_on: 2026-10-26
-provenance: Explicit maintainer requirements for repository agent files, skill overviews and documentation conventions.
 enforced_in:
   - AGENTS.md
   - CLAUDE.md

@@ -1,11 +1,26 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: contrast is scored against the surface the renderer paints, in both modes
+description: Labels are scored against what the reader sees behind them
+tags: [contrast]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/mermaidjs-diagrams/SKILL.md
+  - skills/mermaidjs-diagrams/resources/contrast_tooling.md
+  - skills/mermaidjs-diagrams/resources/color_host_themed_renderers.md
+  - skills/mermaidjs-diagrams/resources/color_theming.md
+  - skills/mermaidjs-diagrams/scripts/design_profile.ts
+---
+
 # MJ-002: contrast is scored against the surface the renderer paints, in both modes
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Reset of the mermaidjs-diagrams decision log, 2026-12-03; consolidates ADR-001, ADR-003 and ADR-007, with the canvas clause of ADR-009 |
-| **Relates to** | MJ-001 (the gate that scores), MJ-003 (pairs the gate does not certify), MJ-004 (where canvas colours come from) |
-| **Enforced in** | `SKILL.md`, `resources/contrast_tooling.md`, `resources/color_host_themed_renderers.md`, `resources/color_theming.md`, `scripts/design_profile.ts` |
+## Relates to
+
+- [MJ-001](MJ-001-published-slopstopper-gates.md) (the gate that scores).
+- [MJ-003](MJ-003-pair-calculator-stays.md) (pairs the gate does not certify).
+- [MJ-004](MJ-004-design-profile-colours.md) (where canvas colours come from).
 
 ## Decision
 

@@ -62,7 +62,7 @@ siblings rather than unrelated templates.
    The linter models edge-label contrast; host CSS can still override it.
 7. **Publish supported native fences.** Verify the diagram family on the
    target host before using it. Keep inspection images local and publish
-   the Mermaid source. See [`../gfm_beta_diagrams.md`](../gfm_beta_diagrams.md).
+   the Mermaid source. See [`../host_support.md`](../host_support.md).
 
 ## Adding a new type
 

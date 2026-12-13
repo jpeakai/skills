@@ -18,6 +18,8 @@ flowchart LR
     S["seed.css"]:::input --> C["Curate in memory"]:::process
     P["shadcn preset code"]:::input --> I["init --preset"]:::process
     I --> S
+    L["Design Profile Library"]:::input --> A["add"]:::process
+    A --> S
     C --> T["theme.css"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -80,6 +82,25 @@ node skills/design-profiles/scripts/profiles.ts init demo --preset b5cR4pgAc --f
 
 The [runtime instructions](SKILL.md) cover every command and the seed format.
 The [preset reference](resources/shadcn-presets.md) explains how a preset becomes a seed.
+
+## Add a profile from a Design Profile Library
+
+A Design Profile Library is a GitHub repository whose folders each hold a `seed.css`.
+Name a profile by its repository and folder, as shadcn/ui names a component:
+
+```bash
+node skills/design-profiles/scripts/profiles.ts add acme/design-profiles/client/northwind
+```
+
+This copies the seed to `.design-profiles/northwind/` and builds its theme.
+Append `#` and a tag, branch or full commit SHA to pin a version.
+The seed's first line records the commit it came from.
+
+Git fetches the repository, so a private library needs only your usual git access.
+With the GitHub CLI, `gh auth setup-git` provides it.
+
+To start a library, commit a folder of profiles to a repository.
+`build --store <folder>` builds every profile in it.
 
 ## Maintain the skill
 

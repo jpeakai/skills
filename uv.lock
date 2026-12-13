@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 
 [[package]]
@@ -36,7 +36,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=8.0" },
-    { name = "pytest-xharness-eval", specifier = ">=0.16.0" },
+    { name = "pytest-xharness-eval", specifier = ">=0.14.0" },
 ]
 
 [[package]]
@@ -84,11 +84,11 @@ wheels = [
 
 [[package]]
 name = "pytest-xharness-eval"
-version = "0.16.0"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pytest" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/01/ff36fb2ba47cc761701f64fb5cb9e525405dc65c7433d04968d5589e348d/pytest_xharness_eval-0.16.0-py3-none-any.whl", hash = "sha256:888c7bdeb13f68759604d9f1ab160f4c5b5b677b1d618f11bc8c57eef9b277c5", size = 921657, upload-time = "2026-12-13T12:51:22.937Z" },
+    { url = "https://files.pythonhosted.org/packages/00/2b/a678f84e9ff461a908a9d71439f1e44134c460edd4b0b8f9c4358955ec57/pytest_xharness_eval-0.14.0-py3-none-any.whl", hash = "sha256:f479bc5ca4c73ad92e795911563a36c9d9b96f0d418cbd67c63e7b233cd2efd2", size = 892735, upload-time = "2026-11-09T04:54:34.797Z" },
 ]

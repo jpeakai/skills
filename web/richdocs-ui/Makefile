@@ -21,8 +21,8 @@ build dev: install
 .PHONY: build dev
 CI_TARGETS += build
 build:
-	bunx --cwd $(THIS_DIR) --bun vite build
-	bunx --cwd $(THIS_DIR) --bun vite build --mode showcase
+	bun run --cwd $(THIS_DIR) --bun vite build
+	bun run --cwd $(THIS_DIR) --bun vite build --mode showcase
 
 dev:
-	bunx --cwd $(THIS_DIR) --bun vite --host 127.0.0.1 --port 4174
+	bun run --cwd $(THIS_DIR) --bun vite --host 127.0.0.1 --port 4174

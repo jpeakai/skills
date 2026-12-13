@@ -14,6 +14,18 @@ Without it, `wip` cannot filter to the right person.
 The ticketing system, the ticket categories, the title format, the labels and the default assignee.
 Without it, `create` cannot file a ticket.
 
+## Referring to tickets and PRs
+
+How to name a ticket or PR so the maintainer can choose without looking up its number.
+Recommend this default when the file lacks the section:
+
+- **Number and slug:** follow the number with a 3 to 6 word kebab-case description, such as `#12 retry-failed-uploads`.
+- **One slug per piece of work:** reuse the branch's description, else derive one from the ticket title.
+- **First mention in a conversation:** show the slug, then use the number alone.
+- **Every work in progress report, backlog list and cleanup plan:** show every slug again, because asking again can mean the maintainer wants a reminder.
+
+Without it, `wip` and `cleanup` can list numbers that mean nothing to the maintainer.
+
 ## Deduplication
 
 How to search for an existing ticket before filing a new one, and what to do when a duplicate is found.

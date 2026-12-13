@@ -32,6 +32,20 @@ This categorisation will assist with prioritising types of work to work on.
 
 For this repo, the owener is `neozenith` and all tickets should be assigned to them.
 
+## Referring to issues and PRs
+
+A bare number does not tell the maintainer what they are choosing between.
+Follow the number with a **slug**: a 3 to 6 word kebab-case description, for example `#{issue_number} {slug}`.
+
+- **The work has a branch:** reuse the description from the branch name, for the issue and its PR alike.
+- **No branch yet:** derive the slug from the issue title, and reuse it when naming the branch.
+
+Show the slug the first time an issue or PR appears in a conversation.
+The number alone is enough after that.
+
+A WIP report, backlog list or cleanup plan always shows every slug, even when an earlier one already did.
+Asking for it again can mean the maintainer wants a reminder of what each number is.
+
 ## Deduplication
 
 Before creating an issue, search open and closed issues for the same work.
@@ -122,6 +136,26 @@ Worktrees are sibling directories of the main checkout, never inside it.
 git worktree add -b feat/SKILLS-{issue_number}-{description} ../SKILLS-{issue_number}-{description} main
 ```
 
+### WIP report template
+
+```markdown
+## Open PRs
+
+- PR #{pr_number} {slug}, closes #{issue_number}
+
+## Draft PRs
+
+- PR #{pr_number} {slug}, closes #{issue_number}
+
+## Feature branches without a PR
+
+- #{issue_number} {slug}: `{branch}`
+
+## Ready issues
+
+- #{issue_number} {slug}, unblocks #{issue_number} {slug}
+```
+
 ## Completed Work
 
 When a PR is MERGED the related branch should also be cleaned up too.
@@ -171,7 +205,7 @@ List every command in full, with real names, and get explicit approval for those
 
 - `git -C {main checkout} merge --ff-only origin/main`
 
-## PR #{pr_number} squash merged, remote branch deleted
+## PR #{pr_number} {slug}: squash merged, remote branch deleted
 
 - Worktree: `git worktree remove {worktree path}`
 - Branch: `git branch -D {branch}`
@@ -179,7 +213,7 @@ List every command in full, with real names, and get explicit approval for those
 
 ## Left alone
 
-- `{branch}`: {reason}
+- #{issue_number} {slug}, `{branch}`: {reason}
 
 Approve these exact commands?
 ````

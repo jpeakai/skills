@@ -24,6 +24,11 @@ This skill only routes each command to what the file says, and never fills a gap
 5. Run each command yourself and confirm its result; never hand commands back to the user.
    For agent-session problems, such as identity mismatch or limited CLI writes, see [resources/troubleshooting.md](resources/troubleshooting.md).
 
+## Name the work, not just the number
+
+Refer to tickets and PRs the way the file says, else the default in [resources/TICKETING-guidelines.md](resources/TICKETING-guidelines.md#referring-to-tickets-and-prs).
+Every `wip` report and `cleanup` plan shows each slug again, even when the conversation already did.
+
 ## Where the work happens
 
 Follow the file's section on where work happens, else the default in [resources/TICKETING-guidelines.md](resources/TICKETING-guidelines.md#where-the-work-happens).
@@ -88,6 +93,7 @@ Write the plan so that approving it approves each command:
 
 - **One section per trigger**, such as a closed issue or a merged PR.
 - **One item per line:** branches, worktrees and tickets are nested lists, never a comma-joined run.
+- **Name every ticket and PR** by number and slug.
 - **Show the exact command for every item**, with the branch, path or ticket written out.
   Use the file's cleanup commands; when it has none, propose commands and recommend adding them.
 - **Mark every force deletion**, such as `git branch -D`, with the evidence that no commit is lost.

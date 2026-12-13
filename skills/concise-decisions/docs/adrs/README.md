@@ -62,6 +62,8 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0044](0044-a-second-rejection-stops-the-loop.md) | A rejection changes the question's shape; a second one stops the loop | Diagnose first or split after one rejection; after two, ask only what is unclear | accepted |
 | [ADR-0045](0045-zoom-out-before-framing.md) | Zoom out before framing: purposes decide before local rules | If the components' purposes answer it, act; a gate that conflicts with the goal is a bug, not a decision | accepted |
 | [ADR-0046](0046-each-re-ask-escalates.md) | Each re-ask escalates: plainer, harsher, more reviewed | Each pass at the same problem gets a shorter lead and twice the review rounds of the pass before | accepted |
+| [ADR-0047](0047-pick-and-reason-arrive-together.md) | The pick and its free text arrive together; the typed row carries the reasoning or the route | Test an answer surface by whether the pick and the why reach the agent together | proposed |
+| [ADR-0048](0048-permutations-take-one-tick.md) | Composing options stay permutations, and a question takes one tick | A tick list may carry one exclusive pick; it never offers the atomic options to combine | proposed |
 
 No ADR has been superseded.
 The literature that corroborates or contests these records lives in [../research.md](../research.md).
@@ -121,6 +123,8 @@ Open the named surfaces and confirm they say what that ADR's `We prefer` clauses
 | 0044 | `SKILL.md` § Replies that are not answers, § Never |
 | 0045 | `SKILL.md` § Zoom out before you frame, § Never |
 | 0046 | `SKILL.md` § Replies that are not answers, `resources/fresh-reviewer.md` § Re-asks escalate |
+| 0047 | `SKILL.md` step 4.2, check 4, § Never, `harnesses/*.md`, `tbd-routes.md` § Presenting the routes, `hooks/tool_coach.py` |
+| 0048 | `SKILL.md` step 4.1, § Never, `shapes/subset-as-permutations.md`, `harnesses/claude-code.md`, `hooks/tool_coach.py` |
 
 ## Adding an ADR
 

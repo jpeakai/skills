@@ -14,7 +14,7 @@ from pytest_xharness_eval.verify import check_rollout, check_skill_scripts_ran
 SKILL = "scheduliser"
 SCRIPT = "scripts/scheduliser.py"
 HERE = Path(__file__).resolve().parent
-EXAMPLES = HERE.parent / "resources/examples"
+EXAMPLES = HERE.parents[1] / "skills" / SKILL / "resources/examples"
 GOLDENS = HERE / "goldens"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 

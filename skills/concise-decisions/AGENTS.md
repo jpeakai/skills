@@ -43,7 +43,7 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 | `docs/adrs/TEMPLATE.md` | The ADR file shape and its filling rules | no |
 | `docs/adrs/NNNN-*.md` | One decision each | no |
 | `docs/research.md` | Peer-reviewed evidence for and against each rule | no |
-| `evals/` | NotFailure evals run by pytest-xharness-eval; never published | no |
+| `evals/concise-decisions/` (repository root) | NotFailure evals run by pytest-xharness-eval; never published | no |
 
 ## Architecture principles
 
@@ -108,7 +108,7 @@ A second copy here would have to be hand-edited on every new decision, which is 
 
   An ADR whose surfaces were not updated is the drift the log exists to prevent.
   There is no intermediate ledger to stage it in: see ADR-0020.
-- [ ] Evals → rubric is the five checks plus the never-table; place under `evals/` per the repo's eval harness.
+- [ ] Evals → rubric is the five checks plus the never-table; place under `evals/concise-decisions/` at the repository root, per the repo's eval harness.
 - [ ] Doc gates green, and:
   - every file ≤ 500 lines
   - prose ≤120 columns

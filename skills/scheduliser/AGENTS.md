@@ -21,7 +21,7 @@ make -C skills/scheduliser/scripts ci
 | `scripts/svg_to_png.ts` | The PNG, as a screenshot from Bun's built-in browser |
 | `scripts/profile_resolver.py` | A literal copy of the `/richdocs` reader; `tests/test_design_profile_copies.py` holds them equal |
 | `resources/examples/` | One schedule per view; the evals draw these, so there is no second copy |
-| `evals/` | Live cases on both harnesses, and the expected text and pictures |
+| `evals/scheduliser/` (repository root) | Live cases on both harnesses, and the expected text and pictures |
 | `resources/themes/osakanights/theme.css` | Generated fallback theme; rebuild with `make profile-themes` |
 
 ## Rules
@@ -33,5 +33,5 @@ make -C skills/scheduliser/scripts ci
   A palette slot could paint a fixed commitment green, which reads as free time.
 - Give a new kind its own outline, pattern or shape as well as a colour.
 - After changing the drawing, render every example in light mode into a scratch folder.
-  Look at each one, then copy its PNG and text into `evals/goldens/`.
+  Look at each one, then copy its PNG and text into `evals/scheduliser/goldens/` at the repository root.
 - Build every view the Maintainer asks for, rather than a narrower set with a record arguing for it.

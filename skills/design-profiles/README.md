@@ -86,8 +86,13 @@ The [preset reference](resources/shadcn-presets.md) explains how a preset become
 Seven seeds under [resources/examples/enterprises/](resources/examples/enterprises/) reproduce the look of well-known enterprise brands.
 They test how faithfully a seed can carry a real brand:
 
-- `anthropic`, `aws`, `azure` and `databricks`
-- `google`, `openai` and `snowflake`
+- `anthropic`
+- `aws`
+- `azure`
+- `databricks`
+- `google`
+- `openai`
+- `snowflake`
 
 They are unofficial, observed from public stylesheets, and not supplied or endorsed by the companies named.
 Each seed states where its values came from and which public font stands in for a restricted one.

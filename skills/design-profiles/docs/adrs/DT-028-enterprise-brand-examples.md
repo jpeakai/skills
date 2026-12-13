@@ -32,7 +32,7 @@ Public enterprise sites publish those values in their stylesheets.
 
 #### We prefer
 
-Seven seeds under `resources/examples/enterprises/`: anthropic, aws, azure, databricks, google, openai and snowflake.
+Seven seeds under `resources/examples/enterprises/`, one folder per brand.
 
 - Each is an unofficial likeness: its values come from the brand's public stylesheets or guidelines, and its header says so.
 - `init --example` names them by path, such as `enterprises/databricks`, so the group never collides with a shipped brand.

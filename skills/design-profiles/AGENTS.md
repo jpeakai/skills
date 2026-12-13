@@ -1,8 +1,10 @@
 # design-profiles: maintainer guide
 
-The only producer of design profiles. `richdocs` and `mermaidjs-diagrams` consume them.
+The only producer of design profiles.
+`richdocs` and `mermaidjs-diagrams` consume them.
 The decisions this skill implements are the DT-NNN records in [docs/adrs/](docs/adrs/README.md); together they describe the current design.
-Read them before changing a rule. Dev loop:
+Read them before changing a rule.
+Dev loop:
 
 ```bash
 make -C skills/design-profiles/scripts fix   # mutate: format + lint-fix
@@ -28,14 +30,26 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 
 ## Invariants
 
-- **Two files, nothing between.** seed.css in, theme.css out; curation keeps its model in memory for one build (DT-002).
-- **One vocabulary.** Role keys in code, seeds, tests and theme.css are the theme.css variable names (DT-007). Add no translation table.
-- **Stated values are kept verbatim** and feed every later derivation (DT-005). `Curator.set` checks the seed before running a rule.
-- **Order is dependency order.** A rule reads only roles derived before it. `Curator.run` lists the stages.
-- **Keep full colour precision.** Coordinates computed in OKLCH are written as `oklch()` unrounded (DT-009). Coordinates converted from a stated sRGB colour, and values derived from them, are written as hex, so Node and Bun build byte-identical files.
-- **Every surface is a block of variables in `Curator.surfaces`,** never logic in a consumer (DT-017). Set every key a library would otherwise derive.
-- **Defaults are records.** Every constant lives in `DEFAULTS` with the record that derives it. Change a default only through its record.
-- **Runtime modules use Node's standard library** and erasable TypeScript, with `.ts` import specifiers (DT-020). Only `shadcn.ts` imports a package.
+- **Two files, nothing between.**
+  seed.css in, theme.css out; curation keeps its model in memory for one build (DT-002).
+- **One vocabulary.**
+  Role keys in code, seeds, tests and theme.css are the theme.css variable names (DT-007).
+  Add no translation table.
+- **Stated values are kept verbatim** and feed every later derivation (DT-005).
+  `Curator.set` checks the seed before running a rule.
+- **Order is dependency order.**
+  A rule reads only roles derived before it.
+  `Curator.run` lists the stages.
+- **Keep full colour precision.**
+  Coordinates computed in OKLCH are written as `oklch()` unrounded (DT-009).
+  Coordinates converted from a stated sRGB colour, and values derived from them, are written as hex, so Node and Bun build byte-identical files.
+- **Every surface is a block of variables in `Curator.surfaces`,** never logic in a consumer (DT-017).
+  Set every key a library would otherwise derive.
+- **Defaults are records.**
+  Every constant lives in `DEFAULTS` with the record that derives it.
+  Change a default only through its record.
+- **Runtime modules use Node's standard library** and erasable TypeScript, with `.ts` import specifiers (DT-020).
+  Only `shadcn.ts` imports a package.
 
 ## Changing the resolver
 
@@ -64,9 +78,21 @@ Fetch a web font's stylesheet with a `Referer` header before importing it, becau
 
 ## Known gotchas
 
-- **Symptom: a profile's dark surfaces are all `#000000`.** A base lightness was carried over from HSL. Bases do not transfer between spaces; increments do (DT-010).
-- **Symptom: a Mermaid diagram shows an off-brand colour.** A theme variable was left out, and Mermaid derived it from `primaryColor`. Check the key against `testdata/mermaid-12.4-colour-keys.json`.
-- **Symptom: a published diagram's groups show Mermaid's own colours.** Mermaid drops arrays from MermaidJS Frontmatter, so `borderColorArray` can never colour groups. Colour each group with a `classDef` from `--mermaid-groupTint-NN` (DT-023).
-- **Symptom: a published diagram draws in Times.** The font was under `themeVariables`, where Mermaid blanks values containing a hyphen. `fontFamily` belongs in the top-level config.
-- **Symptom: a brand page draws in a fallback face and its other web font is missing too.** Google Fonts refuses the whole import when one family in it is restricted to its owner's sites, and a request with no `Referer` still returns 200.
-- **Symptom: `var(--x) names a variable that is neither derived before it nor stated`.** A stated value refers to a role curation derives later. State that role too, or refer to an earlier one.
+- **Symptom: a profile's dark surfaces are all `#000000`.**
+  A base lightness was carried over from HSL.
+  Bases do not transfer between spaces; increments do (DT-010).
+- **Symptom: a Mermaid diagram shows an off-brand colour.**
+  A theme variable was left out, and Mermaid derived it from `primaryColor`.
+  Check the key against `testdata/mermaid-12.4-colour-keys.json`.
+- **Symptom: a published diagram's groups show Mermaid's own colours.**
+  Mermaid drops arrays from MermaidJS Frontmatter, so `borderColorArray` can never colour groups.
+  Colour each group with a `classDef` from `--mermaid-groupTint-NN` (DT-023).
+- **Symptom: a published diagram draws in Times.**
+  The font was under `themeVariables`, where Mermaid blanks values containing a hyphen.
+  `fontFamily` belongs in the top-level config.
+- **Symptom: a brand page draws in a fallback face and its other web font is missing too.**
+  Google Fonts refuses the whole import when one family in it is restricted to its owner's sites.
+  A request with no `Referer` still returns 200.
+- **Symptom: `var(--x) names a variable that is neither derived before it nor stated`.**
+  A stated value refers to a role curation derives later.
+  State that role too, or refer to an earlier one.

@@ -17,9 +17,9 @@ Edit canonical files under `skills/` or `hooks/`.
 Change plugin membership in [plugins/composition.yaml](plugins/composition.yaml).
 Run `make fix` to regenerate plugin copies for local validation.
 
-Feature PRs contain canonical changes, plugin manifests and plugin overviews; omit generated `plugins/*/skills/` and `plugins/*/hooks/` changes.
+Feature PRs contain canonical changes, root plugin manifests and plugin overviews; omit generated `plugins/*/skills/` and `plugins/*/hooks/` changes.
 The main-branch publication workflow validates and commits those generated copies before creating release tags.
-Keep all three manifests for an affected plugin consistent.
+Edit a plugin's version and description only in its root `plugin.json`; plugin sync derives both in the other manifests.
 See [plugins/README.md](plugins/README.md#editing) for the source-to-plugin workflow.
 
 Update each affected skill's README when its behavior changes.
@@ -66,8 +66,8 @@ Repeat runs give the same version, so rerunning after more commits never bumps t
 Add `--commit` to commit that manifest, or `--push` to commit and push the PR branch; a failed validation commits nothing.
 
 `plugins/<plugin>/plugin.json` is the only file a PR changes to bump a version.
-Plugin sync writes that version into `plugins/<plugin>/.claude-plugin/plugin.json` and `plugins/<plugin>/.codex-plugin/plugin.json`.
-Those two files update automatically, so leave their version changes out of the PR, like the generated `plugins/*/skills/` copies.
+Plugin sync writes that version and the description into `plugins/<plugin>/.claude-plugin/plugin.json` and `plugins/<plugin>/.codex-plugin/plugin.json`.
+Those two files update automatically, so leave those changes out of the PR, like the generated `plugins/*/skills/` copies.
 The main-branch publication workflow commits them with the mirrors before tagging ([ADR-0016](docs/adrs/0016-derive-harness-manifest-versions.md)).
 
 The PR description must state each affected plugin's base version, proposed version and semantic reason, or explain why no increment is needed.

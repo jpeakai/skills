@@ -10,7 +10,7 @@ See [Editing](#editing) before changing a file in this directory.
 | [`jpai-essentials`](jpai-essentials/README.md) | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `scheduliser`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` | yes |
 | [`jpai-delivery`](jpai-delivery/README.md) | `snr-pr`, `concise-decisions`, `scheduliser`, `tickety-boo` | no |
 | [`jpai-ccw`](jpai-ccw/README.md) | `ccw-setup` | no |
-| [`jpai-principles`](jpai-principles/README.md) | `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` | no |
+| [`jpai-principles`](jpai-principles/README.md) | `principle-concise-and-precise`, `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` | no |
 
 The decision, review-feedback, schedule and ticketing skills are in both plugins deliberately.
 Each supports documentation and delivery work.
@@ -100,7 +100,9 @@ flowchart TB
     classDef host   fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
-The manifests are hand-written per plugin, except that sync writes the version from `plugin.json` into the Claude and Codex manifests; `skills/` and `hooks/` are generated.
+Each plugin's root `plugin.json` is hand-written.
+Sync writes its version and description into the Claude and Codex manifests, whose other fields are hand-written.
+`skills/` and `hooks/` are generated.
 The hook test suite stays canonical and is deliberately not shipped.
 Only a plugin that sets `hooks: true` in `composition.yaml` gets a `hooks/` directory.
 
@@ -118,7 +120,7 @@ Nothing errors on any surface.
 
 So the plugins hold real files.
 The duplication is cheaper than it looks: git stores content addressed by hash, so every mirrored copy collapses onto the same object.
-Mirroring all eight skill trees left `.git` *smaller* than before.
+Mirroring the skill trees left `.git` *smaller* than before.
 Three paths now carry `concise-decisions/SKILL.md`, and all three share one blob:
 
 ```
@@ -141,10 +143,10 @@ It is generated output, and the next sync overwrites it.
 | Change the hook | `../hooks/` | `make fix` for validation; omit generated copies from the PR |
 | Add or remove a skill from a plugin | [`composition.yaml`](composition.yaml) | `make fix` for validation; omit generated copies from the PR |
 | Update a plugin overview | that plugin's `README.md` | `make docs-ci` |
-| Bump a plugin's version | that plugin's root `plugin.json` only | `make fix` for validation; omit the derived manifests from the PR |
-| Change a plugin's name or blurb | that plugin's three `plugin.json` files | `make ci` |
+| Bump a plugin's version or change its description | that plugin's root `plugin.json` only | `make fix` for validation; omit the derived manifests from the PR |
+| Change a plugin's name | every `plugin.json` of that plugin | `make ci` |
 
-Each plugin carries three manifests, one per ecosystem:
+Each plugin carries one manifest per ecosystem:
 
 - `.claude-plugin/plugin.json` for Claude Code.
   Skills and hooks are auto-discovered, so it declares no paths.
@@ -154,13 +156,13 @@ Each plugin carries three manifests, one per ecosystem:
 - `plugin.json` at the plugin root for Kiro.
   The [Agent Plugins](https://agent-plugins.org/) manifest that makes the plugin a Kiro power; Kiro requires `keywords`.
 
-The root `plugin.json` holds the authored version; sync copies it into the other two.
-`validate_plugins.py` asserts the three agree on name and version, so a rename cannot land half-done.
+The root `plugin.json` holds the authored version and description; sync copies both into the others.
+`validate_plugins.py` asserts they agree on name and version, so a rename cannot land half-done.
 
 ## Release tags
 
-Feature PRs contain canonical skill and hook changes, composition, manifests and plugin overviews.
-Generated `plugins/*/skills/` and `plugins/*/hooks/` copies, and the derived Claude and Codex manifest versions, stay out of feature PRs.
+Feature PRs contain canonical skill and hook changes, composition, root manifests and plugin overviews.
+Generated `plugins/*/skills/` and `plugins/*/hooks/` copies, and the derived Claude and Codex manifest fields, stay out of feature PRs.
 The pull-request job builds them locally and runs layout validation and publication tests with read-only repository permissions.
 
 Every push to `main` runs [`tag-plugin-versions.yml`](../.github/workflows/tag-plugin-versions.yml).

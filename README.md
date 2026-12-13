@@ -5,14 +5,14 @@ Each directory under `skills/` is one skill: a `SKILL.md` carrying YAML frontmat
 
 Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md), [documentation conventions](docs/CONVENTIONS.md), the [glossary](GLOSSARY.md), and the [repository decisions](docs/adrs/README.md).
 
-The skills are published as four installable plugins, so you take the plugin you want rather than all of them:
+The skills are published as installable plugins, so you take the plugin you want rather than all of them:
 
 | Plugin | For | Contains |
 |---|---|---|
 | [`jpai-essentials`](plugins/jpai-essentials) | Documentation and diagrams | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `scheduliser`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` |
 | [`jpai-delivery`](plugins/jpai-delivery) | Review feedback, decisions, schedules and ticketing | `snr-pr`, `concise-decisions`, `scheduliser`, `tickety-boo` |
 | [`jpai-ccw`](plugins/jpai-ccw) | Claude Code cloud session setup | `ccw-setup` |
-| [`jpai-principles`](plugins/jpai-principles) | Portable engineering principles | `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` |
+| [`jpai-principles`](plugins/jpai-principles) | Portable engineering principles | `principle-concise-and-precise`, `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` |
 
 `jpai-essentials` ships the `tool_coach` PreToolUse hook.
 
@@ -136,6 +136,7 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 | [`gooddocs`](skills/gooddocs) | essentials | Documentation quality in three modes: audit docs against the reality of the code, write or improve them, or restructure one for readability |
 | [`librarian`](skills/librarian) | essentials | Repo documentation organisation: ensures the canonical document set exists and every doc lives where its content says it belongs |
 | [`mermaidjs-diagrams`](skills/mermaidjs-diagrams) | essentials | Renders and analyses Mermaid diagrams in markdown, enforcing visual complexity limits and WCAG colour-contrast requirements |
+| [`principle-concise-and-precise`](skills/principle-concise-and-precise) | principles | Balances conciseness against precision, so prose uses the fewest words that keep its full meaning |
 | [`principle-escalators-not-stairs`](skills/principle-escalators-not-stairs) | principles | Ensures every stated user requirement is treated as mandatory and implemented correctly before any graceful degradation path is considered |
 | [`principle-idioms-over-idiosyncrasies`](skills/principle-idioms-over-idiosyncrasies) | principles | Prefers the language's idioms, then mature community tooling, and writes bespoke tooling only as a last resort |
 | [`richdocs`](skills/richdocs) | essentials | Source-backed systems discovery in Markdown, live HTML, or inline HTML; rich companions for existing documents |

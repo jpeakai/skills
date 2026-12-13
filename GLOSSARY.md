@@ -4,6 +4,7 @@ The ubiquitous language for this skill repository.
 Use each Title Case term for its defined meaning rather than introducing a synonym.
 Add new domain terms here in the same change that introduces them.
 Give each term its own alphabetical H2 and a node in the relationship diagram.
+A term built on another term keeps that term's full name, unless its entry gives a short form.
 
 ```mermaid
 ---
@@ -25,6 +26,7 @@ flowchart LR
     N["Noise"]:::forbidden
     SP["Shadcn Preset"]:::record
     DP["Design Profile"]:::record
+    DPL["Design Profile Library"]:::record
     PT["Prebuilt Theme"]:::record
     CAT["Categorical Scheme"]:::info
     SEQ["Sequential Scheme"]:::info
@@ -60,10 +62,10 @@ flowchart LR
     CS -- implements --> R
     CS -- mirrored into --> P
     P -- contains --> GF
-    DR -- renders --> GF
     S -- improves safeguards in --> CS
     N -- improves review filters for --> CS
     SP -- resolves into --> DP
+    DPL -- supplies --> DP
     DP -- provides --> CAT
     DP -- provides --> SEQ
     DP -- compiles --> PT
@@ -74,7 +76,6 @@ flowchart LR
     RC -- composes --> UB
     UB -- produces --> GF
     CW -- starts from --> SS
-    SS -- installs --> P
     P -- versioned by --> RT
     SS -- downloads from --> RT
     SR -- locates --> CS
@@ -83,7 +84,6 @@ flowchart LR
     MCF -- carries --> MJF
     DP -- styles --> MJF
     RB -- is a --> MCF
-    M -- runs --> CMP
     CMP -- purges superseded --> DR
     NA -- flags --> DR
     AN["Anchor"]:::record
@@ -166,6 +166,12 @@ The [adr skill](skills/adr/SKILL.md) holds the rules for who may change one and 
 
 A brand's colours, typography, chart palettes and rendering surfaces for light and dark modes.
 The design-profiles skill builds it from one `seed.css` into one `theme.css`, which every consumer reads.
+
+## Design Profile Library
+
+A GitHub repository whose folders each hold one Design Profile's `seed.css`.
+The design-profiles `add` command copies a profile from it into a project's store.
+Always use the full wording, never "Profile Library".
 
 ## Dialect
 
@@ -303,6 +309,7 @@ A Design Profile expands each categorical hue into a five-shade Sequential Schem
 ## Setup Script
 
 The cloud environment's script that runs once per cached snapshot, before the agent starts.
+It installs Plugins.
 It cannot read the environment's saved variables, so per-session state belongs to the `ccw-setup` skill.
 
 ## Shadcn Preset

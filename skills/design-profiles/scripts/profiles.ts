@@ -10,6 +10,7 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { fetch_seed, type LibraryAddress, parse_address } from "./library.ts";
 import * as resolver from "./profile_resolver.ts";
 
 export type Mode = "light" | "dark";
@@ -1301,6 +1302,8 @@ export class Curator {
 export interface CliOptions {
   /** Resolve a preset code to a snapshot; the network adapter by default (DT-006). */
   resolvePreset?: (code: string) => Promise<unknown>;
+  /** Where a library's repository is fetched from; GitHub by default (DT-028). */
+  libraryUrl?: (address: LibraryAddress) => string;
   log?: (line: string) => void;
 }
 export const store_dir = (args: { store?: string; user?: boolean }) =>
@@ -1325,6 +1328,8 @@ export const examples = (): Record<string, string> =>
 const NAME = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/;
 const HELP = `profiles.ts COMMAND [--store DIR | --user]
   init NAME --primary COLOUR | --brand-hue DEG | --example NAME | --preset CODE [--force]
+  add OWNER/REPO/PATH/NAME[#REF] [--as NAME] [--force]
+                                  copy a profile from a GitHub library and build it
   build [NAME...]                 build store profiles: seed.css -> theme.css
   build SEED.css [--out THEME.css] build one file
   status [NAME...]
@@ -1340,6 +1345,7 @@ interface CliValues {
   "brand-hue"?: string;
   example?: string;
   preset?: string;
+  as?: string;
   force?: boolean;
   out?: string;
   help?: boolean;
@@ -1403,6 +1409,24 @@ async function cmd_init(run: Invocation): Promise<number> {
   writeFileSync(path, text);
   run.log(`seed     ${path}`);
   return 0;
+}
+
+/** Copy one library profile into the store, then build it like any other (DT-028). */
+async function cmd_add(run: Invocation): Promise<number> {
+  if (run.positionals.length !== 1) throw new Error("error: add requires one library address");
+  const address = parse_address(at(run.positionals, 0, "library address"));
+  const name = run.values.as ?? address.name;
+  if (!NAME.test(name)) throw new Error(`error: invalid profile name '${name}'; choose one with --as`);
+  const path = profile_seed(run, name);
+  if (resolver.isFile(path) && !run.values.force)
+    throw new Error(`error: ${path} exists; pass --force to replace it, or --as to add it under another name`);
+  const { css, commit } = fetch_seed(address, run.store, run.options.libraryUrl?.(address));
+  run.seedcss.build_theme(css); // a seed that cannot build is never written
+  const pinned = `${address.owner}/${address.repo}/${address.path}#${commit}`;
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `/* Added from ${pinned} */\n${css}`);
+  run.log(`added    ${path} from ${pinned}`);
+  return cmd_build({ ...run, positionals: [name], files: [] }, "build");
 }
 
 function cmd_set_default(run: Invocation): number {
@@ -1512,6 +1536,7 @@ export async function main(argv: string[] = process.argv.slice(2), options: CliO
       "brand-hue": { type: "string" },
       example: { type: "string" },
       preset: { type: "string" },
+      as: { type: "string" },
       force: { type: "boolean" },
       out: { type: "string" },
       help: { type: "boolean" },
@@ -1523,7 +1548,8 @@ export async function main(argv: string[] = process.argv.slice(2), options: CliO
   }
   if (values.store && values.user) throw new Error("error: choose --store or --user");
   const files = positionals.filter((p) => p.endsWith(".css"));
-  if (positionals.some((p) => !p.endsWith(".css") && !NAME.test(p))) throw new Error("error: invalid profile name");
+  if (cmd !== "add" && positionals.some((p) => !p.endsWith(".css") && !NAME.test(p)))
+    throw new Error("error: invalid profile name");
   const run: Invocation = {
     values,
     positionals,
@@ -1534,6 +1560,7 @@ export async function main(argv: string[] = process.argv.slice(2), options: CliO
     seedcss: await import("./seed_css.ts"),
   };
   if (cmd === "init") return cmd_init(run);
+  if (cmd === "add") return cmd_add(run);
   if (cmd === "set-default") return cmd_set_default(run);
   if (cmd === "status") return cmd_status(run);
   if (cmd === "build" || cmd === "construction") return cmd_build(run, cmd);

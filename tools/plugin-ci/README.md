@@ -34,7 +34,7 @@ Missing canonical inputs fail even when other mirrors were successfully regenera
 
 The Tool's tests also enforce marketplace publication constraints.
 
-`sync` also writes each plugin's version from `plugins/<plugin>/plugin.json` into its Claude and Codex manifests.
+`sync` also writes each plugin's version and description from `plugins/<plugin>/plugin.json` into its Claude and Codex manifests.
 
 `check-worktree` permits generated mirror and derived manifest changes but rejects uncommitted authored files.
 `commit --push` requires `main`, an empty staging index and only generated changes; it commits those changes and pushes normally without force.

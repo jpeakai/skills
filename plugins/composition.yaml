@@ -54,6 +54,7 @@ plugins:
   # preference that applies in any repository without its decision history.
   jpai-principles:
     skills:
+      - principle-concise-and-precise          # fewest words that keep the full meaning
       - principle-escalators-not-stairs        # stated requirements are mandatory
       - principle-idioms-over-idiosyncrasies   # language idioms before bespoke tooling
     hooks: false

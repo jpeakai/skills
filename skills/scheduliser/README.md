@@ -94,7 +94,7 @@ The script picks the most detailed view that fits, and you can name another:
 
 ## Requirements and boundaries
 
-- Needs `uv`, which fetches the script's two small packages on first use.
+- Needs `uv`, which fetches the script's small packages on first use.
 - Needs [Bun](https://bun.com) 1.3.12 or newer, whose built-in browser takes the PNG screenshot.
   Outside macOS it also needs Chrome, Chromium, Edge or Brave installed.
   A sandbox that blocks the network, the `uv` cache folder or a browser, such as the Codex default, needs your approval to run it.

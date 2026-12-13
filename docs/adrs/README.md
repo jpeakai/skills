@@ -69,3 +69,4 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - [Librarian skill](../../skills/librarian/AGENTS.md#adr-log)
 - [Mermaid diagrams](../../skills/mermaidjs-diagrams/docs/adrs/README.md)
 - [Richdocs](../../skills/richdocs/docs/adrs/README.md)
+- [Scheduliser skill](../../skills/scheduliser/docs/adrs/README.md)

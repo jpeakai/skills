@@ -9,8 +9,8 @@ The skills are published as installable plugins, so you take the plugin you want
 
 | Plugin | For | Contains |
 |---|---|---|
-| [`jpai-essentials`](plugins/jpai-essentials) | Documentation and diagrams | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` |
-| [`jpai-delivery`](plugins/jpai-delivery) | Review feedback, decisions and ticketing | `snr-pr`, `concise-decisions`, `tickety-boo` |
+| [`jpai-essentials`](plugins/jpai-essentials) | Documentation and diagrams | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `scheduliser`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` |
+| [`jpai-delivery`](plugins/jpai-delivery) | Review feedback, decisions, schedules and ticketing | `snr-pr`, `concise-decisions`, `scheduliser`, `tickety-boo` |
 | [`jpai-ccw`](plugins/jpai-ccw) | Claude Code cloud session setup | `ccw-setup` |
 | [`jpai-principles`](plugins/jpai-principles) | Portable engineering principles | `principle-concise-and-precise`, `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` |
 
@@ -140,6 +140,7 @@ ln -s "$PWD/skills/librarian" ~/.claude/skills/librarian
 | [`principle-escalators-not-stairs`](skills/principle-escalators-not-stairs) | principles | Ensures every stated user requirement is treated as mandatory and implemented correctly before any graceful degradation path is considered |
 | [`principle-idioms-over-idiosyncrasies`](skills/principle-idioms-over-idiosyncrasies) | principles | Prefers the language's idioms, then mature community tooling, and writes bespoke tooling only as a last resort |
 | [`richdocs`](skills/richdocs) | essentials | Source-backed systems discovery in Markdown, live HTML, or inline HTML; rich companions for existing documents |
+| [`scheduliser`](skills/scheduliser) | both | Draws meetings, commitments and milestones across timezones as an SVG, a PNG and a text version to paste into a message, and flags clashes |
 | [`tickety-boo`](skills/tickety-boo) | both | Follows a repo's `TICKETING.md` to create tickets, report the current user's work in progress, and clean up finished work |
 
 ## Layout
@@ -205,6 +206,7 @@ flowchart TB
         LB[librarian]:::src
         MD[mermaidjs-diagrams]:::src
         RD[richdocs]:::src
+        SC[scheduliser]:::src
         TB[tickety-boo]:::src
         CLI["cli"]:::src
         TC["hooks/tool_coach.py"]:::src
@@ -229,7 +231,7 @@ flowchart TB
     CC["Claude Code"]:::host
     CX["Codex"]:::host
 
-    AD & AG & BP & CD & CLI & GD & LB & MD & RD & TB --> SY
+    AD & AG & BP & CD & CLI & GD & LB & MD & RD & SC & TB --> SY
     TC & HJ --> SY
     CF --> SY
     SY --> ES
@@ -250,7 +252,7 @@ flowchart TB
 ```
 
 The CLI skill stays in the canonical tree for manual installation.
-Both plugins include the decision, review-feedback and ticketing skills.
+Both plugins include the decision, review-feedback, schedule and ticketing skills.
 
 </details>
 

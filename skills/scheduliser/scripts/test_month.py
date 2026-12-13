@@ -35,7 +35,9 @@ def plan(
 ) -> schedule.Schedule:
     path = tmp_path / "plan.yaml"
     listed = "".join(ITEM.format(*i) for i in items)
-    path.write_text(f"schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones: {zones}\nitems:\n{listed}", encoding="utf-8")
+    path.write_text(
+        f"schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones: {zones}\nitems:\n{listed}", encoding="utf-8"
+    )
     return schedule.load(path)
 
 

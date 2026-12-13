@@ -21,7 +21,9 @@ LONDON_NY = ["Europe/London", "America/New_York"]
 def load(tmp_path: Path, items: str, zones: list[str] | None = None) -> schedule.Schedule:
     path = tmp_path / "plan.yaml"
     listed = "\n".join(f"  - {z}" for z in zones or LONDON_NY)
-    path.write_text(f"schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones:\n{listed}\nitems:\n{items}", encoding="utf-8")
+    path.write_text(
+        f"schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones:\n{listed}\nitems:\n{items}", encoding="utf-8"
+    )
     return schedule.load(path)
 
 

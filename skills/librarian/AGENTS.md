@@ -3,6 +3,11 @@
 Read the ADR log below before changing anything.
 Each ADR carries a **Lens**: apply it to the next decision instead of re-deriving the trade-off.
 
+The log below holds only current records.
+Never read or apply a record in [AGENTS-superseded.md](AGENTS-superseded.md).
+Supersession is whole: the successor restates whatever still holds.
+Once a human accepts it, the old section moves to `AGENTS-superseded.md` and keeps its id.
+
 ## Development contract
 
 Code gates come first.
@@ -44,6 +49,7 @@ All files ≤ 500 lines (the workspace skills rule, `../../.claude/rules/claude_
 | `scripts/Makefile` | `fix` / `ci` quality gates, plus `install` (bun deps) |
 | `resources/learned/` | User adjudications on placement rulings (created on first rejection; already-decided) |
 | `AGENTS.md` | This file: rationale and decision log |
+| `AGENTS-superseded.md` | Superseded records, moved out of the log; never applied |
 
 ## Architecture principles
 
@@ -60,7 +66,13 @@ All files ≤ 500 lines (the workspace skills rule, `../../.claude/rules/claude_
 - **Context:** The maintainer runs separate skills for content quality (drift/staleness, prose, within-one-file structure).
   The maintainer wants fine-grained independent control: organisation passes and quality passes must be composable without either being aware of the other.
   Mixing them would also make apply-mode diffs unreviewable (moves hiding rewrites).
-- **Decision:** The librarian's verdict vocabulary is closed: missing, misnamed, misfiled, unlinked, duplicated.
+- **Decision:** The librarian's verdict vocabulary is closed:
+  - missing
+  - misnamed
+  - misfiled
+  - unlinked
+  - duplicated
+
   Extracted/moved content travels verbatim; a section that looks wrong in transit is flagged for a content-quality pass, never fixed here.
   The skill names no sibling skill and reads no sibling's files (skills are self-contained).
 - **Consequences:**
@@ -162,6 +174,7 @@ All files ≤ 500 lines (the workspace skills rule, `../../.claude/rules/claude_
   All share the non-negotiable core set (README, CONTRIBUTING, CLAUDE.md-role, ADR surface, GLOSSARY.md + cross-links).
   Init records the flavour in CONVENTIONS.md, where it becomes declared dialect.
   Each scale-up element carries an observable graduation trigger.
+
   Audit compares observed scale against the declared flavour and emits a Graduation section.
   Its 🟣 recommendations are applied only on acceptance, never findings (ADR-2).
   Downscaling recommendations are equally legitimate.
@@ -186,6 +199,7 @@ Moved verbatim to the `adr` skill's log by ADR-24.
   Generated files are build artifacts: exempt from naming and placement smells, never findings, never hand-edited, and always carrying a banner naming their generator.
   Adoption requires an **observable consumer**: a script, gate, or derived view that reads the records.
   This mirrors the graduation-trigger rule (ADR-7).
+
   Absent one, plain markdown is the correct answer and more structure is not an improvement.
   The indexer ships as a skill-owned script whose `--check` mode reconstructs the markdown and exits non-zero on any drift.
 - **Consequences:** The skill stops being prose-only and takes on the scripts contract (`make fix` / `make ci`, ≥90% coverage) and a bun toolchain.
@@ -204,6 +218,7 @@ Moved verbatim to the `adr` skill's log by ADR-24.
   But the concrete convention that motivated it survived only as a shape sketch inside that general prose.
   That convention authors records as YAML and generates an OKF-conformant bundle with a record schema, typed relations and a derived graph.
   The failure mode was immediate and observable.
+
   An agent could read the general resource and still not know which fields a record carries.
   Nor would it know which relations are legal, or what a finding against the convention looks like.
   Generalising a convention had erased the convention.
@@ -292,17 +307,6 @@ Moved verbatim to the `adr` skill's log by ADR-24.
 - **Lens:** When a decision widens a mode's write set, restate the mode's whole contract in the same change.
   A scope rule left behind becomes a contradiction.
 
-### ADR-19: every permutation axis value has an eval case, and the axis map lives with the evals
-
-- **Status:** Accepted (2026-10-05, user instruction); superseded by ADR-29 (the skill carries no evals).
-- **Context:** The skill expands along five axes (mode, argument, dialect rung, repo state, index trigger), and nothing showed which combinations had ever been run.
-  The first live sweep found two grader defects and one fixture too thin to migrate, none visible from reading SKILL.md.
-- **Decision:** `ARCHITECTURE.md` diagrams each mode at two densities; `evals/README.md` holds the axis table and maps every axis value to at least one case.
-  Cases are pinned to a cheap model, grade read-only modes on the final message and mutating modes on the workspace, and judge structure only (ADR-1).
-- **Consequences:** A new mode, argument or repo-state class lands with its axis row, its case and its fixture.
-  A live sweep is a release check, not a CI gate, because every case is a billed session.
-- **Lens:** A permutation nobody has run is a permutation nobody has seen; cover each axis value once before trusting the cross-product.
-
 ### ADR-20: CODING_STANDARDS.md always carries six baseline tenets, mapped to each stack's enforcing tool
 
 - **Status:** Accepted (2026-10-05, user instruction); extends ADR-15.
@@ -317,7 +321,8 @@ Moved verbatim to the `adr` skill's log by ADR-24.
   - never write tests that are tautologies of the implementation
 
   Each language the repo ships gets a section mapping every tenet to the tool, config key or gate that enforces it.
-  A portable mapping table seeds Python, TypeScript, Go and Rust; tools the repo already uses win (rung 2). (Superseded by ADR-21.)
+  A portable mapping table seeds Python, TypeScript, Go and Rust; tools the repo already uses win (rung 2).
+  (Superseded by ADR-21.)
 - **Consequences:** Init writes a CODING_STANDARDS.md that is never empty; audit flags a missing tenet (🔴) or an unmapped one (🟡), structurally only (ADR-1).
 - **Lens:** A standard with no enforcing tool is a wish.
   Map every tenet to the config or gate that fails the build.
@@ -352,7 +357,8 @@ Moved verbatim to the `adr` skill's log by ADR-24.
 ### ADR-24: the ADR surface's internals move to the `adr` skill, and the librarian keeps presence and a pointer
 
 - **Status:** Accepted (2026-10-24, user instruction, issue #27).
-  Supersedes ADR-8, ADR-11, ADR-12, ADR-16, ADR-17 and ADR-23 in this skill, and ADR-10 where it applies to decision records; the `adr` skill's log carries them forward.
+  Supersedes ADR-8, ADR-11, ADR-12, ADR-16, ADR-17 and ADR-23 in this skill, and ADR-10 where it applies to decision records.
+  The `adr` skill's log carries them forward.
   Amends ADR-1 (the adr skill may be named as a pointer) and ADR-18 (init no longer writes the ADR surface).
 - **Context:** The librarian owns placement, but decision records grew into a subsystem of their own.
   That subsystem is a record template, a schema and relation vocabulary, a generator with a viewer, layout migration, and decision theory.
@@ -390,7 +396,9 @@ Moved verbatim to the `adr` skill's log by ADR-24.
   Agents sized work themselves, so one ticket could grow into a single pull request with thousands of changed lines across dozens of files.
 - **Decision:** `resources/contributing_template.md` gives CONTRIBUTING.md a "Keep each pull request reviewable" section.
   It aims for under 1000 changed lines and under 20 changed files per pull request.
-  Planned work over a limit splits into a parent issue with sub-issues, delivered one pull request at a time, each passing the full gate on its own.
+
+  Planned work over a limit splits into a parent issue with sub-issues.
+  They are delivered one pull request at a time, each passing the full gate on its own.
   A branch that grows past a limit asks whether to split or continue; the maintainer may continue in one pull request.
   The limits are rung-3 defaults (ADR-2): a repo's own numbers or units are compliant, and only a missing rule is a structural finding (ADR-1).
 - **Consequences:** Audit reports a CONTRIBUTING.md without a size section; a created CONTRIBUTING.md stub carries the section with its defaults.

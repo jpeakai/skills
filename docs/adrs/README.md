@@ -62,7 +62,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 
 - [ADR skill](../../skills/adr/docs/adrs/README.md)
 - [Blindspots skill](../../skills/blindspots/docs/adrs/README.md)
-- [CLI skill](../../skills/cli/AGENTS.md#adr-log)
+- [CLI skill](../../skills/cli/docs/adrs/README.md)
 - [Concise Decisions skill](../../skills/concise-decisions/docs/adrs/README.md)
 - [Design profiles](../../skills/design-profiles/docs/adrs/README.md)
 - [Gooddocs skill](../../skills/gooddocs/AGENTS.md)

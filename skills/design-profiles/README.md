@@ -18,6 +18,8 @@ flowchart LR
     S["seed.css"]:::input --> C["Curate in memory"]:::process
     P["shadcn preset code"]:::input --> I["init --preset"]:::process
     I --> S
+    L["GitHub profile library"]:::input --> A["add"]:::process
+    A --> S
     C --> T["theme.css"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -68,7 +70,7 @@ Edit the seed to state any value under its theme.css name, then build again.
 A seed can also start from:
 
 - `--brand-hue`, a bare hue
-- `--example`, a shipped brand, such as `osakanights` or `enterprises/databricks`
+- `--example`, a shipped brand
 - `--preset`, a shadcn/ui preset code
 
 A preset import needs the shadcn package and registry access once:
@@ -81,21 +83,24 @@ node skills/design-profiles/scripts/profiles.ts init demo --preset b5cR4pgAc --f
 The [runtime instructions](SKILL.md) cover every command and the seed format.
 The [preset reference](resources/shadcn-presets.md) explains how a preset becomes a seed.
 
-## Enterprise examples
+## Add a profile from a library
 
-Seven seeds under [resources/examples/enterprises/](resources/examples/enterprises/) reproduce the look of well-known enterprise brands.
-They test how faithfully a seed can carry a real brand:
+A profile library is a GitHub repository whose folders each hold a `seed.css`.
+Name a profile by its repository and folder, as shadcn/ui names a component:
 
-- `anthropic`
-- `aws`
-- `azure`
-- `databricks`
-- `google`
-- `openai`
-- `snowflake`
+```bash
+node skills/design-profiles/scripts/profiles.ts add acme/design-profiles/client/northwind
+```
 
-They are unofficial, observed from public stylesheets, and not supplied or endorsed by the companies named.
-Each seed states where its values came from and which public font stands in for a restricted one.
+This copies the seed to `.design-profiles/northwind/` and builds its theme.
+Append `#` and a tag, branch or full commit SHA to pin a version.
+The seed's first line records the commit it came from.
+
+Git fetches the repository, so a private library needs only your usual git access.
+With the GitHub CLI, `gh auth setup-git` provides it.
+
+To start a library, commit a folder of profiles to a repository.
+`build --store <folder>` builds every profile in it.
 
 ## Maintain the skill
 

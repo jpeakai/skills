@@ -23,10 +23,10 @@ make -C skills/design-profiles/scripts ci    # gate: must exit 0 before handoff
 | `scripts/shadcn.ts` | the network adapter for `init --preset`; the only module that imports a package (DT-006, DT-020) |
 | `scripts/shadcn_profile.ts` | a resolved preset snapshot written as a seed.css of stated values, offline (DT-006) |
 | `scripts/testdata/shadcn-preset.json` | a resolved preset snapshot, so preset tests run offline |
+| `scripts/library.ts` | reads one seed.css from a GitHub profile library at one commit, through `git` (DT-028) |
 | `scripts/testdata/exact-brands.json` | osakanights and v2ai colours per variable per mode, which a build must reproduce (DT-019) |
 | `scripts/testdata/mermaid-12.4-colour-keys.json` | every colour variable of Mermaid 12.4's `redux-color`, `redux-dark-color` and `base` themes, read from its source (DT-018, DT-022) |
 | `resources/examples/<brand>/seed.css` | the five shipped brands; osakanights and v2ai exact, the other three test the defaults (DT-019, DT-021) |
-| `resources/examples/enterprises/<brand>/seed.css` | seven unofficial likenesses of public enterprise brands, which test how far a seed can state a brand (DT-028) |
 
 ## Invariants
 
@@ -67,14 +67,6 @@ Keep the command's JSON shape stable, or change the showcase in the same change.
 osakanights and v2ai state whatever makes them render exactly as the brands do; `seed_css.test.ts` holds them to `testdata/exact-brands.json`.
 When either brand changes on purpose, update its seed and regenerate the fixture from a reviewed build.
 fernline, freshgreens and locomotif state only their colour, fonts, radius and layout; a test keeps it that way.
-
-## Changing the enterprise examples
-
-Each seed names the sites its values were observed on and the date.
-Copy a value from the brand's own published stylesheet or guidelines, and name its step in a comment.
-State no value a source does not show; leave it to the defaults.
-The tests hold every enterprise seed to no contrast miss, stated ones included.
-Fetch a web font's stylesheet with a `Referer` header before importing it, because some faces are refused outside their owner's sites.
 
 ## Known gotchas
 

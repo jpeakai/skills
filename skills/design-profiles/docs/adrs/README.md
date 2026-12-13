@@ -36,4 +36,4 @@ Proposed records hold the derivations of the reasonable defaults, open for revis
 | [DT-025](DT-025-flowchart-state-svg-labels.md) | flowchart and state diagrams draw SVG labels, so edge labels read in both modes | Accepted, 2026-12-04 |
 | [DT-026](DT-026-diverging-ramp-limits.md) | diverging ramps span fixed lightness limits per mode | Accepted, 2026-12-06 |
 | [DT-027](DT-027-stated-chart-ramp-stays-in-shadcn.md) | a stated chart ramp stays in shadcn's five variables; the walk is always brand-led | Accepted, 2026-12-06 |
-| [DT-028](DT-028-enterprise-brand-examples.md) | seven enterprise brands ship as grouped examples that test how far a seed can state a brand | Proposed, 2026-12-13 |
+| [DT-028](DT-028-profile-libraries.md) | a GitHub repository can be a library of profiles, copied into the store once | Proposed, 2026-12-13 |

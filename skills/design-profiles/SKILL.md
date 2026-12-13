@@ -1,7 +1,7 @@
 ---
 name: design-profiles
-description: "Generate a shared design profile from one brand colour, a bare hue, a shipped example or a shadcn/ui preset code. A profile is two files: an authored seed.css and a built theme.css, a shadcn/ui superset with light and dark modes, a ten-root categorical palette with five shades each, and canvas variables for Plotly, Cytoscape, deck.gl, Mermaid 12 and draw.io. Use to create, tune, rebuild or select design profiles for richdocs and mermaidjs-diagrams. Runs as TypeScript under Node 22.18+ or Bun with no install; only a preset import needs the shadcn package and the network."
-argument-hint: "init NAME --primary COLOUR | --brand-hue DEG | --example BRAND | --preset CODE [--force] | build [NAME... | SEED.css [--out THEME.css]] | status | set-default NAME | construction NAME|SEED.css [--out FILE]"
+description: "Generate a shared design profile from one brand colour, a bare hue, a shipped example or a shadcn/ui preset code, or add one from a GitHub profile library such as owner/repo/path/name. A profile is two files: an authored seed.css and a built theme.css, a shadcn/ui superset with light and dark modes, a ten-root categorical palette with five shades each, and canvas variables for Plotly, Cytoscape, deck.gl, Mermaid 12 and draw.io. Use to create, add, tune, rebuild or select design profiles for richdocs and mermaidjs-diagrams. Runs as TypeScript under Node 22.18+ or Bun with no install; only a preset import needs the shadcn package, and only a library add needs git."
+argument-hint: "init NAME --primary COLOUR | --brand-hue DEG | --example BRAND | --preset CODE [--force] | add OWNER/REPO/PATH/NAME[#REF] [--as NAME] [--force] | build [NAME... | SEED.css [--out THEME.css]] | status | set-default NAME | construction NAME|SEED.css [--out FILE]"
 user-invocable: true
 ---
 
@@ -25,7 +25,7 @@ They say which they used.
 | A profile from a brand's colour (scraped or given) | `init <name> --primary '#5c4295'`, then `build <name>` |
 | A profile from a bare hue | `init <name> --brand-hue 295`, then `build <name>` |
 | A shipped brand as a starting point | `init <name> --example osakanights`, then `build <name>` |
-| An unofficial likeness of a well-known enterprise brand | `init <name> --example enterprises/databricks`, then `build <name>` |
+| A profile from a GitHub profile library, given as `owner/repo/path/name` | `add owner/repo/path/name`; it builds too |
 | A profile from a shadcn/ui preset code | `init <name> --preset b5cR4pgAc`, then `build <name>`; see [preset imports](resources/shadcn-presets.md) |
 | To change any value | state it in `seed.css` under its theme.css name, then `build <name>` |
 | To build one file outside the store | `build path/to/seed.css [--out path/to/theme.css]` |
@@ -60,15 +60,16 @@ node {SKILLS_ROOT}/design-profiles/scripts/profiles.ts set-default acme
 |---|---|
 | `init <name> --primary COLOUR` | writes a seed.css stating only `--primary` (hex, `oklch()` or `rgb()`) |
 | `init <name> --brand-hue DEG` | writes a seed.css stating only `--brand-hue` (OKLCH degrees) |
-| `init <name> --example BRAND` | copies a shipped seed: `fernline`, `freshgreens`, `locomotif`, `osakanights`, `v2ai`, or `enterprises/` followed by `anthropic`, `aws`, `azure`, `databricks`, `google`, `openai` or `snowflake` |
+| `init <name> --example BRAND` | copies a shipped seed: `fernline`, `freshgreens`, `locomotif`, `osakanights`, `v2ai` |
 | `init <name> --preset CODE` | resolves a shadcn/ui preset once and writes its values as a seed.css |
+| `add OWNER/REPO/PATH/NAME[#REF]` | copies the seed.css in that folder of a GitHub repository into the store and builds it (DT-028). `#REF` is a tag, branch or full commit SHA; `--as NAME` renames the profile. Git supplies the access, so a private repository works |
 | `build [name ...]` | builds each store profile's seed.css into theme.css |
 | `build SEED.css [--out THEME.css]` | builds one file; the output defaults to `theme.css` beside it |
 | `status [name ...]` | the store, the default profile, and each profile's files, contrast verdicts and staleness |
 | `set-default <name>` | writes `.design-profiles/.default-profile`; the profile must have a theme.css |
 | `construction <name>` or `construction SEED.css [--out FILE]` | prints, or writes to `--out`, the seed → theme construction as JSON: per mode, every built colour and the Sankey of which stated values and defaults feed each variable, surfaces and numbered families grouped. Writes nothing beside theme.css |
 
-`init` refuses to replace a seed.css unless `--force` is given.
+`init` and `add` refuse to replace a seed.css unless `--force` is given.
 `build` exits non-zero on a contrast defect (DT-008).
 A miss no stated value drives is a defect in this skill's defaults, not in the user's profile, so report it.
 A miss a stated value drives prints as `choice`, and colour-vision separation prints as `cvd`; both are information.

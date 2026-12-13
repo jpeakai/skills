@@ -244,6 +244,11 @@ A Power carries skills but not hooks, so Kiro hook wiring ships in `kiro-conf/`.
 A Canonical Skill named `principle-*` that states one portable lens as given, we prefer, because and unless.
 It carries no project history, so it applies in any repository; that repository's own Decision Records take precedence.
 
+## Profile Library
+
+A GitHub repository whose folders each hold one Design Profile's `seed.css`.
+The design-profiles `add` command copies a profile from it into a project's store.
+
 ## Registry Component
 
 A bespoke React component curated in the `jpeakai/ui` shadcn registry and installed into a UI Build at a pinned commit.

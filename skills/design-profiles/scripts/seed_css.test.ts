@@ -2,14 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { read_theme } from "./profile_resolver.ts";
-import { EXAMPLES_DIR, examples, parse_colour, required, SCRIPTS_DIR, SHADCN } from "./profiles.ts";
+import { EXAMPLES_DIR, parse_colour, required, SCRIPTS_DIR, SHADCN } from "./profiles.ts";
 import { build_theme, parse_seed_css, pass_through, report_lines, sections, split_top } from "./seed_css.ts";
 
 const example = (brand: string) => readFileSync(join(EXAMPLES_DIR, brand, "seed.css"), "utf8");
 const BRANDS = ["fernline", "freshgreens", "locomotif", "osakanights", "v2ai"];
-const ENTERPRISES = ["anthropic", "aws", "azure", "databricks", "google", "openai", "snowflake"].map(
-  (brand) => `enterprises/${brand}`,
-);
 
 describe("parse_seed_css (DT-003)", () => {
   test("reads imports, :root, .dark and flat rules, ignoring comments", () => {
@@ -137,18 +134,8 @@ describe("Mermaid 12 (DT-018, DT-022, DT-023)", () => {
 });
 
 describe("example seeds (DT-019)", () => {
-  test("every shipped seed is found, grouped ones by their path (DT-028)", () => {
-    expect(Object.keys(examples()).sort()).toEqual([...BRANDS, ...ENTERPRISES].sort());
-  });
-  test("the enterprise seeds state no contrast miss (DT-028)", () => {
-    for (const brand of ENTERPRISES)
-      expect(
-        build_theme(example(brand)).checks.filter((c) => c.verdict !== "pass"),
-        brand,
-      ).toEqual([]);
-  });
   test("every example builds with no defect", () => {
-    for (const brand of [...BRANDS, ...ENTERPRISES]) {
+    for (const brand of BRANDS) {
       const built = build_theme(example(brand));
       expect(
         built.checks.filter((c) => c.verdict === "defect"),

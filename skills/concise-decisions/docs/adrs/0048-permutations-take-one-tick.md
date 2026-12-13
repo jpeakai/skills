@@ -4,8 +4,8 @@ schemaVersion: 2
 title: Composing options stay permutations, and a question takes one tick
 description: A tick list may carry one exclusive pick; it never offers the atomic options to combine
 tags: [shapes]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-14
 enforced_in:
   - skills/concise-decisions/SKILL.md
   - skills/concise-decisions/resources/shapes/subset-as-permutations.md
@@ -17,7 +17,7 @@ enforced_in:
 
 ## Relates to
 
-- Would supersede [ADR-0005](0005-no-multi-select-composing-options-become-permutations.md) once accepted: the permutations rule is restated here, and its ban on `multiSelect` is replaced.
+- Supersedes [ADR-0005](superseded/0005-no-multi-select-composing-options-become-permutations.md): the permutations rule is restated here, and its ban on `multiSelect` is replaced.
 - Makes room for [ADR-0047](0047-pick-and-reason-arrive-together.md), whose answer surface needs the flag.
 
 ## Decision

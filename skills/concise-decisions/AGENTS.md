@@ -50,7 +50,7 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 
 - **Search before you ask.**
   Decision records are consulted, and the search is named in the question, before any question is ranked (ADR-0008).
-- The **reasoning is the product**: every answer surface must capture option and why together; a surface that cannot is not an adapter (ADR-0013).
+- The **reasoning is the product**: every answer surface must capture option and why together; a surface that cannot is not an adapter (ADR-0047).
 - **A lens states its context and its inversion**: `Given` / `We prefer` / `Because` / `Unless` (ADR-0011).
 - **One decision per turn**, cascade the choice *and* the lens before the next (ADR-0012, ADR-0016).
 - **Anatomy is fixed; only previews scale.**

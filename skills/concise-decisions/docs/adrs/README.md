@@ -20,7 +20,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0002](0002-no-cheap-question-form.md) | There is no cheap question form | A variant that removes a section is a defect. Shrink content, never structure | accepted |
 | [ADR-0003](0003-tbd-route-family-defer-is-partial-decision.md) | The escape hatch is a route family, and `defer` is a partial decision | A new "I can't answer yet" joins the route family with a what-happens-next and a decision status, never as a fourth ordinary option | accepted |
 | [ADR-0004](0004-shapes-and-harnesses-are-separate-lazy-files.md) | Shapes and harnesses are separate lazy files | Every-shape rules live in `SKILL.md` or the template; one-harness rules live in its adapter. Delete restatements | accepted |
-| [ADR-0005](0005-no-multi-select-composing-options-become-permutations.md) | Multi-select is never used; composing options become permutations | When a surface cannot carry per-option reasoning, change the question shape, not the requirement | accepted |
+| [ADR-0005](superseded/0005-no-multi-select-composing-options-become-permutations.md) | Multi-select is never used; composing options become permutations | When a surface cannot carry per-option reasoning, change the question shape, not the requirement | superseded by ADR-0048 |
 | [ADR-0006](0006-text-feed-is-a-first-class-adapter.md) | The text feed is a first-class adapter | Environment degradation changes where the answer is typed; requirement degradation is never an adapter's call | accepted |
 | [ADR-0007](0007-five-question-check-is-the-acceptance-rubric.md) | The five-question check is the acceptance rubric | Grade a question cold from the answer surface, not against how it reads with full context in mind | accepted |
 | [ADR-0008](0008-check-decision-records-before-asking.md) | Decision records are searched before any question is ranked | The first cost of a question is a search, not a sentence. No `Checked:` line means you are not ready to ask | accepted |
@@ -28,7 +28,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0010](0010-headings-index-the-hierarchy-of-information.md) | Headings index the hierarchy of information in an ADR | Every part a reader returns to needs a name. Prefer a heading over a bold run-in when the part is read out of order | accepted |
 | [ADR-0011](0011-lens-grammar-given-prefer-because-unless.md) | A lens is written `Given` / `We prefer` / `Because` / `Unless` | A lens without an `Unless` is an assertion, not a decision, and cannot be safely reused when the context moves | accepted |
 | [ADR-0012](0012-one-decision-per-turn.md) | One decision per turn; a wizard cannot cascade | Batching questions destroys information: the first answer can no longer change the second question | accepted |
-| [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md) | Free text on the chosen option is the contract, not a courtesy | A surface that captures the choice but not the why is not an answer surface | accepted |
+| [ADR-0013](superseded/0013-free-text-on-the-chosen-option-is-the-contract.md) | Free text on the chosen option is the contract, not a courtesy | A surface that captures the choice but not the why is not an answer surface | superseded by ADR-0047 |
 | [ADR-0014](0014-previews-are-complete-outcomes-on-real-data.md) | Previews are complete outcomes on real data; the pane holds a card | An illustration of the outcome is not a smaller preview; it is a different and useless thing | accepted |
 | [ADR-0015](0015-the-briefing-is-scanned-not-read.md) | The briefing is scanned, not read | Assume the reader lands mid-document. Labels and self-describing titles are how they find their place; prose is not | accepted |
 | [ADR-0016](0016-the-cascade-carries-the-lens-not-only-the-choice.md) | The cascade carries the lens, not only the choice | An answer resolves its own question; the reasoning resolves questions nobody has asked yet | accepted |
@@ -44,7 +44,7 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0026](0026-follow-ups-re-rank-never-append.md) | A follow-up question re-ranks the options; it never appends to them | A follow-up narrows the decision; a new candidate enters only by replacing a weaker one | accepted |
 | [ADR-0027](0027-too-much-means-split-not-shorten.md) | "Too much at once" means split the decision, not shorten the briefing | Focus is scope, never compression | accepted |
 | [ADR-0028](0028-a-rejected-question-is-never-re-asked.md) | A rejected question is never re-asked | Change what is being decided, never only its wording | accepted |
-| [ADR-0029](0029-the-picker-other-option-carries-the-tbd-routes.md) | In the picker, the `Other:` option carries the TBD routes | One slot for every answer that is not a listed option keeps room for three real options | accepted |
+| [ADR-0029](superseded/0029-the-picker-other-option-carries-the-tbd-routes.md) | In the picker, the `Other:` option carries the TBD routes | One slot for every answer that is not a listed option keeps room for three real options | superseded by ADR-0047 |
 | [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md) | The TBD routes are named in the reply footer, not tabled in every question | A route the user rarely takes does not earn a section in every question | accepted |
 | [ADR-0031](0031-installed-principles-are-the-portable-value-system.md) | Installed principle skills are the portable value system | Where no record speaks, the installed principles do; a specific record wins any disagreement | accepted |
 | [ADR-0032](0032-a-fresh-context-reviewer-grades-the-draft.md) | A fresh-context reviewer grades the draft | The drafter cannot read its own question cold; a reader without its context runs both gates | accepted |
@@ -62,10 +62,10 @@ The index below lists every one; open a file only when you need its argument.
 | [ADR-0044](0044-a-second-rejection-stops-the-loop.md) | A rejection changes the question's shape; a second one stops the loop | Diagnose first or split after one rejection; after two, ask only what is unclear | accepted |
 | [ADR-0045](0045-zoom-out-before-framing.md) | Zoom out before framing: purposes decide before local rules | If the components' purposes answer it, act; a gate that conflicts with the goal is a bug, not a decision | accepted |
 | [ADR-0046](0046-each-re-ask-escalates.md) | Each re-ask escalates: plainer, harsher, more reviewed | Each pass at the same problem gets a shorter lead and twice the review rounds of the pass before | accepted |
-| [ADR-0047](0047-pick-and-reason-arrive-together.md) | The pick and its free text arrive together; the typed row carries the reasoning or the route | Test an answer surface by whether the pick and the why reach the agent together | proposed |
-| [ADR-0048](0048-permutations-take-one-tick.md) | Composing options stay permutations, and a question takes one tick | A tick list may carry one exclusive pick; it never offers the atomic options to combine | proposed |
+| [ADR-0047](0047-pick-and-reason-arrive-together.md) | The pick and its free text arrive together; the typed row carries the reasoning or the route | Test an answer surface by whether the pick and the why reach the agent together | accepted |
+| [ADR-0048](0048-permutations-take-one-tick.md) | Composing options stay permutations, and a question takes one tick | A tick list may carry one exclusive pick; it never offers the atomic options to combine | accepted |
 
-No ADR has been superseded.
+Superseded records live in `superseded/` and no longer bind.
 The literature that corroborates or contests these records lives in [../research.md](../research.md).
 
 ## Compliance map
@@ -81,7 +81,6 @@ Open the named surfaces and confirm they say what that ADR's `We prefer` clauses
 | 0002 | `SKILL.md` §§ Rules/Never/Pragmatic default, `question-template.md`, `shapes/low-stakes.md` |
 | 0003 | `SKILL.md` step 4.3 row 8, check 5, § After the answer 5, § Never, `tbd-routes.md`, `harnesses/*.md` |
 | 0004 | `SKILL.md` steps 4.1, 4.2, § Resources, `shapes/*.md`, `harnesses/*.md` |
-| 0005 | `SKILL.md` step 4.1, § Never, `shapes/subset-as-permutations.md`, `harnesses/claude-code.md` |
 | 0006 | `SKILL.md` step 4.2, `harnesses/session-feed.md`, `harnesses/codex.md` |
 | 0007 | `SKILL.md` steps 4.4, 4.5 |
 | 0008 | `SKILL.md` step 2, §§ Decision records, Never, step 4.3 row 3, check 3, `question-template.md` |
@@ -89,7 +88,6 @@ Open the named surfaces and confirm they say what that ADR's `We prefer` clauses
 | 0010 | none: dev-time only |
 | 0011 | `SKILL.md` § After the answer 3, `question-template.md` § Filling rules |
 | 0012 | `SKILL.md` steps 4, 4.5, 6, § Never, `harnesses/claude-code.md`, `harnesses/session-feed.md` |
-| 0013 | `SKILL.md` § The requirement, step 4.3 row 9, check 4, § Never, `harnesses/*.md` |
 | 0014 | `SKILL.md` §§ Rules, Never, `question-template.md` § Filling rules, `harnesses/claude-code.md` |
 | 0015 | `SKILL.md` § Rules that do not bend, `question-template.md` § Filling rules, `harnesses/session-feed.md` |
 | 0016 | `SKILL.md` step 5, § After the answer 2–4, § Never, `harnesses/*.md` |
@@ -105,7 +103,6 @@ Open the named surfaces and confirm they say what that ADR's `We prefer` clauses
 | 0026 | `SKILL.md` § After the answer, § Never |
 | 0027 | `SKILL.md` § After the answer, § Never |
 | 0028 | `SKILL.md` § After the answer, § Never |
-| 0029 | `harnesses/claude-code.md`, `tbd-routes.md` § Presenting the routes |
 | 0030 | `SKILL.md` step 4.3 row 8, `question-template.md`, `tbd-routes.md`, `harnesses/session-feed.md`, `shapes/*.md` |
 | 0031 | `SKILL.md` § Decision records, § Narrow before you frame, § Pragmatic default, § Never |
 | 0032 | `SKILL.md` step 4.4, § Resources, § Never, `resources/fresh-reviewer.md` |

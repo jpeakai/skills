@@ -4,8 +4,8 @@ schemaVersion: 2
 title: The pick and its free text arrive together; the typed row carries the reasoning or the route
 description: Test an answer surface by whether the pick and the why reach the agent together
 tags: [answers, harnesses, routes]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-14
 enforced_in:
   - skills/concise-decisions/SKILL.md
   - skills/concise-decisions/resources/harnesses/*.md
@@ -17,8 +17,8 @@ enforced_in:
 
 ## Relates to
 
-- Would supersede [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md) once accepted: its contract is restated here, without the preview mechanism.
-- Would supersede [ADR-0029](0029-the-picker-other-option-carries-the-tbd-routes.md) once accepted: the routes move from an `Other:` option to the typed row.
+- Supersedes [ADR-0013](superseded/0013-free-text-on-the-chosen-option-is-the-contract.md): its contract is restated here, without the preview mechanism.
+- Supersedes [ADR-0029](superseded/0029-the-picker-other-option-carries-the-tbd-routes.md): the routes move from an `Other:` option to the typed row.
 - Depends on [ADR-0048](0048-permutations-take-one-tick.md), which allows `multiSelect` for a single pick.
 - [ADR-0014](0014-previews-are-complete-outcomes-on-real-data.md), [ADR-0024](0024-render-then-recommend.md) and [ADR-0030](0030-routes-are-named-in-the-footer-not-tabled-per-question.md) mention a picker preview card.
   In a picker without previews, the option's description and the question text take its place.

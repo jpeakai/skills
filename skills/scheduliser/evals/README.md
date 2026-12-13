@@ -31,21 +31,16 @@ Preview the matrix first; nothing is invoked or billed:
 uv run pytest skills/scheduliser/evals --dry-run
 ```
 
-Codex cells run in a sandbox with no network, where `uv` cannot fetch the script's packages.
-Fill a cache in the temporary folder first, which the sandbox can write to:
-
-```sh
-export UV_CACHE_DIR="${TMPDIR%/}/scheduliser-evals-uv"
-uv run --no-project skills/scheduliser/scripts/scheduliser.py skills/scheduliser/resources/examples/meeting-week.yaml --out tmp/warm
-export UV_OFFLINE=1
-```
-
-Then run it live in the same shell.
+Then run it live.
 **Every cell is a billed agent session.**
 
 ```sh
 uv run pytest skills/scheduliser/evals -v
 uv run pytest skills/scheduliser/evals -v --harness codex
 ```
+
+Codex cells cannot pass yet under the pinned plugin.
+Their sandbox blocks `uv` and the browser, and nothing answers the request to run outside it.
+[pytest-xharness-eval#35](https://github.com/neozenith/pytest-xharness-eval/issues/35) adds the automatic reviewer they need.
 
 Session logs and a browsable report land in `.xharness_eval_cache/` at the repository root.

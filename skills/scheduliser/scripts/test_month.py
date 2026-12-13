@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pytest>=8.0", "pytest-cov>=4.0", "pyyaml>=6.0.2", "tzdata>=2026.6", "pillow>=12", "resvg_py==0.5.0"]
+# dependencies = ["pytest>=8.0", "pytest-cov>=4.0", "pyyaml>=6.0.2", "tzdata>=2026.6", "pillow>=12"]
 # ///
 """Tests for month.py and views.py: which view a span gets, and what the month grids hold."""
 
@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import sys
 from datetime import date
-from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -26,7 +25,8 @@ ITEM = "  - {{title: {0}, kind: {1}, start: {2}, end: {3}}}\n"
 @pytest.fixture(autouse=True)
 def _no_profiles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Neither the machine's nor the repository's profile store may change the result."""
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    # Not the HOME variable: WebKit hangs without a real home folder.
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     monkeypatch.chdir(tmp_path)
 
 
@@ -85,7 +85,10 @@ def test_month_grids_hold_every_time_and_stay_inside_the_page(tmp_path: Path, vi
         assert f">{expected}<" in svg
     # The workshop crosses a weekend, so it is drawn in both week rows.
     assert svg.count(">Workshop<") == 2
-    image = Image.open(BytesIO(scheduliser.to_png(svg, theme()))).convert("RGB")
+    page = tmp_path / "page.svg"
+    page.write_text(svg, encoding="utf-8")
+    scheduliser.to_png(page, tmp_path / "page.png")
+    image = Image.open(tmp_path / "page.png").convert("RGB")
     width, height = image.size
     for edge in (
         (0, 0, width, 20),

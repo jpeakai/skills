@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pyyaml>=6.0.2", "resvg_py==0.5.0", "tzdata>=2026.6"]
+# dependencies = ["pyyaml>=6.0.2", "tzdata>=2026.6"]
 # ///
 """Turn one schedule file into an SVG, a PNG of that SVG and a text version to paste into a message.
 
@@ -16,11 +16,10 @@ from __future__ import annotations
 import argparse
 import math
 import re
+import shutil
+import subprocess
 from collections.abc import Sequence
-from html import escape
 from pathlib import Path
-
-import resvg_py
 
 import profile_resolver
 import schedule
@@ -28,7 +27,9 @@ import views
 
 SKILL = "scheduliser"
 FALLBACK = Path(__file__).resolve().parent.parent / "resources/themes/osakanights/theme.css"
-ZOOM = 2
+RENDERER = Path(__file__).resolve().parent / "svg_to_png.ts"
+PATIENCE = 30  # seconds; a sandboxed browser can hang instead of failing
+SANDBOX = "a sandbox may be blocking the browser, so run this command again outside it"
 FONTS = ("font-sans", "font-heading")
 ROLES = (
     "background", "foreground", "card", "muted", "muted-foreground", "primary", "primary-subtle", "primary-border",
@@ -53,7 +54,7 @@ def _number(text: str, scale: float = 1) -> float:
 def css_hex(text: str) -> str:
     """A theme.css colour as #rrggbb or #rrggbbaa, the forms the richdocs reader also accepts.
 
-    resvg and most SVG editors draw oklch() as black, without an error.
+    Most SVG editors draw oklch() as black, without an error.
     """
     value = text.strip().lower()
     if re.fullmatch(r"#[\da-f]{6}([\da-f]{2})?", value):
@@ -95,23 +96,18 @@ def load_theme(profile: str | None, mode: str | None) -> tuple[dict[str, str], s
 
 
 # ── PNG ─────────────────────────────────────────────────────────────────────
-def to_png(svg: str, theme: dict[str, str], *, skip_system_fonts: bool = False) -> bytes:
-    """Render the SVG, refusing to when a font stack matches nothing: resvg would drop the text silently."""
-
-    def render(markup: str, zoom: int = 1) -> bytes:
-        return bytes(resvg_py.svg_to_bytes(svg_string=markup, zoom=zoom, skip_system_fonts=skip_system_fonts))
-
-    sample = (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><text y="30" font-family="{}">{}</text></svg>'
-    )
-    for font in FONTS:
-        stack = escape(theme[font])
-        if render(sample.format(stack, "Ag")) == render(sample.format(stack, "")):
-            raise SystemExit(
-                f"error: no installed font matches {theme[font]}, so the PNG would have no text; "
-                "install one of them, or Arial or Liberation Sans"
-            )
-    return render(svg, ZOOM)
+def to_png(svg: Path, png: Path) -> None:
+    """Screenshot the SVG with the headless browser built into Bun."""
+    if not (bun := shutil.which("bun")):
+        raise SystemExit("error: the PNG needs Bun 1.3.12 or newer on the PATH; see https://bun.com")
+    try:
+        done = subprocess.run(
+            [bun, str(RENDERER), str(svg), str(png)], capture_output=True, text=True, check=False, timeout=PATIENCE
+        )
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f"error: the browser did not answer within {PATIENCE} seconds; {SANDBOX}") from None
+    if done.returncode:
+        raise SystemExit(f"error: Bun could not draw the PNG; {SANDBOX}\n{done.stderr.strip()}")
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -126,7 +122,6 @@ def main(argv: Sequence[str] | None = None) -> None:
     plan = schedule.load(args.schedule)
     theme, source = load_theme(args.profile, args.mode)
     svg = views.draw(plan, theme, args.view)
-    png = to_png(svg, theme)
     text = schedule.as_text(plan)
 
     out: Path = args.out or args.schedule.parent
@@ -134,8 +129,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     stem = out / args.schedule.stem
     written = [stem.with_name(f"{stem.name}.{kind}") for kind in ("svg", "png", "txt")]
     written[0].write_text(svg, encoding="utf-8")
-    written[1].write_bytes(png)
     written[2].write_text(text, encoding="utf-8")
+    to_png(written[0], written[1])
     print(text)
     print(f"Theme: {source}")
     print("\n".join(f"Wrote {path}" for path in written))

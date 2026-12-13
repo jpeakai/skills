@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pytest>=8.0", "pytest-cov>=4.0", "pyyaml>=6.0.2", "tzdata>=2026.6", "pillow>=12", "resvg_py==0.5.0"]
+# dependencies = ["pytest>=8.0", "pytest-cov>=4.0", "pyyaml>=6.0.2", "tzdata>=2026.6", "pillow>=12"]
 # ///
 """Tests for drawing.py: every span and both shipped examples, drawn with the shipped theme and rendered to pixels."""
 
@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 import sys
 import xml.etree.ElementTree as ET
-from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -30,7 +29,8 @@ CALL = "  - {title: Call & catch-up, kind: proposed, start: 2026-12-15T10:00, en
 @pytest.fixture(autouse=True)
 def _no_profiles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Neither the machine's nor the repository's profile store may change the result."""
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    # Not the HOME variable: WebKit hangs without a real home folder.
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     monkeypatch.chdir(tmp_path)
 
 
@@ -48,9 +48,12 @@ def theme(mode: str = "light") -> dict[str, str]:
     return scheduliser.load_theme(None, mode)[0]
 
 
-def assert_margin_is_clear(svg: str) -> None:
+def assert_margin_is_clear(svg: str, folder: Path) -> None:
     """Nothing drawn reaches the outer margin, so nothing is clipped at the edge."""
-    image = Image.open(BytesIO(scheduliser.to_png(svg, theme()))).convert("RGB")
+    page = folder / "page.svg"
+    page.write_text(svg, encoding="utf-8")
+    scheduliser.to_png(page, folder / "page.png")
+    image = Image.open(folder / "page.png").convert("RGB")
     width, height = image.size
     for edge in (
         (0, 0, width, 20),
@@ -77,14 +80,14 @@ SPANS = {
 @pytest.mark.parametrize("zones", ["[UTC]", "[Europe/London, America/New_York, Asia/Kolkata]"])
 def test_every_span_draws_inside_its_margins(tmp_path: Path, span: str, zones: str) -> None:
     for view in (None, "timeline"):
-        assert_margin_is_clear(views.draw(plan(tmp_path, SPANS[span], zones), theme(), view))
+        assert_margin_is_clear(views.draw(plan(tmp_path, SPANS[span], zones), theme(), view), tmp_path)
 
 
 @pytest.mark.parametrize("example", [MEETINGS, PROJECT], ids=lambda p: p.stem)
-def test_drawing_and_text_agree(example: Path) -> None:
+def test_drawing_and_text_agree(tmp_path: Path, example: Path) -> None:
     loaded = schedule.load(example)
     svg = views.draw(loaded, theme())
-    assert_margin_is_clear(svg)
+    assert_margin_is_clear(svg, tmp_path)
     drawn = " ".join(words(svg))
     for item in loaded.items:
         style = "%a" if example == MEETINGS else "%a %d %b"

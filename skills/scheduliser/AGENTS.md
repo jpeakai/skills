@@ -17,7 +17,8 @@ make -C skills/scheduliser/scripts ci
 | `scripts/drawing.py` | The week and timeline views, and the parts every view shares |
 | `scripts/month.py` | The month and multi-month views |
 | `scripts/views.py` | Which view a schedule gets |
-| `scripts/scheduliser.py` | Command line, theme colours and the PNG |
+| `scripts/scheduliser.py` | Command line and theme colours |
+| `scripts/svg_to_png.ts` | The PNG, as a screenshot from Bun's built-in browser |
 | `scripts/profile_resolver.py` | A literal copy of the `/richdocs` reader; `tests/test_design_profile_copies.py` holds them equal |
 | `resources/examples/` | One schedule per view; the evals draw these, so there is no second copy |
 | `evals/` | Live cases on both harnesses, and the expected text and pictures |

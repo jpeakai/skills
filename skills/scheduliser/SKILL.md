@@ -1,6 +1,6 @@
 ---
 name: scheduliser
-description: "Draw a schedule that people in different timezones can read at a glance: one input file gives an SVG, a PNG and a plain-text version to paste into a message, with every time already converted. Separates proposed times, fixed commitments, movable commitments and milestones, and reports conflicts, contention and back-to-back bookings. Use when asked to propose meeting times across timezones, find a slot around existing commitments, write out availability, or draw a week, month or project plan with milestones, in one timezone or several. Styled by a design-profiles profile. Skip when the ask is to book, move or read events in a calendar app. Needs uv."
+description: "Draw a schedule that people in different timezones can read at a glance: one input file gives an SVG, a PNG and a plain-text version to paste into a message, with every time already converted. Separates proposed times, fixed commitments, movable commitments and milestones, and reports conflicts, contention and back-to-back bookings. Use when asked to propose meeting times across timezones, find a slot around existing commitments, write out availability, or draw a week, month or project plan with milestones, in one timezone or several. Styled by a design-profiles profile. Skip when the ask is to book, move or read events in a calendar app. Needs uv and Bun."
 argument-hint: "<what to schedule, or a schedule .yaml file> [profile NAME] [light | dark]"
 user-invocable: true
 ---
@@ -74,6 +74,7 @@ Leave out `--view` unless the user names a layout; the script picks the most det
 
 An error names the entry and the fix.
 Correct the file and rerun; never work around it.
+When it says a sandbox may be blocking the browser, ask to run the same command outside the sandbox.
 
 ## 3. Check and hand over
 

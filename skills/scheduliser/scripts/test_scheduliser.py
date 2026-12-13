@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pytest>=8.0", "pytest-cov>=4.0", "pyyaml>=6.0.2", "tzdata>=2026.6", "pillow>=12", "resvg_py==0.5.0"]
+# dependencies = ["pytest>=8.0", "pytest-cov>=4.0", "pyyaml>=6.0.2", "tzdata>=2026.6", "pillow>=12"]
 # ///
 """Tests for scheduliser.py: the real command line, theme lookup and PNG renderer."""
 
@@ -22,7 +22,8 @@ MEETINGS = SKILL / "resources/examples/meeting-week.yaml"
 @pytest.fixture(autouse=True)
 def _no_profiles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Neither the machine's nor the repository's profile store may change the result."""
-    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    # Not the HOME variable: WebKit hangs without a real home folder.
+    monkeypatch.setattr(Path, "home", lambda: tmp_path / "home")
     monkeypatch.chdir(tmp_path)
 
 
@@ -95,9 +96,23 @@ def test_unknown_colour_syntax_fails() -> None:
         scheduliser.css_hex("rebeccapurple")
 
 
-def test_png_refuses_to_lose_its_text() -> None:
-    with pytest.raises(SystemExit, match="no installed font"):
-        scheduliser.to_png("<svg/>", theme(), skip_system_fonts=True)
+def test_a_missing_failing_or_hanging_browser_stops_with_the_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svg, png = tmp_path / "in.svg", tmp_path / "out.png"
+    svg.write_text("<svg/>", encoding="utf-8")
+    with pytest.raises(SystemExit, match=r"(?s)outside it.*no whole-number viewBox"):
+        scheduliser.to_png(svg, png)
+    stalled = tmp_path / "stall.ts"
+    stalled.write_text("await Bun.sleep(60_000);", encoding="utf-8")
+    monkeypatch.setattr(scheduliser, "RENDERER", stalled)
+    monkeypatch.setattr(scheduliser, "PATIENCE", 0.5)
+    with pytest.raises(SystemExit, match="did not answer"):
+        scheduliser.to_png(svg, png)
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(SystemExit, match="needs Bun"):
+        scheduliser.to_png(svg, png)
+    assert not png.exists()
 
 
 if __name__ == "__main__":

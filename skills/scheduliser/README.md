@@ -94,9 +94,11 @@ The script picks the most detailed view that fits, and you can name another:
 
 ## Requirements and boundaries
 
-- Needs `uv`, which fetches the script's three small packages on first use.
-  A sandbox that blocks the network or the `uv` cache folder, such as the Codex default, needs your approval to run it.
-- The PNG needs an installed font that the profile names, or a common one such as Arial or Liberation Sans.
+- Needs `uv`, which fetches the script's two small packages on first use.
+- Needs [Bun](https://bun.com) 1.3.12 or newer, whose built-in browser takes the PNG screenshot.
+  Outside macOS it also needs Chrome, Chromium, Edge or Brave installed.
+  A sandbox that blocks the network, the `uv` cache folder or a browser, such as the Codex default, needs your approval to run it.
+- The PNG uses the first installed font the profile names, so it can differ slightly between machines.
 - Working days are Monday to Friday in every timezone.
 - It does not read or change any calendar.
 

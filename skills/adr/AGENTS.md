@@ -47,7 +47,7 @@ All prose files ≤ 500 lines (the workspace skills rule).
   The Maintainer curates the set and may amend, merge or remove records (ADR-31, Proposed).
 - No partial supersession: a record is current or wholly superseded, and a successor restates every surviving part (ADR-33).
 - A superseded record moves to `<surface>/superseded/`, so `<surface>/*` is the minimal set of what is currently true; it still counts for ids and relations (ADR-33).
-  A single-file log uses a sibling `<log>-superseded.md` as the equal partition (ADR-37, Proposed).
+  A single-file log uses a sibling `<log>-superseded.md` as the equal partition (ADR-37).
 - ADR Compaction is Maintainer-driven: an Agent purges `superseded/` or renumbers the log only on explicit instruction.
   ADR Validate shows a purge as a warning: curation to confirm.
 - ADR Validate exits 1 only on error; anything a human must still decide (NotAccepted, curation, naming) is a warning (ADR-32).

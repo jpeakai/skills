@@ -4,8 +4,8 @@ schemaVersion: 2
 title: "A single-file log keeps superseded records in a sibling file"
 description: "Superseded sections move from ADRs.md to ADRs-superseded.md, the equal of superseded/"
 tags: [adr]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-14
 enforced_in:
   - skills/adr/scripts/adr_validate.py
   - skills/adr/SKILL.md

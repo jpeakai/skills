@@ -100,7 +100,9 @@ flowchart TB
     classDef host   fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
-The manifests are hand-written per plugin, except that sync writes the version and description from the root `plugin.json` into the Claude and Codex manifests; `skills/` and `hooks/` are generated.
+Each plugin's root `plugin.json` is hand-written.
+Sync writes its version and description into the Claude and Codex manifests, whose other fields are hand-written.
+`skills/` and `hooks/` are generated.
 The hook test suite stays canonical and is deliberately not shipped.
 Only a plugin that sets `hooks: true` in `composition.yaml` gets a `hooks/` directory.
 

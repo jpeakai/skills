@@ -100,7 +100,7 @@ Resolve it in this order and use every backend that exists.
 Name what you checked in the question's `Already settled` line (`Checked: …`).
 "Nothing bears on this" is a valid finding; silence is not.
 
-Read only current records: never open a `superseded/` folder, and skip a record whose Status says superseded.
+Read only current records: never open a `superseded/` folder or a `*-superseded.md` file, and skip a record whose Status says superseded.
 A superseded record settles nothing and is no lens; its successor restates whatever still holds.
 
 | Order | Backend | What it answers |

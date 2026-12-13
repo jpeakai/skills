@@ -24,3 +24,4 @@ A Proposed record is NotAccepted: its exact wording is not an approved decision 
 | [ADR-34-explicit-names-and-glossary-review](0034-explicit-names-and-glossary-review.md) | Records are named explicitly, and a Proposed record reviews itself against the glossary | Accepted, 2026-12-11 |
 | [ADR-35-validate-audit-coherence-three-modes](0035-validate-audit-coherence-three-modes.md) | ADR Validate checks structure, ADR Audit checks application, and ADR Coherence checks Tension | Accepted, 2026-12-12 |
 | [ADR-36-records-declare-a-schema-version](0036-records-declare-a-schema-version.md) | Records and templates declare a schema version, and every schema change is a major version | Accepted, 2026-12-12 |
+| [ADR-37-single-file-logs-partition-superseded](0037-single-file-logs-partition-superseded.md) | A single-file log keeps superseded records in a sibling `-superseded.md` file | Proposed |

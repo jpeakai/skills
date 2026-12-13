@@ -1,11 +1,12 @@
 # Fresh-context reviewer
 
-The agent that drafted a question cannot read it cold: it cannot forget what it knows. Step 4.4 therefore hands the
-drafted question to a reviewer that shares none of the drafting context, and the drafter acts on its verdicts.
+The agent that drafted a question cannot read it cold: it cannot forget what it knows.
+Step 4.4 therefore hands the drafted question to a reviewer that shares none of the drafting context, and the drafter acts on its verdicts.
 
 ## Spawning the reviewer
 
-- Spawn one subagent per drafted question with the harness's subagent tool. Do not fork the drafting context.
+- Spawn one subagent per drafted question with the harness's subagent tool.
+  Do not fork the drafting context.
 - Give it only the brief below, the drafted question exactly as the user will see it, and the repository root.
 - The reviewer may read the decision records the question's `Checked:` line names, and search for ones it omits.
 - It edits nothing and answers in the verdict format below.
@@ -20,7 +21,8 @@ what is below. Read it as the user would, coming in cold, seeing only this surfa
 
 Part A: adversarial pass. Challenge the options and the premise. You may read the repository at <REPO ROOT>,
 including every decision record the question's "Checked:" line names; search for records it omits.
-Skip superseded records: a `superseded/` folder, or a Status that says superseded. They settle nothing.
+Skip superseded records: a `superseded/` folder, a `*-superseded.md` file, or a Status that says superseded.
+They settle nothing.
   A1. Are these actually the best options worthy of the user's consideration?
   A2. Does this question even need to be asked, given the existing records as a value system?
   A3. Has a reasonable amount of due diligence researched the options?
@@ -58,25 +60,31 @@ the rows favour, or that the Recommendation names the lens it overrules. Report 
 
 ## Acting on the verdicts
 
-- **Compare the restatement first.** Before reading any verdict, compare the reviewer's B0 restatement with what
-  you meant: the same fault and the same choice. A mismatch fails B1 whatever the reviewer answered. Fix the lead or
-  the fault triage, not the options, and review the revision afresh.
+- **Compare the restatement first.**
+  Before reading any verdict, compare the reviewer's B0 restatement with what you meant: the same fault and the same choice.
+  A mismatch fails B1 whatever the reviewer answered.
+  Fix the lead or the fault triage, not the options, and review the revision afresh.
 - **All twenty yes and the restatement matches:** send the question (step 4.5).
-- **A finding that asks for more detail:** put the detail in the question's appendix. A revision never grows the
-  plain-language lead; when a finding cannot be met without growing it, the question is too big, so split it.
+- **A finding that asks for more detail:** put the detail in the question's appendix.
+  A revision never grows the plain-language lead; when a finding cannot be met without growing it, the question is too big, so split it.
 - **A "no" in Part A:** go back to narrowing or research, not to rewording.
-- **A "no" in Part B:** fix the question, then spawn a new reviewer for the revision. Never send a reviewer its own
-  earlier verdicts.
-- **A lens alignment mismatch:** a missing, misquoted or omitted lens means the record search was not done; go back
-  to step 2, not to rewording.
+- **A "no" in Part B:** fix the question, then spawn a new reviewer for the revision.
+  Never send a reviewer its own earlier verdicts.
+- **A lens alignment mismatch:** a missing, misquoted or omitted lens means the record search was not done; go back to step 2, not to rewording.
 - **An unverifiable flip claim:** verify it yourself, or name it as an assumption in `Already settled`.
-- **A verdict you disagree with:** you may overrule it only with evidence the reviewer lacked. State the overruling
-  in one line above the question.
+- **A verdict you disagree with:** you may overrule it only with evidence the reviewer lacked.
+  State the overruling in one line above the question.
 
 ## Re-asks escalate
 
-A pass is each time a question about the same problem reaches the user: the first ask, and every re-ask after a
-rejection or an `explain`, `show` or `other` route. Each pass is a sign the framing failed, so each one costs more.
+A pass is each time a question about the same problem reaches the user.
+The first ask counts, and so does every re-ask after a rejection or one of these routes:
+
+- `explain`
+- `show`
+- `other`
+
+Each pass is a sign the framing failed, so each one costs more.
 
 | Pass | Review rounds, minimum | Plain-language lead | Self-review |
 |---|---|---|---|
@@ -85,10 +93,11 @@ rejection or an `explain`, `show` or `other` route. Each pass is a sign the fram
 | 3 | 4 | shorter than pass 2 | as pass 2, plus the extra question below |
 | n | 2^(n-1) | shorter than pass n-1 | as pass 3 |
 
-- **Each round is a new reviewer.** Spawn it fresh; never send it earlier verdicts.
+- **Each round is a new reviewer.**
+  Spawn it fresh; never send it earlier verdicts.
 - **From pass 2, add to the brief:** `What is this question missing in how it frames the problem, so the user can
   follow it on the next presentation? Answer in one plain sentence.`
-- **From pass 3, the drafter's own review is harsher.** Before spawning reviewers, cut every sentence the decision
-  survives without, and name in one line what changed in the question's shape since the last pass.
-- **The zoom-out check runs first on every re-ask** (SKILL.md *Zoom out before you frame*). A re-ask is the strongest
-  sign of hyperfixation.
+- **From pass 3, the drafter's own review is harsher.**
+  Before spawning reviewers, cut every sentence the decision survives without, and name in one line what changed in the question's shape since the last pass.
+- **The zoom-out check runs first on every re-ask** (SKILL.md *Zoom out before you frame*).
+  A re-ask is the strongest sign of hyperfixation.

@@ -26,7 +26,7 @@ Presence alone is not compliance: key documents must reference each other.
 - **AGENTS.md → ADR surface.**
   The AGENTS.md must point at the sibling ADR surface with a "check before you ask" instruction.
   When facing ambiguity, the agent consults existing decisions and self-answers before raising an open question.
-  It consults only current decisions, never a record in a `superseded/` folder or one whose Status says superseded.
+  It consults only current decisions, never a record in a `superseded/` folder or `*-superseded.md` file, or one whose Status says superseded.
   New binding decisions are recorded back as ADRs.
 - **Root AGENTS.md → `docs/CONVENTIONS.md`** when that file exists (see [conventions_template.md](conventions_template.md)).
   The conventions file is the repo's declared documentation dialect; the agent entry point must route to it.
@@ -122,6 +122,7 @@ Both compliant; the repo declares its pick in `docs/CONVENTIONS.md`:
 - **Single-file log** (`ADRs.md`): suits small projects and agent-context logs.
   It may federate into scoped logs, with the root file as index.
   A scoped log sits beside each subtree it governs, and the nearest log up the tree wins.
+  A superseded section moves to a sibling `ADRs-superseded.md`, so the log itself holds only current decisions.
 - **File-per-decision** (`adrs/` or `docs/adr/` or `docs/decisions/`): diffable, linkable, explicit supersession; the scale default.
   Carry an index (`README.md` table: number, title, status, date).
   A superseded record moves to a `superseded/` folder inside the surface, so the surface itself lists only current decisions.

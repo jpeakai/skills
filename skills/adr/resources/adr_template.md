@@ -76,6 +76,7 @@ enforced_in:
 ## Single-file log: one section of `ADRs.md`
 
 The log opens with `# Decisions` and one charter sentence; each record is a section, newest last.
+The log holds only current records: a superseded section moves to the sibling `ADRs-superseded.md`.
 
 ```markdown
 ## ADR-NNNN: <the decision, as a short assertion>
@@ -171,6 +172,7 @@ ADR Validate checks each of these properties:
   Once a human accepts the successor, set the earlier record's Status row to superseded.
   Name the successor in its `Relates to` row, never rewriting its argument.
   Then move it to `<surface>/superseded/`, keeping its file name and id, so `<surface>/*` stays the minimal set of what is currently true.
+  In a single-file log, move its section from `ADRs.md` to the sibling `ADRs-superseded.md`, keeping its id.
 - **Name it explicitly.**
   The shorthand is `{prefix}-{NNN}`; the explicit name, preferred when referencing, is `{prefix}-{NNN}-{slug}`.
   The slug is 3 to 6 kebab-case words, and the digit count follows the repo's local convention.
@@ -189,7 +191,7 @@ Structure only, per the skill's own boundary (SKILL.md, "never judge reasoning")
 - **ADR Validate** reports every `Proposed` record as NotAccepted, a warning, until a human accepts it.
   It names this template as the recommended shape.
   It never reports that the reasoning is *weak*, which is a content judgement.
-- **ADR Validate** reports a partially superseded record, and a superseded record outside `superseded/`, as an error.
+- **ADR Validate** reports a partially superseded record, and a superseded record outside `superseded/` or the log's `-superseded.md` sibling, as an error.
   It reports a slug off the 3 to 6 word shape as a warning.
 - **Setup** writes the matching layout block with every new surface.
   The file-per-decision block becomes `<adr-dir>/TEMPLATE.md`, and the single-file block a closing `## Template` section of `ADRs.md`.

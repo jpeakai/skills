@@ -1,13 +1,11 @@
 # Scripts Maintenance Guide: mermaidjs-diagrams
 
-This file is the self-contained developer reference for maintaining the
-scripts under `{SKILLS_ROOT}/mermaidjs-diagrams/scripts/`, where
-`{SKILLS_ROOT}` is resolved as `../SKILL.md` describes. In this repository it
-is `skills/`. It covers the SDLC workflow, conventions, tool choices, file
-layout and the decision log for the public-facing `SKILL.md` assets.
+This file is the self-contained developer reference for maintaining the scripts under `{SKILLS_ROOT}/mermaidjs-diagrams/scripts/`, where `{SKILLS_ROOT}` is resolved as `../SKILL.md` describes.
+In this repository it is `skills/`.
+It covers the SDLC workflow, conventions, tool choices, file layout and the decision log for the public-facing `SKILL.md` assets.
 
-> **Scope.** Everything here applies to *this* scripts directory: TypeScript
-> scripts on Bun, with a single `Makefile` orchestrating every gate.
+> **Scope.**
+> Everything here applies to *this* scripts directory: TypeScript scripts on Bun, with a single `Makefile` orchestrating every gate.
 
 ## The SDLC Loop (read this first)
 
@@ -22,23 +20,22 @@ make -C skills/mermaidjs-diagrams/scripts fix
 make -C skills/mermaidjs-diagrams/scripts ci
 ```
 
-1. **`make fix` mutates.** It reshapes your source. Run it before committing.
-2. **`make ci` is the gate.** It must exit 0 before you hand work off. The
-   individual targets exist for debugging a failure; the contract is `ci`.
+1. **`make fix` mutates.**
+   It reshapes your source.
+   Run it before committing.
+2. **`make ci` is the gate.**
+   It must exit 0 before you hand work off.
+   The individual targets exist for debugging a failure; the contract is `ci`.
 
-Run `make -C skills/mermaidjs-diagrams/scripts install` once to install the
-locked dependencies (`tsc`, `colorjs.io` and the Slopstopper plugin that
-`design_profile.ts lint-config` points at).
+Run `make -C skills/mermaidjs-diagrams/scripts install` once to install the locked dependencies (`tsc`, `colorjs.io` and the Slopstopper plugin that `design_profile.ts lint-config` points at).
 
 ## Files in this Directory
 
 ### Public (documented in `SKILL.md`)
 
-No diagram gate lives in this directory. Parse, complexity and contrast,
-sequence diagrams included, run from the published package
-`@jpeakai/remark-lint-slopstopper` (MJ-001), and `SKILL.md` tells agents to
-run `bunx @jpeakai/remark-lint-slopstopper`. Rendering is `mmdc`, driven from
-the recipes in `../resources/pattern_render_markdown.md` (MJ-006).
+No diagram gate lives in this directory.
+Parse, complexity and contrast, sequence diagrams included, run from the published package `@jpeakai/remark-lint-slopstopper` (MJ-001), and `SKILL.md` tells agents to run `bunx @jpeakai/remark-lint-slopstopper`.
+Rendering is `mmdc`, driven from the recipes in `../resources/pattern_render_markdown.md` (MJ-006).
 
 | File | Purpose |
 |------|---------|
@@ -90,12 +87,13 @@ A new diagram rule or fix belongs in the package, not here.
 
 ### Design rules for targets
 
-- **`lint` does NOT depend on `format`.** Mutating source as a side effect of
-  a check target is a footgun. Users who want both run `make fix`.
-- **`ci` uses the non-mutating variants.** `format-check`, not `format`;
-  `lint`, not `lint-fix`.
-- **Adding a new script:** add it to `TS_SCRIPTS` in the Makefile with a
-  sibling `.test.ts`. The format, lint and test targets expand from that list.
+- **`lint` does NOT depend on `format`.**
+  Mutating source as a side effect of a check target is a footgun.
+  Users who want both run `make fix`.
+- **`ci` uses the non-mutating variants.**
+  `format-check`, not `format`;   `lint`, not `lint-fix`.
+- **Adding a new script:** add it to `TS_SCRIPTS` in the Makefile with a sibling `.test.ts`.
+  The format, lint and test targets expand from that list.
 
 ## Tool Choices
 
@@ -107,9 +105,9 @@ A new diagram rule or fix belongs in the package, not here.
 | Test runner | `bun test` |
 | Coverage | `bun test --coverage`, gated by the Makefile |
 
-**Why biome via `bunx --bun`?** Keeping biome out of `package.json`
-`devDependencies` avoids polluting the skill's dependency graph. The `--bun`
-flag forces bunx to run biome on Bun's runtime rather than Node.
+**Why biome via `bunx --bun`?**
+Keeping biome out of `package.json` `devDependencies` avoids polluting the skill's dependency graph.
+The `--bun` flag forces bunx to run biome on Bun's runtime rather than Node.
 
 ## TypeScript Script Conventions
 
@@ -141,23 +139,20 @@ if (import.meta.main) {
 }
 ```
 
-1. **`export`**: core functions are exported so tests can import them
-   without executing `main()`.
-2. **`if (import.meta.main)`**: guards the CLI bootstrap so the module is
-   importable without side effects.
+1. **`export`**: core functions are exported so tests can import them without executing `main()`.
+2. **`if (import.meta.main)`**: guards the CLI bootstrap so the module is importable without side effects.
 
 ### Tests via `bun:test`
 
-Test real code with real inputs: temp directories under the repository's
-`tmp/`, real theme.css fixtures, and the real CLI. Never use mocks.
+Test real code with real inputs: temp directories under the repository's `tmp/`, real theme.css fixtures, and the real CLI.
+Never use mocks.
 
 ### Coverage Requirement
 
 **Minimum 90% coverage**, measured on the "All files" row of `bun test
---coverage` by the `test-cov` recipe, for functions and lines both. There is
-no per-line exclusion: the `if (import.meta.main)` bootstrap counts against the
-total, which is why it stays short and uses `try`/`catch` rather than
-`.then`/`.catch` callbacks, which would count as functions coverage never sees.
+--coverage` by the `test-cov` recipe, for functions and lines both.
+There is no per-line exclusion: the `if (import.meta.main)` bootstrap counts against the total, so it stays short.
+It uses `try`/`catch` because `.then`/`.catch` callbacks would count as functions coverage never sees.
 
 ## Debugging a Failing `make ci`
 

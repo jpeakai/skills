@@ -117,7 +117,7 @@ The skill rests on seven principles:
 - **Structure, never reasoning:** ADR Validate checks that records parse, link and stay put; it never grades an argument.
 - **A new record is Proposed:** It may be committed, but it is NotAccepted until a human reads and accepts it.
 - **Accepted binds Agents:** An Agent changes a decision only by proposing a record that supersedes it, with links both ways.
-- **Supersession is whole:** A successor restates what survives, and the old record moves to `superseded/`.
+- **Supersession is whole:** A successor restates what survives, and the old record moves to `superseded/`, or from `ADRs.md` to `ADRs-superseded.md`.
 - **The folder is what is true:** `<surface>/*` holds only current records; `superseded/` is a garbage-collection space.
 - **The Maintainer curates and compacts:** The Maintainer may amend, merge, remove, purge or renumber; ADR Validate asks them to confirm.
 - **Compute what can be computed:** One script grades every structural check, so an Agent and CI get the same verdict.
@@ -269,7 +269,7 @@ Validate, audit and coherence are read-only; setup, migrate and compact write fi
 | ADR Validate finds surfaces inside other repos or test data | It should not: directories with their own `.git` and every `fixtures/` are skipped. Pass `--surface` to name the surfaces explicitly. |
 | `index` flags a scoped log you meant to keep separate | The root index must reach every log. Link it from the root index, even as "scoped to packages/x". |
 | `superseded` flags a record as partially superseded | Supersession is whole. Restate the surviving parts in the successor, supersede the whole record, and move it to `superseded/`. |
-| `superseded` flags where a record sits | A superseded record belongs in `<surface>/superseded/`, and only superseded records belong there. Move it, or fix its Status. |
+| `superseded` flags where a record sits | A superseded record belongs in `<surface>/superseded/`, or `<log>-superseded.md` beside a single-file log. Only superseded records belong there. Move it, or fix its Status. |
 | `accepted` reports a warning NotAccepted for a committed record | Committing a Proposed record is fine. The warning says its wording is not approved until a human sets Accepted. |
 | `name` reports a warning for a record file | Its slug is not 3 to 6 kebab-case words. Name new records `NNN-{slug}`; rename an accepted one only with the Maintainer's approval. |
 | `immutable` and `ids` report warnings after an ADR Compaction | Purging `superseded/` removes accepted records, by design. The Maintainer confirms the purge. |

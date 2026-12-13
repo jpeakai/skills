@@ -33,7 +33,7 @@ All prose files ≤ 500 lines (the workspace skills rule).
 | `resources/adr_decision_theory.md` | What a decision record captures; the theory behind the lens (lazy) |
 | `resources/adr_compliance_theory.md` | Value System compliance: Proposed vs Accepted, Tension, Gap (lazy) |
 | `resources/SCHEMA_TEMPLATE_CHANGELOG.md` | Every record schema version and the steps that upgrade a record to it (lazy; `migrate schema`) |
-| `scripts/adr_validate.py` | ADR Validate: discovery (including each surface's `superseded/`), the checks, the findings table with TitleCase codes, exit 1 on error |
+| `scripts/adr_validate.py` | ADR Validate: discovery (including each surface's `superseded/` or `-superseded.md` sibling), the checks, the findings table with TitleCase codes, exit 1 on error |
 | `scripts/test_adr_validate.py` | pytest suite (PEP-723 entry point), real git repos in `tmp_path` |
 | `scripts/conftest.py` | Coverage reload fixture |
 | `scripts/Makefile` | `fix` / `ci` quality gates |
@@ -47,6 +47,7 @@ All prose files ≤ 500 lines (the workspace skills rule).
   The Maintainer curates the set and may amend, merge or remove records (ADR-31, Proposed).
 - No partial supersession: a record is current or wholly superseded, and a successor restates every surviving part (ADR-33).
 - A superseded record moves to `<surface>/superseded/`, so `<surface>/*` is the minimal set of what is currently true; it still counts for ids and relations (ADR-33).
+  A single-file log uses a sibling `<log>-superseded.md` as the equal partition (ADR-37, Proposed).
 - ADR Compaction is Maintainer-driven: an Agent purges `superseded/` or renumbers the log only on explicit instruction.
   ADR Validate shows a purge as a warning: curation to confirm.
 - ADR Validate exits 1 only on error; anything a human must still decide (NotAccepted, curation, naming) is a warning (ADR-32).
@@ -75,6 +76,9 @@ Decision records live one per file in [docs/adrs/](docs/adrs/README.md), indexed
   - `read_current`
   - `read_at`
   - `record_name`
+  - `Surface.superseded_path` and `parse`, for a single-file log
+
+  Give both layouts an equal partition, with one test per layout.
 - [ ] Supersession stays whole: no change reintroduces partial-supersession markers as permitted, and a purge of `superseded/` stays a warning, never an error.
 - [ ] Any change under `scripts/` leaves `make -C skills/adr/scripts ci` at exit 0, coverage ≥ 90%.
 - [ ] Prose stays brand-agnostic, and every prose file ≤ 500 lines.

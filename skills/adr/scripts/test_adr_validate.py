@@ -414,13 +414,66 @@ def test_a_partially_superseded_log_section_is_reported(tmp_path: Path) -> None:
     assert [h["where"] for h in hits] == ["ADRs.md#ADR-0001"] and "partial" in hits[0]["finding"]
 
 
-def test_a_wholly_superseded_log_section_needs_no_folder(tmp_path: Path) -> None:
+def log_repo(tmp_path: Path) -> Path:
+    """A compliant single-file log of two accepted records, committed."""
     git(tmp_path, "init", "-q")
     write(tmp_path, "AGENTS.md", AGENTS.replace("adrs/", "ADRs.md"))
-    old = section(1, "one").replace("Accepted, 2026-01-01", "Superseded by ADR-0002, 2026-02-01")
-    new = section(2, "two").replace("| **Relates to** | - |", "| **Relates to** | supersedes ADR-0001 |")
-    write(tmp_path, "ADRs.md", "# Decisions\n\n" + old + "\n" + new)
-    assert superseded_hits(tmp_path) == []
+    write(tmp_path, "ADRs.md", "# Decisions\n\n" + section(1, "one") + "\n" + section(2, "two"))
+    commit(tmp_path)
+    return tmp_path
+
+
+def supersede_in_log(root: Path, *, move: bool = True) -> None:
+    """Supersede ADR-0001 with ADR-0003, moving its section to the sibling file unless told not to."""
+    old = section(1, "one").replace("Accepted, 2026-01-01", "Superseded by ADR-0003, 2026-02-01")
+    new = section(3, "three").replace("| **Relates to** | - |", "| **Relates to** | supersedes ADR-0001 |")
+    current = [section(2, "two"), new] if move else [old, section(2, "two"), new]
+    write(root, "ADRs.md", "# Decisions\n\n" + "\n".join(current))
+    if move:
+        write(root, "ADRs-superseded.md", "# Superseded decisions\n\n" + old)
+
+
+def test_a_superseded_log_section_moved_to_the_sibling_file_passes(tmp_path: Path) -> None:
+    root = log_repo(tmp_path)
+    supersede_in_log(root)
+    assert findings(root) == []
+    commit(root, "supersede")
+    assert findings(root) == []
+
+
+def test_a_superseded_section_left_in_the_log_is_reported(tmp_path: Path) -> None:
+    root = log_repo(tmp_path)
+    supersede_in_log(root, move=False)
+    hits = superseded_hits(root)
+    assert [(h["code"], h["where"]) for h in hits] == [("ErrorADRSupersededMisplaced", "ADRs.md#ADR-0001")]
+    assert "move it to ADRs-superseded.md" in hits[0]["operation"]
+
+
+def test_a_current_section_in_the_sibling_file_is_reported(tmp_path: Path) -> None:
+    root = log_repo(tmp_path)
+    write(root, "ADRs.md", "# Decisions\n\n" + section(1, "one"))
+    write(root, "ADRs-superseded.md", "# Superseded decisions\n\n" + section(2, "two"))
+    hits = superseded_hits(root)
+    assert [(h["code"], h["where"]) for h in hits] == [("ErrorADRSupersededStray", "ADRs-superseded.md#ADR-0002")]
+
+
+def test_an_edit_to_a_section_moved_to_the_sibling_file_is_reported(tmp_path: Path) -> None:
+    root = log_repo(tmp_path)
+    supersede_in_log(root)
+    path = root / "ADRs-superseded.md"
+    path.write_text(path.read_text().replace("X, over Y", "Y, over X"))
+    assert [f["code"] for f in findings(root)] == ["WarningADRImmutableAmended"]
+
+
+def test_purging_the_sibling_file_asks_the_maintainer_to_confirm(tmp_path: Path) -> None:
+    root = log_repo(tmp_path)
+    supersede_in_log(root)
+    commit(root, "supersede")
+    shutil.move(root / "ADRs-superseded.md", root / "purged.txt")
+    log = root / "ADRs.md"
+    log.write_text(log.read_text().replace("supersedes ADR-0001", "-"))
+    commit(root, "compact")
+    assert [f["code"] for f in findings(root)] == ["WarningADRImmutableRemoved"]
 
 
 def test_a_superseded_record_outside_the_superseded_folder_is_reported(repo: Path) -> None:

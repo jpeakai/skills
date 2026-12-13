@@ -100,6 +100,9 @@ Resolve it in this order and use every backend that exists.
 Name what you checked in the question's `Already settled` line (`Checked: …`).
 "Nothing bears on this" is a valid finding; silence is not.
 
+Read only current records: never open a `superseded/` folder or a `*-superseded.md` file, and skip a record whose Status says superseded.
+A superseded record settles nothing and is no lens; its successor restates whatever still holds.
+
 | Order | Backend | What it answers |
 |---|---|---|
 | 1 | The work's ADR surface (`docs/adrs/`, `docs/adr/`, `ADRs.md`, `decisions/`) and its `CLAUDE.md`/`AGENTS.md` lenses | binding decisions and the reasoning to reuse |
@@ -210,7 +213,7 @@ Build it in this order:
 
    | Signal | Load |
    |--------|------|
-   | `CLAUDECODE` set, or a structured single-select question tool with per-option free text is available | [resources/harnesses/claude-code.md](resources/harnesses/claude-code.md) |
+   | `CLAUDECODE` set, or a structured question tool that returns a pick and typed text together is available | [resources/harnesses/claude-code.md](resources/harnesses/claude-code.md) |
    | `CODEX_SANDBOX`, `CODEX_PROXY_CERT`, or any `CODEX_ENV_*` set | [resources/harnesses/codex.md](resources/harnesses/codex.md) |
    | anything else (chat, cloud runner, unknown) | [resources/harnesses/session-feed.md](resources/harnesses/session-feed.md) |
 
@@ -403,10 +406,10 @@ Wanting to ask a tenth-priority question "to be safe" is the signal to exit:
 | Asking what a decision record already answers | the record was there to be read; check 3 fails and the user's attention was spent for nothing |
 | Treating a Proposed record as a lens, or setting a record Accepted yourself | only a human accepts a decision; the human carries the liability |
 | Grading your own draft as the cold reader | you cannot forget your context; gaps are filled from memory: step 4.4 |
-| Multi-select | a subset can be chosen but not *why* per option: use permutations |
-| Any picker, single- or multi-select, with no free text on the chosen option | the choice is captured and the reasoning is lost: check 4 fails |
+| Atomic options offered as a checklist | a subset can be chosen but not *why* per option: use permutations, and ask for one tick |
+| Any picker that does not return free text with the chosen option | the choice is captured and the reasoning is lost: check 4 fails |
 | Picker or option list with no briefing | reasoning crammed into labels, truncated |
-| The artifact inside a preview pane | truncates; the body carries the artifact, the pane carries a card |
+| The artifact inside a picker | truncated or rejected; the body carries the artifact, the picker carries a one-line trade-off |
 | Pointer labels (`Confirm C`, `Veto → A`) | meaningless when the body is not in view |
 | A compressed "cheap" briefing | check 1 fails |
 | Only an "other" escape | no way to answer "not yet" |

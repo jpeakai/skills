@@ -4,6 +4,12 @@ The only producer of design profiles.
 `richdocs` and `mermaidjs-diagrams` consume them.
 The decisions this skill implements are the DT-NNN records in [docs/adrs/](docs/adrs/README.md); together they describe the current design.
 Read them before changing a rule.
+
+Read only the records directly in `docs/adrs/`: they are the current decisions.
+Never read or apply a record in `docs/adrs/superseded/`.
+Supersession is whole: the successor restates whatever still holds.
+Once a human accepts it, the old record moves to `docs/adrs/superseded/` and keeps its file name.
+
 Dev loop:
 
 ```bash

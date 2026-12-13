@@ -8,6 +8,7 @@ The explanation and nearby evidence establish a problem caused by, exposed by or
   Severity labels and hypothetical risks alone are insufficient.
 - **Convention breach:** The change violates an applicable repository convention or existing ADR.
   Identify the rule and the conflicting code; do not invent a standard.
+  A superseded ADR is not a rule: cite its successor, or drop the finding.
 - **Related repo hygiene:** This PR introduces stale documentation, lint or type errors, or a meaningful gap in coverage of changed behavior.
   A general demand for more tests is insufficient.
 

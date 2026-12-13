@@ -1,6 +1,12 @@
 # Maintaining the blindspots skill
 
 Read the [decision records](docs/adrs/README.md) before changing this skill.
+
+Read only the records directly in `docs/adrs/`: they are the current decisions.
+Never read or apply a record in `docs/adrs/superseded/`.
+Supersession is whole: the successor restates whatever still holds.
+Once a human accepts it, the old record moves to `docs/adrs/superseded/` and keeps its file name.
+
 `SKILL.md` and `resources/` are the runtime surface; this file and `docs/` guide maintenance only.
 
 ## Development contract

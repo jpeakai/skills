@@ -1,39 +1,40 @@
 # Shape: subset as permutations
 
-Part of `concise-decisions` ([../../SKILL.md](../../SKILL.md) step 4). Load
-when the options **compose** — several can be chosen together — and a naive
-question would be a multi-select.
+Part of `concise-decisions` ([../../SKILL.md](../../SKILL.md) step 4).
+Load when the options **compose** (several can be chosen together) and a naive question would be a multi-select.
 
 ## Recognise it
 
-- "Which of these should we support?" — install channels, export formats,
-  auth providers, notification sinks.
+- "Which of these should we support?": install channels, export formats, auth providers, notification sinks.
 - Choosing one option does not exclude the others, or excludes only some.
-- The tempting answer surface is a checkbox list. **Do not use one**: a
-  multi-select lets the user pick a subset but gives no way to say *why per
-  option*, and the why is the product.
+- The tempting answer surface is a checkbox list of the atomic options.
+  **Do not use one**: it lets the user pick a subset but gives no way to say *why per option*.
+  The why is the product.
 
-## Anatomy — two deltas from the base
+## Anatomy: two deltas from the base
 
-1. **Atomic options first.** Before the options, add a table that says what
-   each individual thing *is*: what the user runs or sees, what it needs,
-   what it costs per use or per release. State exclusions ("W and X are
-   mutually exclusive; Y and Z compose with either"). This table exists
-   because, when the atomic facts are only visible inside the blended
-   combinations, the reader loses track of what each ingredient is.
-2. **Options are combinations**, titled by their members (`A (Recommended):
-   W + Y + Z`), 2–3 realistic ones. Previews, pros, and cons sit at the
-   combination tier. The answer is one combination.
+1. **Atomic options first.**
+   Before the options, add a table that says what each individual thing *is*.
+   Cover what the user runs or sees, what it needs, and what it costs per use or per release.
+   State exclusions ("W and X are mutually exclusive; Y and Z compose with either").
 
-Everything else — decision sentence, why now, already settled,
-reversibility, compare, recommendation, answer channel — is unchanged.
+   Without this table, the atomic facts are only visible inside the blended combinations.
+   The reader then loses track of what each ingredient is.
+2. **Options are combinations**, titled by their members (`A (Recommended): W + Y + Z`), 2–3 realistic ones.
+   Previews, pros, and cons sit at the combination tier.
+   The answer is one combination.
+
+Everything else (decision sentence, why now, already settled, reversibility, compare, recommendation, answer channel) is unchanged.
 
 ## Worked example (generic, abridged)
 
-A CLI must be installable on machines without an app store or a developer
-account; channels: a prebuilt package-manager formula (W), a source-build
-formula (X), a language-toolchain install (Y), committed per-architecture
-binaries (Z).
+A CLI must be installable on machines without an app store or a developer account.
+The channels are:
+
+- **W:** a prebuilt package-manager formula
+- **X:** a source-build formula
+- **Y:** a language-toolchain install
+- **Z:** committed per-architecture binaries
 
 ````markdown
 ## ADR-DIST — distribution channels for `mytool`
@@ -101,8 +102,6 @@ Reply … (reply footer, per the template)
 ## Shape-specific checks
 
 - The atomic table appears **before** any combination.
-- Exclusions between atomic options are stated, so the combinations offered
-  are visibly the realistic ones, not an arbitrary three.
-- Pros/cons live at the combination tier only; the atomic table carries
-  facts, not opinions.
+- Exclusions between atomic options are stated, so the combinations offered are visibly the realistic ones, not an arbitrary three.
+- Pros/cons live at the combination tier only; the atomic table carries facts, not opinions.
 - The reply footer expects **one** combination letter, never a list.

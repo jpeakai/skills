@@ -116,7 +116,7 @@ It runs ADR Validate first, and raises a Gap only against an ambiguity the calle
 
 ## ADR Compaction
 
-The Maintainer-driven clean-up of a decision log: purging its `superseded/` folder, and optionally renumbering or renamespacing its Decision Records.
+The Maintainer-driven clean-up of a decision log: purging its `superseded/` folder or `-superseded.md` file, and optionally renumbering or renamespacing its Decision Records.
 An Agent compacts only on the Maintainer's explicit instruction.
 
 ## ADR Validate

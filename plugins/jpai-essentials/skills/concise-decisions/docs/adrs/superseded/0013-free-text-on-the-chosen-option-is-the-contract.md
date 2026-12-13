@@ -4,7 +4,7 @@ schemaVersion: 2
 title: Free text on the chosen option is the contract, not a courtesy
 description: A surface that captures the choice but not the why is not an answer surface
 tags: [answers]
-status: accepted
+status: superseded by ADR-0047
 accepted_on: 2026-08-24
 enforced_in:
   - skills/concise-decisions/SKILL.md
@@ -15,7 +15,8 @@ enforced_in:
 
 ## Relates to
 
-- Makes check 4 of [ADR-0007](0007-five-question-check-is-the-acceptance-rubric.md) binding; [ADR-0005](0005-no-multi-select-composing-options-become-permutations.md) is the multi-select case of it.
+- Makes check 4 of [ADR-0007](../0007-five-question-check-is-the-acceptance-rubric.md) binding; [ADR-0005](0005-no-multi-select-composing-options-become-permutations.md) is the multi-select case of it.
+- Superseded by [ADR-0047](../0047-pick-and-reason-arrive-together.md) (the contract, without the preview mechanism).
 
 ## Decision
 

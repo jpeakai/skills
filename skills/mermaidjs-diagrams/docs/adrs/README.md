@@ -4,6 +4,7 @@ One file per decision, `MJ-NNN-slug.md`, in the shape of [TEMPLATE.md](TEMPLATE.
 Together they describe the current design.
 Check these before changing a gate, the theming path or the render recipes, or asking the maintainer to decide again.
 An accepted decision is changed only by a new record that supersedes it, with links both ways.
+A superseded record moves to `superseded/` and keeps its file name; its row names the successor.
 
 | Id | Decision | Status |
 |---|---|---|

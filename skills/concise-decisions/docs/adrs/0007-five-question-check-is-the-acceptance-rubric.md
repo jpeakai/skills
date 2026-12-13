@@ -15,7 +15,7 @@ enforced_in:
 ## Relates to
 
 - [ADR-0008](0008-check-decision-records-before-asking.md) gives teeth to check 3.
-- [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md) gives teeth to check 4.
+- [ADR-0013](superseded/0013-free-text-on-the-chosen-option-is-the-contract.md) gives teeth to check 4.
 - [ADR-0019](0019-ranking-is-shown-not-only-performed.md) gives teeth to check 2.
 
 ## Decision

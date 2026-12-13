@@ -16,7 +16,7 @@ The agent writes a schedule file, runs the script and shows you the result:
 ```text
 Options: Kick-off call
 - Tuesday 2-3:30pm GMT // 9-10:30am EST
-- Wednesday 1-5pm GMT // 8am-12pm EST (any 30 min in this window)
+- Wednesday 1-5pm GMT // 8am-12pm EST (any 30 min in this window; during Team sync only if it moves)
 - Thursday 3-4pm GMT // 10-11am EST (conflict with Budget review)
 ```
 
@@ -58,11 +58,10 @@ flowchart LR
     C --> U["Convert with<br/>IANA rules"]:::process
     U --> J["Find conflicts<br/>and contention"]:::process
     J --> T["Text"]:::output
-    J --> D{"Seven days or fewer,<br/>with times?"}:::process
-    D -->|yes| H["Hourly calendar"]:::process
-    D -->|no| L["Timeline"]:::process
-    B["Design profile<br/>theme.css"]:::input --> H & L
-    H & L --> G["SVG"]:::output
+    J --> D["Pick the view"]:::process
+    D --> V["Week, month,<br/>months or timeline"]:::process
+    B["Design profile<br/>theme.css"]:::input --> V
+    V --> G["SVG"]:::output
     G --> P["PNG"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
@@ -81,13 +80,22 @@ flowchart LR
 | Committed, can move | Hatched | Contention: names what would have to move |
 | Milestone | Diamond | Nothing |
 
-- Each timezone has its own axis, redrawn after a clock change.
-- The hours every timezone works are shaded on the hourly calendar.
+The script picks the most detailed view that fits, and you can name another:
+
+| View | Good for |
+|---|---|
+| Week | Finding a time: hours down the side, one axis per timezone |
+| Month | Up to six weeks in one calendar grid |
+| Months | Up to four calendar months, one grid each |
+| Timeline | Longer projects, one row per entry |
+
+- The week view redraws an axis after a clock change, and shades the hours every timezone works.
 - Colours and fonts come from the named [design profile](../design-profiles/README.md), in light or dark mode.
 
 ## Requirements and boundaries
 
 - Needs `uv`, which fetches the script's three small packages on first use.
+  A sandbox that blocks the network or the `uv` cache folder, such as the Codex default, needs your approval to run it.
 - The PNG needs an installed font that the profile names, or a common one such as Arial or Liberation Sans.
 - Working days are Monday to Friday in every timezone.
 - It does not read or change any calendar.
@@ -95,5 +103,5 @@ flowchart LR
 ## Reference
 
 - [Operating instructions](SKILL.md) and the input format
-- Examples: [a meeting week](resources/examples/meeting-week.yaml) and [a project plan](resources/examples/project-plan.yaml)
+- One example per view: [week](resources/examples/meeting-week.yaml), [month](resources/examples/month-sessions.yaml), [months](resources/examples/launch-quarter.yaml) and [timeline](resources/examples/project-plan.yaml)
 - [Decision records](docs/adrs/README.md)

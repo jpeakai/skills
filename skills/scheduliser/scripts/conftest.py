@@ -15,6 +15,6 @@ import pytest
 
 @pytest.fixture(scope="session", autouse=True)
 def _reload_for_coverage() -> None:
-    for name in ("profile_resolver", "schedule", "drawing", "scheduliser"):
+    for name in ("profile_resolver", "schedule", "drawing", "month", "views", "scheduliser"):
         if name in sys.modules:
             importlib.reload(sys.modules[name])

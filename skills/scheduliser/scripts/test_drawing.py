@@ -19,6 +19,7 @@ from PIL import Image
 import drawing
 import schedule
 import scheduliser
+import views
 
 SKILL = Path(__file__).resolve().parent.parent
 MEETINGS = SKILL / "resources/examples/meeting-week.yaml"
@@ -75,13 +76,14 @@ SPANS = {
 @pytest.mark.parametrize("span", SPANS)
 @pytest.mark.parametrize("zones", ["[UTC]", "[Europe/London, America/New_York, Asia/Kolkata]"])
 def test_every_span_draws_inside_its_margins(tmp_path: Path, span: str, zones: str) -> None:
-    assert_margin_is_clear(drawing.draw(plan(tmp_path, SPANS[span], zones), theme()))
+    for view in (None, "timeline"):
+        assert_margin_is_clear(views.draw(plan(tmp_path, SPANS[span], zones), theme(), view))
 
 
 @pytest.mark.parametrize("example", [MEETINGS, PROJECT], ids=lambda p: p.stem)
 def test_drawing_and_text_agree(example: Path) -> None:
     loaded = schedule.load(example)
-    svg = drawing.draw(loaded, theme())
+    svg = views.draw(loaded, theme())
     assert_margin_is_clear(svg)
     drawn = " ".join(words(svg))
     for item in loaded.items:
@@ -90,31 +92,27 @@ def test_drawing_and_text_agree(example: Path) -> None:
             assert expected in drawn
 
 
-def test_layout_changes_after_seven_days(tmp_path: Path) -> None:
-    item = "  - {{title: {}, kind: fixed, start: 2026-12-{}T09:00, end: 2026-12-{}T10:00}}\n"
-    week = words(drawing.draw(plan(tmp_path, item.format("A", 14, 14) + item.format("B", 20, 20)), theme()))
-    longer = words(drawing.draw(plan(tmp_path, item.format("A", 14, 14) + item.format("B", 21, 21)), theme()))
-    assert "Sun 20 Dec" in week and "9am" in week
-    assert "December 2026" in longer and "9am" not in longer
-    dates_only = words(drawing.draw(plan(tmp_path, "  - {title: A, kind: fixed, start: 2026-12-14}\n"), theme()))
-    assert "December 2026" in dates_only
+def test_a_date_only_week_still_draws_by_the_hour_when_asked(tmp_path: Path) -> None:
+    weekend = "  - {title: Fair, kind: fixed, start: 2026-12-19, end: 2026-12-20}\n"
+    drawn = words(views.draw(plan(tmp_path, weekend), theme(), "week"))
+    assert "Sat 19 Dec" in drawn and "9am" in drawn
 
 
 def test_an_axis_is_redrawn_after_a_clock_change(tmp_path: Path) -> None:
     item = "  - {{title: {0}, kind: fixed, start: {0}T14:00, end: {0}T15:00}}\n"
-    drawn = words(drawing.draw(plan(tmp_path, item.format("2026-10-30") + item.format("2026-11-02")), theme()))
+    drawn = words(views.draw(plan(tmp_path, item.format("2026-10-30") + item.format("2026-11-02")), theme()))
     assert "EDT" in drawn and "EST" in drawn
     assert drawn.count("GMT") == 1
 
 
 def test_kinds_differ_without_colour() -> None:
-    svg = drawing.draw(schedule.load(MEETINGS), theme())
+    svg = views.draw(schedule.load(MEETINGS), theme())
     assert 'stroke-dasharray="6 4"' in svg and 'fill="url(#hatch)"' in svg and "<path" in svg
     assert {"Committed, fixed", "Committed, can move", "Milestone", "Proposed"} <= set(words(svg))
 
 
 def test_a_window_shows_the_real_length_to_scale() -> None:
-    svg = drawing.draw(schedule.load(MEETINGS), theme())
+    svg = views.draw(schedule.load(MEETINGS), theme())
     heights = [float(h) for h in re.findall(r'height="([\d.]+)" fill="[^"]+" stroke="[^"]+" rx="2"', svg)]
     window = [float(h) for h in re.findall(r'height="([\d.]+)"[^>]*stroke-dasharray', svg)]
     assert max(window) == pytest.approx(max(heights) * 8, abs=1)  # 4 hours against 30 minutes, past the legend key
@@ -122,8 +120,8 @@ def test_a_window_shows_the_real_length_to_scale() -> None:
 
 def test_output_is_repeatable_and_escaped(tmp_path: Path) -> None:
     loaded = plan(tmp_path, CALL)
-    svg = drawing.draw(loaded, theme())
-    assert svg == drawing.draw(loaded, theme())
+    svg = views.draw(loaded, theme())
+    assert svg == views.draw(loaded, theme())
     assert "Call & catch-up" in words(svg)
     assert "oklch" not in svg and "var(" not in svg
 

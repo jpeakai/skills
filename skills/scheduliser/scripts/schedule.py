@@ -189,6 +189,12 @@ def _names(items: Iterable[Item]) -> str:
     return ", ".join(dict.fromkeys(i.title for i in items))
 
 
+def _off_limits(window: Span, fixed: list[Item], movable: list[Item]) -> list[str]:
+    """Name the commitments inside a window, so nobody picks a time that is already taken."""
+    taken, might_move = _names(overlapping(window, fixed)), _names(overlapping(window, movable))
+    return [f"not during {taken}"] * bool(taken) + [f"during {might_move} only if it moves"] * bool(might_move)
+
+
 def judge(items: list[Item]) -> None:
     """Place each proposal where it disturbs least, then note what still stands in its way."""
     fixed = [i for i in items if i.kind == "fixed"]
@@ -206,7 +212,10 @@ def judge(items: list[Item]) -> None:
         item.slot = min(
             open_slots, key=lambda s: (len(overlapping(s, movable)), len(touching(s, fixed + movable)), s[0])
         )
-        if to_move := overlapping(item.slot, movable):
+        to_move = overlapping(item.slot, movable)
+        if item.duration:
+            item.notes += _off_limits((item.start, item.end), fixed, [i for i in movable if i not in to_move])
+        if to_move:
             item.verdict = "contention"
             item.notes.append(f"contention: {_names(to_move)} would have to move")
         if neighbours := touching(item.slot, fixed + movable):
@@ -292,12 +301,16 @@ def remarks(item: Item) -> list[str]:
     return window + movable + item.notes
 
 
+def item_days(item: Item, home: Zone) -> tuple[date, date]:
+    """The first and last day an item covers in one zone."""
+    start, end = home.local(item.start), home.local(item.end)
+    return start.date(), (_last_moment(end) if end > start else end).date()
+
+
 def date_bounds(schedule: Schedule) -> tuple[date, date]:
     """The first and last date on show, in the first zone."""
-    home = schedule.zones[0]
-    first = min(home.local(i.start) for i in schedule.items)
-    last = max(_last_moment(home.local(i.end)) if i.end > i.start else home.local(i.end) for i in schedule.items)
-    return first.date(), last.date()
+    days = [item_days(i, schedule.zones[0]) for i in schedule.items]
+    return min(first for first, _ in days), max(last for _, last in days)
 
 
 def subtitle(schedule: Schedule) -> str:

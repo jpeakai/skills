@@ -1,0 +1,26 @@
+title: January sessions across three regions
+zones:
+  - Europe/London
+  - America/New_York
+  - Asia/Tokyo
+items:
+  - title: Steering group
+    kind: fixed
+    start: 2027-01-06T09:00
+    end: 2027-01-06T10:30
+  - title: Regional workshop
+    kind: movable
+    start: 2027-01-12
+    end: 2027-01-14
+  - title: Review
+    kind: proposed
+    start: 2027-01-20T21:00
+    end: 2027-01-20T23:30
+  - title: Review
+    kind: proposed
+    start: 2027-01-25T09:00
+    end: 2027-01-27T17:00
+    duration: 1h30m
+  - title: Sign-off
+    kind: milestone
+    start: 2027-01-29T17:00

@@ -58,12 +58,19 @@ Determine it from the skill location the active harness supplies or the resolved
 Verify `{SKILLS_ROOT}/scheduliser/SKILL.md` exists, and never pass the placeholder literally to a shell.
 
 ```bash
-uv run --no-project {SKILLS_ROOT}/scheduliser/scripts/scheduliser.py SCHEDULE.yaml [--out DIR] [--profile NAME] [--mode light|dark]
+uv run --no-project {SKILLS_ROOT}/scheduliser/scripts/scheduliser.py SCHEDULE.yaml [--out DIR] [--profile NAME] [--mode light|dark] [--view week|month|months|timeline]
 ```
 
 It writes an SVG, a PNG and a TXT file named after the schedule file, and prints the text.
 Pass `--profile` when the user names a design profile; without it, the project's default profile applies, then the bundled OsakaNights theme.
-Up to seven days draws an hourly calendar; a longer or date-only schedule draws a timeline.
+Leave out `--view` unless the user names a layout; the script picks the most detailed one that fits:
+
+| View | Shows | Picked for |
+|---|---|---|
+| `week` | Hours down the side, one axis per timezone | Up to 7 days with at least one time |
+| `month` | One calendar grid, with each entry's times on its days | Up to 6 calendar weeks |
+| `months` | One grid per calendar month | Up to 4 calendar months |
+| `timeline` | One row per entry along a date axis | Anything longer |
 
 An error names the entry and the fix.
 Correct the file and rerun; never work around it.

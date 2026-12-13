@@ -107,11 +107,19 @@ def test_a_window_finds_the_place_that_disturbs_least(tmp_path: Path) -> None:
     assert item.slot and item.verdict == ""
     # 3pm to 3:30pm is the only free half hour, and it has no buffer on either side.
     assert (item.slot[0].hour, item.slot[1].minute) == (15, 30)
-    assert item.notes == ["back-to-back with Board, Sync"]
+    assert item.notes[-1] == "back-to-back with Board, Sync"
     roomy = judged(tmp_path, window, fixed)
-    assert roomy.slot and (roomy.slot[0].hour, roomy.slot[0].minute, roomy.notes) == (15, 15, [])
+    assert roomy.slot and (roomy.slot[0].hour, roomy.slot[0].minute, roomy.notes) == (15, 15, ["not during Board"])
     full = judged(tmp_path, window, entry("fixed", "2026-12-15T12:00", "2026-12-15T18:00", "Board"))
     assert (full.verdict, full.slot) == ("conflict", None)
+
+
+def test_a_window_names_the_commitments_inside_it(tmp_path: Path) -> None:
+    window = entry("proposed", "2026-12-15T13:00", "2026-12-15T17:00", duration="30m")
+    sync = entry("movable", "2026-12-15T13:00", "2026-12-15T14:00", "Sync")
+    board = entry("fixed", "2026-12-15T15:00", "2026-12-15T16:00", "Board")
+    option = lines(load(tmp_path, window + sync + board))[-1]
+    assert option.endswith("(any 30 min in this window; not during Board; during Sync only if it moves)")
 
 
 def test_shared_hours_follow_each_zones_clock() -> None:

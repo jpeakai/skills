@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["pyyaml>=6.0.2", "tzdata>=2026.6"]
 # ///
-"""Draw a schedule as one static SVG: an hourly calendar up to a week, a timeline beyond it.
+"""Draw a schedule as one static SVG: an hourly week or a timeline, with the parts every view shares.
 
 Colours and fonts come from a design profile's theme.css. Each kind also has its own outline,
 pattern or shape, so nothing depends on colour alone. The output holds only plain attributes
@@ -23,7 +23,6 @@ from xml.sax.saxutils import escape, quoteattr
 from schedule import (
     DAY,
     SATURDAY,
-    WEEK,
     Item,
     Schedule,
     Span,
@@ -179,14 +178,19 @@ def heading(canvas: Canvas, schedule: Schedule, width: float) -> float:
     return y + 18
 
 
-def legend(canvas: Canvas, schedule: Schedule, at: tuple[float, float], limit: float, shaded: str) -> float:
-    """Names every kind in use, and the shading. Returns the y below it."""
+def key(schedule: Schedule, shaded: str) -> list[tuple[str, str]]:
+    """The legend entries beyond the kinds: a window's real length, drawn to scale, and the shading."""
+    chip = [("chip", "Its real length, where it fits best")] if any(i.duration for i in schedule.items) else []
+    return chip + ([("shade", shaded)] if shaded else [])
+
+
+def legend(
+    canvas: Canvas, schedule: Schedule, at: tuple[float, float], limit: float, extra: list[tuple[str, str]]
+) -> float:
+    """Names every kind in use, then the extra entries. Returns the y below it."""
     x, y = at
-    used = [k for k in KIND_NAMES if any(i.kind == k for i in schedule.items)]
-    entries = [(k, KIND_NAMES[k]) for k in used]
-    entries += [("chip", "Its real length, where it fits best")] if any(i.duration for i in schedule.items) else []
-    entries += [("shade", shaded)] if shaded else []
-    for kind, name in entries:
+    used = [(k, name) for k, name in KIND_NAMES.items() if any(i.kind == k for i in schedule.items)]
+    for kind, name in used + extra:
         span = 34 + text_width(name) + 18
         if x > at[0] and x + span > limit:
             x, y = at[0], y + 24
@@ -352,11 +356,11 @@ def draw_calendar(canvas: Canvas, schedule: Schedule) -> str:
         x = column.x + column.width
     width = x + PAD
     y = heading(canvas, schedule, width)
-    head = legend(canvas, schedule, (PAD, y), width - PAD, legend_shade(schedule, columns)) + 12
+    head = legend(canvas, schedule, (PAD, y), width - PAD, key(schedule, legend_shade(schedule, columns))) + 12
     blocks = [b for c in columns for b in c.blocks]
     shade = [s for c in columns for s in c.shade]
-    starts = [b.top for b in blocks] + [s[0] for s in shade]
-    ends = [b.top + drawn_height(b, scale) / scale for b in blocks] + [s[1] for s in shade]
+    starts = [b.top for b in blocks] + [s[0] for s in shade] or [9.0]
+    ends = [b.top + drawn_height(b, scale) / scale for b in blocks] + [s[1] for s in shade] or [17.0]
     grid = Grid(
         head,
         draw_all_day(canvas, schedule, columns, head + 24),
@@ -453,7 +457,7 @@ def draw_timeline(canvas: Canvas, schedule: Schedule) -> str:
     width = right + PAD
     y = heading(canvas, schedule, width)
     unit = next(u for u, days, room in UNITS if days * per_day >= room)
-    y = legend(canvas, schedule, (PAD, y), width - PAD, "Weekend" if unit == "day" else "") + 12
+    y = legend(canvas, schedule, (PAD, y), width - PAD, key(schedule, "Weekend" if unit == "day" else "")) + 12
     marks = ticks(first, last - DAY, unit)
     head = y
     y = draw_date_axes(canvas, schedule, (left, right, y), (marks, unit, at))
@@ -521,10 +525,3 @@ def draw_date_axes(
         )
         y += LINE + 2
     return y + 6
-
-
-def draw(schedule: Schedule, theme: dict[str, str]) -> str:
-    """The whole SVG. Hours stay readable for up to seven columns; longer or date-only schedules need dates."""
-    first, last = date_bounds(schedule)
-    hourly = (last - first).days < WEEK and any(not i.all_day for i in schedule.items)
-    return (draw_calendar if hourly else draw_timeline)(Canvas(theme), schedule)

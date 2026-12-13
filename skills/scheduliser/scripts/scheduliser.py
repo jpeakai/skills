@@ -6,6 +6,7 @@
 """Turn one schedule file into an SVG, a PNG of that SVG and a text version to paste into a message.
 
     scheduliser.py SCHEDULE.yaml [--out DIR] [--profile NAME] [--mode light|dark]
+                   [--view week|month|months|timeline]
 
 Writes SCHEDULE.svg, SCHEDULE.png and SCHEDULE.txt beside the input, or into DIR, and prints the text.
 """
@@ -21,9 +22,9 @@ from pathlib import Path
 
 import resvg_py
 
-import drawing
 import profile_resolver
 import schedule
+import views
 
 SKILL = "scheduliser"
 FALLBACK = Path(__file__).resolve().parent.parent / "resources/themes/osakanights/theme.css"
@@ -119,11 +120,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--out", metavar="DIR", type=Path, help="Where to write; beside the schedule file by default.")
     parser.add_argument("--profile", metavar="NAME", help="Design profile to draw with; unknown names fail.")
     parser.add_argument("--mode", choices=("light", "dark"), help="Colour mode; the profile's own default if omitted.")
+    parser.add_argument("--view", choices=tuple(views.VIEWS), help="Layout; the most detailed that fits if omitted.")
     args = parser.parse_args(argv)
 
     plan = schedule.load(args.schedule)
     theme, source = load_theme(args.profile, args.mode)
-    svg = drawing.draw(plan, theme)
+    svg = views.draw(plan, theme, args.view)
     png = to_png(svg, theme)
     text = schedule.as_text(plan)
 

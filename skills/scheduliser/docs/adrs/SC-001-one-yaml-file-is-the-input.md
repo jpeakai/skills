@@ -4,8 +4,8 @@ schemaVersion: 2
 title: One YAML file is the input, and the agent writes it from plain language
 description: The script reads a YAML or JSON file and the agent converts a plain request into it
 tags: [scheduliser]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-13
 enforced_in:
   - skills/scheduliser/SKILL.md
   - skills/scheduliser/scripts/schedule.py

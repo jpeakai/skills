@@ -456,4 +456,4 @@ flowchart LR
 ## 7. Permutations
 
 The skill expands along mode, argument, dialect rung, repo state and index trigger.
-No eval suite runs these combinations (ADR-29 in [AGENTS.md](AGENTS.md)); the scripts' tests cover the deterministic parts.
+No eval suite runs these combinations ([ADR-29](docs/adrs/0029-the-skill-carries-no-evals.md)); the scripts' tests cover the deterministic parts.

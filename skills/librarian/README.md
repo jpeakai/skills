@@ -172,5 +172,6 @@ Index writes only generated artifacts.
 
 ## For maintainers
 
-Design rationale, decision log, and extension checklist: [AGENTS.md](AGENTS.md).
+Design rationale and extension checklist: [AGENTS.md](AGENTS.md).
+Decision records: [docs/adrs/](docs/adrs/README.md).
 Every mode and argument permutation, diagrammed: [ARCHITECTURE.md](ARCHITECTURE.md).

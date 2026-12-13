@@ -20,7 +20,7 @@ Add a row here in the same change that adds a record.
 | [ADR-0013](0013-markdown-root-decisions.md) | Author root decisions as Markdown files in docs/adrs | accepted |
 | [ADR-0015](0015-skill-ci-stale-and-audit-checks.md) | Every ci reports stale pins and fails on a published vulnerability advisory | accepted |
 | [ADR-0016](0016-derive-harness-manifest-versions.md) | Author each plugin version once and derive the harness manifest versions | accepted |
-| [ADR-0017](0017-derive-harness-manifest-descriptions.md) | Author each plugin description once and derive the harness manifest descriptions | proposed |
+| [ADR-0017](0017-derive-harness-manifest-descriptions.md) | Author each plugin description once and derive the harness manifest descriptions | accepted |
 
 ## By group
 
@@ -54,7 +54,7 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - ADR-0005 is extended by ADR-0006.
 - ADR-0006 is extended by ADR-0007.
 - ADR-0007 is extended by ADR-0016.
-- ADR-0016 is extended by ADR-0017, which is proposed.
+- ADR-0016 is extended by ADR-0017.
 - ADR-0008 relates to ADR-0012, which shares quality configuration between Tools.
 - ADR-0012 is extended by ADR-0015.
 

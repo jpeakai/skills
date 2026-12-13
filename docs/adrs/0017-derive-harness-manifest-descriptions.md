@@ -4,8 +4,8 @@ schemaVersion: 2
 title: Author each plugin description once and derive the harness manifest descriptions
 description: A PR edits only the plugin-root plugin.json description; plugin sync writes it into the Claude and Codex manifests
 tags: [release]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-13
 enforced_in:
   - tools/plugin-ci/src/plugin_ci/commands/manifests.py
   - tools/plugin-ci/src/plugin_ci/commands/sync_plugins.py

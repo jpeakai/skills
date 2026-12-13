@@ -27,7 +27,7 @@ def is_generated(path: str) -> bool:
     parts = Path(path).parts
     if len(parts) < GENERATED_PATH_PARTS or parts[0] != "plugins":
         return False
-    # Sync writes each derived manifest's version from the authored plugin.json.
+    # Sync writes each derived manifest's fields from the authored plugin.json.
     return parts[2] in {"skills", "hooks"} or "/".join(parts[2:]) in DERIVED
 
 

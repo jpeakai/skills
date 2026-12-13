@@ -19,6 +19,7 @@ enforced_in:
 ## Relates to
 
 - Extends [ADR-0007](0007-publish-generated-plugin-mirrors.md) (Adds the derived manifest versions to the generated output that publication commits.)
+- Extended by [ADR-0017](0017-derive-harness-manifest-descriptions.md) (Adds the description to the fields that plugin sync derives.)
 
 ## Decision
 

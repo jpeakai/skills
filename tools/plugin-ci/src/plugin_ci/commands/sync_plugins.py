@@ -11,7 +11,7 @@ from typing import Any, cast
 
 from ruamel.yaml import YAML
 
-from .manifests import AUTHORED, DERIVED, read_version, write_version
+from .manifests import AUTHORED, DERIVED, FIELDS, read_field, write_field
 
 HOOK_FILES = ["hooks.json", "tool_coach.py", "tool_coach_rules.json", "README.md"]
 IGNORED = {
@@ -152,24 +152,29 @@ class Mirror:
                 if present.name not in HOOK_FILES:
                     self.remove_stale(present, f"{present.relative_to(self.repo)} is not a published hook file")
 
-    def versions(self, plugin: str) -> None:
+    def manifests(self, plugin: str) -> None:
         directory = self.repo / "plugins" / plugin
         authored = directory / AUTHORED
         if not authored.is_file():
-            self.missing_source(f"plugins/{plugin}/{AUTHORED} missing; it holds the plugin version")
+            self.missing_source(f"plugins/{plugin}/{AUTHORED} missing; it holds the authored fields")
             return
-        version = read_version(authored)
         for name in DERIVED:
             derived = directory / name
             if not derived.is_file():
                 self.missing_source(f"plugins/{plugin}/{name} missing")
                 continue
-            if read_version(derived) == version:
-                continue
-            self.drift.append(f"plugins/{plugin}/{name} version differs from {AUTHORED}")
-            if not self.check_only:
-                write_version(derived, version)
-                self.actions.append(f"versioned plugins/{plugin}/{name} -> {version}")
+            for key in FIELDS:
+                self.derive_field(authored, derived, key)
+
+    def derive_field(self, authored: Path, derived: Path, field: str) -> None:
+        value = read_field(authored, field)
+        if read_field(derived, field) == value:
+            return
+        target = derived.relative_to(self.repo)
+        self.drift.append(f"{target} {field} differs from {AUTHORED}")
+        if not self.check_only:
+            write_field(derived, field, value)
+            self.actions.append(f"derived {field} in {target}")
 
     def report(self) -> int:
         if self.check_only and self.drift:
@@ -194,5 +199,5 @@ def sync(check_only: bool, repo: Path) -> int:
             continue
         mirror.skills(plugin, set(spec["skills"]))
         mirror.hooks(plugin, bool(spec.get("hooks")))
-        mirror.versions(plugin)
+        mirror.manifests(plugin)
     return mirror.report()

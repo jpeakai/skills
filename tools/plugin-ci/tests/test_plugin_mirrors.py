@@ -163,12 +163,13 @@ def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> N
     source = repo / "skills/example/SKILL.md"
     source.parent.mkdir(parents=True)
     source.write_text("canonical change\n")
-    # The PR bumps only the authored manifest; both derived manifests still say 1.0.0.
-    (repo / "plugins/example/plugin.json").write_text(json.dumps({"name": "example", "version": "1.1.0"}, indent=2))
+    # The PR changes only the authored manifest; both derived manifests still hold the old fields.
+    authored = {"name": "example", "version": "1.1.0", "description": "new"}
+    (repo / "plugins/example/plugin.json").write_text(json.dumps(authored, indent=2))
     for derived in DERIVED:
         manifest = repo / "plugins/example" / derived
         manifest.parent.mkdir()
-        manifest.write_text(json.dumps({"name": "example", "version": "1.0.0"}, indent=2))
+        manifest.write_text(json.dumps({**authored, "version": "1.0.0", "description": "old"}, indent=2))
     run(repo, "add", ".")
     run(repo, "commit", "-m", "canonical sources and authored version only")
     source_commit = run(repo, "rev-parse", "HEAD")
@@ -192,7 +193,7 @@ def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> N
     assert run(repo, "show", "example/v1.1.0:plugins/example/skills/example/SKILL.md") == "canonical change"
     for derived in DERIVED:
         published = json.loads(run(repo, "show", f"example/v1.1.0:plugins/example/{derived}"))
-        assert published["version"] == "1.1.0"
+        assert published == authored
 
 
 def test_check_rejects_staged_authored_change_even_when_worktree_matches_head(

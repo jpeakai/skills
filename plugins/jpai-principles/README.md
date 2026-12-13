@@ -2,13 +2,14 @@
 
 Portable engineering principles, each packaged as a small `principle-*` skill.
 A principle states one reusable lens, so it applies in any repository without that repository's decision history.
-This plugin ships two skills and no hook.
+This plugin ships three skills and no hook.
 
 ## Overview
 
 ```mermaid
 flowchart LR
     P["jpai-principles"]:::plugin
+    P --> C["principle-concise-<br/>and-precise"]:::principle
     P --> E["principle-escalators-<br/>not-stairs"]:::principle
     P --> I["principle-idioms-<br/>over-idiosyncrasies"]:::principle
     classDef plugin fill:#334155,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
@@ -39,6 +40,7 @@ A repository's own decision records take precedence where they disagree.
 
 | Skill | Purpose |
 |---|---|
+| [principle-concise-and-precise](skills/principle-concise-and-precise/README.md) | Balances conciseness against precision: the fewest words that keep the full meaning. |
 | [principle-escalators-not-stairs](skills/principle-escalators-not-stairs/README.md) | Ensures every stated user requirement is treated as mandatory and implemented correctly before any graceful degradation path is considered. |
 | [principle-idioms-over-idiosyncrasies](skills/principle-idioms-over-idiosyncrasies/README.md) | Prefer language idioms, then mature tooling, and bespoke tooling only as a last resort. |
 

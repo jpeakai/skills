@@ -53,4 +53,7 @@ Without it, `wip` cannot group work by stage.
 ## Completed Work
 
 What happens to tickets, branches and any worktrees when a PR merges, when a PR closes unmerged and when a ticket closes.
+Write out the cleanup commands and their order, and say whether the repo squash merges.
+For a squash-merging repo, recommend deleting local branches before pruning, and say when `git branch -D` is allowed.
+Include a cleanup plan template that lists every command in full and asks for explicit approval of those commands.
 Without it, `cleanup` has nothing it may act on.

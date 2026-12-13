@@ -15,7 +15,7 @@ The skill identifies missing conventions rather than inventing them.
 - `create` checks for duplicates before filing.
 - `wip` gathers the current user's issues, PRs, branches and worktrees, then considers backlog work when none is active.
 - A plan whose estimate exceeds the repository's pull request size rule proposes sub-issues; a branch that grows past it asks whether to split or continue.
-- `cleanup` prepares a plan and asks once before closing tickets or removing branches and worktrees.
+- `cleanup` prepares a plan that shows every command, and asks once for explicit approval of those commands.
 - Work happens one issue at a time in the current working directory unless the repository or the maintainer asks for worktrees.
 
 ## Repository-led workflow
@@ -58,9 +58,9 @@ flowchart LR
     C -->|plan or grow| Z["Compare with PR size rule"]:::process
     Z -->|over a limit| U["Ask: split into sub-issues or continue"]:::output
     C -->|cleanup| F["Compare finished work with remote default branch"]:::process
-    F --> P["Prepare policy-based cleanup plan"]:::process
-    P --> A["Ask once for approval"]:::rule
-    A -->|approved| X["Close or remove without force"]:::output
+    F --> P["List exact cleanup commands"]:::process
+    P --> A["Ask once to approve those commands"]:::rule
+    A -->|approved| X["Run each approved command as shown"]:::output
     classDef input fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef process fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef output fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
@@ -75,7 +75,8 @@ flowchart LR
 - Conflicting identity sources stop the workflow until resolved, except an agent session's git identity, which yields to the ticketing CLI login.
 - A missing documented step is reported before dependent work proceeds.
 - Work over the size rule is never split without asking; the user may continue in one pull request.
-- Cleanup uses the remote default branch as evidence and never forces removal.
+- Cleanup uses the remote default branch as evidence and never forces a worktree removal.
+- Cleanup force deletes a branch only when the repository allows it, the pull request holds every commit and the user approved that exact command.
 
 ## Reference
 

@@ -71,13 +71,22 @@ Plan worktree removal only for worktrees that exist; none are expected when [the
 The plan always starts by updating the local default branch to match the remote.
 If uncommitted changes would block that update, name the files in that step.
 
-Write the plan for the objective, not the mechanics:
+Write the plan so that approving it approves each command:
 
 - **One section per trigger**, such as a closed issue or a merged PR.
 - **One item per line.** Branches, worktrees and tickets are nested lists, never a comma-joined run.
-- **Say what gets cleaned up**, not which git command does it or why git might refuse.
+- **Show the exact command for every item**, with the branch, path or ticket written out.
+  Use the file's cleanup commands; when it has none, propose commands and recommend adding them.
+- **Mark every force deletion**, such as `git branch -D`, with the evidence that no commit is lost.
 - **Flag only what the user must weigh**, such as commits that are not on the remote and would be lost.
-- **Close with one question** asking to go ahead.
+- **Close with one question** that repeats the commands and asks for explicit approval of them.
 
-Ask once before closing tickets or removing branches and worktrees.
-Never force a removal, and report anything left untouched in one line with the reason.
+Ask once, before closing tickets or removing branches and worktrees.
+Use the Harness's question tool when it has one, and make the approving answer name each operation and target.
+Then run each approved command on its own, exactly as shown, with no variables, loops or added flags.
+If a command must change, ask again.
+
+A squash merge makes `git branch -d` refuse a finished branch once its remote-tracking branch is pruned, so delete branches before pruning.
+Use `git branch -D` only when the file allows it, the merged or closed pull request holds every local commit, and the user approved that exact command.
+Never force a worktree removal, and report anything left untouched in one line with the reason.
+When the Harness refuses an approved command, see [troubleshooting](resources/troubleshooting.md#the-harness-refuses-a-cleanup-command).

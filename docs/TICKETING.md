@@ -133,3 +133,62 @@ When a PR is CLOSED the related GH Issue should remain OPEN.
 When an Issue is CLOSED, any related git worktrees can be cleaned up.
 When an Issue is CLOSED, any related branches can be cleaned up.
 
+### Cleanup commands
+
+Pull requests here are squash merged, so git never sees the branch as merged into `main`.
+Delete the local branch before pruning: while `origin/{branch}` still exists locally, `git branch -d` accepts a branch whose commits were all pushed.
+It prints a "not yet merged to HEAD" warning, which is expected after a squash merge.
+
+Run the commands in this order, one branch or worktree per command, with every name written out:
+
+```sh
+git fetch --no-prune origin
+git -C {main checkout} merge --ff-only origin/main
+git worktree remove {worktree path}
+git branch -d {branch}
+git fetch --prune origin
+```
+
+Run the second command only while the main checkout has `main` checked out.
+Run the prune last, once every branch in the plan is deleted.
+
+When `origin/{branch}` is already pruned, `git branch -d` refuses with "not fully merged".
+No git setting changes that: `advice.forceDeleteBranch=false` only hides the hint.
+First confirm that the pull request holds every local commit:
+
+```sh
+git fetch --no-prune origin refs/pull/{pr_number}/head
+git merge-base --is-ancestor {branch} FETCH_HEAD
+```
+
+- **The check passes:** plan `git branch -D {branch}`.
+  The commits stay recoverable from the pull request.
+- **The check fails:** leave the branch alone and list its extra commits for the maintainer.
+
+Never use `git worktree remove --force`.
+
+### Cleanup plan template
+
+Auto-approving harnesses refuse a deletion that the user has not named.
+While curating the plan, list every command in full and get explicit approval for those commands before running any of them.
+
+````markdown
+## PR #{pr_number} merged, issue #{issue_number} closed
+
+- Worktree: `git worktree remove {worktree path}`
+- Branch: `git branch -d {branch}`
+
+## PR #{pr_number} merged, already pruned
+
+- Branch: `git branch -D {branch}`
+  Force delete: every commit is in PR #{pr_number}.
+
+## Left alone
+
+- `{branch}`: {reason}
+
+Approve these exact commands?
+````
+
+Put the same commands inside the approval question, and make the approving answer name the operation and its targets.
+A bare "yes" to a summary such as "clean up the merged branches" does not approve a force delete.

@@ -17,11 +17,9 @@ Consult it before creating, moving or renaming documentation.
 - Design-profiles decisions: file-per-decision in `skills/design-profiles/docs/adrs/DT-NNN-slug.md`, indexed by its `README.md`.
   Fully superseded records move to `superseded/` beside the log, and the index row names the successor (explicitly requested).
 - Mermaidjs-diagrams decisions: file-per-decision in `skills/mermaidjs-diagrams/docs/adrs/MJ-NNN-slug.md`, indexed by its `README.md`.
-  Fully superseded records leave the tree.
-  The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).
+  Fully superseded records move to `superseded/` beside the log, and the index row names the successor (explicitly requested).
 - Richdocs decisions: file-per-decision in `skills/richdocs/docs/adrs/RD-NNN-slug.md`, indexed by its `README.md`.
-  Fully superseded records leave the tree.
-  The index row keeps the id, the successor and a link to the last commit that held the record (explicitly requested).
+  Fully superseded records move to `superseded/` beside the log, and the index row names the successor (explicitly requested).
 - ADR links: use relative links between decision records and to scoped decision logs.
 - Generated plugin copies are validated locally and committed by main-branch publication automation, outside feature PRs.
 - Documentation audits use Slopstopper's standalone CLI with explicit file scope and native remark configuration when needed.

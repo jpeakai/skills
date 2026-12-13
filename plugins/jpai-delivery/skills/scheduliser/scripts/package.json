@@ -1,0 +1,12 @@
+{
+  "name": "scheduliser-scripts",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "bun": ">=1.3.12"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  }
+}

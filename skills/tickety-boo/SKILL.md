@@ -77,6 +77,7 @@ If the repo states no rule, skip both.
 
 The remote default branch (for example `origin/main`) is the source of truth.
 Judge what is finished against it, never against a stale local copy.
+Fetch with pruning before planning, so branches whose remote was deleted on merge show up as gone.
 
 Find finished work and plan only the actions the file's completion rules state.
 Plan worktree removal only for worktrees that exist; none are expected when [the work happens](#where-the-work-happens) in the working directory.
@@ -98,7 +99,8 @@ Use the Harness's question tool when it has one, and make the approving answer n
 Then run each approved command on its own, exactly as shown, with no variables, loops or added flags.
 If a command must change, ask again.
 
-A squash merge makes `git branch -d` refuse a finished branch once its remote-tracking branch is pruned, so delete branches before pruning.
-Use `git branch -D` only when the file allows it, the merged or closed pull request holds every local commit, and the user approved that exact command.
+A squash-merged branch needs `git branch -D`, because `git branch -d` refuses it as not fully merged.
+Plan `git branch -D` only when the file allows it and the pull request holds every local commit.
+Run it only once the user has approved that exact command.
 Never force a worktree removal, and report anything left untouched in one line with the reason.
 When the Harness refuses an approved command, see [troubleshooting](resources/troubleshooting.md#the-harness-refuses-a-cleanup-command).

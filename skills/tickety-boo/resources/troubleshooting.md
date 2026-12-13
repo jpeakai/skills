@@ -50,8 +50,8 @@ These are defaults: a section of the repo's `TICKETING.md` that covers the same 
   Never reach the same deletion through another command, an alias or a wrapper script.
 - **Ask once more with the exact command.**
   Quote the refusal, then offer a reply that stands on its own, such as "Run `git branch -D {branch}`".
-- **Check whether force is needed.**
-  `git branch -d` accepts a squash-merged branch while its remote-tracking branch still exists and holds every local commit.
+- **Include the evidence.**
+  Name the merged pull request that holds every commit on the branch.
 - **Leave git's advice settings alone.**
   `advice.forceDeleteBranch=false` hides the hint to use `-D`; the refusal stays.
 - **If it is still refused, leave the branch and report it.**

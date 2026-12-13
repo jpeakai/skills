@@ -133,53 +133,47 @@ When a PR is CLOSED the related GH Issue should remain OPEN.
 When an Issue is CLOSED, any related git worktrees can be cleaned up.
 When an Issue is CLOSED, any related branches can be cleaned up.
 
-### Cleanup commands
+### Prepare the cleanup plan
 
-Pull requests here are squash merged, so git never sees the branch as merged into `main`.
-Delete the local branch before pruning: while `origin/{branch}` still exists locally, `git branch -d` accepts a branch whose commits were all pushed.
-It prints a "not yet merged to HEAD" warning, which is expected after a squash merge.
+Pull requests here are squash merged, and GitHub deletes the remote branch on merge.
+Only the local branch and any worktree are left to clean up.
 
-Run the commands in this order, one branch or worktree per command, with every name written out:
+Fetch first, so the plan is built from the current remote state:
 
 ```sh
-git fetch --no-prune origin
-git -C {main checkout} merge --ff-only origin/main
-git worktree remove {worktree path}
-git branch -d {branch}
 git fetch --prune origin
+git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads
 ```
 
-Run the second command only while the main checkout has `main` checked out.
-Run the prune last, once every branch in the plan is deleted.
-
-When `origin/{branch}` is already pruned, `git branch -d` refuses with "not fully merged".
-No git setting changes that: `advice.forceDeleteBranch=false` only hides the hint.
-First confirm that the pull request holds every local commit:
+A branch marked `[gone]` had its remote branch deleted.
+For each one, find its merged pull request and confirm that the pull request holds every local commit:
 
 ```sh
-git fetch --no-prune origin refs/pull/{pr_number}/head
+gh pr list --state merged --head {branch} --json number,title,url
+git fetch origin refs/pull/{pr_number}/head
 git merge-base --is-ancestor {branch} FETCH_HEAD
 ```
 
-- **The check passes:** plan `git branch -D {branch}`.
-  The commits stay recoverable from the pull request.
-- **The check fails:** leave the branch alone and list its extra commits for the maintainer.
+- **The check passes:** add the branch to the plan.
+  Its commits stay recoverable from the pull request.
+- **The check fails, or no merged pull request exists:** list the branch under "Left alone" with the reason.
 
-Never use `git worktree remove --force`.
+The plan uses `git branch -D`, because `git branch -d` refuses a squash-merged branch as "not fully merged".
+No git setting changes that.
 
 ### Cleanup plan template
 
-Auto-approving harnesses refuse a deletion that the user has not named.
-While curating the plan, list every command in full and get explicit approval for those commands before running any of them.
+Auto-approving harnesses refuse a force delete that the user has not named.
+List every command in full, with real names, and get explicit approval for those commands before running any of them.
 
 ````markdown
-## PR #{pr_number} merged, issue #{issue_number} closed
+## Update main
+
+- `git -C {main checkout} merge --ff-only origin/main`
+
+## PR #{pr_number} squash merged, remote branch deleted
 
 - Worktree: `git worktree remove {worktree path}`
-- Branch: `git branch -d {branch}`
-
-## PR #{pr_number} merged, already pruned
-
 - Branch: `git branch -D {branch}`
   Force delete: every commit is in PR #{pr_number}.
 
@@ -192,3 +186,6 @@ Approve these exact commands?
 
 Put the same commands inside the approval question, and make the approving answer name the operation and its targets.
 A bare "yes" to a summary such as "clean up the merged branches" does not approve a force delete.
+
+Run the approved commands in plan order, one per call, since a branch cannot be deleted while a worktree has it checked out.
+Never use `git worktree remove --force`.

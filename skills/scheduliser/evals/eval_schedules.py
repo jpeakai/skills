@@ -37,14 +37,17 @@ VIEW_MARKS = {
 def outputs(output: CaseOutput, stem: str) -> tuple[str, str]:
     """The SVG and text for one schedule, after checking the PNG beside them is a PNG."""
     output.read(f"out/{stem}.txt")  # names the files present when the run wrote nothing
-    assert output.path(f"out/{stem}.png").read_bytes().startswith(PNG_SIGNATURE), f"out/{stem}.png is not a PNG"
+    assert output.path(f"out/{stem}.png").read_bytes().startswith(PNG_SIGNATURE), (
+        f"out/{stem}.png is not a PNG"
+    )
     return output.read(f"out/{stem}.svg"), output.read(f"out/{stem}.txt")
 
 
 @evalcase(
     task=(
-        "I am in London. Find 30 minutes for a kick-off call with our New York office on Wednesday 16 December 2026, "
-        "any time from 1pm to 5pm my time. That day I have a team sync from 1pm to 2pm, which I could move, and a "
+        "I am in London. Offer our New York office a 30 minute kick-off call on Wednesday 16 December 2026. They can "
+        "pick any time from 1pm to 5pm my time, so show the whole window rather than choosing for them. "
+        "That day I have a team sync from 1pm to 2pm, which I could move, and a "
         "board meeting from 3pm to 4pm, which I cannot. Both are London time. Put everything in out/ and name the "
         "files kick-off"
     ),
@@ -61,13 +64,20 @@ def eval_plain_language_request(output: CaseOutput) -> None:
     window = [line for line in lines if "1-5pm GMT // 8am-12pm EST" in line]
     assert window and "any 30 min in this window; not during " in window[0], text
     assert "only if it moves" in window[0], text
-    assert any("1-2pm GMT // 8-9am EST" in line and "can move" in line for line in lines), text
-    assert any("3-4pm GMT // 10-11am EST" in line and "can move" not in line for line in lines), text
+    assert any(
+        "1-2pm GMT // 8-9am EST" in line and "can move" in line for line in lines
+    ), text
+    assert any(
+        "3-4pm GMT // 10-11am EST" in line and "can move" not in line for line in lines
+    ), text
     assert "Working hours all timezones share" in svg
 
 
 def _examples(_: object) -> dict[str, str | bytes]:
-    return {f"schedules/{path.name}": path.read_bytes() for path in sorted(EXAMPLES.glob("*.yaml"))}
+    return {
+        f"schedules/{path.name}": path.read_bytes()
+        for path in sorted(EXAMPLES.glob("*.yaml"))
+    }
 
 
 @evalcase(
@@ -83,4 +93,6 @@ def eval_every_view_from_yaml(output: CaseOutput) -> None:
     for stem, marks in VIEW_MARKS.items():
         svg, text = outputs(output, stem)
         assert text == (GOLDENS / f"{stem}.txt").read_text(encoding="utf-8")
-        assert not [mark for mark in marks if mark not in svg], f"{stem}.svg is not the expected view"
+        assert not [mark for mark in marks if mark not in svg], (
+            f"{stem}.svg is not the expected view"
+        )

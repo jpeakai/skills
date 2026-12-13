@@ -171,7 +171,9 @@ Curation findings (a changed or removed accepted record, a numbering gap), NotAc
 | `Presence` | `ErrorADRPresenceMissing`: no surface exists | |
 
 Records in `<surface>/superseded/` belong to the surface: they count for ids and relation targets, and the index need not list them.
-The `superseded/` location checks apply to file-per-decision surfaces; a single-file log keeps a superseded section in place.
+A single-file log has the equal partition in a sibling file: `ADRs.md` keeps current sections, and `ADRs-superseded.md` holds superseded ones.
+Every rule here about `superseded/` applies to that file too.
+
 The argument of a record is everything except its Status, Relates to and `schemaVersion` lines and supersession markers.
 Marking a record superseded, moving it or upgrading its schema version is never an edit.
 The schema version checks apply to file-per-decision surfaces with a `TEMPLATE.md`.
@@ -187,7 +189,8 @@ If an Agent made the change instead, revert it and propose a record that superse
 Remedies:
 
 - **Partial supersession:** restate the surviving parts in the successor, supersede the whole record, and move it to `superseded/`.
-- **Misplaced or stray superseded record:** move it to `<surface>/superseded/`, keeping its file name; move a current record back out, or mark it superseded.
+- **Misplaced or stray superseded record:** move it to `<surface>/superseded/`, or from `<log>.md` to `<log>-superseded.md`, keeping its file name or id.
+  Move a current record back out, or mark it superseded.
 - **Stale schema:** run `migrate schema`, which applies [resources/SCHEMA_TEMPLATE_CHANGELOG.md](resources/SCHEMA_TEMPLATE_CHANGELOG.md) one version at a time.
 - **Naming:** name new records to the rule in [Writing a record](#writing-a-record); rename an accepted record only with the Maintainer's approval.
 
@@ -214,6 +217,7 @@ Applies whenever an Agent writes or proposes a record, in any mode.
    A successor that changes part of a record restates every surviving part and supersedes the whole record.
 6. **Retire the old record once a human accepts the successor.**
    Mark it superseded, naming the successor, and move it to `<surface>/superseded/`, keeping its file name and id.
+   In a single-file log, move its section to the sibling `<log>-superseded.md`, keeping its id.
    Update links that pointed at its old path.
    `<surface>/*` stays the minimal set of what is currently true; `superseded/` is a garbage-collection space.
 
@@ -240,6 +244,7 @@ An opt-in operation, one commit-sized step at a time:
    A record's argument after migration is byte-identical to before; only headings deepen or flatten to fit the layout.
 3. Log to files: one file per section, named `NNNN-slug.md`, then the index.
    Files to log: one section per file, in id order.
+   Superseded records stay partitioned: `superseded/` becomes `ADRs-superseded.md`, and the reverse.
    Use `git mv` wherever one file maps to one file.
 4. Keep the old surface until the new one passes ADR Validate, then swap in one commit and update every inbound link.
 5. Update the Dialect line, then run ADR Validate.
@@ -257,7 +262,7 @@ An opt-in operation, one commit-sized step at a time:
 
 Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction, and never proposes it unasked.
 
-1. Purge `<surface>/superseded/`: every record in it, or only those the Maintainer names.
+1. Purge `<surface>/superseded/`, or a single-file log's `<log>-superseded.md`: every record in it, or only those the Maintainer names.
 2. Rewrite or drop every reference to a purged record in the current records (Relates to rows and links), so relations still resolve.
 3. Renumber or renamespace the log only when instructed.
    Change every id, file name, heading, mention, link and index entry in the same change, so relations and the index stay consistent.
@@ -288,7 +293,7 @@ Maintainer-only: an Agent compacts only on the Maintainer's explicit instruction
 - **A new record is Proposed.**
   Committing it is fine; it is NotAccepted until a human sets Accepted, after reading it, and a Proposed record supersedes nothing.
 - **Supersession is whole.**
-  A record is current or wholly superseded, never partly; a superseded record moves to `<surface>/superseded/`.
+  A record is current or wholly superseded, never partly; a superseded record moves to `<surface>/superseded/`, or to `<log>-superseded.md` beside a single-file log.
 - **ADR Compaction is Maintainer-driven.**
   An Agent purges `superseded/`, renumbers or renamespaces the log only on the Maintainer's explicit instruction.
 - **Validate, coherence and audit are read-only**; setup, migrate and compact mutate, and each finishes by running ADR Validate.

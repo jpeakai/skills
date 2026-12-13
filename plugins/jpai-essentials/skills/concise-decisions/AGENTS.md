@@ -1,6 +1,7 @@
 # concise-decisions: Maintainer Decision Lens
 
 Read the ADR log in [docs/adrs/](docs/adrs/README.md) before changing anything.
+Read only the records directly in `docs/adrs/`, never one in `docs/adrs/superseded/`.
 Each ADR carries a **Lens**: apply it to the next decision instead of re-deriving the trade-off, and check it before raising a question.
 
 This file is **development-time only**.

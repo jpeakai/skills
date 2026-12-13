@@ -21,7 +21,8 @@ A Proposed record (NotAccepted) and a file name off the naming shape are warning
 Proposed record is fine, and its exact wording is simply not yet an approved decision.
 
 A record is current or wholly superseded, never partly: a wholly superseded record moves to the
-surface's superseded/ folder, where it still counts for ids and relations but is no longer current.
+surface's superseded/ folder, or from a single-file log to its -superseded.md sibling. It still
+counts for ids and relations there but is no longer current.
 
 Exit codes: 0 when no error, 1 when any error, 2 on a usage error.
 """
@@ -86,6 +87,9 @@ SLUG_FILE = re.compile(r"^(?:[A-Z]+-)?\d+-[a-z0-9]+(?:-[a-z0-9]+){2,5}\.md$")
 #: The folder inside a directory surface that holds wholly superseded records: same surface, not current.
 SUPERSEDED_DIR = "superseded"
 
+#: The suffix of the file beside a single-file log that holds its superseded sections: ADRs-superseded.md.
+SUPERSEDED_SUFFIX = "-superseded"
+
 #: A record section in a single-file log: `## ADR-12: ...`, `## ADR-0012 ...`.
 LOG_HEADING = re.compile(r"^##\s+(([A-Za-z]+)-?(\d+))\b", re.MULTILINE)
 
@@ -145,6 +149,18 @@ class Surface:
     path: Path  # relative to the repo root
     layout: str  # "log" | "files"
 
+    @property
+    def superseded_path(self) -> Path:
+        """Where this surface keeps superseded records: a folder inside it, or a file beside a single-file log."""
+        if self.layout == "log":
+            return self.path.with_stem(self.path.stem + SUPERSEDED_SUFFIX)
+        return self.path / SUPERSEDED_DIR
+
+    @property
+    def superseded_place(self) -> str:
+        """The same location as a finding names it, with a folder ending in a slash."""
+        return self.superseded_path.as_posix() + ("" if self.layout == "log" else "/")
+
 
 @dataclass
 class Record:
@@ -155,7 +171,7 @@ class Record:
     text: str
     where: str
     prefix: str = ""
-    retired: bool = False  # sits in the surface's superseded/ folder
+    retired: bool = False  # sits in the surface's superseded location
 
     @property
     def partial(self) -> bool:
@@ -275,9 +291,15 @@ def record_name(name: str) -> tuple[str, bool] | None:
 
 
 def parse(surface: Surface, files: dict[str, str]) -> list[Record]:
-    """Records from a surface's files, given as {name relative to the surface: text}."""
+    """Records from a surface's files, given as {name relative to the surface: text}.
+
+    A single-file log has two names: "" for the log and SUPERSEDED_SUFFIX for its superseded sibling.
+    """
     if surface.layout == "log":
-        return parse_log(files.get("", ""), str(surface.path))
+        retired_sections = parse_log(files.get(SUPERSEDED_SUFFIX, ""), str(surface.superseded_path))
+        for record in retired_sections:
+            record.retired = True
+        return parse_log(files.get("", ""), str(surface.path)) + retired_sections
     out = []
     for name in sorted(files):
         found = record_name(name)
@@ -293,7 +315,8 @@ def parse(surface: Surface, files: dict[str, str]) -> list[Record]:
 def read_current(repo: Path, surface: Surface) -> dict[str, str]:
     path = repo / surface.path
     if surface.layout == "log":
-        return {"": path.read_text(encoding="utf-8")}
+        logs = {"": path, SUPERSEDED_SUFFIX: repo / surface.superseded_path}
+        return {name: p.read_text(encoding="utf-8") for name, p in logs.items() if p.is_file()}
     files = {p.name: p.read_text(encoding="utf-8") for p in sorted(path.iterdir()) if p.is_file()}
     if (path / SUPERSEDED_DIR).is_dir():
         files |= {
@@ -316,8 +339,9 @@ def git(repo: Path, *args: str) -> str | None:
 def read_at(repo: Path, commit: str, surface: Surface) -> dict[str, str]:
     rel = surface.path.as_posix()
     if surface.layout == "log":
-        text = git(repo, "show", f"{commit}:{rel}")
-        return {"": text} if text is not None else {}
+        logs = {"": rel, SUPERSEDED_SUFFIX: surface.superseded_path.as_posix()}
+        shown = {name: git(repo, "show", f"{commit}:{path}") for name, path in logs.items()}
+        return {name: text for name, text in shown.items() if text is not None}
     listing = git(repo, "ls-tree", "-r", "--name-only", f"{commit}:{rel}") or ""
     files = {}
     for name in listing.splitlines():
@@ -331,7 +355,9 @@ def read_at(repo: Path, commit: str, surface: Surface) -> dict[str, str]:
 
 def first_accepted(repo: Path, surface: Surface) -> dict[str, tuple[str, Record]] | None:
     """Each record's argument as it stood in the first commit that showed it accepted."""
-    commits = git(repo, "log", "--reverse", "--format=%H", "--", surface.path.as_posix())
+    commits = git(
+        repo, "log", "--reverse", "--format=%H", "--", surface.path.as_posix(), surface.superseded_path.as_posix()
+    )
     if commits is None:
         return None
     seen: dict[str, tuple[str, Record]] = {}
@@ -573,7 +599,7 @@ def _markdown_supersession(records: list[Record]) -> list[Finding]:
     return out
 
 
-def _partial(record: Record) -> list[Finding]:
+def _partial(surface: Surface, record: Record) -> list[Finding]:
     """No partial supersession: it blurs what is currently true."""
     if not record.partial:
         return []
@@ -584,23 +610,24 @@ def _partial(record: Record) -> list[Finding]:
             record.where,
             f"{record.id} is partially superseded, so what is currently true is unclear",
             "restate the surviving parts in the successor, supersede the whole record, "
-            f"and move it to {SUPERSEDED_DIR}/",
+            f"and move it to {surface.superseded_place}",
             "Partial",
         )
     ]
 
 
 def _misplaced(surface: Surface, record: Record) -> list[Finding]:
-    """A directory surface keeps only current records at its top level, and only superseded ones in superseded/."""
-    folder = f"{surface.path.as_posix()}/{SUPERSEDED_DIR}/"
+    """A surface keeps only current records, and its superseded location only superseded ones."""
+    place = surface.superseded_place
+    keeping = "id" if surface.layout == "log" else "file name"
     if record.superseded and not record.retired:
         return [
             Finding(
                 "superseded",
                 ERROR,
                 record.where,
-                f"{record.id} is superseded but sits outside {folder}",
-                f"move it to {folder}, keeping its file name",
+                f"{record.id} is superseded but sits outside {place}",
+                f"move it to {place}, keeping its {keeping}",
                 "Misplaced",
             )
         ]
@@ -610,7 +637,7 @@ def _misplaced(surface: Surface, record: Record) -> list[Finding]:
                 "superseded",
                 ERROR,
                 record.where,
-                f"{record.id} sits in {SUPERSEDED_DIR}/ but is not marked superseded",
+                f"{record.id} sits in {place} but is not marked superseded",
                 "mark it superseded, naming its successor, or move it back to the surface if it is current",
                 "Stray",
             )
@@ -621,9 +648,7 @@ def _misplaced(surface: Surface, record: Record) -> list[Finding]:
 def check_supersession(surface: Surface, records: list[Record]) -> list[Finding]:
     out = _markdown_supersession(records)
     for record in records:
-        out += _partial(record)
-        if surface.layout != "log":
-            out += _misplaced(surface, record)
+        out += _partial(surface, record) + _misplaced(surface, record)
     return out
 
 

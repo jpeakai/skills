@@ -26,7 +26,7 @@ make -C skills/mermaidjs-diagrams/scripts ci
 2. **`make ci` is the gate.** It must exit 0 before you hand work off. The
    individual targets exist for debugging a failure; the contract is `ci`.
 
-Run `make -C skills/mermaidjs-diagrams/scripts install-ts` once to install the
+Run `make -C skills/mermaidjs-diagrams/scripts install` once to install the
 locked dependencies (`tsc`, `colorjs.io` and the Slopstopper plugin that
 `design_profile.ts lint-config` points at).
 

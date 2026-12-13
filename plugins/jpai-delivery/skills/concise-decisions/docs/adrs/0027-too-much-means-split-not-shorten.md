@@ -1,41 +1,54 @@
-# ADR-0027 — "Too much at once" means split the decision, not shorten the briefing
+---
+type: Architecture Decision
+schemaVersion: 2
+title: "\"Too much at once\" means split the decision, not shorten the briefing"
+description: Focus is scope, never compression
+tags: [re-asking]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/concise-decisions/SKILL.md
+---
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted · 2026-12-06 |
-| **Provenance** | a design-defaults decision session, 2026-12-06 (issue #62, recurrence comment) |
-| **Relates to** | clarifies ADR-0002 and ADR-0012: focus is scope, never compression |
-| **Enforced in** | `SKILL.md` § After the answer · § Never |
+# ADR-0027: "Too much at once" means split the decision, not shorten the briefing
 
-> **Lens** — When the user says a question asks too much, the decision is compound. Split it into atomic decisions
-> and ask the one with the widest cascade; never send the same decision again in fewer words.
+## Relates to
 
-## Problem
-
-### Symptom
-
-The first question bundled one placement choice, four items, a list of rules that acceptance would freeze, and a full
-template. After "too much at once", the agent cut the words but kept the same compound decision.
-
-### Pain point
-
-The maintainer: "you're asking too much all at once. one focused question at a time." The shortened repeat drew
-"You asked the same fucking question." The no-cheap-question rule pushed toward length, when the defect was scope.
+- Clarifies [ADR-0002](0002-no-cheap-question-form.md) and [ADR-0012](0012-one-decision-per-turn.md): focus is scope, never compression.
 
 ## Decision
 
 ### The lens
 
-- **Given** — feedback that a question asks too much at once
-- **We prefer** — splitting it into atomic decisions and asking the one whose answer cascades furthest, over the same
-  decision with a compressed briefing
-- **Because** — focus is one atomic choice about the subject; a shorter compound question is still compound
-- **Unless** — never; this one is unconditional
+#### Given
 
-### In practice
+Feedback that a question asks too much at once.
+
+The first question bundled one placement choice, four items, a list of rules that acceptance would freeze, and a full template.
+After "too much at once", the agent cut the words but kept the same compound decision.
+
+The maintainer: "you're asking too much all at once.
+one focused question at a time."
+The shortened repeat drew "You asked the same fucking question."
+The no-cheap-question rule pushed toward length, when the defect was scope.
+
+#### We prefer
+
+Splitting it into atomic decisions and asking the one whose answer cascades furthest, over the same decision with a compressed briefing.
+
+When the user says a question asks too much, the decision is compound.
+Split it into atomic decisions and ask the one with the widest cascade; never send the same decision again in fewer words.
 
 - Treat "too much" as a scope defect: list the atomic decisions inside the question and re-rank them.
 - Ask one, with the full anatomy (ADR-0002 still holds for the atomic question).
+
+#### Because
+
+Focus is one atomic choice about the subject; a shorter compound question is still compound.
+
+#### Unless
+
+Never; this one is unconditional.
 
 ## Consequences
 

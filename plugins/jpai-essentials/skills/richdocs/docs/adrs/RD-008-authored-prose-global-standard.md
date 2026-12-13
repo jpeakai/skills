@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: authored prose follows a global-audience standard; rendered content stays verbatim
+description: The prose standard binds what the skill writes, never what it renders
+tags: [documentation]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/resources/prose-style.md
+  - skills/richdocs/SKILL.md
+---
+
 # RD-008: authored prose follows a global-audience standard; rendered content stays verbatim
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-015 |
-| **Relates to** | RD-001 (the user's Markdown is canonical) |
-| **Enforced in** | `resources/prose-style.md`, `SKILL.md` |
+## Relates to
+
+- [RD-001](RD-001-companion-not-replacement.md) (the user's Markdown is canonical).
 
 ## Decision
 
@@ -13,7 +23,8 @@
 
 #### Given
 
-The skill both authors prose (showcase copy, UI and error strings, its own docs, a discovery doc it is explicitly asked to upgrade) and renders the user's canonical Markdown (RD-001).
+The skill authors prose: showcase copy, UI and error strings, its own docs, and a discovery doc it is explicitly asked to upgrade.
+It also renders the user's canonical Markdown (RD-001).
 
 #### We prefer
 

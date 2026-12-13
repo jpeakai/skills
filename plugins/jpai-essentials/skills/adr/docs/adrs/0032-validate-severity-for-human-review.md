@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "ADR Validate fails only on broken structure, and reports what needs a human as a warning"
 description: "Curation, NotAccepted records and record names are warnings; broken structure stays an error"
 tags: [adr]
 status: accepted
 accepted_on: 2026-12-12
-provenance: "Maintainer instruction in the review of PR #135, 2026-12-09, renamed from selfcheck to ADR Validate in the same review, 2026-12-10"
 enforced_in:
   - skills/adr/scripts/adr_validate.py
   - skills/adr/SKILL.md

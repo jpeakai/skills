@@ -77,11 +77,11 @@ SKIP_DIRS = {
 
 AGENT_FILES = ("AGENTS.md", "CLAUDE.md", "AGENT.md")
 
-#: A record file in a file-per-decision surface: a number, a dash, a slug.
-RECORD_FILE = re.compile(r"^(\d+)-[^/]+\.md$")
+#: A record file in a file-per-decision surface: an optional id prefix, a number, a dash, a slug.
+RECORD_FILE = re.compile(r"^(?:[A-Z]+-)?(\d+)-[^/]+\.md$")
 
-#: The preferred record file name: a number, then a slug of 3 to 6 kebab-case words.
-SLUG_FILE = re.compile(r"^\d+-[a-z0-9]+(?:-[a-z0-9]+){2,5}\.md$")
+#: The preferred record file name: an optional id prefix, a number, then a slug of 3 to 6 kebab-case words.
+SLUG_FILE = re.compile(r"^(?:[A-Z]+-)?\d+-[a-z0-9]+(?:-[a-z0-9]+){2,5}\.md$")
 
 #: The folder inside a directory surface that holds wholly superseded records: same surface, not current.
 SUPERSEDED_DIR = "superseded"
@@ -92,12 +92,14 @@ LOG_HEADING = re.compile(r"^##\s+(([A-Za-z]+)-?(\d+))\b", re.MULTILINE)
 #: The title heading of a file-per-decision record, used only to learn the id prefix.
 FILE_TITLE = re.compile(r"^#\s+(([A-Za-z]+)-?(\d+))\b", re.MULTILINE)
 
+#: The `status:` field of a Markdown Frontmatter, which wins over the word "status" in a title or description.
+STATUS_FIELD = re.compile(r"(?m)^status:[ \t]*([^\n]*)")
 STATUS_LINE = re.compile(r"(?i)\bstatus\b[*:|\s]*([^\n]*)")
 HAS_DECISION = re.compile(r"(?im)^#+\s*decision\b|\*\*decision\b|\bwe prefer\b")
 HAS_REASONING = re.compile(r"(?i)\b(because|rationale|context)\b")
 
 #: The record schema version of the skill's own template (resources/SCHEMA_TEMPLATE_CHANGELOG.md).
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 #: A `schemaVersion: N` line in a record's or a template's Markdown Frontmatter.
 SCHEMA_LINE = re.compile(r"(?m)^schemaVersion:\s*(\d+)\s*$")
@@ -223,7 +225,7 @@ def markdown_argument(text: str) -> str:
 
 
 def status_of(text: str) -> str:
-    match = STATUS_LINE.search(text)
+    match = STATUS_FIELD.search(text) or STATUS_LINE.search(text)
     return normalise(match[1]).lower() if match else ""
 
 
@@ -502,7 +504,7 @@ def _dangling_links(record: Record, surface: Surface, repo: Path) -> list[Findin
             "correct the link",
             "DanglingLink",
         )
-        for target in re.findall(rf"\]\(((?:\.\./|{SUPERSEDED_DIR}/)?\d+-[^)#\s]+\.md)", record.text)
+        for target in re.findall(rf"\]\(((?:\.\./|{SUPERSEDED_DIR}/)?(?:[A-Z]+-)?\d+-[^)#\s]+\.md)", record.text)
         if not ((repo / record.where).parent / target).is_file()
     ]
 

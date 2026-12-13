@@ -1,11 +1,25 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: the source gate is unpinned Slopstopper, scored on the viewer's actual canvases
+description: The published linter checks sources against the theme's real canvases
+tags: [gates]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/SKILL.md
+  - skills/richdocs/resources/change-documents.md
+  - skills/richdocs/scripts/package.json
+  - skills/richdocs/scripts/md2html.py
+---
+
 # RD-017: the source gate is unpinned Slopstopper, scored on the viewer's actual canvases
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-030 and ADR-044; retires ADR-025, ADR-026 and ADR-027 |
-| **Relates to** | RD-003 (a published package, not a sibling skill), RD-005 (the viewer's Mermaid pin); applies design-profiles DT-018 |
-| **Enforced in** | `SKILL.md`, `resources/change-documents.md`, `scripts/package.json`, `scripts/md2html.py` |
+## Relates to
+
+- [RD-003](RD-003-self-contained-vendoring.md) (a published package, not a sibling skill).
+- [RD-005](RD-005-pinned-cdn-lazy-loads.md) (the viewer's Mermaid pin).
+- Applies design-profiles DT-018.
 
 ## Decision
 
@@ -23,6 +37,7 @@ The viewer draws diagrams on `--card`, so contrast must be scored there, not on 
 Every richdocs surface runs `bunx @jpeakai/remark-lint-slopstopper` before rendering, never with a version.
 `md2html.py --lint-config` writes native remark JSON naming the local plugin, which tracks `latest`, and the theme's actual diagram canvases.
 Its fixes apply to prose, not diagrams; host CSS overrides and border contrast are not certified by it and are checked separately.
+
 The viewer's Mermaid CDN pin stays the Mermaid release Slopstopper measures, checked by hand when Slopstopper changes its Mermaid major.
 No richdocs runtime surface names the legacy `@jpeakai/mermaidjs-lint`.
 Over pinning the gate, deriving the viewer's pin from a lockfile, or separate structure, prose and diagram tools.

@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: design-profiles is the only contrast gate; richdocs runs none of its own
+description: The profile producer checks colour pairings and richdocs trusts its build
+tags: [theming, contrast]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/SKILL.md
+  - skills/richdocs/resources/rich-blocks.md
+  - skills/richdocs/scripts/Makefile
+---
+
 # RD-014: design-profiles is the only contrast gate; richdocs runs none of its own
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer direction during the richdocs decision reset, 2026-12-03; replaces the gate in ADR-012 and the themecheck clause of ADR-042, keeps ADR-037's "a stated choice is reported, never failed"; retires ADR-013's ramp gates and ADR-016's waiver |
-| **Relates to** | RD-010 (every theme is the producer's build), RD-013 (the roles the page pairs); applies design-profiles DT-001 and DT-008 |
-| **Enforced in** | `SKILL.md`, `resources/rich-blocks.md`, `scripts/Makefile` (no theme gate) |
+## Relates to
+
+- [RD-010](RD-010-one-theme-css-per-page.md) (every theme is the producer's build).
+- [RD-013](RD-013-shadcn-roles-brand-colour-three-jobs.md) (the roles the page pairs).
+- Applies design-profiles DT-001 and DT-008.
 
 ## Decision
 
@@ -14,7 +27,13 @@
 #### Given
 
 Every theme richdocs renders is a theme.css built by design-profiles (RD-010).
-The build already scores every text pairing the page renders, in both modes: body and muted text and links on the page, card and muted grounds, text on the primary fill, status text, and graph node labels (`foreground` on `primary-subtle`).
+The build already scores every text pairing the page renders, in both modes:
+
+- body and muted text and links on the page, card and muted grounds
+- text on the primary fill
+- status text
+- graph node labels (`foreground` on `primary-subtle`)
+
 Only the producer knows which values the seed stated, so only it can tell a defect in the defaults from a brand's choice (DT-008).
 richdocs once ran its own gate, `themecheck.py`, which could not make that distinction and failed both alike.
 

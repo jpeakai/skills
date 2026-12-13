@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: a shadcn/ui preset string is the other seed form
+description: A preset resolves once into a seed.css, so later builds are offline
+tags: [format]
+status: accepted
+accepted_on: 2026-12-02
+enforced_in:
+  - skills/design-profiles/scripts/shadcn.ts
+  - skills/design-profiles/scripts/shadcn_profile.ts
+---
+
 # DT-006: a shadcn/ui preset string is the other seed form
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-02; superseded in part |
-| **Provenance** | Maintainer reset of the design-profiles decisions, 2026-12-02: the records state the current design only |
-| **Relates to** | DT-002 (seed in, theme out), DT-014 (the walk); superseded in part by DT-027 (the chart ramp no longer seeds the walk) |
-| **Enforced in** | `scripts/shadcn.ts`, `scripts/shadcn_profile.ts` |
+## Relates to
+
+- [DT-002](DT-002-seed-css-to-theme-css.md) (seed in, theme out).
+- [DT-014](DT-014-golden-walk-derivation.md) (the walk).
+- [DT-027](DT-027-stated-chart-ramp-stays-in-shadcn.md) (a stated chart ramp never seeds the walk).
 
 ## Decision
 
@@ -13,13 +25,14 @@
 
 #### Given
 
-A shadcn/ui preset string encodes a complete design. The public `shadcn/preset` decoder selects its options and `shadcn/registry` supplies the actual CSS values and font metadata.
+A shadcn/ui preset string encodes a complete design.
+The public `shadcn/preset` decoder selects its options and `shadcn/registry` supplies the actual CSS values and font metadata.
 
 #### We prefer
 
 `init --preset CODE` resolves the preset once, through an optional network adapter, and writes the resolved values as a seed.css, so every later build is offline.
 The preset's colours, alpha, fonts and radius are stated values.
-Its chart ramp seeds the walk: ten roots at golden-angle steps from each mode's own `chart-1`, with the preset's five-shade lightness, chroma and hue offsets transferred to every root, reducing only chroma to fit sRGB. The preset's own `chart-1` to `chart-5` stay as stated.
+The preset's own `chart-1` to `chart-5` stay as stated.
 Over re-entering a preset's design by hand.
 
 #### Because

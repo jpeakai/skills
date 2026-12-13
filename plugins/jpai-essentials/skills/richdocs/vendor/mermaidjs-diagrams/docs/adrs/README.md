@@ -25,7 +25,7 @@ An old citation resolves through this table.
 |---|---|---|
 | ADR-001 | the contrast gate is context-aware (github vs mkdocs-material) | [MJ-002](MJ-002-score-rendered-surfaces.md) |
 | ADR-002 | the renderer triages its own failures | [MJ-006](MJ-006-mmdc-rendering.md) (the triage survives as procedure) |
-| ADR-003 | `erDiagram` fences are scored against Mermaid's row surfaces | [MJ-002](MJ-002-score-rendered-surfaces.md) |
+| ADR-003 | `erDiagram` diagrams are scored against Mermaid's row surfaces | [MJ-002](MJ-002-score-rendered-surfaces.md) |
 | ADR-004 | the gates run from the published mermaidjs-lint package | [MJ-001](MJ-001-published-slopstopper-gates.md), [MJ-003](MJ-003-pair-calculator-stays.md) |
 | ADR-005 | sequence-diagram contrast stays in a local script | retired: reversed when the package gained sequence contrast ([MJ-001](MJ-001-published-slopstopper-gates.md)) |
 | ADR-006 | sequence-diagram contrast moves to the package | [MJ-001](MJ-001-published-slopstopper-gates.md) |

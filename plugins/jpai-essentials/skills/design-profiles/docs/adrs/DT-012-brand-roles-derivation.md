@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: brand roles are solved from the one colour so text on them and they on the ground stay legible
+description: Primary and its companion roles are solved for legibility from one fill
+tags: [colour, defaults]
+status: accepted
+accepted_on: 2026-12-06
+enforced_in:
+  - skills/design-profiles/scripts/profiles.ts
+---
+
 # DT-012: brand roles are solved from the one colour so text on them and they on the ground stay legible
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-06 |
-| **Provenance** | Maintainer reset, 2026-12-02: the derivation reasoning of the reasonable defaults, codified for revisiting. Issue #63 (B1, B4), 2026-12-06: the maintainer's lens, follow shadcn/ui's defaults and put tasteful brand colour on accents such as focus rings, decided `ring` and the per-mode tints on rendered comparisons. An `accent` equal to `selected` was rendered and rejected, because a hovered menu item then looked selected |
-| **Relates to** | DT-004 (one colour is a complete seed), DT-007 (shadcn's vocabulary and meanings), DT-008 (maximise contrast), DT-009 (OKLCH), DT-010 (separation ratios) |
-| **Enforced in** | `scripts/profiles.ts` |
+## Relates to
+
+- [DT-004](DT-004-one-colour-complete-seed.md) (one colour is a complete seed).
+- [DT-007](DT-007-shadcn-superset-one-vocabulary.md) (shadcn's vocabulary and meanings).
+- [DT-008](DT-008-defaults-maximise-contrast.md) (maximise contrast).
+- [DT-009](DT-009-oklch-full-precision.md) (OKLCH).
+- [DT-010](DT-010-neutral-ramp-derivation.md) (separation ratios).
 
 ## Decision
 

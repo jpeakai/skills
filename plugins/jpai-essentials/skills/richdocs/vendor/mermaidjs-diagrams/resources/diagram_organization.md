@@ -247,15 +247,39 @@ naturally have 50 nodes (VCS≈159, **critical**) becomes:
 
 | Section | Nodes | Role |
 |---------|-------|------|
-| **Architecture — Overview** | ~8 | Always-visible, <=12 nodes, `low` preset |
-| **Architecture — API subsystem (detail)** | ~15 | One section, collapsed, `high` preset |
-| **Architecture — Agents subsystem (detail)** | ~12 | One section, collapsed, `high` preset |
-| **Architecture — Storage subsystem (detail)** | ~10 | One section, collapsed, `high` preset |
+| **Architecture — Overview** | ~8 | Visible, <=12 nodes, `low` preset |
+| **Architecture — API subsystem (detail)** | ~15 | Its own visible section, `high` preset |
+| **Architecture — Agents subsystem (detail)** | ~12 | Its own visible section, `high` preset |
+| **Architecture — Storage subsystem (detail)** | ~10 | Its own visible section, `high` preset |
+
+Split views are never collapsed: each detail is a visible, headed section after the overview.
+The `<details>` disclosure in the dual-density pattern holds only the optional complete reference of a lens that fits the detailed budget.
 
 Each subsystem gets its own `### Architecture — {subsystem}` section in the
 README with the same dual-density template. The top-level architecture
 overview shows each subsystem as a single node and links (via anchor) to its
 subsection.
+
+Never drop the overview when splitting; follow the split contract in `mermaidjs-diagrams.md`.
+Each detail draws its outgoing relationships to name-only stubs of the nodes outside it:
+
+```text
+erDiagram
+  ORDER ||--|{ ORDER_LINE : "contains"
+  ORDER ||--o{ PAYMENT : "records"
+  ORDER {
+    string order_id PK
+    string customer_id FK
+  }
+  ORDER_LINE {
+    string order_line_id PK
+    string order_id FK
+  }
+  PAYMENT
+```
+
+Here `PAYMENT` is a stub: it names the entity whose attributes live in the payments detail.
+For state diagrams, split along composite states: the overview keeps each composite as one state with its entry and exit transitions, and each detail expands one composite.
 
 ## Placement Guidance
 

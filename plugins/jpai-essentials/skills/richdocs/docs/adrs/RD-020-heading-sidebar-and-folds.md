@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: a heading sidebar and section folds are navigation, derived from the document
+description: Navigation is rebuilt from the headings on every render
+tags: [navigation]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/web/richdocs-ui/src/components/docs/toc-sidebar/
+  - skills/richdocs/web/richdocs-ui/src/viewer/renderer.ts
+---
+
 # RD-020: a heading sidebar and section folds are navigation, derived from the document
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-021 and ADR-022 |
-| **Relates to** | RD-001 (rebuilt on every render), RD-002 (not rung 4), RD-007 (one Registry Component for both pages) |
-| **Enforced in** | `web/richdocs-ui/src/components/docs/toc-sidebar/`, `web/richdocs-ui/src/viewer/renderer.ts` |
+## Relates to
+
+- [RD-001](RD-001-companion-not-replacement.md) (rebuilt on every render).
+- [RD-002](RD-002-companion-stops-below-rung-4.md) (not rung 4).
+- [RD-007](RD-007-generator-and-ui-build.md) (one Registry Component for both pages).
 
 ## Decision
 
@@ -18,10 +30,13 @@ A plain index of the document's own headings has no home if every sidebar counts
 
 #### We prefer
 
-The `toc-sidebar` component builds a collapsible sidebar from the rendered `h1` to `h4` headings whenever a document has three or more, after the Markdown is parsed and before any Markdown Code Fence's RichBlock is upgraded.
+The `toc-sidebar` component builds a collapsible sidebar from the rendered `h1` to `h4` headings whenever a document has three or more.
+It runs after the Markdown is parsed and before any Markdown Code Fence's RichBlock is upgraded.
 Anchors are GitHub-style slugs, unique in document order (`setup`, `setup-1`), never reusing an id on the page.
 Selecting an entry scrolls to the heading, records the fragment, marks it `aria-current` and moves focus.
-The wide layout remembers collapsed or open (`richdocs-toc`); below 72rem the sidebar is a drawer that opens closed and closes on Escape, an outside tap or a choice.
+The wide layout remembers collapsed or open (`richdocs-toc`).
+
+Below 72rem the sidebar is a drawer that opens closed and closes on Escape, an outside tap or a choice.
 Contents branches and article sections fold; the fold button sits beside its heading, never inside it, and navigating to a heading unfolds what hides it.
 A folded body stays in the layout (`visibility: hidden`), so a diagram re-rendered while folded still measures a real width.
 The viewer and the showcase run the same component with different options.

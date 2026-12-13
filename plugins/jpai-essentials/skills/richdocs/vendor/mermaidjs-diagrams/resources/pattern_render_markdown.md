@@ -119,20 +119,15 @@ none of them are the diagram's fault. See `render_troubleshooting.md`.
 
 ## Rendering with a design profile
 
-Stock `dark` and `default` themes ignore the design profile.
-To render in the profile's colours, write one Mermaid config per mode and pass it with `-c`.
-`theme` in each config is the profile's (normally `base`), so drop `-t`:
+The profile lives in each fence: its frontmatter and its `group-styles` lines (see the fence contract in `color_theming.md`).
+A host draws that fence under its own light or dark theme, so inspect it the same way.
+Never pass a `-c` config: it styles the local image only and is never published.
 
 ```bash
-mkdir -p tmp/diagrams
-for mode in light dark; do
-  bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts mermaid-config \
-    --design-profile NAME --mode "$mode" > "tmp/diagrams/mermaid-$mode.json"
-done
-npx -p @mermaid-js/mermaid-cli mmdc -i "${INPUT}" -o "${OUTPUT_BASE}/profile_dark/${INPUT}" \
-  -c tmp/diagrams/mermaid-dark.json -b transparent --scale 4 -e png
-npx -p @mermaid-js/mermaid-cli mmdc -i "${INPUT}" -o "${OUTPUT_BASE}/profile_light/${INPUT}" \
-  -c tmp/diagrams/mermaid-light.json -b white --scale 4 -e png
+npx -p @mermaid-js/mermaid-cli mmdc -i "${INPUT}" -o "${OUTPUT_BASE}/host_dark/${INPUT}" \
+  -t dark -b transparent --scale 4 -e png
+npx -p @mermaid-js/mermaid-cli mmdc -i "${INPUT}" -o "${OUTPUT_BASE}/host_light/${INPUT}" \
+  -t default -b white --scale 4 -e png
 ```
 
 Omit `--design-profile` to use `.design-profiles/.default-profile`, or the bundled OsakaNights when none is set.

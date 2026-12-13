@@ -127,7 +127,7 @@ supply the rules each stage enforces.*
 
 ```bash
 bunx @jpeakai/remark-lint-slopstopper path/to/doc.md                        # the gates: parse, complexity, contrast
-make -C {SKILLS_ROOT}/mermaidjs-diagrams/scripts install-ts                 # once: locked bun deps
+make -C {SKILLS_ROOT}/mermaidjs-diagrams/scripts install                    # once: locked bun deps
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts palette # profile colours for the authored styles
 make -C {SKILLS_ROOT}/mermaidjs-diagrams/scripts cli-demo
 ```

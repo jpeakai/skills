@@ -1,11 +1,24 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: the showcase builds each brand's theme construction from its seed.css with the installed design-profiles skill
+description: The construction diagram is rebuilt from the seed and must match the theme
+tags: [showcase]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/showcase.py
+  - skills/richdocs/resources/themes/<name>/seed.css
+---
+
 # RD-024: the showcase builds each brand's theme construction from its seed.css with the installed design-profiles skill
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | A store profile made with `init --preset` lost its Theme Construction section without a word, because the construction came from a generated file holding only the five examples; maintainer direction to delegate to design-profiles rather than vendor it |
-| **Relates to** | Supersedes in part RD-003 (richdocs calls one sibling skill, design-profiles, for the theme construction); RD-023 (the Sankey every brand shows); replaces the generated construction file RD-010 and RD-016 name; applies design-profiles DT-001 and DT-002 |
-| **Enforced in** | `scripts/showcase.py`, `resources/themes/<name>/seed.css` |
+## Relates to
+
+- Uses the showcase exemption in [RD-003](RD-003-self-contained-vendoring.md) to run design-profiles.
+- [RD-023](RD-023-showcase-visual-test-bench.md) (the Sankey every brand shows).
+- Replaces the generated construction file [RD-010](RD-010-one-theme-css-per-page.md) and [RD-016](RD-016-built-in-brands.md) name.
+- Applies design-profiles DT-001 and DT-002.
 
 ## Decision
 
@@ -24,7 +37,12 @@ The showcase finds each brand's seed.css beside its theme.css and runs the desig
 The rebuilt colours must equal the brand's theme.css in both modes.
 A missing design-profiles skill, a missing seed.css or a mismatch stops the showcase with the path and the cause.
 Built-in themes ship their seed.css beside theme.css so they take the same path.
-Over vendoring a copy of the producer, a generated construction file, a section that disappears for unknown brands, or a construction shown beside a theme.css it no longer describes.
+Over any of these:
+
+- vendoring a copy of the producer
+- a generated construction file
+- a section that disappears for unknown brands
+- a construction shown beside a theme.css it no longer describes
 
 #### Because
 
@@ -34,7 +52,8 @@ A silent gap or a stale theme would make the visual test bench approve something
 
 #### Unless
 
-richdocs is installed without design-profiles beside it; then the showcase cannot build a construction, and the fix is to install the producer, not to vendor it.
+richdocs is installed without design-profiles beside it.
+Then the showcase cannot build a construction, and the fix is to install the producer, not to vendor it.
 
 ## Consequences
 

@@ -1,12 +1,11 @@
 ---
 type: Architecture Decision
-schemaVersion: 1
+schemaVersion: 2
 title: "ADR Validate checks structure, ADR Audit checks application, and ADR Coherence checks Tension"
 description: "Three modes, each named for what it proves, and every finding named by a TitleCase code"
 tags: [adr]
 status: accepted
 accepted_on: 2026-12-12
-provenance: "Issue #104, brought into PR #135 by the Maintainer's review, 2026-12-09; names and finding codes set by the Maintainer's review of PR #135, 2026-12-10"
 enforced_in:
   - skills/adr/SKILL.md
   - skills/adr/scripts/adr_validate.py

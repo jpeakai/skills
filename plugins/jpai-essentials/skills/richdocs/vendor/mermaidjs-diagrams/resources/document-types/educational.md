@@ -158,12 +158,12 @@ reader question.
 | Relative size or proportion of categories | `treemap-beta` | Magnitude comparison only |
 | Time-ordered phases of a rollout or history | `timeline` | Sequence, not duration |
 
-`treemap-beta` is the only `-beta` type in that table. Host renderers pin an
-older Mermaid version, so a `-beta` fence that renders locally often shows as a
-raw code block on GitHub — ship it as a rendered PNG or SVG with the `.mmd` as a
-sibling source file, never as a live fence. See
-[`../gfm_beta_diagrams.md`](../gfm_beta_diagrams.md). For a one-pager, a sorted
-table usually beats paying that cost.
+`treemap-beta` is the only `-beta` type in that table. Hosts pin their own
+Mermaid version, so check that the destination renders it before choosing it;
+a local render does not prove that. Publish the native fence where the host
+supports it, and deliver an image only when the caller authorizes one. See
+[`../host_support.md`](../host_support.md). For a one-pager, a sorted table
+usually beats a type the destination may not render.
 
 Two rules that prevent most bad fences:
 

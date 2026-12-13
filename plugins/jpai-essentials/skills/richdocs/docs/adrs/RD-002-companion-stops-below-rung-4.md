@@ -1,11 +1,23 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: richdocs ships generic tools; a doc that needs routing or views graduates to its own SPA
+description: The companion stays generic, and larger documents become their own application
+tags: [architecture]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/md2html.py
+  - skills/richdocs/resources/upgrade-recipes.md
+---
+
 # RD-002: richdocs ships generic tools; a doc that needs routing or views graduates to its own SPA
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-002 and the rung-4 test from ADR-021 |
-| **Relates to** | RD-001 (the HTML holds no authoring state), RD-003 (no links to sibling skills), RD-020 (a heading sidebar is not rung 4) |
-| **Enforced in** | `scripts/md2html.py`, `resources/upgrade-recipes.md` |
+## Relates to
+
+- [RD-001](RD-001-companion-not-replacement.md) (the HTML holds no authoring state).
+- [RD-003](RD-003-self-contained-vendoring.md) (no links to sibling skills).
+- [RD-020](RD-020-heading-sidebar-and-folds.md) (a heading sidebar is not rung 4).
 
 ## Decision
 

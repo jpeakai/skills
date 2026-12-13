@@ -1,11 +1,21 @@
+---
+type: Architecture Decision
+schemaVersion: 2
+title: the Markdown is canonical; the HTML is a regenerable companion
+description: HTML is generated output and the Markdown stays the committed source
+tags: [architecture]
+status: accepted
+accepted_on: 2026-12-03
+enforced_in:
+  - skills/richdocs/scripts/md2html.py
+  - skills/richdocs/SKILL.md
+---
+
 # RD-001: the Markdown is canonical; the HTML is a regenerable companion
 
-| Field | Value |
-|---|---|
-| **Status** | Accepted, 2026-12-03 |
-| **Provenance** | Maintainer reset of the richdocs decisions, 2026-12-03; consolidates ADR-001 |
-| **Relates to** | RD-002 (what the companion may grow into) |
-| **Enforced in** | `scripts/md2html.py`, `SKILL.md` |
+## Relates to
+
+- [RD-002](RD-002-companion-stops-below-rung-4.md) (what the companion may grow into).
 
 ## Decision
 

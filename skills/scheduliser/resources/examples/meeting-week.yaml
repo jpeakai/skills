@@ -1,0 +1,33 @@
+title: Kick-off options
+zones:
+  - Europe/London
+  - America/New_York
+items:
+  - title: Kick-off call
+    kind: proposed
+    start: 2026-12-15T14:00
+    end: 2026-12-15T15:30
+  - title: Kick-off call
+    kind: proposed
+    start: 2026-12-16T13:00
+    end: 2026-12-16T17:00
+    duration: 30m
+  - title: Kick-off call
+    kind: proposed
+    start: 2026-12-17T15:00
+    end: 2026-12-17T16:00
+  - title: Budget review
+    kind: fixed
+    start: 2026-12-17T10:30
+    end: 2026-12-17T11:30
+    zone: America/New_York
+  - title: Team sync
+    kind: movable
+    start: 2026-12-16T13:00
+    end: 2026-12-16T14:00
+  - title: Draft agreed
+    kind: milestone
+    start: 2026-12-18T17:00
+  - title: Office closed
+    kind: fixed
+    start: 2026-12-18

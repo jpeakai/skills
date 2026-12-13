@@ -11,7 +11,9 @@ this suite is the one place that reads across skills and holds them together:
 * every richdocs prebuilt theme is the producer's build of its example seed.css
   (richdocs RD-010), and ships that seed.css beside it (richdocs RD-024);
 * richdocs' Python reader returns exactly what the canonical reader returns, for
-  every prebuilt theme, in both modes, resolved and raw (richdocs RD-012).
+  every prebuilt theme, in both modes, resolved and raw (richdocs RD-012);
+* scheduliser's fallback theme is the producer's build, and its Python reader is
+  a literal copy of richdocs' reader.
 
     uv run pytest tests/test_design_profile_copies.py
 """
@@ -35,6 +37,7 @@ PREBUILT = ["osakanights", "v2ai", "freshgreens", "locomotif", "fernline"]
 EXAMPLES = REPO / "skills/design-profiles/resources/examples"
 MERMAID_THEMES = REPO / "skills/mermaidjs-diagrams/resources/themes"
 MERMAID_PREBUILT = ["osakanights", "v2ai"]
+SCHEDULISER = REPO / "skills/scheduliser"
 CONFIG_KEYS = {"theme", "look", "layout"}
 
 
@@ -114,6 +117,14 @@ def test_mermaid_bundled_theme_matches_producer(name: str, store: Path) -> None:
 
 def test_mermaid_ships_exactly_its_bundled_themes() -> None:
     assert sorted(p.name for p in MERMAID_THEMES.iterdir() if p.is_dir()) == sorted(MERMAID_PREBUILT)
+
+
+def test_scheduliser_fallback_theme_matches_producer(built: Path) -> None:
+    assert (SCHEDULISER / "resources/themes/osakanights/theme.css").read_bytes() == built.read_bytes()
+
+
+def test_scheduliser_reader_is_a_literal_copy() -> None:
+    assert (SCHEDULISER / "scripts/profile_resolver.py").read_bytes() == PY_PORT.read_bytes()
 
 
 @pytest.mark.parametrize("name", PREBUILT)

@@ -1,0 +1,26 @@
+title: Website relaunch
+zones:
+  - Australia/Melbourne
+items:
+  - title: Discovery
+    kind: fixed
+    start: 2027-01-11
+    end: 2027-01-29
+  - title: Design
+    kind: fixed
+    start: 2027-02-01
+    end: 2027-03-12
+  - title: Content freeze
+    kind: movable
+    start: 2027-03-08
+    end: 2027-03-19
+  - title: Training week
+    kind: proposed
+    start: 2027-03-15
+    end: 2027-03-26
+  - title: Beta
+    kind: milestone
+    start: 2027-04-01
+  - title: Launch
+    kind: milestone
+    start: 2027-05-03

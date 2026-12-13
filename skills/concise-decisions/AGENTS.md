@@ -50,7 +50,7 @@ uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4
 
 - **Search before you ask.**
   Decision records are consulted, and the search is named in the question, before any question is ranked (ADR-0008).
-- The **reasoning is the product**: every answer surface must capture option and why together; a surface that cannot is not an adapter (ADR-0013).
+- The **reasoning is the product**: every answer surface must capture option and why together; a surface that cannot is not an adapter (ADR-0047).
 - **A lens states its context and its inversion**: `Given` / `We prefer` / `Because` / `Unless` (ADR-0011).
 - **One decision per turn**, cascade the choice *and* the lens before the next (ADR-0012, ADR-0016).
 - **Anatomy is fixed; only previews scale.**
@@ -123,7 +123,8 @@ A second copy here would have to be hand-edited on every new decision, which is 
 - **`T` as the TBD label** reads as a fourth option in a text feed.
   Use `TBD`.
 - **Fragment decision sentences** ("Decision: choose the X syntax") fail check 1 even when the rest is complete.
-- **Preview pane truncation**: anything beyond a few lines is cut; the body holds the artifact, the pane holds a card.
+- **Picker previews are gone** (Claude Code 2.1.339 and later): the terminal rejects the `preview` field.
+  The body holds the artifact; the option's `description` holds the trade-off.
 - **A declined tool call** is the user exiting, not an answer: stop and wait.
 - **A worked example that drops a section** (seen: the low-stakes example shipped without `Already settled`) teaches the defect ADR-0002 forbids.
   Check examples against the template, not against each other.

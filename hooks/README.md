@@ -14,7 +14,7 @@ A plain "permission denied" teaches nothing and invites the model to retry near-
 |-------|------|------------|
 | No deletions | structural | Bash |
 | No out-of-project scratch space | structural | Bash, Write, Edit, NotebookEdit, Read |
-| One question at a time, recommendation first, an `Other:` option, notes on every option | structural | AskUserQuestion |
+| One question at a time, recommendation first, tick one option and type the reasoning | structural | AskUserQuestion |
 | Tool-choice coaching (inline Python `-c` and Perl `-e` snippets, interpreters fed code on stdin, bare interpreters and `.pl` scripts, manual `PYTHONPATH`, the `timeout` binary) | pattern rules in `tool_coach_rules.json` | Bash |
 
 Every denial opens with the rule it applied and the exact command line or path that tripped it.

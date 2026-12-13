@@ -4,8 +4,8 @@ schemaVersion: 2
 title: Week, month and multi-month calendars come before a timeline
 description: A schedule gets the most detailed calendar its span fits, and a timeline only beyond four months
 tags: [scheduliser]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-14
 enforced_in:
   - skills/scheduliser/SKILL.md
   - skills/scheduliser/scripts/views.py

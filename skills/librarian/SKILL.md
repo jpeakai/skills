@@ -98,6 +98,7 @@ Each of the following is smell M3:
 
 Glob `**/*.md` plus the extensionless canonicals (`LICENSE`, `CODEOWNERS`), skipping vendored/generated/`node_modules`/build output.
 Record per doc: path, name-style, which charter it apparently serves, inbound links (grep its path and anchors), and whether any hub references it.
+A decision log's `superseded/` folder is shelved correctly: never read its records as current decisions, and never report them as orphaned or misfiled.
 Build the charter table first: one line per existing doc, from the dialect's layout map or inferred from baseline roles.
 Misplacement is judged against charters, never taste.
 

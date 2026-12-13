@@ -39,6 +39,8 @@ Resources (read on first use):
 ### 1. Inventory & classify
 
 Glob `**/*.md` (skip vendored/generated/node_modules).
+Skip superseded decision records too: any `superseded/` folder, and any record whose Status says superseded.
+They state what used to hold, so a mismatch with today's code is not drift.
 For each substantial doc, record: path, apparent rung + lens, age vs the code it describes (`git log -1 --format=%cs -- <doc>` vs the same for the code dirs it references). **In-code documentation is in scope too**: module/function docstrings and explanatory comments are docs — mark each unit as `markdown` or `in-code`.
 When invoked on an explicit path set (the loop/schedule case), audit exactly those files instead of globbing.
 

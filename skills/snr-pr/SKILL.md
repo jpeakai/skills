@@ -18,6 +18,7 @@ Prefer strengthening an existing filter or safeguard over adding a new mechanism
 ## Select the PR
 
 - Read applicable repository instructions, contribution guidance, review conventions and ADRs.
+  Read only current ADRs: skip any `superseded/` folder and any record whose Status says superseded.
 - Use the explicitly named PR URL or number when supplied. Otherwise identify the current branch with Git and find its open PR in the checkout's repository.
   Verify repository identity through the hosting service, not the checkout directory name.
   Scope every operation to that repository and PR.

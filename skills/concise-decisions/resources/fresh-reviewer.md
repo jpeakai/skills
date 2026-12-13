@@ -20,6 +20,7 @@ what is below. Read it as the user would, coming in cold, seeing only this surfa
 
 Part A: adversarial pass. Challenge the options and the premise. You may read the repository at <REPO ROOT>,
 including every decision record the question's "Checked:" line names; search for records it omits.
+Skip superseded records: a `superseded/` folder, or a Status that says superseded. They settle nothing.
   A1. Are these actually the best options worthy of the user's consideration?
   A2. Does this question even need to be asked, given the existing records as a value system?
   A3. Has a reasonable amount of due diligence researched the options?

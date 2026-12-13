@@ -24,6 +24,7 @@ Write every working file under `tmp/blindspots/<subject-slug>/` in the target re
 ## Phase 1: Anchor
 
 1. Read the subject and the decisions behind it: decision records, agent files, installed principles and plans.
+   Read only current decision records: skip any `superseded/` folder and any record whose Status says superseded.
 2. Write the **Anchor** in your own words:
    - **Premise:** the problem the subject assumes exists.
    - **Intent:** what it sets out to do, and for whom.

@@ -3,6 +3,10 @@
 Read the ADR log below before changing anything.
 Each ADR carries a **Lens** — apply it to the next decision instead of re-deriving the trade-off.
 
+Apply only current records: skip any whose Status says superseded, and read its successor instead.
+Supersession is whole: a new record restates whatever still holds, and the old section stays in place, marked with its successor.
+If this log moves to one file per decision, superseded records go in its `superseded/` folder.
+
 ## Development contract
 
 Prose skill + eval suite.

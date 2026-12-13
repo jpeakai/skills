@@ -77,6 +77,11 @@ changing anything and apply each one's lens (Given, We prefer, Because, Unless) 
 next related decision. An accepted record changes only through a new record that
 supersedes it, with links both ways.
 
+Read only the records directly in `docs/adrs/`: they are the current decisions.
+Never read or apply a record in `docs/adrs/superseded/`.
+Supersession is whole: the successor restates whatever still holds.
+Once a human accepts it, the old record moves to `docs/adrs/superseded/` and keeps its file name.
+
 ## Known gotchas
 
 - **Symptom: page loads, data never arrives, console CORS error** — opened

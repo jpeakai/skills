@@ -5,6 +5,10 @@ forward-looking rule to apply to the next decision so you don't re-litigate it. 
 is rationale only; operating detail lives in [SKILL.md](SKILL.md) and the resources, and
 the human explainer in [README.md](README.md).
 
+Apply only current records: skip any whose Status says superseded, and read its successor instead.
+Supersession is whole: a new record restates whatever still holds, and the old section stays in place, marked with its successor.
+If this log moves to one file per decision, superseded records go in its `superseded/` folder.
+
 ## Development contract
 
 This is a **knowledge skill** (no `scripts/`, no Makefile `fix`/`ci`). The gates are

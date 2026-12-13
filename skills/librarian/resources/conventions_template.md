@@ -29,7 +29,7 @@ One line per genre (the declared choice, not a menu):
 - **Flavour:** <minimal | standard | rigorous: the preset this dialect started from (see the librarian's flavours); local lines below override it>
 - **Docs taxonomy:** <e.g. "Diátaxis under docs/ (tutorials/, how-to/, reference/, explanation/)" | "single sectioned README until ~10 pages">
 - **Glossary:** <e.g. "GLOSSARY.md at root in the librarian glossary shape: relationship diagram, one alphabetical H2 per Title Case term, new terms added in the same change">
-- **ADR layout:** <e.g. "file-per-decision at adrs/NNNN-short-name.md, MADR template, README index" | "single-file ADRs.md log, scoped logs federate, nearest log up the tree wins">
+- **ADR layout:** <e.g. "file-per-decision at adrs/NNNN-short-name.md, MADR template, README index, superseded records in adrs/superseded/" | "single-file ADRs.md log, scoped logs federate, nearest log up the tree wins">
 - **Agent files:** <e.g. "AGENTS.md canonical, a CLAUDE.md beside each holds only `@AGENTS.md`; nested per-package pairs for subtree rules">
 - **Changelog:** <e.g. "Keep a Changelog at root, SemVer">
 - **Proposals/RFCs:** <e.g. "docs/proposals/, mutable until accepted, then summarised into an ADR" | "not used">
@@ -67,7 +67,7 @@ Greppable one-liners for tooling and agents:
 
 ## Required cross-links
 
-- Root AGENTS.md → this file, and → the ADR surface with "check existing decisions before raising an open question".
+- Root AGENTS.md → this file, and → the ADR surface with "check existing decisions before raising an open question, and skip `superseded/`".
 - Root AGENTS.md → GLOSSARY.md with both standing instructions: use canonical terms for all naming; add new domain terms in the same change.
 - README → CONTRIBUTING.
 - ADR index → every scoped ADR log, where logs federate.

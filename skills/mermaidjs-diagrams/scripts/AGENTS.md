@@ -177,6 +177,11 @@ The decisions live one per file in [`../docs/adrs/`](../docs/adrs/README.md), as
 Its index maps the earlier inline numbering to the current records.
 Check it before changing a gate, the theming path or the render recipes.
 
+Read only the records directly in `../docs/adrs/`: they are the current decisions.
+Never read or apply a record in `../docs/adrs/superseded/`.
+Supersession is whole: the successor restates whatever still holds.
+Once a human accepts it, the old record moves to `../docs/adrs/superseded/` and keeps its file name.
+
 ## Related
 
 - `../SKILL.md`: public-facing skill surface (what this skill does).

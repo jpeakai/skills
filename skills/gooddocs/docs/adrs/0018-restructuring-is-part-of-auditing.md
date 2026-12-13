@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Restructuring is part of auditing; disguised lists are a growing rule family"
 description: "Every audit diagnoses structure and applies mechanical shape fixes"
 tags: [gooddocs]
@@ -12,26 +13,40 @@ enforced_in:
 
 # ADR-18: Restructuring is part of auditing; disguised lists are a growing rule family
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The maintainer kept meeting the same failure during audits.
 Structural findings (hidden lists, wrapped sentences) were reported, but their remediation waited for a separate restructure invocation that rarely came.
-Meanwhile each new hidden-list variant (interpunct run, inline lettered enumeration, comma-joined labelled run, stacked link runs needing nesting) surfaced as a one-off manual fix.
+Meanwhile each new hidden-list variant surfaced as a one-off manual fix.
+The variants were an interpunct run, an inline lettered enumeration, a comma-joined labelled run, and stacked link runs needing nesting.
 
-## Decision
+#### We prefer
 
-Audit gains step 1c: the structure-smell diagnosis runs with every audit.
-Prose-gate findings fold into it as `category: structure`, and mechanical shape fixes are applied in the same pass under restructure discipline (claims verbatim).
-Whole-doc reshapes stay a standalone restructure invocation, flagged from audit with a proposed outline.
-Each new disguised-list variant becomes a deterministic PG rule (PG006-PG009 so far) rather than a remembered judgment call.
+Running the structure-smell diagnosis with every audit (step 1c), over leaving it to a separate restructure invocation.
+Prose-gate findings fold into it as `category: structure`.
+Mechanical shape fixes are applied in the same pass under restructure discipline (claims verbatim).
+Each new disguised-list variant becomes a deterministic PG rule (PG006-PG009 so far), over a remembered judgment call.
+
+#### Because
+
+When the maintainer corrects the same shape failure twice, encode it as a deterministic gate rule in the same change.
+Audit can both detect and (mechanically) repair shape.
+
+#### Unless
+
+The work is a whole-doc reshape, which stays a standalone restructure invocation, flagged from audit with a proposed outline.
 
 ## Consequences
 
-An audit is never "clean" while known structure smells stand.
-The PG family grows one small named check per failure mode.
-Template bodies inside markdown-tagged fences are audited recursively so templates meet the same bar.
+### Pros
 
-## Lens
+- The PG family grows one small named check per failure mode.
+- Template bodies inside markdown-tagged fences are audited recursively so templates meet the same bar.
 
-When the maintainer corrects the same shape failure twice, encode it as a deterministic gate rule in the same change.
-Let audit both detect and (mechanically) repair shape, reserving standalone restructure for outline-scale work.
+### Cons
+
+- An audit is never "clean" while known structure smells stand.

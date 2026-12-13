@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Audit is the default mode"
 description: "A bare invocation audits; writing needs an explicit target"
 tags: [gooddocs]
@@ -11,19 +12,34 @@ enforced_in:
 
 # ADR-1: Audit is the default mode
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 "Incorrect documentation is worse than missing documentation" (Write the Docs "Current" principle).
 Stale docs actively mislead, and the user's primary ask was corroborating docs against code reality.
 
-## Decision
+#### We prefer
 
-Bare `/gooddocs` audits; writing requires an explicit target.
+Bare `/gooddocs` auditing, with writing requiring an explicit target, over writing by default.
+
+#### Because
+
+Any new feature must answer "does this help docs be *true*?" before "does this help docs be *pretty*?".
+Truth features win ties.
+
+#### Unless
+
+The user names an explicit target to write.
 
 ## Consequences
 
-The skill never silently rewrites; every write is preceded by at least a mini-audit of carried-forward claims.
+### Pros
 
-## Lens
+- The skill never silently rewrites.
 
-Any new feature must answer "does this help docs be *true*?" before "does this help docs be *pretty*?": truth features win ties.
+### Cons
+
+- Every write is preceded by at least a mini-audit of carried-forward claims.

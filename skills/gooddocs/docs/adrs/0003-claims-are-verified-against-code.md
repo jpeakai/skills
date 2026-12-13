@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Claims are verified by subagents reading code, never by trusting docs"
 description: "Audit verdicts need evidence from the code, never from other prose"
 tags: [gooddocs]
@@ -11,22 +12,36 @@ enforced_in:
 
 # ADR-3: Claims are verified by subagents reading code, never by trusting docs
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 Documentation drift research (just-in-time inconsistency detection, Swimm auto-sync) shows doc claims must be checked against the artifact, not against other prose.
 LLMs readily "confirm" plausible text.
 
-## Decision
+#### We prefer
 
-The audit fan-out gives each subagent the doc plus repo access.
+An audit fan-out that gives each subagent the doc plus repo access, over trusting what the docs say.
 Verdicts require `file:line` or command-output evidence.
 Subagents run read-only commands only.
 
-## Consequences
-
-Audits cost subagent tokens; `unverifiable` is an honest verdict category rather than a guess.
-
-## Lens
+#### Because
 
 A claim without evidence is `unverifiable`, never `confirmed`.
-If adding a new claim type to the check table, define its evidence form first.
+A new claim type in the check table has its evidence form defined first.
+
+#### Unless
+
+Never; this one is unconditional.
+
+## Consequences
+
+### Pros
+
+- `unverifiable` is an honest verdict category rather than a guess.
+
+### Cons
+
+- Audits cost subagent tokens.

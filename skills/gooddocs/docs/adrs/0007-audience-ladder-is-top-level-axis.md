@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "The audience ladder is the top-level axis; Diátaxis is within-rung; purity softened"
 description: "Classify by reader rung first, then by Diátaxis lens"
 tags: [gooddocs]
@@ -16,7 +17,11 @@ enforced_in:
 
 - Amends [ADR-4](0004-survey-principles-in-one-resource.md)'s content and the original "non-negotiable" purity stance.
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The maintainer clarified that "lenses" meant the three-stage learning ladder (Quickstart → User Guides → API Reference = Beginner → Intermediate → Expert).
 Red-team research confirmed:
@@ -26,17 +31,26 @@ Red-team research confirmed:
 - whole genres don't fit the four types
 - scannability evidence is about lookup tasks, not learning
 
-## Decision
+#### We prefer
 
-Two-axis classification (rung × lens).
-Scannability/summary-first at full force on lookup rungs, relaxed on learning rungs.
-Purity is a default with sanctioned escapes (deliberate fusion, small-project single README, overview/FAQ/gallery categories).
+Two-axis classification (rung × lens), over Diátaxis purity as a non-negotiable rule.
+Scannability and summary-first apply at full force on lookup rungs, and are relaxed on learning rungs.
+
+#### Because
+
+When classifying a doc, "who is the reader and how much do they already know" (rung) comes before "what are they trying to do" (lens).
+Never enforce a framework harder than its own author does.
+
+#### Unless
+
+A sanctioned escape from purity applies: deliberate fusion, a small-project single README, or an overview, FAQ or gallery category.
 
 ## Consequences
 
-Audit severity became claim-type × rung-traffic; write mode picks rung before lens.
+### Pros
 
-## Lens
+- Audit severity is claim-type × rung-traffic.
 
-When classifying a doc, ask "who is the reader and how much do they already know" (rung) before "what are they trying to do" (lens).
-Never enforce a framework harder than its own author does.
+### Cons
+
+- Write mode has to pick a rung before a lens.

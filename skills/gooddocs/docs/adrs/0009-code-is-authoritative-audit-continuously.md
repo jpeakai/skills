@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Code is authoritative; drift is continuous, so is the audit"
 description: "A doc that disagrees with the code is stale by default"
 tags: [gooddocs]
@@ -11,24 +12,38 @@ enforced_in:
 
 # ADR-9: Code is authoritative; drift is continuous, so is the audit
 
-## Context
+## Decision
+
+### The lens
+
+#### Given
 
 The reason gooddocs exists is that **code is the source of truth and docs go stale.**
 The maintainer wants to keep drift low by running the skill in another process, such as a `loop` or a schedule.
 That run happens *while working*, not as a rare one-shot sweep.
 
-## Decision
+#### We prefer
 
-State the premise explicitly: when doc and code disagree the doc is stale by default.
-The only exception is a doc that is a spec/contract the code violates (flag, don't "fix").
-Design for **repeated, scoped** runs against actively-edited files, and wrap the audit fan-out as a reusable named dynamic workflow (`.claude/workflows/gooddocs-audit.js`) for loop/schedule use.
+Treating the doc as stale by default when doc and code disagree, over treating either side as equally likely to be wrong.
+The design is for **repeated, scoped** runs against actively-edited files, over a big one-shot.
+The audit fan-out is wrapped as a reusable named dynamic workflow (`.claude/workflows/gooddocs-audit.js`) for loop/schedule use.
+
+#### Because
+
+"Doc is stale" as the default is what makes non-interactive autofix tractable at all.
+A small scoped run can be repeated.
+
+#### Unless
+
+The doc is a spec or contract the code violates; then flag it, don't "fix" it.
 
 ## Consequences
 
-Audit accepts an explicit path set (the loop case) instead of always globbing.
-"Doc is stale" as the default is what makes non-interactive autofix tractable at all.
+### Pros
 
-## Lens
+- Audit accepts an explicit path set (the loop case) instead of always globbing.
+- Non-interactive autofix is tractable.
 
-When doc and code disagree, fix the doc unless it is a spec the code violates.
-Prefer a small scoped run you can repeat over a big one-shot.
+### Cons
+
+- Each run covers only the paths it was given.

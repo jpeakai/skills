@@ -1,5 +1,6 @@
 ---
 type: Architecture Decision
+schemaVersion: 2
 title: "Survey-derived principles live in one lazy resource"
 description: "SKILL.md holds operations; lenses.md holds the taxonomy and survey"
 tags: [gooddocs]
@@ -12,18 +13,36 @@ enforced_in:
 
 # ADR-4: Survey-derived principles live in one lazy resource
 
-## Context
-
-The 23-project survey and lens taxonomy are reference material; inlining them in SKILL.md would bloat the always-loaded surface past the point an agent reads it.
-
 ## Decision
 
-SKILL.md keeps operations; `lenses.md` keeps the taxonomy, principles, and survey, loaded on first use.
+### The lens
+
+#### Given
+
+The 23-project survey and lens taxonomy are reference material.
+Inlining them in SKILL.md would bloat the always-loaded surface past the point an agent reads it.
+
+#### We prefer
+
+Keeping operations in SKILL.md, and the taxonomy, principles and survey in `lenses.md`, over inlining them all.
+`lenses.md` is loaded on first use.
+
+#### Because
+
+SKILL.md carries *how to operate*.
+Anything an agent consults rather than executes goes to `resources/`.
+
+#### Unless
+
+An agent executes the material rather than consulting it.
 
 ## Consequences
 
-SKILL.md stays under two screens; principles are citable by number ("principle 3: negative space").
+### Pros
 
-## Lens
+- SKILL.md stays under two screens.
+- Principles are citable by number ("principle 3: negative space").
 
-SKILL.md carries *how to operate*; anything an agent consults rather than executes goes to `resources/`.
+### Cons
+
+- The first use of a principle costs an extra file read.

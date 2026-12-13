@@ -1,7 +1,7 @@
 # jpai-delivery
 
 Review feedback, decisions, schedules and ticketing in one plugin.
-This plugin ships four skills and no hook.
+This plugin ships no hook.
 
 ## Overview
 
@@ -56,7 +56,7 @@ Each skill follows its own contract; ticketing conventions come from the reposit
 | [scheduliser](skills/scheduliser/README.md) | Draw schedules across timezones as an SVG, a PNG and a text version. |
 | [tickety-boo](skills/tickety-boo/README.md) | Follow repository conventions for tickets, work in progress and cleanup. |
 
-All four skills are also included in [jpai-essentials](../jpai-essentials/README.md).
+Every skill here is also included in [jpai-essentials](../jpai-essentials/README.md).
 
 ## Use and maintenance
 

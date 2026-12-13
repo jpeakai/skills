@@ -16,6 +16,8 @@ Turn the request into a YAML file where the user keeps such work, else in the cu
 JSON works too.
 
 ```yaml
+schemaVersion: 1                # always 1; names the file format
+kind: schedule
 title: Kick-off options
 zones:                          # the sender's zone first
   - Europe/London
@@ -86,5 +88,5 @@ When it says a sandbox may be blocking the browser, ask to run the same command 
      Ask the user.
    - **back-to-back**: it fits but leaves no buffer.
      Say so.
-3. Show the text version and the paths of all three files.
+3. Show the text version and the path of each file.
    Notes name the sender's own commitments, so have the user check them before the text or picture is shared.

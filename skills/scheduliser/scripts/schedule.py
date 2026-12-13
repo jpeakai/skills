@@ -24,6 +24,8 @@ import yaml
 # Read zone rules from the tzdata package, never the operating system's copy, which can be months behind.
 zoneinfo.reset_tzpath(())
 
+# The file format this script reads. A change that breaks existing files takes the next schemaVersion.
+FORMAT = {"schemaVersion": "1", "kind": "schedule"}
 KINDS = ("fixed", "movable", "milestone", "proposed")
 DEFAULT_HOURS = "09:00-17:00"
 WEEK = 7
@@ -167,7 +169,10 @@ def load(path: Path) -> Schedule:
         raw = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
     except (OSError, yaml.YAMLError) as error:
         raise ScheduleError(f"error: cannot read {path}: {error}") from error
-    top = _fields(raw, str(path), {"title", "zones", "items"}, set())
+    for key, expected in FORMAT.items() if isinstance(raw, dict) else ():
+        if raw.get(key, expected) != expected:
+            raise ScheduleError(f"error: {path}: {key} '{raw[key]}' must be {expected}")
+    top = _fields(raw, str(path), {*FORMAT, "title", "zones", "items"}, set())
     if not all(isinstance(top[key], list) and top[key] for key in ("zones", "items")):
         raise ScheduleError(f"error: {path}: zones and items must each list at least one entry")
     zones = [parse_zone(z) for z in top["zones"]]

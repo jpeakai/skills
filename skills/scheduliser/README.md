@@ -40,7 +40,7 @@ flowchart LR
     classDef output fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
 ```
 
-All three outputs come from the same converted times, so they cannot disagree.
+Every output comes from the same converted times, so they cannot disagree.
 
 <details>
 <summary>Complete flow: checks, conversion, clashes and layout</summary>

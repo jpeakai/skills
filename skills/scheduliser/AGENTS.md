@@ -28,6 +28,8 @@ make -C skills/scheduliser/scripts ci
 - Take every time and note in a drawing from `schedule.py`, so the drawing and the text cannot disagree.
 - Keep `tzdata` unpinned above its lower bound, and never read the operating system's copy.
   Several regions changed their clock rules during 2026, so old rules give wrong meeting times.
+- Raise `schemaVersion` in `schedule.py` when a change would break an existing schedule file, and say in the error how to update the file.
+  An optional new field needs no new version.
 - Kinds are commitment states, not categories, so they take neutral and brand roles rather than the categorical palette.
   A palette slot could paint a fixed commitment green, which reads as free time.
 - Give a new kind its own outline, pattern or shape as well as a colour.

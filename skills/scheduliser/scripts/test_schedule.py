@@ -21,7 +21,7 @@ LONDON_NY = ["Europe/London", "America/New_York"]
 def load(tmp_path: Path, items: str, zones: list[str] | None = None) -> schedule.Schedule:
     path = tmp_path / "plan.yaml"
     listed = "\n".join(f"  - {z}" for z in zones or LONDON_NY)
-    path.write_text(f"title: Plan\nzones:\n{listed}\nitems:\n{items}", encoding="utf-8")
+    path.write_text(f"schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones:\n{listed}\nitems:\n{items}", encoding="utf-8")
     return schedule.load(path)
 
 
@@ -169,16 +169,37 @@ def test_unreadable_files_fail(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="cannot read"):
         schedule.load(tmp_path / "missing.yaml")
     empty = tmp_path / "empty.json"
-    empty.write_text('{"title": "Plan", "zones": ["UTC"], "items": []}', encoding="utf-8")
+    empty.write_text(
+        '{"schemaVersion": 1, "kind": "schedule", "title": "Plan", "zones": ["UTC"], "items": []}', encoding="utf-8"
+    )
     with pytest.raises(SystemExit, match="at least one entry"):
         schedule.load(empty)
+
+
+@pytest.mark.parametrize(
+    ("header", "message"),
+    [
+        ("", "missing kind, schemaVersion"),
+        ("kind: schedule\n", "missing schemaVersion"),
+        ("schemaVersion: 1\n", "missing kind"),
+        # A later format may add fields; the version is the useful thing to name, not the field.
+        ("schemaVersion: 2\nkind: schedule\nowner: me\n", "schemaVersion '2' must be 1"),
+        ("schemaVersion: 1\nkind: calendar\n", "kind 'calendar' must be schedule"),
+    ],
+)
+def test_a_file_must_declare_the_format_this_script_reads(tmp_path: Path, header: str, message: str) -> None:
+    path = tmp_path / "plan.yaml"
+    items = entry("fixed", "2026-12-15")
+    path.write_text(f"{header}title: Plan\nzones: [UTC]\nitems:\n{items}", encoding="utf-8")
+    with pytest.raises(SystemExit, match=message):
+        schedule.load(path)
 
 
 def test_unquoted_times_are_text(tmp_path: Path) -> None:
     """YAML 1.1 reads an unquoted 14:30 as the number 870; hours and dates must survive unquoted."""
     path = tmp_path / "plan.yaml"
     path.write_text(
-        "title: Plan\nzones: [{zone: UTC, hours: 10:00-14:30}]\n"
+        "schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones: [{zone: UTC, hours: 10:00-14:30}]\n"
         "items: [{title: Call, kind: fixed, start: 2026-12-15T14:30:00, end: 2026-12-15T15:00:00}]\n",
         encoding="utf-8",
     )

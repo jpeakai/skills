@@ -36,7 +36,7 @@ def _no_profiles(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def plan(tmp_path: Path, items: str, zones: str = "[Europe/London, America/New_York]") -> schedule.Schedule:
     path = tmp_path / "plan.yaml"
-    path.write_text(f"title: Plan\nzones: {zones}\nitems:\n{items}", encoding="utf-8")
+    path.write_text(f"schemaVersion: 1\nkind: schedule\ntitle: Plan\nzones: {zones}\nitems:\n{items}", encoding="utf-8")
     return schedule.load(path)
 
 

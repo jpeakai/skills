@@ -20,7 +20,7 @@ enforced_in:
 #### Given
 
 The PNG must come from the same SVG.
-The Maintainer rejected `resvg_py` as too immature to trust in the supply chain, and wants no other rendering library.
+The Maintainer rejected third party library suggestions like `resvg_py` and `sharp` as too immature to trust in the supply chain.
 Bun includes `Bun.WebView`, a headless browser with a screenshot call.
 
 #### We prefer

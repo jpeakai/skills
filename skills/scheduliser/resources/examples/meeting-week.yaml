@@ -1,3 +1,5 @@
+schemaVersion: 1
+kind: schedule
 title: Kick-off options
 zones:
   - Europe/London

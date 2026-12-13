@@ -4,8 +4,8 @@ schemaVersion: 2
 title: Bun's built-in browser screenshots the SVG to a PNG
 description: The PNG is a Bun.WebView screenshot of the finished SVG, with no rendering library to install
 tags: [scheduliser]
-status: proposed
-accepted_on:
+status: accepted
+accepted_on: 2026-12-14
 enforced_in:
   - skills/scheduliser/scripts/svg_to_png.ts
   - skills/scheduliser/scripts/scheduliser.py

@@ -40,6 +40,23 @@ These are defaults: a section of the repo's `TICKETING.md` that covers the same 
 - **Report what changed.**
   Give the ticket URL, labels, assignee and links as the system now shows them.
 
+## The Harness refuses a cleanup command
+
+**Symptom:** the user approved the cleanup, but an auto-approver blocks a branch deletion or a worktree removal.
+
+- **The approval was probably too general.**
+  Auto-approvers look for the user naming the operation and its target, and may not count the Agent's own plan text.
+- **Do not work around the refusal.**
+  Never reach the same deletion through another command, an alias or a wrapper script.
+- **Ask once more with the exact command.**
+  Quote the refusal, then offer a reply that stands on its own, such as "Run `git branch -D {branch}`".
+- **Include the evidence.**
+  Name the merged pull request that holds every commit on the branch.
+- **Leave git's advice settings alone.**
+  `advice.forceDeleteBranch=false` hides the hint to use `-D`; the refusal stays.
+- **If it is still refused, leave the branch and report it.**
+  The user can approve it through the Harness's own permission prompt or rules.
+
 ## Destructive steps
 
 - **Ask first before destructive steps.**

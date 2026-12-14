@@ -76,7 +76,9 @@ Leave out `--view` unless the user names a layout; the script picks the most det
 
 An error names the entry and the fix.
 Correct the file and rerun; never work around it.
-When it says a sandbox may be blocking the browser, ask to run the same command outside the sandbox.
+When it says a sandbox may be blocking the browser, rerun the same command straight away.
+Use your tool's own option to request approval to run outside the sandbox.
+Do not stop to ask in chat.
 
 ## 3. Check and hand over
 

@@ -15,12 +15,31 @@ They check that the tier 1 and tier 2 models of Claude Code and Codex can use th
 
 ## What the examples look like
 
-| View | Schedule | Picture | Text |
-|---|---|---|---|
-| Week | [meeting-week.yaml](../../skills/scheduliser/resources/examples/meeting-week.yaml) | [PNG](goldens/meeting-week.png) | [text](goldens/meeting-week.txt) |
-| Month | [month-sessions.yaml](../../skills/scheduliser/resources/examples/month-sessions.yaml) | [PNG](goldens/month-sessions.png) | [text](goldens/month-sessions.txt) |
-| Months | [launch-quarter.yaml](../../skills/scheduliser/resources/examples/launch-quarter.yaml) | [PNG](goldens/launch-quarter.png) | [text](goldens/launch-quarter.txt) |
-| Timeline | [project-plan.yaml](../../skills/scheduliser/resources/examples/project-plan.yaml) | [PNG](goldens/project-plan.png) | [text](goldens/project-plan.txt) |
+Each picture is the expected output for a schedule in `skills/scheduliser/resources/examples/`.
+
+### Week
+
+Drawn from [meeting-week.yaml](../../skills/scheduliser/resources/examples/meeting-week.yaml), with the same schedule as [text](goldens/meeting-week.txt).
+
+![Week view: hours down the side, with one axis per timezone](goldens/meeting-week.png)
+
+### Month
+
+Drawn from [month-sessions.yaml](../../skills/scheduliser/resources/examples/month-sessions.yaml), with the same schedule as [text](goldens/month-sessions.txt).
+
+![Month view: one calendar grid, with each entry's times on its days](goldens/month-sessions.png)
+
+### Months
+
+Drawn from [launch-quarter.yaml](../../skills/scheduliser/resources/examples/launch-quarter.yaml), with the same schedule as [text](goldens/launch-quarter.txt).
+
+![Months view: one calendar grid for each month](goldens/launch-quarter.png)
+
+### Timeline
+
+Drawn from [project-plan.yaml](../../skills/scheduliser/resources/examples/project-plan.yaml), with the same schedule as [text](goldens/project-plan.txt).
+
+![Timeline view: one row per entry along a date axis](goldens/project-plan.png)
 
 ## Run
 

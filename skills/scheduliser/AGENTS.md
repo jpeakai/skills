@@ -36,4 +36,5 @@ make -C skills/scheduliser/scripts ci
 - Give a new kind its own outline, pattern or shape as well as a colour.
 - After changing the drawing, render every example in light mode into a scratch folder.
   Look at each one, then copy its PNG and text into `evals/scheduliser/goldens/` at the repository root.
+  Show each picture in `evals/scheduliser/README.md`; a link alone hides what the view looks like.
 - Build every view the Maintainer asks for, rather than a narrower set with a record arguing for it.

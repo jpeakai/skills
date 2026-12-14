@@ -18,15 +18,15 @@ Run from the repository root.
 Preview the matrix first; nothing is invoked or billed:
 
 ```sh
-uv run pytest skills/concise-decisions/evals --dry-run
+uv run pytest evals/concise-decisions --dry-run
 ```
 
 Then run it live.
 **Every cell is a billed agent session.**
 
 ```sh
-uv run pytest skills/concise-decisions/evals -v
-uv run pytest skills/concise-decisions/evals -v -k tension
+uv run pytest evals/concise-decisions -v
+uv run pytest evals/concise-decisions -v -k tension
 ```
 
 Session logs and a browsable report land in `.xharness_eval_cache/` at the repository root.

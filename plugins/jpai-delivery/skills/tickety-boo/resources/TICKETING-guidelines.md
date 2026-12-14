@@ -14,6 +14,18 @@ Without it, `wip` cannot filter to the right person.
 The ticketing system, the ticket categories, the title format, the labels and the default assignee.
 Without it, `create` cannot file a ticket.
 
+## Referring to tickets and PRs
+
+How to name a ticket or PR so the maintainer can choose without looking up its number.
+Recommend this default when the file lacks the section:
+
+- **Number and slug:** follow the number with a 3 to 6 word kebab-case description, such as `#12-retry-failed-uploads`.
+- **One slug per piece of work:** reuse the branch's description, else derive one from the ticket title.
+- **First mention in a conversation:** show the slug, then use the number alone.
+- **Every work in progress report, backlog list and cleanup plan:** show every slug again, because asking again can mean the maintainer wants a reminder.
+
+Without it, `wip` and `cleanup` can list numbers that mean nothing to the maintainer.
+
 ## Deduplication
 
 How to search for an existing ticket before filing a new one, and what to do when a duplicate is found.
@@ -53,4 +65,9 @@ Without it, `wip` cannot group work by stage.
 ## Completed Work
 
 What happens to tickets, branches and any worktrees when a PR merges, when a PR closes unmerged and when a ticket closes.
+
+Write out the cleanup commands and their order, and say whether the repo squash merges.
+For a squash-merging repo, recommend a pruning fetch before planning.
+Also recommend checking that the pull request holds every local commit, and say when `git branch -D` is allowed.
+Include a cleanup plan template that lists every command in full and asks for explicit approval of those commands.
 Without it, `cleanup` has nothing it may act on.

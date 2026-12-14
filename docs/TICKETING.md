@@ -32,6 +32,21 @@ This categorisation will assist with prioritising types of work to work on.
 
 For this repo, the owener is `neozenith` and all tickets should be assigned to them.
 
+## Referring to issues and PRs
+
+A bare number does not tell the maintainer what they are choosing between.
+Follow the number with a **slug**: a 3 to 6 word kebab-case description, for example `#{issue_number}-{slug}`.
+Join them with a hyphen, never a space, so the reference reads as one name.
+
+- **The work has a branch:** reuse the description from the branch name, for the issue and its PR alike.
+- **No branch yet:** derive the slug from the issue title, and reuse it when naming the branch.
+
+Show the slug the first time an issue or PR appears in a conversation.
+The number alone is enough after that.
+
+A WIP report, backlog list or cleanup plan always shows every slug, even when an earlier one already did.
+Asking for it again can mean the maintainer wants a reminder of what each number is.
+
 ## Deduplication
 
 Before creating an issue, search open and closed issues for the same work.
@@ -122,6 +137,26 @@ Worktrees are sibling directories of the main checkout, never inside it.
 git worktree add -b feat/SKILLS-{issue_number}-{description} ../SKILLS-{issue_number}-{description} main
 ```
 
+### WIP report template
+
+```markdown
+## Open PRs
+
+- PR #{pr_number}-{slug}, closes #{issue_number}-{slug}
+
+## Draft PRs
+
+- PR #{pr_number}-{slug}, closes #{issue_number}-{slug}
+
+## Feature branches without a PR
+
+- #{issue_number}-{slug}: `{branch}`
+
+## Ready issues
+
+- #{issue_number}-{slug}, unblocks #{issue_number}-{slug}
+```
+
 ## Completed Work
 
 When a PR is MERGED the related branch should also be cleaned up too.
@@ -133,3 +168,64 @@ When a PR is CLOSED the related GH Issue should remain OPEN.
 When an Issue is CLOSED, any related git worktrees can be cleaned up.
 When an Issue is CLOSED, any related branches can be cleaned up.
 
+### Prepare the cleanup plan
+
+Pull requests here are squash merged, and GitHub deletes the remote branch on merge.
+Only the local branch and any worktree are left to clean up.
+
+Fetch first, so the plan is built from the current remote state:
+
+```sh
+git fetch --prune origin
+git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads
+```
+
+A branch marked `[gone]` had its remote branch deleted.
+For each one, find its merged pull request and confirm that the pull request holds every local commit:
+
+```sh
+gh pr list --state merged --head {branch} --json number,title,url
+git fetch origin refs/pull/{pr_number}/head
+git merge-base --is-ancestor {branch} FETCH_HEAD
+```
+
+- **The check passes:** add the branch to the plan.
+  Its commits stay recoverable from the pull request.
+- **The check fails, or no merged pull request exists:** list the branch under "Left alone" with the reason.
+
+The plan uses `git branch -D`, because `git branch -d` refuses a squash-merged branch as "not fully merged".
+No git setting changes that.
+
+### Cleanup plan template
+
+Auto-approving harnesses refuse a force delete that the user has not named.
+List every command in full, with real names, and get explicit approval for those commands before running any of them.
+
+````markdown
+## Update main
+
+- `git -C {main checkout} merge --ff-only origin/main`
+  Moves local `main` forward to the fetched remote, or stops if they have diverged.
+
+## PR #{pr_number}-{slug}: squash merged, remote branch deleted
+
+- Worktree: `git worktree remove {worktree path}`
+- Branch: `git branch -D {branch}`
+  Force delete: every commit is in PR #{pr_number}.
+
+## Left alone
+
+- #{issue_number}-{slug}, `{branch}`: {reason}
+
+Approve these exact commands?
+````
+
+Put the same commands inside the approval question, and make the approving answer name the operation and its targets.
+A bare "yes" to a summary such as "clean up the merged branches" does not approve a force delete.
+
+The "Update main" command moves whichever branch is checked out there.
+Run `git -C {main checkout} branch --show-current` while preparing the plan.
+If it is not `main`, leave that step out and say so.
+
+Run the approved commands in plan order, one per call, since a branch cannot be deleted while a worktree has it checked out.
+Never use `git worktree remove --force`.

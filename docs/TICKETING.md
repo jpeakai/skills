@@ -35,7 +35,8 @@ For this repo, the owener is `neozenith` and all tickets should be assigned to t
 ## Referring to issues and PRs
 
 A bare number does not tell the maintainer what they are choosing between.
-Follow the number with a **slug**: a 3 to 6 word kebab-case description, for example `#{issue_number} {slug}`.
+Follow the number with a **slug**: a 3 to 6 word kebab-case description, for example `#{issue_number}-{slug}`.
+Join them with a hyphen, never a space, so the reference reads as one name.
 
 - **The work has a branch:** reuse the description from the branch name, for the issue and its PR alike.
 - **No branch yet:** derive the slug from the issue title, and reuse it when naming the branch.
@@ -141,19 +142,19 @@ git worktree add -b feat/SKILLS-{issue_number}-{description} ../SKILLS-{issue_nu
 ```markdown
 ## Open PRs
 
-- PR #{pr_number} {slug}, closes #{issue_number}
+- PR #{pr_number}-{slug}, closes #{issue_number}-{slug}
 
 ## Draft PRs
 
-- PR #{pr_number} {slug}, closes #{issue_number}
+- PR #{pr_number}-{slug}, closes #{issue_number}-{slug}
 
 ## Feature branches without a PR
 
-- #{issue_number} {slug}: `{branch}`
+- #{issue_number}-{slug}: `{branch}`
 
 ## Ready issues
 
-- #{issue_number} {slug}, unblocks #{issue_number} {slug}
+- #{issue_number}-{slug}, unblocks #{issue_number}-{slug}
 ```
 
 ## Completed Work
@@ -204,8 +205,9 @@ List every command in full, with real names, and get explicit approval for those
 ## Update main
 
 - `git -C {main checkout} merge --ff-only origin/main`
+  Moves local `main` forward to the fetched remote, or stops if they have diverged.
 
-## PR #{pr_number} {slug}: squash merged, remote branch deleted
+## PR #{pr_number}-{slug}: squash merged, remote branch deleted
 
 - Worktree: `git worktree remove {worktree path}`
 - Branch: `git branch -D {branch}`
@@ -213,13 +215,17 @@ List every command in full, with real names, and get explicit approval for those
 
 ## Left alone
 
-- #{issue_number} {slug}, `{branch}`: {reason}
+- #{issue_number}-{slug}, `{branch}`: {reason}
 
 Approve these exact commands?
 ````
 
 Put the same commands inside the approval question, and make the approving answer name the operation and its targets.
 A bare "yes" to a summary such as "clean up the merged branches" does not approve a force delete.
+
+The "Update main" command moves whichever branch is checked out there.
+Run `git -C {main checkout} branch --show-current` while preparing the plan.
+If it is not `main`, leave that step out and say so.
 
 Run the approved commands in plan order, one per call, since a branch cannot be deleted while a worktree has it checked out.
 Never use `git worktree remove --force`.

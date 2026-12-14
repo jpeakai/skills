@@ -15,7 +15,7 @@ The skill identifies missing conventions rather than inventing them.
 - `create` checks for duplicates before filing.
 - `wip` gathers the current user's issues, PRs, branches and worktrees, then considers backlog work when none is active.
 - A plan whose estimate exceeds the repository's pull request size rule proposes sub-issues; a branch that grows past it asks whether to split or continue.
-- `wip` and `cleanup` always name each issue and PR by number and a short slug, such as `#12 retry-failed-uploads`.
+- `wip` and `cleanup` always name each issue and PR by number and a short slug, such as `#12-retry-failed-uploads`.
 - `cleanup` prepares a plan that shows every command, and asks once for explicit approval of those commands.
 - Work happens one issue at a time in the current working directory unless the repository or the maintainer asks for worktrees.
 

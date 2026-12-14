@@ -19,7 +19,7 @@ Without it, `create` cannot file a ticket.
 How to name a ticket or PR so the maintainer can choose without looking up its number.
 Recommend this default when the file lacks the section:
 
-- **Number and slug:** follow the number with a 3 to 6 word kebab-case description, such as `#12 retry-failed-uploads`.
+- **Number and slug:** follow the number with a 3 to 6 word kebab-case description, such as `#12-retry-failed-uploads`.
 - **One slug per piece of work:** reuse the branch's description, else derive one from the ticket title.
 - **First mention in a conversation:** show the slug, then use the number alone.
 - **Every work in progress report, backlog list and cleanup plan:** show every slug again, because asking again can mean the maintainer wants a reminder.

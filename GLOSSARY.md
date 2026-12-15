@@ -53,6 +53,9 @@ flowchart LR
     PR["Principle"]:::rule
     PR -- packaged as --> CS
     T -- validates --> P
+    PV["Plugin Preview"]:::record
+    T -- builds --> PV
+    PV -- previews --> P
     M -- maintains --> T
     M -- states --> R
     R -- guides --> A
@@ -234,6 +237,11 @@ Only a human moves it to Accepted, after reading it.
 An installable composition of Canonical Skills and optional hooks, declared in `plugins/composition.yaml`.
 Say Plugin, never "pack": "pack" is an invented synonym, not a Harness term.
 Claude Code and Codex say plugin; Kiro installs a Plugin as a [Power](#power).
+
+## Plugin Preview
+
+A throwaway copy of the Plugins, built under `tmp/plugin-preview` from the working tree and synced there.
+`plugin-ci validate` and the publication tests check it, so local checks never write Generated Files into the working tree.
 
 ## Prebuilt Theme
 

@@ -8,6 +8,7 @@ from typing import Any, cast
 
 from ruamel.yaml import YAML
 
+from .preview import build_preview
 from .sync_plugins import sync
 
 # What a *marketplace* enforces on publication — description caps, unique skill
@@ -295,7 +296,11 @@ def check_marketplaces(rep: Report, repo: Path) -> None:
 
 
 def validate(repo: Path) -> int:
+    """Validate the Plugin Preview, so feature branches never write generated copies."""
+    return check_layout(build_preview(repo))
 
+
+def check_layout(repo: Path) -> int:
     print(f"Validating plugin layout in {repo}")
     rep = Report()
     check_no_symlinks(rep, repo)

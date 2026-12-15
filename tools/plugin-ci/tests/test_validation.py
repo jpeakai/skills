@@ -71,10 +71,37 @@ def package(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_valid_package_and_drift(package: Path) -> None:
+def snapshot(root: Path) -> dict[str, bytes]:
+    return {
+        str(path.relative_to(root)): path.read_bytes()
+        for path in sorted(root.rglob("*"))
+        if path.is_file() and "tmp" not in path.relative_to(root).parts
+    }
+
+
+def test_valid_package_and_broken_source(package: Path) -> None:
     assert main(["validate", "--project-dir", str(package)]) == 0
-    (package / "plugins/example/skills/example/SKILL.md").write_text("wrong\n")
+    (package / "skills/example/SKILL.md").write_text("---\nname: wrong\n---\n")
     assert main(["--project-dir", str(package), "validate"]) == 1
+
+
+def test_validate_checks_the_preview_without_writing_the_working_tree(package: Path) -> None:
+    (package / "skills/example/SKILL.md").write_text("---\nname: example\n---\nChanged on a branch\n")
+    stale = package / "tmp/plugin-preview/plugins/example/skills/example/leftover.md"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("from an earlier run\n")
+    before = snapshot(package)
+    assert main(["validate", "--project-dir", str(package)]) == 0
+    assert snapshot(package) == before
+    preview = package / "tmp/plugin-preview/plugins/example/skills/example"
+    assert (preview / "SKILL.md").read_text().endswith("Changed on a branch\n")
+    assert not stale.exists()
+
+
+def test_preview_reports_a_failed_sync(package: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (package / "plugins/composition.yaml").write_text("plugins:\n  example:\n    skills: [missing]\n    hooks: true\n")
+    assert main(["validate", "--project-dir", str(package)]) == 1
+    assert "Plugin sync failed in tmp/plugin-preview" in capsys.readouterr().err
 
 
 def test_missing_manifest_paths(package: Path) -> None:

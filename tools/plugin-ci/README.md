@@ -19,11 +19,16 @@ An explicit invalid root fails rather than silently selecting another repository
 Human diagnostics go to standard error and failures return a nonzero exit status.
 
 `sync` rebuilds generated skills and hooks from canonical sources and `plugins/composition.yaml`.
+The workflow on main and fresh installs run it; contributors use `validate` instead.
 Its `--check` flag reports drift without writing.
 Canonical development caches and evaluation suites are excluded from plugin mirrors.
 Missing canonical inputs fail even when other mirrors were successfully regenerated.
 
-`validate` checks:
+`validate` copies the canonical sources, `plugins/` and both marketplaces into `tmp/plugin-preview`, runs `sync` on that copy, and checks the copy.
+It never writes the working tree, and it rebuilds the preview from scratch on every run.
+The publication contract tests read the same preview.
+
+It checks:
 
 - mirror freshness
 - composition
@@ -36,7 +41,7 @@ The Tool's tests also enforce marketplace publication constraints.
 
 `sync` also writes each plugin's version and description from `plugins/<plugin>/plugin.json` into its Claude and Codex manifests.
 
-`check-worktree` permits generated mirror and derived manifest changes but rejects uncommitted authored files.
+`check-worktree` rejects any uncommitted change, including generated mirror and derived manifest changes, which only the workflow on main writes.
 `commit --push` requires `main`, an empty staging index and only generated changes; it commits those changes and pushes normally without force.
 `tag --push` creates and pushes missing annotated version tags from the authored `plugins/<plugin>/plugin.json` manifests.
 Existing tags remain unchanged.

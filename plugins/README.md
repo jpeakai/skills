@@ -139,11 +139,11 @@ It is generated output, and the next sync overwrites it.
 
 | To do this | Change this | Then run |
 |---|---|---|
-| Change a skill | `../skills/<name>/` | `make fix` for validation; omit generated copies from the PR |
-| Change the hook | `../hooks/` | `make fix` for validation; omit generated copies from the PR |
-| Add or remove a skill from a plugin | [`composition.yaml`](composition.yaml) | `make fix` for validation; omit generated copies from the PR |
+| Change a skill | `../skills/<name>/` | `make ci` |
+| Change the hook | `../hooks/` | `make ci` |
+| Add or remove a skill from a plugin | [`composition.yaml`](composition.yaml) | `make ci` |
 | Update a plugin overview | that plugin's `README.md` | `make docs-ci` |
-| Bump a plugin's version or change its description | that plugin's root `plugin.json` only | `make fix` for validation; omit the derived manifests from the PR |
+| Bump a plugin's version or change its description | that plugin's root `plugin.json` only | `plugin-ci version`, which edits only that file |
 | Change a plugin's name | every `plugin.json` of that plugin | `make ci` |
 
 Each plugin carries one manifest per ecosystem:
@@ -182,12 +182,12 @@ Preview the tags with `uv run --project tools/plugin-ci plugin-ci tag --dry-run`
 ## Checks
 
 ```sh
-make ci           # authored files committed, plugins regenerated and validated
+make ci           # clean working tree, plugins checked in tmp/plugin-preview
 make harness-ci   # real install into both harnesses
 ```
 
-`make ci` runs `make fix` first, then validates the regenerated plugins.
-Authored files must be committed; generated plugin copies may differ from HEAD.
+`make ci` validates a Plugin Preview under `tmp/plugin-preview` and never writes `plugins/`.
+The working tree must be clean; a modified generated copy fails the check, because only the workflow on main writes them.
 
 The last one clones HEAD into a temp directory, then installs both plugins into a throwaway `CLAUDE_CONFIG_DIR` and a throwaway `CODEX_HOME`.
 `HOME` is replaced as well, because Codex reads personal skills from `~/.agents/skills`, which `CODEX_HOME` does not cover.

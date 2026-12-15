@@ -37,7 +37,11 @@ from pathlib import Path
 import pytest
 from ruamel.yaml import YAML
 
+from plugin_ci.commands.preview import build_preview
+
 REPO = Path(__file__).resolve().parents[3]
+# Derived manifests are read from the Plugin Preview, which holds what this branch would publish.
+PREVIEW = build_preview(REPO)
 
 # --- The observed caps -----------------------------------------------------
 # "Skill 'skills/gooddocs': field 'description' in SKILL.md must be at most
@@ -99,7 +103,7 @@ def canonical_skills() -> list[Path]:
 
 
 def plugin_manifests() -> list[Path]:
-    return sorted((REPO / "plugins").glob("*/.*-plugin/plugin.json"))
+    return sorted((PREVIEW / "plugins").glob("*/.*-plugin/plugin.json"))
 
 
 def vendored_copies() -> list[Path]:
@@ -110,7 +114,7 @@ def vendored_copies() -> list[Path]:
 SKILLS = canonical_skills()
 SKILL_IDS = [p.name for p in SKILLS]
 MANIFESTS = plugin_manifests()
-MANIFEST_IDS = [str(p.relative_to(REPO / "plugins")) for p in MANIFESTS]
+MANIFEST_IDS = [str(p.relative_to(PREVIEW / "plugins")) for p in MANIFESTS]
 VENDORED = vendored_copies()
 VENDORED_IDS = [f"{p.parent.parent.name}/{p.name}" for p in VENDORED]
 
@@ -164,7 +168,7 @@ def test_plugin_description_within_cap(manifest: Path) -> None:
     carry the same description, so all four had to be fixed."""
     n = len(json.loads(manifest.read_text(encoding="utf-8")).get("description", ""))
     assert n <= PLUGIN_DESCRIPTION_CAP, (
-        f"{manifest.relative_to(REPO)} description is {n} chars, over the cap by {n - PLUGIN_DESCRIPTION_CAP}"
+        f"{manifest.relative_to(PREVIEW)} description is {n} chars, over the cap by {n - PLUGIN_DESCRIPTION_CAP}"
     )
 
 

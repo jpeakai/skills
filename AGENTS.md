@@ -17,7 +17,7 @@
 
 - Edit canonical skills in `skills/` and canonical hooks in `hooks/`.
   Declare plugin membership in `plugins/composition.yaml`.
-  Run `make fix` to validate generated copies locally; omit those copies from feature PRs.
+  `plugin-ci validate` checks generated copies in a Plugin Preview under `tmp/`; local commands never write them.
   The main-branch publication workflow commits generated plugin updates before tagging.
 - Never hand-edit `plugins/*/skills/` or `plugins/*/hooks/`.
   Edit a plugin's version and description only in `plugins/<plugin>/plugin.json`.
@@ -58,7 +58,7 @@
   `make docs-ci` includes every canonical skill README and checks Mermaid parsing, complexity and contrast.
   `make docs-changed` runs the full checks on every Markdown file the branch changes, so a touched file is fixed whole.
 - Run the affected skill's `scripts/Makefile` gate when changing its executable code.
-- `make ci` expects committed authored files and permits regenerated plugin changes.
+- `make ci` expects a clean working tree and fails when generated plugin copies are modified.
   During uncommitted work, run its applicable component checks and report their actual results.
 - Before the first commit in a cloud session, rename an assigned `claude/*` branch to the [ticketing convention](docs/TICKETING.md#works-in-progress-wip).
   This rule is the maintainer's standing permission to push to the renamed branch instead of the assigned one.

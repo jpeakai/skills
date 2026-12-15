@@ -18,5 +18,5 @@ def dispatch(args: argparse.Namespace, root: Path) -> int:
     if args.command == "commit":
         plugin_mirrors.commit_mirrors(root, args.push)
     else:
-        plugin_mirrors.check_worktree(root)
+        plugin_mirrors.require_clean(root)
     return 0

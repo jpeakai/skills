@@ -79,17 +79,22 @@ def test_authored_changes_are_rejected(repo: Path, path: str) -> None:
     assert run(repo, "diff", "--cached", "--name-only") == ""
 
 
-def test_check_allows_uncommitted_generated_output(repo: Path) -> None:
-    (repo / "plugins/example/skills/example/SKILL.md").write_text("new\n")
+def test_check_rejects_uncommitted_generated_output(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert invoke(repo, "check-worktree") == 0
+    (repo / "plugins/example/skills/example/SKILL.md").write_text("new\n")
+    assert invoke(repo, "check-worktree") == 1
+    assert "only the workflow on main writes them" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("derived", DERIVED)
-def test_derived_manifests_are_generated_output(repo: Path, derived: str) -> None:
+def test_derived_manifests_are_generated_output(repo: Path, derived: str, capsys: pytest.CaptureFixture[str]) -> None:
     manifest = repo / "plugins/example" / derived
     manifest.parent.mkdir()
     manifest.write_text('{\n  "version": "1.1.0"\n}\n')
-    assert invoke(repo, "check-worktree") == 0
+    assert invoke(repo, "check-worktree") == 1
+    assert "Generated plugin copies" in capsys.readouterr().err
+    assert invoke(repo, "commit") == 0
+    assert run(repo, "status", "--porcelain") == ""
 
 
 def test_existing_staged_changes_are_never_committed(repo: Path) -> None:
@@ -154,6 +159,8 @@ def test_workflow_validates_before_publishing_and_tags_the_sync_commit() -> None
     assert not any(step.get("continue-on-error") for step in steps)
     pull_request = workflow["jobs"]["validate"]
     assert pull_request["if"] == "github.event_name == 'pull_request'"
+    # A pull request validates the Plugin Preview and never writes generated copies.
+    assert not any("plugin-ci sync" in step.get("run", "") for step in pull_request["steps"])
     assert not any("push" in step.get("run", "") for step in pull_request["steps"])
 
 
@@ -179,7 +186,6 @@ def test_source_only_change_is_published_before_the_release_tag(repo: Path) -> N
         check=True,
         capture_output=True,
     )
-    assert invoke(repo, "check-worktree") == 0
     assert invoke(repo, "commit", "--push") == 0
     subprocess.run(
         [sys.executable, "-m", "plugin_ci", "--project-dir", str(repo), "tag", "--push"],

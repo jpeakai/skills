@@ -79,12 +79,9 @@ sequenceDiagram
         U->>U: Make Python 3.12 available and enable dependency caching
         Note over U: Cache dependency globs include uv.lock and tools/plugin-ci/uv.lock
         R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
-        R->>S: uv run --locked --project tools/plugin-ci plugin-ci sync
-        S->>S: Read composition and canonical skill and hook sources
-        S->>G: Rebuild generated mirrors and remove stale mirrored entries
-        S-->>R: Generation status
         R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
-        V->>G: Check mirror freshness and package contracts
+        V->>G: Copy sources and plugins into tmp/plugin-preview
+        V->>V: Sync the preview, then check its package contracts
         V-->>R: Exit status and findings
         R->>T: uv run --locked --project tools/plugin-ci pytest<br/>-c tools/plugin-ci/pyproject.toml tools/plugin-ci/tests
         T->>T: Run Plugin CI Tool and publication contract tests
@@ -108,7 +105,7 @@ sequenceDiagram
         S->>G: Synchronise generated skill and hook trees
         S-->>R: Generation status
         R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
-        V->>G: Validate generated package contracts and freshness
+        V->>G: Validate a preview copied from the synced checkout
         V-->>R: Validation exit status
         R->>T: uv run --locked --project tools/plugin-ci pytest<br/>-c tools/plugin-ci/pyproject.toml tools/plugin-ci/tests
         T->>T: Exercise Plugin CI Tool and publication contracts

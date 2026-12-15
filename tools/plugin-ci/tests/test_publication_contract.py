@@ -40,7 +40,7 @@ from ruamel.yaml import YAML
 from plugin_ci.commands.preview import build_preview
 
 REPO = Path(__file__).resolve().parents[3]
-# Derived manifests are read from the Plugin Preview, which holds what this branch would publish.
+# Derived manifests are read from the plugin preview, which holds what this branch would publish.
 PREVIEW = build_preview(REPO)
 
 # --- The observed caps -----------------------------------------------------

@@ -17,7 +17,7 @@
 
 - Edit canonical skills in `skills/` and canonical hooks in `hooks/`.
   Declare plugin membership in `plugins/composition.yaml`.
-  `plugin-ci validate` checks generated copies in a Plugin Preview under `tmp/`; local commands never write them.
+  `plugin-ci validate` checks generated copies in a plugin preview under `tmp/`; local commands never write them.
   The main-branch publication workflow commits generated plugin updates before tagging.
 - Never hand-edit `plugins/*/skills/` or `plugins/*/hooks/`.
   Edit a plugin's version and description only in `plugins/<plugin>/plugin.json`.

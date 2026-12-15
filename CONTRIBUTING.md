@@ -15,7 +15,7 @@ Skill executables declare their own dependencies and run independently of the re
 
 Edit canonical files under `skills/` or `hooks/`.
 Change plugin membership in [plugins/composition.yaml](plugins/composition.yaml).
-`plugin-ci validate` builds the generated plugin copies in a Plugin Preview under `tmp/plugin-preview` and checks them there.
+`plugin-ci validate` builds the generated plugin copies in a plugin preview under `tmp/plugin-preview` and checks them there.
 Local commands never write those copies, so the working tree stays clean for `git worktree remove`.
 Run `make clean` to delete what local checks leave in `tmp/`; it keeps `tmp/_archived/`.
 

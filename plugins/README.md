@@ -186,7 +186,7 @@ make ci           # clean working tree, plugins checked in tmp/plugin-preview
 make harness-ci   # real install into both harnesses
 ```
 
-`make ci` validates a Plugin Preview under `tmp/plugin-preview` and never writes `plugins/`.
+`make ci` validates a plugin preview under `tmp/plugin-preview` and never writes `plugins/`.
 The working tree must be clean; a modified generated copy fails the check, because only the workflow on main writes them.
 
 The last one clones HEAD into a temp directory, then installs both plugins into a throwaway `CLAUDE_CONFIG_DIR` and a throwaway `CODEX_HOME`.

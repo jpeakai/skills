@@ -1,7 +1,12 @@
 # Plugin publication workflow
 
 [`tag-plugin-versions.yml`](tag-plugin-versions.yml) validates generated plugin packages on pull requests and publishes generated mirrors and version tags from `main`.
-Canonical sources are `skills/`, `hooks/` and [`plugins/composition.yaml`](../../plugins/composition.yaml).
+Canonical sources are:
+
+- `skills/`
+- `hooks/`
+- [`plugins/composition.yaml`](../../plugins/composition.yaml)
+
 Generated mirrors live under `plugins/<plugin>/skills/` and `plugins/<plugin>/hooks/`.
 
 ## Triggers and routing
@@ -13,14 +18,17 @@ Generated mirrors live under `plugins/<plugin>/skills/` and `plugins/<plugin>/ho
 | Manual dispatch on `main` | Skipped | Runs with repository contents write access |
 | Manual dispatch on another ref | Skipped | Skipped |
 
-The workflow grants `contents: read` by default. Only the publication job overrides this with `contents: write`.
+The workflow grants `contents: read` by default.
+Only the publication job overrides this with `contents: write`.
 Both jobs use `ubuntu-latest`.
+
 Concurrency groups are `plugin-publication-<pull-request-number>` for pull requests and `plugin-publication-main` for publication.
-`cancel-in-progress: false` keeps the running job active. GitHub can replace an older pending run in the same group, so not every queued run is retained.
+`cancel-in-progress: false` keeps the running job active.
+GitHub can replace an older pending run in the same group, so not every queued run is retained.
 
 ## Workflow overview
 
-Pull requests prove that canonical sources generate valid plugins.
+Pull requests prove that canonical sources generate valid plugins, by checking a plugin preview under `tmp/plugin-preview`.
 Publication on `main` repeats those checks, commits generated mirrors, then creates missing version tags.
 
 ```mermaid
@@ -33,7 +41,7 @@ sequenceDiagram
     participant O as origin repository
     E->>A: Pull request, push to main, or manual dispatch
     alt Pull request
-        A->>C: Build mirrors, validate packages and run tests
+        A->>C: Validate a plugin preview and run tests
         C-->>A: Pass or fail with read-only repository access
     else Main publication
         A->>C: Check out current main, build, validate and test
@@ -46,12 +54,10 @@ sequenceDiagram
     end
 ```
 
-<details>
-<summary>Complete validation and publication sequence</summary>
+### Pull request validation sequence
 
-### Detailed workflow sequence
-
-Blue participant boxes identify workflow components. Amber notes identify constraints and decisions.
+Blue participant boxes identify workflow components.
+Amber notes identify constraints and decisions.
 Message colours follow the reader's GitHub theme.
 
 ```mermaid
@@ -62,7 +68,6 @@ sequenceDiagram
     participant A as Actions scheduler
     participant R as Ubuntu runner
     participant U as setup-uv and uv
-    participant S as Mirror synchroniser
     participant V as Plugin validator
     participant T as Pytest
     participant G as Local Git checkout
@@ -91,71 +96,88 @@ sequenceDiagram
         T-->>R: Root test exit status
         R-->>A: Job result
         Note over R,O: No generated commit or tag push occurs on pull requests
-    else Non-PR event on refs/heads/main
-        A->>R: Start tag job with contents write
-        R->>O: actions/checkout@v7.0.1, ref main, full history and tags
-        O-->>G: Current main checkout and existing tags
-        Note over G,O: Checkout explicitly selects main, not a queued event's SHA
-        R->>U: astral-sh/setup-uv@v10.3.3
-        U->>U: Make Python 3.12 available and enable root and Tool lockfile caching
-        R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
-        R->>G: Set github-actions bot name and email
-        R->>S: uv run --locked --project tools/plugin-ci plugin-ci sync
-        S->>S: Load plugin composition
-        S->>G: Synchronise generated skill and hook trees
-        S-->>R: Generation status
-        R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
-        V->>G: Validate a preview copied from the synced checkout
-        V-->>R: Validation exit status
-        R->>T: uv run --locked --project tools/plugin-ci pytest<br/>-c tools/plugin-ci/pyproject.toml tools/plugin-ci/tests
-        T->>T: Exercise Plugin CI Tool and publication contracts
-        T-->>R: Tool test exit status
-        R->>T: uv run --locked pytest
-        T->>T: Run root hook tests with root configuration
-        T-->>R: Root test exit status
-        Note over R,T: Any failing step prevents subsequent publication steps
-        R->>G: uv run --locked --project tools/plugin-ci plugin-ci commit --push
-        G->>G: Require branch main and an empty staging index
-        G->>G: Collect staged, unstaged and untracked paths
-        G->>G: Reject changes outside generated skill and hook trees
-        alt Generated paths changed
-            G->>G: Stage generated paths including deletions
-            G->>G: Commit chore: sync generated plugin mirrors
-            Note over G: Commit uses --no-gpg-sign
-        else Generated mirrors already match
-            G-->>R: Report no generated changes to commit
-        end
-        G->>O: Push HEAD to refs/heads/main without force
-        alt Push rejected or fails
-            O-->>R: Failure stops job before tagging
-        else Push succeeds
-            O-->>G: main contains the generated snapshot
-            R->>G: uv run --locked --project tools/plugin-ci plugin-ci tag --push
-            G->>G: Read each plugins/*/.claude-plugin/plugin.json
-            loop Each plugin manifest
-                G->>G: Strip jpai- prefix and form plugin/vVERSION
-                G->>G: Check whether refs/tags/plugin/vVERSION exists
-                alt Tag already exists
-                    G->>G: Preserve existing tag without moving it
-                else Tag missing
-                    G->>G: Queue release tag for current HEAD
-                end
-            end
-            alt At least one tag missing
-                G->>G: Create all missing annotated tags locally
-                G->>O: Push explicit refs for the newly created tags
-                O-->>R: Tag push result
-            else All versions already tagged
-                G-->>R: Report every plugin version already tagged
-            end
-        end
-        R-->>A: Publication job result
+    else Push or dispatch on main
+        A->>R: Start the publication job, shown in the next sequence
     else Manual dispatch on another ref
         A-->>E: Both jobs skipped by their conditions
     end
 ```
 
-</details>
+### Main publication sequence
+
+The publication job runs on a push to `main` or a manual dispatch on `main`.
+
+```mermaid
+%%{init: {"themeVariables": {"actorBkg": "#dbeafe", "actorBorder": "#1e40af", "actorTextColor": "#1e293b", "noteBkgColor": "#fef3c7", "noteBorderColor": "#92400e", "noteTextColor": "#1e293b", "activationBkgColor": "#dbeafe", "activationBorderColor": "#1e40af", "labelBoxBkgColor": "#dbeafe", "labelBoxBorderColor": "#64748b", "labelTextColor": "#1e293b"}}}%%
+sequenceDiagram
+    autonumber
+    participant A as Actions scheduler
+    participant R as Ubuntu runner
+    participant U as setup-uv and uv
+    participant S as Mirror synchroniser
+    participant V as Plugin validator
+    participant T as Pytest
+    participant G as Local Git checkout
+    participant O as origin repository
+    A->>R: Start tag job with contents write
+    R->>O: actions/checkout@v7.0.1, ref main, full history and tags
+    O-->>G: Current main checkout and existing tags
+    Note over G,O: Checkout explicitly selects main, not a queued event's SHA
+    R->>U: astral-sh/setup-uv@v10.3.3
+    U->>U: Make Python 3.12 available and enable root and Tool lockfile caching
+    R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
+    R->>G: Set github-actions bot name and email
+    R->>S: uv run --locked --project tools/plugin-ci plugin-ci sync
+    S->>S: Load plugin composition
+    S->>G: Synchronise generated skill and hook trees
+    S-->>R: Generation status
+    R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
+    V->>G: Validate a preview copied from the synced checkout
+    V-->>R: Validation exit status
+    R->>T: uv run --locked --project tools/plugin-ci pytest<br/>-c tools/plugin-ci/pyproject.toml tools/plugin-ci/tests
+    T->>T: Exercise Plugin CI Tool and publication contracts
+    T-->>R: Tool test exit status
+    R->>T: uv run --locked pytest
+    T->>T: Run root hook tests with root configuration
+    T-->>R: Root test exit status
+    Note over R,T: Any failing step prevents subsequent publication steps
+    R->>G: uv run --locked --project tools/plugin-ci plugin-ci commit --push
+    G->>G: Require branch main and an empty staging index
+    G->>G: Collect staged, unstaged and untracked paths
+    G->>G: Reject changes outside generated skill and hook trees
+    alt Generated paths changed
+        G->>G: Stage generated paths including deletions
+        G->>G: Commit chore: sync generated plugin mirrors
+        Note over G: Commit uses --no-gpg-sign
+    else Generated mirrors already match
+        G-->>R: Report no generated changes to commit
+    end
+    G->>O: Push HEAD to refs/heads/main without force
+    alt Push rejected or fails
+        O-->>R: Failure stops job before tagging
+    else Push succeeds
+        O-->>G: main contains the generated snapshot
+        R->>G: uv run --locked --project tools/plugin-ci plugin-ci tag --push
+        G->>G: Read each plugins/*/.claude-plugin/plugin.json
+        loop Each plugin manifest
+            G->>G: Strip jpai- prefix and form plugin/vVERSION
+            G->>G: Check whether refs/tags/plugin/vVERSION exists
+            alt Tag already exists
+                G->>G: Preserve existing tag without moving it
+            else Tag missing
+                G->>G: Queue release tag for current HEAD
+            end
+        end
+        alt At least one tag missing
+            G->>G: Create all missing annotated tags locally
+            G->>O: Push explicit refs for the newly created tags
+            O-->>R: Tag push result
+        else All versions already tagged
+            G-->>R: Report every plugin version already tagged
+        end
+    end
+    R-->>A: Publication job result
+```
 
 ## Generation and validation contracts
 
@@ -177,7 +199,8 @@ It refuses another branch, a pre-populated index or unrelated dirty files.
 The push also runs when no generated commit was necessary.
 A concurrent update to remote `main` can reject the normal push; the helper does not force-push, rebase or retry.
 
-Version tags derive from the Claude plugin manifests. For example, `jpai-essentials` version `1.2.3` produces `essentials/v1.2.3`.
+Version tags derive from the Claude plugin manifests.
+For example, `jpai-essentials` version `1.2.3` produces `essentials/v1.2.3`.
 Missing tags are annotated and target the checked-out HEAD after any generated commit.
 Existing tags are immutable under this helper: it skips their names without retargeting them or comparing their commits.
 Version numbers must therefore be updated explicitly in the authored manifest change when a new release tag is needed.
@@ -193,8 +216,9 @@ This workflow publishes Git commits and tags; it does not create GitHub Releases
 ## Maintenance
 
 Keep this sequence aligned with the workflow YAML and the invoked helpers when commands, guards, permissions or publication order change.
-Use the root contribution checks for documentation. For this deliberately detailed diagram, run the Mermaid parse and contrast policies with the complexity rule disabled:
+Use the root contribution checks for documentation.
+Each job has its own sequence, so every diagram passes the complexity rule:
 
 ```sh
-bunx @jpeakai/remark-lint-slopstopper --mermaid-only --disable-rule complexity-visual-score-acceptable-exceeded .github/workflows/README.md
+bunx @jpeakai/remark-lint-slopstopper .github/workflows/README.md
 ```

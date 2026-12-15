@@ -296,7 +296,7 @@ def check_marketplaces(rep: Report, repo: Path) -> None:
 
 
 def validate(repo: Path) -> int:
-    """Validate the Plugin Preview, so feature branches never write generated copies."""
+    """Validate the plugin preview, so feature branches never write generated copies."""
     return check_layout(build_preview(repo))
 
 

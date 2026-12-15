@@ -1,4 +1,4 @@
-"""Build the Plugin Preview: generated plugins checked outside the working tree."""
+"""Build the plugin preview: generated plugins checked outside the working tree."""
 
 from __future__ import annotations
 

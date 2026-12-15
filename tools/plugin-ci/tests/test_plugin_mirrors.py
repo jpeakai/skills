@@ -159,7 +159,7 @@ def test_workflow_validates_before_publishing_and_tags_the_sync_commit() -> None
     assert not any(step.get("continue-on-error") for step in steps)
     pull_request = workflow["jobs"]["validate"]
     assert pull_request["if"] == "github.event_name == 'pull_request'"
-    # A pull request validates the Plugin Preview and never writes generated copies.
+    # A pull request validates the plugin preview and never writes generated copies.
     assert not any("plugin-ci sync" in step.get("run", "") for step in pull_request["steps"])
     assert not any("push" in step.get("run", "") for step in pull_request["steps"])
 

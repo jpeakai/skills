@@ -2,7 +2,11 @@
 
 Load on first use during **write** and **restructure**.
 This is the sentence-level companion to [`lenses.md`](lenses.md) and [`slop_smells.md`](slop_smells.md).
-Lenses set the page's structure and register; slop smells say what to prune; this file governs how each **sentence** reads.
+The three files split the work:
+
+- lenses set the page's structure and register;
+- slop smells say what to prune;
+- this file governs how each **sentence** reads.
 
 Every rule here serves one of two readers:
 
@@ -12,15 +16,22 @@ Every rule here serves one of two readers:
 A sentence that works for those two works for a native reader as well.
 Clarity for the hardest case is clarity for everyone.
 
-> **Scope by mode.** In **write** mode, apply this file in full.
-> In **restructure** mode, apply only the meaning-preserving subset: remove em-dashes, correct spelling to Australian English, fix a non-inclusive term, and split one over-long sentence whose claim is unchanged.
-> Any rewrite that alters a claim is a mode switch the user must see (ADR-5), not a drive-by edit.
+> **Scope by mode:** in **write** mode, apply this file in full.
+> In **restructure** mode, apply only the meaning-preserving subset:
+>
+> - remove em-dashes;
+> - correct spelling to Australian English;
+> - fix a non-inclusive term;
+> - split one over-long sentence whose claim is unchanged.
+>
+> Any rewrite that alters a claim is a mode switch the user must see (GDADR-005), not a drive-by edit.
 
 ## Detection is tooling-agnostic
 
 This file states **what** to look for, never **which command** finds it.
 Prose tooling is an evolving space, and naming a specific `grep` here would bake in one assumed path and constrain the running model prematurely.
-When a rule below says "find X", the agent picks the fittest available mechanism for the environment (a search tool, a linter, a script, or a read), and reports what it used.
+When a rule below says "find X", the agent picks the fittest available mechanism for the environment.
+That may be a search tool, a linter, a script, or a read, and the agent reports what it used.
 The requirement is the finding, not the tool.
 
 ## Part 1: The non-negotiable mechanics
@@ -31,7 +42,7 @@ A doc that breaks one is not done.
 ### No em-dash. Ever.
 
 The em-dash `—` (U+2014) is banned in all authored prose.
-It is the most recognisable AI-authorship tell, and it manufactures the exact smell the slop catalogue exists to prune (see `slop_smells.md` S4, and AGENTS.md ADR-13).
+It is the most recognisable AI-authorship tell, and it manufactures the exact smell the slop catalogue exists to prune (see `slop_smells.md` S4, and AGENTS.md GDADR-013).
 Use a comma, a colon, parentheses, or split the sentence in two.
 An en-dash `–` in a genuine numeric range (`1.6–1.11`, `pp. 4–9`) stays legitimate.
 
@@ -39,7 +50,8 @@ An en-dash `–` in a genuine numeric range (`1.6–1.11`, `pp. 4–9`) stays le
 
 Use Australian spelling everywhere: "organise", "modernise", "prioritise", "colour", "labour", "licence" (noun), "judgement".
 Never the US forms ("organize", "color", "labor", "judgment").
-When the doc names a real API, config key, or third-party term that ships US spelling (`color: #fff`, `Authorization` header, `LICENSE` file), keep that identifier verbatim: it is a name, not prose.
+A doc may name a real API, config key, or third-party term that ships US spelling, such as a `color` property or a `LICENSE` file.
+Keep that identifier verbatim: it is a name, not prose.
 Spelling discipline applies to the words you write, not to the symbols you quote.
 
 ### One sentence per line; never wrap mid-sentence
@@ -60,8 +72,8 @@ The semicolon survives only where two clauses genuinely need joining, and even t
 
 Two patterns are banned because they read as machine cadence:
 
-- **The contrastive flourish**: "That's not X.
-  That's Y." Write the plain statement instead.
+- **The contrastive flourish**: "That's not X. That's Y."
+  Write the plain statement instead.
 - **Consecutive very short sentences** that restate the same idea in different words.
   Say it once.
 
@@ -72,7 +84,8 @@ Two patterns are banned because they read as machine cadence:
 Long sentences with many clauses are hard for ESL readers and painful for translators.
 Where a sentence resists shortening, convert it to a bullet list or a table.
 
-**The target is clause count, not word count.** A single long sentence with three subordinate clauses is worse than three short sentences that together run longer.
+**The target is clause count, not word count.**
+A single long sentence with three subordinate clauses is worse than three short sentences that together run longer.
 The inequality to remember: (fewer clauses + more sentences) beats (more clauses + fewer sentences).
 Dense multi-clause sentences are harder to mentally unpack, which raises complexity for every reader and reduces accessibility for ESL readers and translators.
 Consider:
@@ -81,7 +94,11 @@ Consider:
 > A human reviews and refines them before anything moves forward.
 > Approved test cases go to manual execution or feed into test-code generation.
 
-> **Avoid** (37 words, 1 sentence): An AI agent reads user stories, requirements, and code changes and generates structured test cases so a human can review and refine before anything moves forward to manual execution or to feed directly into test-code generation.
+> **Avoid** (37 words, 1 sentence):
+>
+> ```text
+> An AI agent reads user stories, requirements, and code changes and generates structured test cases so a human can review and refine before anything moves forward to manual execution or to feed directly into test-code generation.
+> ```
 
 The shorter-reading version is the one with more words.
 Break the clause chain.
@@ -113,7 +130,17 @@ Avoid "to be" and "to have" where a stronger verb exists.
 | Please | (delete) |
 | You should / you must | (delete, or use the imperative) |
 
-Words to cut wherever they add nothing: *even, just, simply, so, then, very, own, actually*.
+Words to cut wherever they add nothing:
+
+- *even*
+- *just*
+- *simply*
+- *so*
+- *then*
+- *very*
+- *own*
+- *actually*
+
 Prefer the present tense over *will / 'll / would*.
 
 ## Part 3: Write for ESL readers and translators
@@ -121,13 +148,18 @@ Prefer the present tense over *will / 'll / would*.
 The rules above already help.
 These add to them.
 
-- **Complete sentences over fragments.** A fragment forces the reader to reconstruct the missing part.
-- **Keep modifiers next to what they modify.** Watch "only" closely: "only the admin can delete" and "the admin can only delete" say different things.
-- **Resolve `-ing` and `-ed` ambiguity.** A word like "running" or "cached" can be a verb, an adjective, or a noun, and the ESL reader must work out which.
+- **Complete sentences over fragments.**
+  A fragment forces the reader to reconstruct the missing part.
+- **Keep modifiers next to what they modify.**
+  Watch "only" closely: "only the admin can delete" and "the admin can only delete" say different things.
+- **Resolve `-ing` and `-ed` ambiguity.**
+  A word like "running" or "cached" can be a verb, an adjective, or a noun, and the ESL reader must work out which.
   A determiner usually fixes it: "the running process", "a cached response".
   Keep the gerund for titles ("Getting Started"); avoid it in running text where an alternative exists.
-- **Avoid slang, idioms, and colloquialisms.** They do not translate and they confuse.
-- **Include the business outcome when explaining a technical decision.** State what the choice bought, not only what was done.
+- **Avoid slang, idioms, and colloquialisms.**
+  They do not translate and they confuse.
+- **Include the business outcome when explaining a technical decision.**
+  State what the choice bought, not only what was done.
   "We used autoscaling to hold response times during peak load" beats "We used autoscaling".
 
 ### Evaluate ESL and translator readability (not just assert it)
@@ -136,11 +168,19 @@ These add to them.
 Make it an evaluable step, not an adjective in a checklist.
 Use concrete, tool-agnostic methods, cheapest first; pick the one that fits the environment and report which you used.
 
-1. **Proxy metrics (deterministic).** Count what a rule already bounds: sentence length (about 25 words or fewer), one main clause per sentence where possible, and a reading-grade target (aim for roughly grade 8 to 10) from any readability measure.
+1. **Proxy metrics (deterministic).**
    Confirm one term per concept and one concept per term.
-2. **Round-trip translation (optional; the translator-specific check).** Translate the passage to another language and back to English with any available translator, then compare.
+   Count what a rule already bounds:
+
+   - sentence length, about 25 words or fewer;
+   - one main clause per sentence where possible;
+   - a reading grade of roughly 8 to 10, from any readability measure.
+2. **Round-trip translation (optional; the translator-specific check).**
+   Translate the passage to another language and back to English with any available translator, then compare.
    Idioms, tangled clauses, and ambiguous `-ing`/`-ed` words break in the round trip; if the back-translation drifts or confuses, rewrite the source.
-   This check is **blind to register and punctuation** (a translator normalises an em-dash away, and universal metaphors survive), so it never replaces Method A or the rubric.
+   This check is **blind to register and punctuation**, so it never replaces Method A or the rubric.
+   A translator normalises an em-dash away, and universal metaphors survive.
+
    Scale the effort to the rigour you want, and default to fast and cheap:
    - **Default (cheap):** skip it when the proxy-metric and rubric checks are clean, or run **one** diverse pivot.
      A single distant pivot already catches blatant problems.
@@ -150,7 +190,8 @@ Use concrete, tool-agnostic methods, cheapest first; pick the one that fits the 
    - **Deep (broad council):** add more distant languages (for example Japanese, Russian, Spanish) only when the user asks for thorough multilingual accessibility.
      Russian is weak at exposing nesting, so it does not replace German.
      Cost rises with each pivot, so run the broad council on request.
-3. **Read from the reader's seat.** A reviewer (person or model) reads as an ESL reader and flags any sentence that needs a second pass to parse.
+3. **Read from the reader's seat.**
+   A reviewer (person or model) reads as an ESL reader and flags any sentence that needs a second pass to parse.
    The Part 2 and Part 3 rules become the rubric, which turns the read into a repeatable score.
 
 ## Part 4: Inclusive language and content
@@ -181,7 +222,8 @@ Do not hunt for fresh, more interesting ways to say the same thing.
 Choose one term for a concept, define it on first use, and use that exact term every time.
 Synonym variety reads as style to a native skimmer and as a new concept to a translator.
 
-**Disambiguate with determiners where a word could confuse.** Many words carry two meanings.
+**Disambiguate with determiners where a word could confuse.**
+Many words carry two meanings.
 Add a small clarifying word rather than leaving the reading to chance:
 
 - "run the job" (execute) vs "the current run of the job" (one execution).
@@ -191,7 +233,7 @@ Add a small clarifying word rather than leaving the reading to chance:
 - "state" (status) vs "state" (Terraform file).
   Write "the resource's state" vs "the Terraform state file".
 
-The determiner (`this`, `each`, `the <noun>`, a possessive) is cheap and it removes a whole class of misreadings.
+A determiner such as `this` or a possessive is cheap, and it removes a whole class of misreadings.
 Prefer adding one clarifying word over trusting the reader to infer the sense.
 
 ## The write-mode checklist
@@ -213,7 +255,9 @@ Prefer adding one clarifying word over trusting the reader to infer the sense.
 ### ESL/translator evaluation (auditable checks)
 
 Run and record which methods you used.
-Method A is the free deterministic pre-filter; Method D is the primary check; round-trip is a confirmatory pass for ambiguity and terminology (and is blind to punctuation, so it never runs alone).
+Method A is the free deterministic pre-filter, and Method D is the primary check.
+Round-trip is a confirmatory pass for ambiguity and terminology.
+It is blind to punctuation, so it never runs alone.
 
 ```text
 Method A, proxy metrics (deterministic gate; a tripped box fails the passage):
@@ -231,4 +275,5 @@ item fails the passage):
 ```
 
 Method A catches sentence *shape* and nothing semantic; it passes short idioms and ambiguity.
-Method D covers all five defect classes at low cost, but D1 and D3 are judgement calls, so pin them to a fixed reader band (for example CEFR B1) when the result must be repeatable.
+Method D covers all five defect classes at low cost, but D1 and D3 are judgement calls.
+When the result must be repeatable, pin them to a fixed reader band, for example CEFR B1.

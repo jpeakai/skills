@@ -20,7 +20,12 @@ Wrap a standalone `.mmd` diagram in a Mermaid fence before linting it.
 `--fix` applies verified prose edits; it does not repair diagrams.
 Review edits and fix remaining findings manually.
 
-JSON output is an object with a `files` array; each file contains `path`, `fixes` and `messages`.
+JSON output is an object with a `files` array; each file contains:
+
+- `path`
+- `fixes`
+- `messages`
+
 Exit 0 is clean, 1 means findings remain, and 2 means an argument, configuration, input or processing error.
 
 ## Profile selection
@@ -31,10 +36,11 @@ Read the [theming guide](color_theming.md) before choosing categories, shades, c
 ## Canvas configuration
 
 The CLI uses GitHub's light and dark canvases by default.
-For a profile-backed companion, install the skill's locked dependencies and emit native remark configuration:
+For a profile-backed companion, install the skill's locked dependencies, update the lint to its latest release, and emit native remark configuration:
 
 ```bash
 bun install --cwd {SKILLS_ROOT}/mermaidjs-diagrams/scripts --frozen-lockfile
+bun update --cwd {SKILLS_ROOT}/mermaidjs-diagrams/scripts --no-save @jpeakai/remark-lint-slopstopper
 mkdir -p tmp/diagrams
 bun run {SKILLS_ROOT}/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/diagrams/lint-config.json
@@ -47,7 +53,12 @@ The compiler resolves colors from source and configured canvases; external rende
 
 The CLI also runs its built-in policies on GitHub's canvas, so a finding on either canvas fails the audit.
 
-Slopstopper has no `--profile`, `--canvas-light` or `--canvas-dark` flags.
+Slopstopper has none of these flags:
+
+- `--profile`
+- `--canvas-light`
+- `--canvas-dark`
+
 Its `viewer: "mkdocs-material"` option, with measured `host` colours, models Material's stylesheet; nothing auto-detects a host.
 It does not certify node border contrast.
 Its Mermaid policies check parseability, modeled text and connector contrast, and visual complexity.

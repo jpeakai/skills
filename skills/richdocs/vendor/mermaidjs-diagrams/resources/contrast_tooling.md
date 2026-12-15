@@ -31,10 +31,11 @@ Read the [theming guide](color_theming.md) before choosing categories, shades, c
 ## Canvas configuration
 
 The CLI uses GitHub's light and dark canvases by default.
-For a profile-backed companion, install the skill's locked dependencies and emit native remark configuration:
+For a profile-backed companion, install the skill's locked dependencies, update the lint to its latest release, and emit native remark configuration:
 
 ```bash
 bun install --cwd {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts --frozen-lockfile
+bun update --cwd {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts --no-save @jpeakai/remark-lint-slopstopper
 mkdir -p tmp/diagrams
 bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts lint-config --design-profile NAME > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/diagrams/lint-config.json

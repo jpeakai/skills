@@ -35,37 +35,12 @@ In Claude Code:
 /librarian                      # audit the whole repo, get a shelving plan
 /librarian audit docs/          # audit one subtree (dialect still repo-rooted)
 /librarian init                 # bootstrap docs/CONVENTIONS.md from observed practice
-/librarian init standard        # scaffold a named flavour (minimal|standard|rigorous)
+/librarian init standard        # scaffold a named flavour (simple|standard|complex)
 /librarian apply                # execute the approved shelving plan
-/librarian index docs/          # curate queryable YAML siblings for a document set
 ```
 
 The ADR surface's contents (record shape, setup, migration, compliance) belong to the `adr` skill.
 The librarian checks only that the surface exists and is linked, and points at `/adr setup` or `/adr audit`.
-
-Driving the indexer directly (no agent needed):
-
-```sh
-# index one document into a queryable YAML sibling
-bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts docs/guide.md --out docs/guide.yml
-
-# the gate: reconstruct the markdown from the index and fail on any drift
-bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts docs/guide.md --check
-```
-
-`{SKILLS_ROOT}` is the directory holding the installed skill; [`SKILL.md`](SKILL.md) explains how to resolve it.
-
-The escape hatch is querying a whole corpus with `jq`, because `--json` emits the same index:
-
-```sh
-for f in docs/*.md; do
-  bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts "$f" --json
-done > corpus.ndjson
-
-# every fenced code block and its language, with the document it came from
-jq -r '.file as $f | [..|objects|select(.type=="code")]|.[]|"\($f): \(.lang // "none")"' corpus.ndjson
-```
-
 
 ## Architecture
 
@@ -110,16 +85,13 @@ flowchart TD
     A --> S[Shelving plan by severity]
     S --> AP[Apply: git mv + link rewrites]
     D --> I[Init: write CONVENTIONS.md]
-    D --> X[Index: generate YAML siblings]
-    X --> V{Round trip byte-exact?}
-    V -->|yes: record dialect| C
 
     classDef primary fill:#1d4ed8,stroke:#fff,color:#fff
     classDef secondary fill:#f1f5f9,stroke:#64748b,color:#1e293b
     classDef accent fill:#047857,stroke:#fff,color:#fff
-    class D,A,AP,X primary
+    class D,A,AP primary
     class C,O,B,I secondary
-    class L,S,V accent
+    class L,S accent
 ```
 
 </details>
@@ -127,8 +99,6 @@ flowchart TD
 Every mode starts by resolving what "compliant" means for *this* repo.
 A declared `docs/CONVENTIONS.md` dialect beats observed conventions, which beat the researched baseline.
 The skill then audits against document charters and executes only loss-free, history-preserving operations.
-Index mode is the one mode that writes without touching a source document.
-It emits generated siblings and refuses to ship any it cannot reconstruct the original from, byte for byte.
 
 ## Reference
 
@@ -137,37 +107,30 @@ It emits generated siblings and refuses to ship any it cannot reconstruct the or
 - CONTRIBUTING.md shape, including the default pull request size guideline a repo may override: [resources/contributing_template.md](resources/contributing_template.md)
 - Misplacement smell catalog (M1-M10 whole-doc, P1-P8 within-file): [resources/misplacement_smells.md](resources/misplacement_smells.md)
 - docs/CONVENTIONS.md template + bootstrapping guidance: [resources/conventions_template.md](resources/conventions_template.md)
-- Flavour presets (minimal / standard / rigorous) + graduation triggers: [resources/flavours.md](resources/flavours.md)
+- Flavour presets (simple / standard / complex) + graduation triggers: [resources/flavours.md](resources/flavours.md)
 - Visual guide to choosing flavours and reading graduation recommendations: [resources/flavours-diagrammed.md](resources/flavours-diagrammed.md)
-- Machine-readable layouts in general, adoption triggers, output shape and gotchas: [resources/structured_siblings.md](resources/structured_siblings.md)
 - Research citations and counter-evidence (dated): [resources/evidence.md](resources/evidence.md)
 
 Requirements:
 
 - `git`, for history-preserving moves and inbound-link greps.
 - Subagent support, for partial-misplacement reading on large repos.
-- Index mode only: `bun` for the markdown indexer (`make -C {SKILLS_ROOT}/librarian/scripts install`).
 
-No mode makes network calls or uses a paid API, beyond index mode's first-run dependency install.
+No mode makes network calls or uses a paid API.
 Audit and init are cheap.
 Apply mutates source files and should run on a branch.
-Index writes only generated artifacts.
 
 ### Troubleshooting
 
 | Symptom | Cause / fix |
 |---------|-------------|
 | Audit flags a deliberate local layout as wrong | The authority ladder was skipped: a consistently-observed convention outranks the baseline; declare it in `docs/CONVENTIONS.md` to end the argument. |
-| Same finding reappears after you rejected it | The ruling wasn't recorded: rejections belong in `resources/learned/adjudications.md`; add it and audits treat it as decided. |
+| Same finding reappears after you rejected it | The ruling wasn't declared: record the choice in `docs/CONVENTIONS.md`, and the declared dialect wins later audits. |
 | Apply broke inbound links | The rewrite grep missed non-markdown referrers: re-grep the old path/anchors across agent files, configs, and code comments. |
 | Moved section reads as stale/wrong in its new home | Correct behaviour: cargo moves verbatim; run a content-quality pass separately. |
 | `git status` shows delete + add instead of a rename | Move wasn't done with `git mv` (or the file changed too much in the same step): move first, commit, then let other tooling edit. |
 | Audit reports only whole-file findings on a big repo | Partial smells need section-level reading: re-run with subagent fan-out or scope the audit to one subtree at a time. |
 | Init produced dialect lines the maintainer disagrees with | Defaulted lines are marked for veto: edit `docs/CONVENTIONS.md`; the declared dialect wins all future audits. |
-| `--check` reports DIFFERS on a document | The reconstruction doesn't model a construct it uses (setext headings, for example). Report it; never edit the document to suit the tool. |
-| A later audit flags the generated `.yml` files as duplication | The arrangement wasn't recorded: add it and the generated-path glob to `docs/CONVENTIONS.md`, and audits treat them as build artifacts. |
-| `bun: command not found` on index mode | Index mode is the only mode needing bun: install it, or use the other three modes, which are prose-only. |
-| Generated siblings drifted from their sources | Regeneration wasn't wired to a make target: a command someone has to remember is a stale index. |
 | Init leaves no ADR surface | Working as designed: init records the layout and points at `/adr setup`, which writes the surface with its template. |
 
 ## For maintainers

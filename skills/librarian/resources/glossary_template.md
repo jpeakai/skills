@@ -111,8 +111,8 @@ Structural only: none of these judges whether a definition is correct or complet
 
 | Finding | Severity |
 |---|---|
-| Intro missing the same-change currency rule | 🔴 |
-| No relationship diagram | 🟡 |
-| A term with an H2 but no diagram node, or a node with no H2 | 🟡 |
-| Terms not in alphabetical order | 🟡 |
-| Terms defined in a table, list or bold run instead of H2s | 🟡 |
+| Intro missing the same-change currency rule | Error |
+| No relationship diagram | Warning |
+| A term with an H2 but no diagram node, or a node with no H2 | Warning |
+| Terms not in alphabetical order | Warning |
+| Terms defined in a table, list or bold run instead of H2s | Warning |

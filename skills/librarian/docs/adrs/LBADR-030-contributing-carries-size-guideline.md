@@ -25,7 +25,10 @@ Agents sized work themselves, so one ticket could grow into a single pull reques
 
 A "Keep each pull request reviewable" section in CONTRIBUTING.md, over leaving agents to size work themselves.
 `resources/contributing_template.md` supplies it.
-It aims for under 1000 changed lines and under 20 changed files per pull request.
+It aims for under 1000 changed lines and under 20 changed files per pull request as a default.
+
+Repo specific CONTRIBUTING.md may change their taste preference over time.
+We delegate to the latest repo specific convention in CONTRIBUTING.md as the policy to follow.
 
 Planned work over a limit splits into a parent issue with sub-issues.
 They are delivered one pull request at a time, each passing the full gate on its own.
@@ -38,6 +41,7 @@ When agents keep making a judgement the repo never wrote down, give the baseline
 
 #### Unless
 
+We learn of better methods and metrics to constrain what it means to "be reviewable" at scale.
 The repo states its own numbers or units, which are compliant because the limits are rung-3 defaults (LBADR-002).
 Only a missing rule is a structural finding (LBADR-001).
 

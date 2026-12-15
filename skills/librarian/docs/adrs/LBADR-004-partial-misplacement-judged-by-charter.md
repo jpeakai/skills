@@ -36,7 +36,6 @@ No placement verdict stands without a charter to cite.
 #### Unless
 
 A section serves two charters; then both candidates are reported as a question, not a move.
-The user decides, and the ruling is recorded in `learned/` and never re-litigated.
 
 ## Consequences
 

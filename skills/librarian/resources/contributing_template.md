@@ -35,7 +35,7 @@ Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) before writing code.
 ```
 
 Heading names are a suggestion: match a section by what it covers, not by its exact title.
-The `minimal` flavour may fold Setup, Validate and Submit into one screen; the size section still stands on its own.
+The `simple` flavour may fold Setup, Validate and Submit into one screen; the size section still stands on its own.
 
 ## The size guideline
 
@@ -55,5 +55,5 @@ Structural only: none of these judges whether a limit fits the repo or whether i
 
 | Finding | Severity |
 |---|---|
-| No section limiting the size of one pull request | 🟡 |
-| The size section names no limit, or no route for work that exceeds it | 🟡 |
+| No section limiting the size of one pull request | Warning |
+| The size section names no limit, or no route for work that exceeds it | Warning |

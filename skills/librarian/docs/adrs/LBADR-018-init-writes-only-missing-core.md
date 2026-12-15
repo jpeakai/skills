@@ -24,7 +24,7 @@ Each core document comes with "init writes it when missing", so a fixed file cou
 
 Init writing only missing core documents and the reference lines that wire them, over a fixed count of files.
 The core documents are CONVENTIONS.md, the AGENTS.md + CLAUDE.md pair, GLOSSARY.md and CODING_STANDARDS.md.
-A missing ADR surface is pointed at `/adr setup`, never written here (LBADR-024).
+A missing ADR surface is pointed at `/adr setup`, never written here.
 An existing document is never rewritten by init.
 Misplaced content inside one is an apply-mode extract.
 

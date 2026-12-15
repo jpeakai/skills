@@ -25,7 +25,6 @@ The maintainer does not want an eval suite for this skill.
 
 No `evals/` folder, over a case for every axis value.
 Nothing in the development contract, the file map or the extension checklist asks for a case.
-`make -C skills/librarian/scripts ci` stays the skill's gate.
 
 #### Because
 

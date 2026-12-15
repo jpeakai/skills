@@ -141,6 +141,7 @@ Every authored source document must pass Slopstopper before rendering:
 
 ```bash
 bun install --cwd {SKILLS_ROOT}/richdocs/scripts --frozen-lockfile
+bun update --cwd {SKILLS_ROOT}/richdocs/scripts --no-save @jpeakai/remark-lint-slopstopper
 mkdir -p tmp/richdocs
 uv run --no-project {SKILLS_ROOT}/richdocs/scripts/md2html.py SOURCE.md --lint-config > tmp/richdocs/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/richdocs/lint-config.json
@@ -149,7 +150,7 @@ bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/richdocs/lint-confi
 Pass the same profile or theme options to `--lint-config` that the render uses.
 The JSON references the installed native remark plugin and configures the viewer's light/dark diagram surfaces.
 It renders nothing.
-Never pin the lint's version; the viewer pins its own Mermaid release.
+Never pin the lint's version: `bun update --no-save` lifts it past the lockfile to the latest release, and the viewer pins its own Mermaid release.
 The CLI also runs its built-in policies on GitHub's canvas, so a finding on either canvas fails the gate.
 Slopstopper enables recommended Markdown checks and both custom policy groups; no separate prose or Mermaid linter is used.
 Its `--fix` mode edits prose only; review those edits and repair diagrams manually.

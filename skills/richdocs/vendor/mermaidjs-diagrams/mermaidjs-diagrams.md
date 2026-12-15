@@ -82,10 +82,11 @@ The final document audit enables both policy groups.
 Review edits and resolve remaining findings manually.
 Standalone `.mmd` inputs must be wrapped in Mermaid fences in Markdown for this CLI.
 
-For custom canvases, install the skill's locked dependencies and generate native remark configuration:
+For custom canvases, install the skill's locked dependencies, update the lint to its latest release, and generate native remark configuration:
 
 ```bash
 bun install --cwd {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts --frozen-lockfile
+bun update --cwd {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts --no-save @jpeakai/remark-lint-slopstopper
 mkdir -p tmp/diagrams
 bun run {SKILLS_ROOT}/richdocs/vendor/mermaidjs-diagrams/scripts/design_profile.ts lint-config > tmp/diagrams/lint-config.json
 bunx @jpeakai/remark-lint-slopstopper SOURCE.md --config tmp/diagrams/lint-config.json

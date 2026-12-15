@@ -20,7 +20,12 @@ Wrap a standalone `.mmd` diagram in a Mermaid fence before linting it.
 `--fix` applies verified prose edits; it does not repair diagrams.
 Review edits and fix remaining findings manually.
 
-JSON output is an object with a `files` array; each file contains `path`, `fixes` and `messages`.
+JSON output is an object with a `files` array; each file contains:
+
+- `path`
+- `fixes`
+- `messages`
+
 Exit 0 is clean, 1 means findings remain, and 2 means an argument, configuration, input or processing error.
 
 ## Profile selection

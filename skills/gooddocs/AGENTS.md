@@ -11,7 +11,7 @@ Once a human accepts it, the old record moves to `docs/adrs/superseded/` and kee
 ## Development contract
 
 Prose skill + eval suite.
-The prose gate is the external [`@jpeakai/prose-gates`](https://www.npmjs.com/package/@jpeakai/prose-gates) package (ADR-19), so this skill ships no scripts.
+The prose gate is the published [Slopstopper](https://jpeakai.github.io/remark-lint-slopstopper/) linter, run unpinned (ADR-19), so this skill ships no scripts.
 Doc gates before handoff, run from repo root:
 
 ```sh
@@ -19,7 +19,7 @@ bunx @jpeakai/remark-lint-slopstopper --mermaid-only skills/gooddocs/README.md
 uvx --from md-toc md_toc --in-place --no-list-coherence github --header-levels 4 skills/gooddocs/README.md
 ```
 
-Prose-gate rule changes land upstream in [jpeakai/jpai-prose-gates](https://github.com/jpeakai/jpai-prose-gates), then the pinned version in SKILL.md step 1b is bumped.
+Prose-gate rule changes land upstream in [jpeakai/remark-lint-slopstopper](https://github.com/jpeakai/remark-lint-slopstopper), and reach this skill when they publish.
 
 All files ≤ 500 lines (`.claude/rules/claude_skills/index.md`).
 

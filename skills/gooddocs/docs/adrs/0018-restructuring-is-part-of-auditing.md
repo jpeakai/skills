@@ -27,9 +27,9 @@ The variants were an interpunct run, an inline lettered enumeration, a comma-joi
 #### We prefer
 
 Running the structure-smell diagnosis with every audit (step 1c), over leaving it to a separate restructure invocation.
-Prose-gate findings fold into it as `category: structure`.
+Slopstopper findings fold into it as `category: structure`.
 Mechanical shape fixes are applied in the same pass under restructure discipline (claims verbatim).
-Each new disguised-list variant becomes a deterministic PG rule (PG006-PG009 so far), over a remembered judgment call.
+Each new disguised-list variant becomes a deterministic Slopstopper rule, over a remembered judgment call.
 
 #### Because
 
@@ -44,7 +44,7 @@ The work is a whole-doc reshape, which stays a standalone restructure invocation
 
 ### Pros
 
-- The PG family grows one small named check per failure mode.
+- Slopstopper grows one small named rule per failure mode.
 - Template bodies inside markdown-tagged fences are audited recursively so templates meet the same bar.
 
 ### Cons

@@ -27,4 +27,4 @@ A superseded record moves to `superseded/` and keeps its file name; never apply 
 | [ADR-16](0016-jargon-acronyms-are-slop.md) | Jargon acronyms are slop; "BLUF" is banned in favour of plain words | Accepted, 2026-07 |
 | [ADR-17](0017-plain-text-file-is-an-index.md) | The plain-text file is an index too; sentence-per-line, no mid-sentence wraps, no semicolon lists | Accepted, 2026-08 |
 | [ADR-18](0018-restructuring-is-part-of-auditing.md) | Restructuring is part of auditing; disguised lists are a growing rule family | Accepted, 2026-08 |
-| [ADR-19](0019-prose-gate-is-external-package.md) | The prose gate is an external package, not a bundled script | Accepted, 2026-09 |
+| [ADR-19](0019-prose-gate-is-unpinned-slopstopper.md) | The prose gate is Slopstopper, run unpinned | Accepted, 2026-09 |

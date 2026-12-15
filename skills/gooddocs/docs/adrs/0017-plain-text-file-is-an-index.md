@@ -46,8 +46,8 @@ Never; this one is unconditional.
 ### Pros
 
 - Diffs become one-thought-sized.
-- The rules are delivered as `scripts/prose_gates.ts` (mdast-based per the parser research: code and tables exempt by construction).
-- The script runs as audit step 1b with findings at the `confirmed-by-execution` tier.
+- Slopstopper enforces the rules (ADR-19); it parses the Markdown, so code and tables are exempt.
+- It runs as audit step 1b, with findings at the `confirmed-by-execution` tier.
 
 ### Cons
 

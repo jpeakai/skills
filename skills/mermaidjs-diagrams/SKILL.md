@@ -9,7 +9,9 @@ user-invocable: true
 
 Render and maintain Mermaid.JS diagrams with **visual clarity enforcement**.
 Works for ANY project.
-Yoghourdjian et al., 2020 (arXiv:2008.07944) found difficulty **finding the shortest path** in dense diagrams above ~50 nodes — a path-tracing result, not a comprehension budget; tighter limits here rest on segmenting instead.
+Yoghourdjian et al., 2020 (arXiv:2008.07944) found difficulty **finding the shortest path** in dense diagrams above ~50 nodes.
+That is a path-tracing result, not a comprehension budget.
+Tighter limits here rest on segmenting instead.
 
 Diagrams live as ` ```mermaid ` code fences inside `.md` files.
 
@@ -19,13 +21,15 @@ This skill works across Claude, Codex and Kiro.
 `{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `mermaidjs-diagrams/` directory.
 Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
 Verify that `{SKILLS_ROOT}/mermaidjs-diagrams/SKILL.md` exists before running helpers.
+
 Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
 Keep the working directory at the target repository root.
 Do not infer the installation location from the harness name or assume a repository-local installation.
 
 # Document types (route first)
 
-For a **whole document** rather than a single diagram, read the matching type **before drafting**: it governs the *sequence* of diagrams and the invariants across them.
+For a **whole document** rather than a single diagram, read the matching type **before drafting**.
+It governs the *sequence* of diagrams and the invariants across them.
 Skip when the task is one diagram, a render, or an audit.
 
 | The request says | Read |
@@ -44,16 +48,18 @@ Publish native Mermaid fences and keep verification images local; see `resources
 # Required for every diagram
 
 Two requirements apply to **every** diagram this skill authors or reviews.
-Not "consider," not "when time permits" — **mandatory, enforced, verifiable**.
+Not "consider," not "when time permits": **mandatory, enforced, verifiable**.
 
 ## 1. Resolve the design profile and semantic categories
 
 Delegate palette curation to design-profiles where available.
 Use an explicit profile or the project's default; otherwise use the compiled `resources/themes/osakanights/theme.css`.
 Do not invent another HSL palette or regenerate the Golden Walk in this skill.
+
 Read `resources/color_theming.md` for category assignments, five-shade families, compound boundaries, entity rows and sequence groups.
 Use `design_profile.ts palette --mode light` and again with `--mode dark` to read baked colors.
 Resolve CSS variables to supported concrete values before writing Mermaid; GitHub fences cannot evaluate `var(...)`.
+
 Keep semantic category assignments consistent across views and verify the actual rendered surfaces in both modes.
 
 Encode meaning, not layout, with color.
@@ -98,10 +104,15 @@ See `resources/contrast_tooling.md` for the native config contract and supplemen
 
 ## Why this is mandatory
 
-A diagram that's illegible to a low-vision reader, or that melts into the background under a dark GitHub theme, **fails its job** — it communicates nothing.
+A diagram that's illegible to a low-vision reader, or that melts into the background under a dark GitHub theme, **fails its job**.
+It communicates nothing.
+
 The cost of the audit is seconds; the cost of shipping unreadable documentation is repeated across every reader for the life of the project.
 The failure mode of skipping this check is silent (the author can read it fine on their screen; readers quietly give up).
-That's the same Type-2-silent-failure pattern the complexity linter was built to prevent: the contrast check is its twin, gating the **color** axis of visual clarity the way complexity checks gate the **structural** axis.
+
+That's the same Type-2-silent-failure pattern the complexity linter was built to prevent.
+The contrast check is its twin.
+It gates the **color** axis of visual clarity the way complexity checks gate the **structural** axis.
 
 Wire `bunx @jpeakai/remark-lint-slopstopper` into any `make ci` / pre-commit pipeline that touches docs.
 One command gates both axes.
@@ -109,10 +120,10 @@ One command gates both axes.
 > Deep-dive references:
 > - `resources/color_theming.md`: profile selection, categorical families, five shades and renderer-aware styles
 > - `resources/color_palette_recipes.md`: category assignment patterns using the chosen profile
-> - `resources/color_host_themed_renderers.md` — translucent dual-theme fills for host-themed renderers (MkDocs Material)
+> - `resources/color_host_themed_renderers.md`: translucent dual-theme fills for host-themed renderers (MkDocs Material)
 > - `resources/contrast_tooling.md`: the lint's contrast profiles and rules, and the ad-hoc pair calculator
 > - [`@jpeakai/remark-lint-slopstopper` rules](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/RULES.md): every rule with failing and fixed examples
-> - `scripts/color_contrast.ts` — generic WCAG + APCA calculator for ad-hoc pairs
+> - `scripts/color_contrast.ts`: generic WCAG + APCA calculator for ad-hoc pairs
 
 ---
 
@@ -159,10 +170,15 @@ Confirm every expected PNG exists and decodes (`file` reports `PNG image data` w
 ## Custom variants
 
 For formats beyond the two defaults, drive `mmdc` directly.
-Three parameters form a **variant tuple** — theme (`-t`: `default`/`dark`), background (`-b`: `white`/`black`/`transparent`), format (`-e`: `png`/`svg`) — which also names the output folder, `{theme}_{backgroundColor}_{format}`.
+Three parameters form a **variant tuple**:
 
-> Full variant documentation, with copy-paste `mmdc` invocations for every
-> combination: `resources/pattern_render_markdown.md`
+- theme (`-t`: `default`/`dark`)
+- background (`-b`: `white`/`black`/`transparent`)
+- format (`-e`: `png`/`svg`)
+
+The tuple also names the output folder, `{theme}_{backgroundColor}_{format}`.
+
+> Full variant documentation, with copy-paste `mmdc` invocations for every combination: `resources/pattern_render_markdown.md`
 
 ## When a render fails
 
@@ -182,14 +198,19 @@ Each layer proves one thing; never let one stand in for another:
 | Inspection | You looked at both modes: clipping, routing, row alternation, category grouping, stubs | Facts survived the repair |
 | Fidelity | Every original node, label, relationship, row and value is recoverable from the views together | Anything about readability |
 
-Probe the installed tools and the actual configuration before declaring a layer unavailable; read the tool's own help or version, not a remembered support list.
+Probe the installed tools and the actual configuration before declaring a layer unavailable.
+Read the tool's own help or version, not a remembered support list.
 Classify a failure as invocation, dependency, authentication, browser or document before acting; only a document failure means edit the diagram.
-Report each layer's result separately, and keep unresolved findings visible: no suppression comments, no relaxed budgets, no claim that lint covers a surface it does not model.
+Report each layer's result separately, and keep unresolved findings visible:
 
-Never respond to an environmental failure by simplifying, restyling, or deleting a diagram that passed the gates: and never report a render as done without a verified artifact.
+- no suppression comments
+- no relaxed budgets
+- no claim that lint covers a surface it does not model
 
-> Full triage procedure, escalation recipes, and field evidence:
-> `resources/render_troubleshooting.md`
+Never respond to an environmental failure by simplifying, restyling, or deleting a diagram that passed the gates.
+Never report a render as done without a verified artifact.
+
+> Full triage procedure, escalation recipes, and field evidence: `resources/render_troubleshooting.md`
 
 ## Icon packs
 
@@ -297,17 +318,28 @@ Unparseable diagrams and unsupported styling produce blocking diagnostics.
 The CLI does not repair diagrams or provide a separate border-contrast policy.
 Verify border pairs and host-forced label styles explicitly, then inspect both rendered modes.
 
-`scripts/color_contrast.ts` scores any two CSS colours ad hoc (hex, rgb, oklch, named), and exits `0` when every pair passes AA, `1` on any failure, `2` on usage error.
+`scripts/color_contrast.ts` scores any two CSS colours ad hoc (hex, rgb, oklch, named).
+Its exit codes:
+
+- **`0`:** every pair passes AA
+- **`1`:** any failure
+- **`2`:** usage error
+
 Neither tool needs a browser, so both keep working when rendering is blocked.
 
-> Full profile behaviour, the calculator's flags and its output fields
-> (`ratio` / `rating` / `apca_lc`): `resources/contrast_tooling.md`
+> Full profile behaviour, the calculator's flags and its output fields (`ratio` / `rating` / `apca_lc`): `resources/contrast_tooling.md`
 
 ---
 
 # Layout Algorithms
 
-Mermaid supports several layout engines (`elk` default since Mermaid 12, `dagre`, `tidy-tree`, `cose-bilkent`) selected via YAML frontmatter inside the diagram source:
+Mermaid supports several layout engines, selected via YAML frontmatter inside the diagram source:
+
+- `elk` (default since Mermaid 12)
+- `dagre`
+- `tidy-tree`
+- `cose-bilkent`
+
 
 ```yaml
 ---
@@ -337,7 +369,8 @@ For projects with multiple architectural diagrams, organize around **lenses** (p
 
 ## Primary pattern: inline dual-density
 
-Each lens gets a README section with **two** mermaid fences: a simplified overview (always visible, <=12 nodes) and a detailed reference (wrapped in `<details>` collapsible, <=35 nodes).
+Each lens gets a README section with **two** mermaid fences.
+One is a simplified overview (always visible, <=12 nodes); the other is a detailed reference (wrapped in `<details>` collapsible, <=35 nodes).
 Both fences live in the markdown prose: no separate `.mmd` files, no pre-rendered PNG pipeline (GitHub and GitLab render mermaid fences natively).
 
 ````markdown
@@ -370,25 +403,27 @@ Loop per lens:
    Dispatch **one `Agent(subagent_type="Explore")` per lens** in parallel.
    Each subagent reports back only the structured component list for its lens, keeping the main agent's context clean for diagram authoring.
 
-   Inside each subagent, prefer the **`lsp` skill** when available: it provides language-server-backed symbol enumeration, cross-references (which map directly to diagram edges), and impact analysis (which surfaces coupling strength).
+   Inside each subagent, prefer the **`lsp` skill** when available.
+   It provides language-server-backed symbol enumeration and cross-references (which map directly to diagram edges).
+   It also provides impact analysis (which surfaces coupling strength).
    Fall back to `Grep` / `Glob` only where the LSP can't reach (shell scripts, config files, IaC):
 
    | Lens | Primary LSP queries | Fallback |
    |------|---------------------|---------|
    | `architecture` | Top-level symbols, module boundaries, public exports | `Glob` for directory tree |
    | `data-flow` | References for each I/O helper (DB client, HTTP client, event bus) | `Grep` for `fetch`/`requests`/SQL strings |
-   | `deployment` | — | `Glob` + read for Dockerfiles, Terraform, `*.yaml` manifests |
+   | `deployment` | None | `Glob` + read for Dockerfiles, Terraform, `*.yaml` manifests |
    | `security` | References to auth/crypto helpers, middleware symbols | `Grep` for decorators, middleware wiring |
    | `sequence` | Call graph for an entry-point symbol | `Grep` for route/handler decorators |
    | `state` | Enum / state-machine symbols and their transition call sites | `Grep` for state-constant usage |
 
-   The subagent returns **a ≤500-word structured report** — a component list, edge list, and any notable external integrations.
+   The subagent returns **a ≤500-word structured report**: a component list, edge list, and any notable external integrations.
    No raw code.
 
 2. **Draft the detailed fence first** (<=35 nodes, subgraphs by responsibility, edge labels for what travels between nodes).
    Work from the subagent reports: do not re-explore the code yourself.
 
-3. **Collapse to the simplified fence** — replace each subgraph with a single node, drop internal wiring, keep the top-level narrative.
+3. **Collapse to the simplified fence**: replace each subgraph with a single node, drop internal wiring, keep the top-level narrative.
 
 4. **Validate: the lint is mandatory** and may not be skipped.
    One run covers parsing, complexity (structural clarity) and contrast (colour clarity):
@@ -401,7 +436,8 @@ Loop per lens:
 
 5. **Render PNGs only if needed** for PDFs / slides / non-mermaid viewers with `mmdc` (see Rendering above).
    Do not re-link them from the README that already holds the fences.
-   If the render fails, run the triage above: a browser or cache failure is never a reason to change a diagram that just passed both gates.
+   If the render fails, run the triage above.
+   A browser or cache failure is never a reason to change a diagram that just passed both gates.
 
 ### Why subagents + LSP over direct exploration
 
@@ -414,7 +450,8 @@ Loop per lens:
   LSP's `find references` produces a *real* call graph; grep produces a text-match approximation that misses method dispatch, dynamic imports, and renames.
   For edges labeled "calls" or "invokes," LSP is authoritative.
 - **Failure modes to watch.**
-  If the LSP skill reports no server is available for the codebase's primary language, don't pretend: tell the user, and fall back to `Explore` + `Grep` with the caveat that edges may be undercounted.
+  If the LSP skill reports no server is available for the codebase's primary language, don't pretend.
+  Tell the user, and fall back to `Explore` + `Grep` with the caveat that edges may be undercounted.
 
 ## Key concepts
 
@@ -426,7 +463,7 @@ Loop per lens:
   - sequence
   - state
 - **Density tiers**: simplified (overview, always-visible) vs detailed (reference, collapsed).
-- **Split, don't relax** — if the detail fence exceeds 35 nodes, break the lens into per-subsystem sections rather than loosening the budget.
+- **Split, don't relax**: if the detail fence exceeds 35 nodes, break the lens into per-subsystem sections rather than loosening the budget.
 - **Legacy file-per-diagram** pattern (`docs/diagrams/{lens}--{scope}.md` + PNG links) remains supported for wikis/static sites that can't inline mermaid: see `resources/diagram_organization.md`.
 
 ---
@@ -458,8 +495,8 @@ flowchart LR
 
 ### Where `<br/>` does NOT work
 
-- **Subgraph labels** — use short single-line titles
-- **erDiagram** — uses different syntax
+- **Subgraph labels**: use short single-line titles
+- **erDiagram**: uses different syntax
 
 ## Avoid Unicode in Node Labels
 
@@ -485,13 +522,19 @@ Stick to **ASCII-only text** in node labels.
 |------|---|---|---|
 | `@jpeakai/remark-lint-slopstopper` | No findings | Findings remain, or a plugin failed to load | Usage error (bad flag / missing file) |
 | `color_contrast.ts` | All pairs pass WCAG AA (>=4.5:1) | Any pair fails | Usage error |
-| `mmdc` | All rendered | Render failure (see stderr) | — |
+| `mmdc` | All rendered | Render failure (see stderr) | Not used |
 
 ## Render failure classes
 
-`NPM_CACHE_PERMISSION` · `BROWSER_MISSING` · `SANDBOX_DENIED` ·
-`NETWORK_UNREACHABLE` · `DIAGRAM_SYNTAX` · `UNKNOWN` — only `DIAGRAM_SYNTAX`
-means the diagram is at fault. See `resources/render_troubleshooting.md`.
+- `NPM_CACHE_PERMISSION`
+- `BROWSER_MISSING`
+- `SANDBOX_DENIED`
+- `NETWORK_UNREACHABLE`
+- `DIAGRAM_SYNTAX`
+- `UNKNOWN`
+
+Only `DIAGRAM_SYNTAX` means the diagram is at fault.
+See `resources/render_troubleshooting.md`.
 
 ## Resources
 

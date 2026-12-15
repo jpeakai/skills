@@ -53,7 +53,12 @@ The compiler resolves colors from source and configured canvases; external rende
 
 The CLI also runs its built-in policies on GitHub's canvas, so a finding on either canvas fails the audit.
 
-Slopstopper has no `--profile`, `--canvas-light` or `--canvas-dark` flags.
+Slopstopper has none of these flags:
+
+- `--profile`
+- `--canvas-light`
+- `--canvas-dark`
+
 Its `viewer: "mkdocs-material"` option, with measured `host` colours, models Material's stylesheet; nothing auto-detects a host.
 It does not certify node border contrast.
 Its Mermaid policies check parseability, modeled text and connector contrast, and visual complexity.

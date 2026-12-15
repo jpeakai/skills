@@ -26,8 +26,8 @@ CLONE="$SANDBOX/checkout"
 PLUGINS=(jpai-essentials jpai-delivery)
 
 # Skills that must appear in each plugin, to prove the mirror survived the clone.
-ESSENTIALS_SKILLS=(cli librarian gooddocs mermaidjs-diagrams richdocs concise-decisions agnostic snr-pr)
-DELIVERY_SKILLS=(snr-pr concise-decisions tickety-boo)
+ESSENTIALS_SKILLS=(cli librarian gooddocs mermaidjs-diagrams richdocs concise-decisions agnostic scheduliser snr-pr)
+DELIVERY_SKILLS=(snr-pr concise-decisions scheduliser tickety-boo)
 
 pass=0
 fail=0

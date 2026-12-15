@@ -282,29 +282,23 @@ def test_diagnostics_read_only_the_cache_variables(monkeypatch: pytest.MonkeyPat
 
 
 # -- Questions to the user ------------------------------------------------
-def option(label: str, preview: str | None = "Solves: x\nCost: y") -> dict:
-    opt = {"label": label, "description": "one-line trade-off"}
-    if preview is not None:
-        opt["preview"] = preview
-    return opt
+TICK_ONE = "Which cache TTL should the fetcher use? Tick ONE, then type your why in the last row."
 
 
-def question(*options: dict, header: str = "Cache", multi: bool = False) -> dict:
-    return {
-        "header": header,
-        "question": "Which cache TTL should the fetcher use?",
-        "multiSelect": multi,
-        "options": list(options),
-    }
+def option(label: str, **extra: str) -> dict:
+    return {"label": label, "description": "one-line trade-off", **extra}
+
+
+def question(*options: dict, header: str = "Cache", multi: bool = True, text: str = TICK_ONE) -> dict:
+    return {"header": header, "question": text, "multiSelect": multi, "options": list(options)}
 
 
 def picker(*questions: dict) -> dict:
     return {"tool_name": "AskUserQuestion", "tool_input": {"questions": list(questions)}}
 
 
-RECOMMENDED = option("Five-minute TTL (Recommended)")
-ALTERNATIVE = option("One-hour TTL")
-OTHER = option("Other: none of these fit")
+RECOMMENDED = option("A: Five-minute TTL (Recommended)")
+ALTERNATIVE = option("B: One-hour TTL")
 
 
 def ask(payload: dict, root: Path) -> str | None:
@@ -312,46 +306,57 @@ def ask(payload: dict, root: Path) -> str | None:
 
 
 def test_a_well_formed_question_is_allowed(root: Path) -> None:
-    assert ask(picker(question(RECOMMENDED, ALTERNATIVE, OTHER)), root) is None
+    assert ask(picker(question(RECOMMENDED, ALTERNATIVE)), root) is None
 
 
 def test_a_question_with_no_recommendation_is_allowed(root: Path) -> None:
-    assert ask(picker(question(ALTERNATIVE, OTHER)), root) is None
+    assert ask(picker(question(ALTERNATIVE, option("C: No cache"))), root) is None
+
+
+def test_a_real_option_that_starts_with_other_is_allowed(root: Path) -> None:
+    assert ask(picker(question(RECOMMENDED, option("Other region's TTL"))), root) is None
+
+
+def test_answer_instructions_may_wrap_across_lines(root: Path) -> None:
+    text = "Which TTL?\nTick\nONE, then type your why in the last\nrow."
+    assert ask(picker(question(RECOMMENDED, ALTERNATIVE, text=text)), root) is None
 
 
 @pytest.mark.parametrize(
     ("payload", "fragment"),
     [
-        (picker(question(RECOMMENDED, OTHER), question(ALTERNATIVE, OTHER)), "2 questions in one call"),
+        (picker(question(RECOMMENDED, ALTERNATIVE), question(RECOMMENDED, ALTERNATIVE)), "2 questions in one call"),
         ({"tool_name": "AskUserQuestion", "tool_input": {}}, "0 questions in one call"),
-        (picker(question(ALTERNATIVE, RECOMMENDED, OTHER)), "recommended option is not first"),
-        (picker(question(RECOMMENDED, ALTERNATIVE)), 'no "Other:" option'),
-        (picker(question(RECOMMENDED, option("One-hour TTL", preview=None), OTHER)), 'no notes field, on: "One-hour TTL"'),
-        (picker(question(RECOMMENDED, option("Other: describe it", preview="  "))), "no notes field"),
-        (picker(question(RECOMMENDED, OTHER, multi=True)), "only work single-select"),
+        (picker(question(ALTERNATIVE, RECOMMENDED)), "recommended option is not first"),
+        (picker(question(RECOMMENDED, ALTERNATIVE, multi=False)), "multiSelect is not true"),
+        (picker(question(RECOMMENDED, ALTERNATIVE, text="Which TTL?")), "the question does not say"),
+        (picker(question(RECOMMENDED, ALTERNATIVE, text="Which TTL? Tick ONE.")), "the question does not say"),
+        (picker(question(RECOMMENDED, option("Other: none of these fit"))), 'catch-all option "Other: none of these fit"'),
+        (picker(question(RECOMMENDED, option("Other"))), 'catch-all option "Other"'),
+        (picker(question(RECOMMENDED, option("B: One-hour TTL", preview="x"))), 'rejects, on: "B: One-hour TTL"'),
     ],
 )
 def test_a_malformed_question_is_denied(payload: dict, fragment: str, root: Path) -> None:
     reason = ask(payload, root)
     assert reason is not None
     assert fragment in reason
-    assert "notes" in reason
+    assert "multiSelect: true" in reason
 
 
 def test_every_problem_is_reported_at_once(root: Path) -> None:
-    payload = picker(question(option("One-hour TTL", preview=None), RECOMMENDED, multi=True))
+    payload = picker(question(option("Other", preview="x"), RECOMMENDED, multi=False, text="Which TTL?"))
     reason = ask(payload, root)
     assert reason is not None
-    for fragment in ("not first", '"Other:"', "no notes field", "single-select"):
+    for fragment in ("not first", "multiSelect is not true", "does not say", "catch-all option", "terminal rejects, on"):
         assert fragment in reason
 
 
 def test_a_batch_still_has_each_question_checked(root: Path) -> None:
-    payload = picker(question(RECOMMENDED, OTHER, header="Cache"), question(ALTERNATIVE, header="Retries"))
+    payload = picker(question(RECOMMENDED, ALTERNATIVE), question(RECOMMENDED, ALTERNATIVE, header="Retries", multi=False))
     reason = ask(payload, root)
     assert reason is not None
     assert "2 questions in one call" in reason
-    assert '"Retries": no "Other:" option' in reason
+    assert '"Retries": multiSelect is not true' in reason
     assert '"Cache":' not in reason
 
 

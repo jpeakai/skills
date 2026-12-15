@@ -10,7 +10,7 @@ dependencies = []
 [dependency-groups]
 dev = [
     "pytest>=8.0",
-    "pytest-xharness-eval>=0.14.0",
+    "pytest-xharness-eval>=0.16.0",
 ]
 
 [tool.pytest.ini_options]
@@ -22,9 +22,7 @@ pythonpath = ["hooks"]
 # Structural, not advisory. The shipped `test_*.py` files carry their own PEP-723
 # dependency sets, and collecting them here would import them against this
 # project's env and fail on deps this project has no business declaring. Every one
-# of them lives under a `scripts/` directory, so excluding that name is enough —
-# and it is narrower than excluding `skills/` wholesale, which also hid the
-# `skills/*/evals/` suites that pytest-xharness-eval exists to run.
+# of them lives under a `scripts/` directory, so excluding that name is enough.
 #
 # `plugins/` and `vendor/` stay excluded because they are mirrors of `skills/`:
 # collecting them would run every eval a second time, and an eval cell is a live
@@ -32,5 +30,9 @@ pythonpath = ["hooks"]
 #
 # testpaths still scopes a bare `pytest` to the repo's own suites, so evals never
 # run — and never spend — unless a path asks for them:
-#   uv run --directory jpai-ai/jpai-skills pytest skills/librarian/evals
+#   uv run --directory jpai-ai/jpai-skills pytest evals/scheduliser
 norecursedirs = ["scripts", "tools", "vendor", "plugins", "tmp", ".venv", "node_modules"]
+
+# A skill may need the network or a browser, which the Codex sandbox blocks. Codex's
+# automatic reviewer answers each request to run a command outside it.
+xharness_approval = ["codex: auto-review"]

@@ -65,7 +65,7 @@ A new diagram rule or fix belongs in the package, not here.
 |------|------|
 | `Makefile` | Orchestrator for every quality gate. Do not fork per script. |
 | `package.json` | Bun dependencies shared by both scripts. |
-| `bun.lock` | Committed lockfile; install with `--frozen-lockfile`. |
+| `bun.lock` | Committed lockfile; install with `--frozen-lockfile`, then `bun update --no-save` the unpinned lint (MJ-001). |
 | `bunfig.toml` | Bun test reporter settings; the Makefile owns the coverage gate. |
 | `tsconfig.json` | Strict TS config, `types: ["bun"]`. |
 | `biome.json` | Biome formatter and linter config (spaces, 120 wide, double quotes). |

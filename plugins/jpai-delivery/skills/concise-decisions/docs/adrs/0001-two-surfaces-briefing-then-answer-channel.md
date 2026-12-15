@@ -16,7 +16,7 @@ enforced_in:
 
 ## Relates to
 
-- [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md) makes the free-text half of the answer surface mandatory.
+- [ADR-0013](superseded/0013-free-text-on-the-chosen-option-is-the-contract.md) makes the free-text half of the answer surface mandatory.
 
 ## Decision
 

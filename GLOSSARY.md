@@ -300,6 +300,7 @@ A plain name is a background; its `-foreground` partner is the text that sits on
 
 The whole number a Decision Record and its surface's `TEMPLATE.md` declare as `schemaVersion`, naming the record shape they follow.
 Every change to the shape is the next version, and ADR Validate warns on a template or record behind it.
+A `scheduliser` schedule file declares its own `schemaVersion`, and the script refuses any version it does not read.
 
 ## Sequential Scheme
 

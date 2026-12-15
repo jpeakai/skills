@@ -7,12 +7,12 @@ See [Editing](#editing) before changing a file in this directory.
 
 | Plugin | Skills | Hook |
 |---|---|---|
-| [`jpai-essentials`](jpai-essentials/README.md) | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` | yes |
-| [`jpai-delivery`](jpai-delivery/README.md) | `snr-pr`, `concise-decisions`, `tickety-boo` | no |
+| [`jpai-essentials`](jpai-essentials/README.md) | `librarian`, `adr`, `gooddocs`, `mermaidjs-diagrams`, `richdocs`, `scheduliser`, `concise-decisions`, `agnostic`, `tickety-boo`, `snr-pr`, `cli` | yes |
+| [`jpai-delivery`](jpai-delivery/README.md) | `snr-pr`, `concise-decisions`, `scheduliser`, `tickety-boo` | no |
 | [`jpai-ccw`](jpai-ccw/README.md) | `ccw-setup` | no |
 | [`jpai-principles`](jpai-principles/README.md) | `principle-concise-and-precise`, `principle-escalators-not-stairs`, `principle-idioms-over-idiosyncrasies` | no |
 
-The decision, review-feedback and ticketing skills are in both plugins deliberately.
+The decision, review-feedback, schedule and ticketing skills are in both plugins deliberately.
 Each supports documentation and delivery work.
 Installing both plugins is fine: each harness namespaces skills by plugin.
 

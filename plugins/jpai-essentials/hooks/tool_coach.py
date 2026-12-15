@@ -26,8 +26,9 @@ Two kinds of check, in this order:
      `NotebookEdit` / `Read`.
    - *One question at a time, always answerable with reasoning.* An
      `AskUserQuestion` call must ask exactly one question, put the recommended
-     option first, include an explicit `Other:` option, and give every option
-     a preview so the user can attach notes to whichever one they pick.
+     option first, and set `multiSelect` so the user can tick one option and
+     type their reasoning in the free-text row the tool adds. It must not
+     carry an `Other` option or previews, which no longer collect any text.
 2. **Pattern rules** (`tool_coach_rules.json`). Regexes matched against the
    Bash command string, for tool-choice coaching: inline interpreter snippets,
    interpreters fed code on stdin, bare interpreters, manual import-path
@@ -113,8 +114,13 @@ FORBIDDEN_ROOTS = tuple(
 # Tools that name a filesystem path in their input rather than a shell command.
 TOOLS_WITH_PATHS = {"Write", "Edit", "NotebookEdit", "Read"}
 
-# The escape-hatch option every question must offer, matched on its label.
-OTHER_LABEL = re.compile(r"^\s*Other\b", re.IGNORECASE)
+# A catch-all option, which duplicates the free-text row the tool adds. Matches
+# "Other" and "Other: ..." but not a real option such as "Other region".
+OTHER_LABEL = re.compile(r"^\s*Other\s*(:|$)", re.IGNORECASE)
+
+# What the question text must say, since the tool neither limits the ticks nor
+# labels its free-text row as the place for reasoning.
+ANSWER_INSTRUCTIONS = ("tick one", "last row")
 
 HEREDOC_START = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
@@ -172,13 +178,11 @@ Re-issue the call with this shape:
 
     AskUserQuestion({ questions: [{            // exactly ONE question
       header: "<≤12 chars>",
-      question: "<the decision, with enough context to answer it cold>",
-      multiSelect: false,                      // previews only work single-select
-      options: [
-        { label: "<option> (Recommended)", description: "...", preview: "..." },  // recommended FIRST
-        { label: "<alternative>",          description: "...", preview: "..." },
-        { label: "Other: none of these fit", description: "Describe your own answer in the notes",
-          preview: "None of the suggested options fit.\\nUse the notes to describe what you want instead." }
+      question: "<the decision, with enough context to answer it cold> Tick ONE, then type your why in the last row. Not ready? Tick nothing and type what you need first.",
+      multiSelect: true,                       // keeps the tick AND the typed why
+      options: [                               // 2 to 4 real options, label and description only
+        { label: "A: <option> (Recommended)", description: "<trade-off>" },  // recommended FIRST
+        { label: "B: <alternative>",          description: "<trade-off>" }
       ]
     }]})
 
@@ -186,8 +190,12 @@ The rules, and why each one matters:
 
     - One question per call. The answer to one question should shape the next; a batch forces every answer before the first has propagated.
     - Recommended option first. The user reads the suggestion before the alternatives, and accepting it is the cheapest path.
-    - An explicit `Other:` option, always. When no suggestion fits, the user needs a way to say so that is part of the question itself.
-    - A preview on EVERY option, including `Other:`. The preview pane is what exposes the notes field, so the user can pick an option and "yes, and..." it with their reasoning. An option without a preview cannot carry notes.
+    - `multiSelect: true`, even though you want one pick. The tool adds a free-text row below your options. With multiSelect the user ticks an option and types their reasoning in that row, and you receive both. Without it, typing replaces the pick.
+    - Say "Tick ONE" and "last row" in the question text. The tool cannot limit the ticks, and it labels the free-text row "Type something else", so the question is the only place to explain both.
+    - No `Other` option. The tool's own free-text row does that job; an option you add can only be ticked, not filled in.
+    - No `preview`. The terminal rejects the call. Put what the user needs to compare in your message before the call, and the trade-off in each description.
+
+Reading the answer: the ticked label comes first, then the typed text. A label alone means no reasoning was given. Text alone is an answer, not a pick. Two labels mean the user ticked twice, so ask which one they meant.
 
 Ask the questions you dropped in later turns, after this answer is in."""
 
@@ -505,16 +513,22 @@ def question_problems(tool_input: dict) -> list[str]:
         if any("(Recommended)" in label for label in labels[1:]):
             problems.append(f"{where}the recommended option is not first")
 
-        if not any(OTHER_LABEL.match(label) for label in labels):
-            problems.append(f'{where}no "Other:" option for when none of the suggestions fit')
+        if question.get("multiSelect") is not True:
+            problems.append(f"{where}multiSelect is not true: typing a reason would replace the user's pick")
 
-        no_notes = [label for label, o in zip(labels, options) if not str(o.get("preview") or "").strip()]
-        if no_notes:
-            shown = ", ".join(f'"{label}"' for label in no_notes)
-            problems.append(f"{where}no preview, so no notes field, on: {shown}")
+        text = " ".join(str(question.get("question", "")).lower().split())
+        if not all(phrase in text for phrase in ANSWER_INSTRUCTIONS):
+            problems.append(f'{where}the question does not say "Tick ONE, then type your why in the last row"')
 
-        if question.get("multiSelect"):
-            problems.append(f"{where}multiSelect is true: previews, and so notes, only work single-select")
+        others = [label for label in labels if OTHER_LABEL.match(label)]
+        if others:
+            shown = ", ".join(f'"{label}"' for label in others)
+            problems.append(f"{where}catch-all option {shown}: the tool already adds a free-text row")
+
+        previewed = [label for label, o in zip(labels, options) if "preview" in o]
+        if previewed:
+            shown = ", ".join(f'"{label}"' for label in previewed)
+            problems.append(f"{where}preview, which the terminal rejects, on: {shown}")
 
     return problems
 

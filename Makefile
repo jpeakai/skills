@@ -6,10 +6,11 @@ fix: profile-themes
 
 # The prebuilt themes: each design-profiles example built by the producer CLI.
 # richdocs also ships each seed.css, so its showcase rebuilds the construction (RD-024).
-# mermaidjs-diagrams ships osakanights (its fallback) and v2ai; richdocs ships them all.
+# mermaidjs-diagrams ships osakanights (its fallback) and v2ai; scheduliser ships only its fallback; richdocs ships them all.
 PREBUILT_STORE := tmp/design-profiles-prebuilt
 RICHDOCS_THEMES := osakanights v2ai freshgreens locomotif fernline
 MERMAID_THEMES := osakanights v2ai
+SCHEDULISER_THEMES := osakanights
 
 profile-themes:
 	for n in $(RICHDOCS_THEMES); do \
@@ -22,6 +23,10 @@ profile-themes:
 	for n in $(MERMAID_THEMES); do \
 		mkdir -p skills/mermaidjs-diagrams/resources/themes/$$n && \
 		cp $(PREBUILT_STORE)/$$n/theme.css skills/mermaidjs-diagrams/resources/themes/$$n/theme.css || exit 1; \
+	done
+	for n in $(SCHEDULISER_THEMES); do \
+		mkdir -p skills/scheduliser/resources/themes/$$n && \
+		cp $(PREBUILT_STORE)/$$n/theme.css skills/scheduliser/resources/themes/$$n/theme.css || exit 1; \
 	done
 
 # Validate regenerated plugins while requiring authored files to be committed.

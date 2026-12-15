@@ -24,7 +24,7 @@
   Plugin sync derives both in the Claude and Codex manifests after merge, so leave those files out of feature PRs.
 - Preserve `skills/richdocs/vendor/` as an upstream-owned snapshot.
   Refresh it through the documented procedure rather than patching individual files.
-- Keep `evals/` only in canonical skills; exclude it from vendor snapshots and plugin output.
+- Keep a skill's live evals in `evals/<skill>/` at the repository root, outside the skill, so no copy of the skill ships them.
 - Every authored `AGENTS.md` has a regular sibling `CLAUDE.md` containing only `@AGENTS.md`.
   Preserve existing instructions and accepted decision arguments when moving agent files.
 - Every canonical skill has a concise human overview in `README.md`.

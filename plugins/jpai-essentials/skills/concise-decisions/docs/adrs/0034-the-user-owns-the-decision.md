@@ -15,7 +15,7 @@ enforced_in:
 
 ## Relates to
 
-- Grounds [ADR-0013](0013-free-text-on-the-chosen-option-is-the-contract.md) (the reasoning is captured) and [ADR-0033](0033-the-recommendation-shows-its-lens-alignment.md) (the recommendation is checkable).
+- Grounds [ADR-0013](superseded/0013-free-text-on-the-chosen-option-is-the-contract.md) (the reasoning is captured) and [ADR-0033](0033-the-recommendation-shows-its-lens-alignment.md) (the recommendation is checkable).
 
 ## Decision
 

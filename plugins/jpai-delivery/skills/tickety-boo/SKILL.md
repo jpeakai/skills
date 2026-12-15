@@ -24,6 +24,11 @@ This skill only routes each command to what the file says, and never fills a gap
 5. Run each command yourself and confirm its result; never hand commands back to the user.
    For agent-session problems, such as identity mismatch or limited CLI writes, see [resources/troubleshooting.md](resources/troubleshooting.md).
 
+## Name the work, not just the number
+
+Refer to tickets and PRs the way the file says, else the default in [resources/TICKETING-guidelines.md](resources/TICKETING-guidelines.md#referring-to-tickets-and-prs).
+Every `wip` report and `cleanup` plan shows each slug again, even when the conversation already did.
+
 ## Where the work happens
 
 Follow the file's section on where work happens, else the default in [resources/TICKETING-guidelines.md](resources/TICKETING-guidelines.md#where-the-work-happens).
@@ -33,13 +38,25 @@ Never create a worktree that section does not call for.
 
 Deduplicate first, the way the file's deduplication section describes.
 When a duplicate exists, act on it as that section says and do not file a new ticket.
-Otherwise create the ticket the way `TICKETING.md` describes: its system, category, title, labels and assignee.
+Otherwise create the ticket the way `TICKETING.md` describes, covering each of these:
+
+- system
+- category
+- title
+- labels
+- assignee
+
 Report the URL of the ticket created or matched.
 
 ## `wip`
 
 Report the current user's work in progress, as `TICKETING.md` defines it:
-open assigned tickets, open PRs (draft and ready), their branches and any git worktrees.
+
+- open assigned tickets
+- open PRs, draft and ready
+- their branches
+- any git worktrees
+
 Group them by the stages the file names, and list anything that fits none.
 When picking up the next issue, start it where [the work happens](#where-the-work-happens).
 
@@ -65,19 +82,31 @@ If the repo states no rule, skip both.
 
 The remote default branch (for example `origin/main`) is the source of truth.
 Judge what is finished against it, never against a stale local copy.
+Fetch with pruning before planning, so branches whose remote was deleted on merge show up as gone.
 
 Find finished work and plan only the actions the file's completion rules state.
 Plan worktree removal only for worktrees that exist; none are expected when [the work happens](#where-the-work-happens) in the working directory.
 The plan always starts by updating the local default branch to match the remote.
 If uncommitted changes would block that update, name the files in that step.
 
-Write the plan for the objective, not the mechanics:
+Write the plan so that approving it approves each command:
 
 - **One section per trigger**, such as a closed issue or a merged PR.
-- **One item per line.** Branches, worktrees and tickets are nested lists, never a comma-joined run.
-- **Say what gets cleaned up**, not which git command does it or why git might refuse.
+- **One item per line:** branches, worktrees and tickets are nested lists, never a comma-joined run.
+- **Name every ticket and PR** by number and slug.
+- **Show the exact command for every item**, with the branch, path or ticket written out.
+  Use the file's cleanup commands; when it has none, propose commands and recommend adding them.
+- **Mark every force deletion**, such as `git branch -D`, with the evidence that no commit is lost.
 - **Flag only what the user must weigh**, such as commits that are not on the remote and would be lost.
-- **Close with one question** asking to go ahead.
+- **Close with one question** that repeats the commands and asks for explicit approval of them.
 
-Ask once before closing tickets or removing branches and worktrees.
-Never force a removal, and report anything left untouched in one line with the reason.
+Ask once, before closing tickets or removing branches and worktrees.
+Use the Harness's question tool when it has one, and make the approving answer name each operation and target.
+Then run each approved command on its own, exactly as shown, with no variables, loops or added flags.
+If a command must change, ask again.
+
+A squash-merged branch needs `git branch -D`, because `git branch -d` refuses it as not fully merged.
+Plan `git branch -D` only when the file allows it and the pull request holds every local commit.
+Run it only once the user has approved that exact command.
+Never force a worktree removal, and report anything left untouched in one line with the reason.
+When the Harness refuses an approved command, see [troubleshooting](resources/troubleshooting.md#the-harness-refuses-a-cleanup-command).

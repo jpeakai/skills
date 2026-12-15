@@ -10,7 +10,7 @@ enforced_in:
   - skills/librarian/SKILL.md
 ---
 
-# ADR-1: The skill judges location, never content
+# LBADR-001: The skill judges location, never content
 
 ## Decision
 
@@ -33,7 +33,8 @@ A closed verdict vocabulary about location, over judging content:
 
 Extracted/moved content travels verbatim.
 A section that looks wrong in transit is flagged for a content-quality pass, never fixed here.
-The skill names no sibling skill and reads no sibling's files (skills are self-contained).
+The skill reads no sibling's files, because skills are self-contained.
+It may name a sibling skill only as a pointer, such as `/adr setup`.
 
 #### Because
 

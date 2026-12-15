@@ -10,7 +10,7 @@ enforced_in:
   - skills/librarian/resources/contributing_template.md
 ---
 
-# ADR-30: CONTRIBUTING.md carries a pull request size guideline with overridable defaults
+# LBADR-030: CONTRIBUTING.md carries a pull request size guideline with overridable defaults
 
 ## Decision
 
@@ -38,8 +38,8 @@ When agents keep making a judgement the repo never wrote down, give the baseline
 
 #### Unless
 
-The repo states its own numbers or units, which are compliant because the limits are rung-3 defaults (ADR-2).
-Only a missing rule is a structural finding (ADR-1).
+The repo states its own numbers or units, which are compliant because the limits are rung-3 defaults (LBADR-002).
+Only a missing rule is a structural finding (LBADR-001).
 
 ## Consequences
 

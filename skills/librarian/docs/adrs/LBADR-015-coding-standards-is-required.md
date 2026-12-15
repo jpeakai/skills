@@ -11,7 +11,7 @@ enforced_in:
   - skills/librarian/resources/coding_standards_template.md
 ---
 
-# ADR-15: CODING_STANDARDS.md is a required document, distinct from CONTRIBUTING.md
+# LBADR-015: CODING_STANDARDS.md is a required document, distinct from CONTRIBUTING.md
 
 ## Decision
 

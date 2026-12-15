@@ -10,11 +10,11 @@ enforced_in:
   - skills/librarian/resources/coding_standards_template.md
 ---
 
-# ADR-22: Complexity is capped wherever the stack has a tool for it
+# LBADR-022: Complexity is capped wherever the stack has a tool for it
 
 ## Relates to
 
-- Extends [ADR-20](0020-coding-standards-carry-six-tenets.md) with a seventh tenet.
+- Extends [LBADR-020](LBADR-020-coding-standards-carry-six-tenets.md) with a seventh tenet.
 
 ## Decision
 
@@ -29,7 +29,7 @@ Cyclomatic complexity and Halstead metrics (as radon reports them for Python) me
 
 A seventh tenet, over leaving complexity unmeasured: complexity is measured and capped wherever the stack has a tool for it.
 Thresholds live in the tool's config, and a breach fails the build.
-Per ADR-21 the template names no tool.
+Per LBADR-021 the template names no tool.
 
 #### Because
 

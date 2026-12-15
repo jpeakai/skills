@@ -10,7 +10,7 @@ enforced_in:
   - skills/librarian/SKILL.md
 ---
 
-# ADR-10: A convention is invocable by name, or it is only advice
+# LBADR-010: A convention is invocable by name, or it is only advice
 
 ## Decision
 
@@ -18,7 +18,7 @@ enforced_in:
 
 #### Given
 
-ADR-9 landed the *general* machine-readable pattern in `structured_siblings.md`: two arrangements, adoption triggers, output shape.
+LBADR-009 landed the *general* machine-readable pattern in `structured_siblings.md`: two arrangements, adoption triggers, output shape.
 But the concrete convention that motivated it survived only as a shape sketch inside that general prose.
 That convention authors records as YAML and generates an OKF-conformant bundle with a record schema, typed relations and a derived graph.
 
@@ -37,10 +37,11 @@ That resource carries four things a shelving plan needs:
 - the migration operation with its loss-free invariants
 - a verification gate
 
-It is selectable by name as an argument (`index okf-yaml <path>`), declarable as a dialect line, and detectable as an observed dialect.
+It is selectable by name as an argument (`index <convention> <path>`), declarable as a dialect line, and detectable as an observed dialect.
 That makes it rung 1 or 2 evidence, displacing the generic template rather than competing with it.
 The general resource keeps the *choice* between arrangements and links down to each named instance.
 It never holds the instance's detail.
+Conventions for decision records are named in the `adr` skill, never here (LBADR-024).
 
 #### Because
 
@@ -51,7 +52,7 @@ If the answer is not in one loadable file, the distillation is incomplete, no ma
 
 #### Unless
 
-The convention has no observable trigger; then naming it is just fashion (the mirror of ADR-7's discipline).
+The convention has no observable trigger; then naming it is just fashion (the mirror of LBADR-007's discipline).
 
 ## Consequences
 

@@ -10,11 +10,11 @@ enforced_in:
   - skills/librarian/resources/coding_standards_template.md
 ---
 
-# ADR-21: The skill ships no tool mapping for the coding tenets
+# LBADR-021: The skill ships no tool mapping for the coding tenets
 
 ## Relates to
 
-- Supersedes [ADR-20](0020-coding-standards-carry-six-tenets.md)'s portable mapping clause, and leaves the six tenets standing.
+- Extends [LBADR-020](LBADR-020-coding-standards-carry-six-tenets.md).
 
 ## Decision
 
@@ -22,8 +22,8 @@ enforced_in:
 
 #### Given
 
-ADR-20 shipped a table mapping each tenet to tools and flags for four stacks.
-Tool names, flags and config keys change faster than the skill does, so that table would go stale.
+Tool names, flags and config keys change faster than the skill does.
+A shipped table mapping each tenet to tools would go stale.
 
 #### We prefer
 

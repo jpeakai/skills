@@ -10,7 +10,7 @@ enforced_in:
   - skills/librarian/resources/flavours.md
 ---
 
-# ADR-7: Flavours are named presets; growth is handled by graduation triggers, not bigger defaults
+# LBADR-007: Flavours are named presets; growth is handled by graduation triggers, not bigger defaults
 
 ## Decision
 
@@ -28,12 +28,12 @@ The maintainer wants two things:
 
 Three named flavours (minimal / standard / rigorous) with graduation triggers, over one bigger default.
 They live in `resources/flavours.md`, each a coherent bundle across every layout dimension.
-All share the non-negotiable core set (README, CONTRIBUTING, CLAUDE.md-role, ADR surface, GLOSSARY.md + cross-links).
+All share the non-negotiable core set (README, CONTRIBUTING, AGENTS.md, CODING_STANDARDS.md, ADR surface, GLOSSARY.md + cross-links).
 Init records the flavour in CONVENTIONS.md, where it becomes declared dialect.
 
 Each scale-up element carries an observable graduation trigger.
 Audit compares observed scale against the declared flavour and emits a Graduation section.
-Its 🟣 recommendations are applied only on acceptance, never findings (ADR-2).
+Its 🟣 recommendations are applied only on acceptance, never findings (LBADR-002).
 Downscaling recommendations are equally legitimate.
 
 #### Because

@@ -11,11 +11,7 @@ enforced_in:
   - skills/librarian/resources/baseline.md
 ---
 
-# ADR-13: AGENTS.md is the canonical agent file, and CLAUDE.md is only `@AGENTS.md`
-
-## Relates to
-
-- Supersedes the agent-file wording of [ADR-3](0003-conventions-file-declares-the-dialect.md), [ADR-6](0006-glossary-is-required-and-wired.md) and [ADR-7](0007-flavours-with-graduation-triggers.md), which said "CLAUDE.md" for the role.
+# LBADR-013: AGENTS.md is the canonical agent file, and CLAUDE.md is only `@AGENTS.md`
 
 ## Decision
 

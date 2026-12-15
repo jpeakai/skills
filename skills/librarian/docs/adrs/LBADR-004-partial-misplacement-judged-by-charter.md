@@ -10,7 +10,7 @@ enforced_in:
   - skills/librarian/resources/misplacement_smells.md
 ---
 
-# ADR-4: Partial misplacement is a first-class finding, judged against written charters
+# LBADR-004: Partial misplacement is a first-class finding, judged against written charters
 
 ## Decision
 

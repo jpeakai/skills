@@ -11,7 +11,7 @@ enforced_in:
   - skills/librarian/resources/baseline.md
 ---
 
-# ADR-2: Compliance resolves through a three-rung authority ladder
+# LBADR-002: Compliance resolves through a three-rung authority ladder
 
 ## Decision
 

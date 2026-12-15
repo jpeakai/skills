@@ -10,12 +10,7 @@ enforced_in:
   - skills/librarian/AGENTS.md
 ---
 
-# ADR-29: The skill carries no evals
-
-## Relates to
-
-- Supersedes [ADR-19](superseded/0019-permutation-axes-have-eval-cases.md).
-- Ids 25 to 28 belong to the `adr` skill's log, which continues this sequence, so this record takes the next free number.
+# LBADR-029: The skill carries no evals
 
 ## Decision
 
@@ -23,12 +18,12 @@ enforced_in:
 
 #### Given
 
-ADR-19 required a billed agent eval for every permutation axis value, with seed fixtures and an axis map under `evals/`.
-The maintainer never wanted an eval suite for this skill, and ruled it removed.
+A billed agent eval for every permutation axis value would need seed fixtures and an axis map under `evals/`.
+The maintainer does not want an eval suite for this skill.
 
 #### We prefer
 
-Removing `evals/`, over keeping a case for every axis value.
+No `evals/` folder, over a case for every axis value.
 Nothing in the development contract, the file map or the extension checklist asks for a case.
 `make -C skills/librarian/scripts ci` stays the skill's gate.
 
@@ -44,8 +39,7 @@ The maintainer asks for an eval suite.
 
 ### Pros
 
-- A new mode, argument or repo-state class no longer lands with a case and a fixture.
-- The init write rule of ADR-18 stands; only its eval assertion goes.
+- A new mode, argument or repo-state class lands without a case or a fixture.
 
 ### Cons
 

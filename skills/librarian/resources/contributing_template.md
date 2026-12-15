@@ -2,8 +2,8 @@
 
 The shape the librarian prefers for `CONTRIBUTING.md`.
 CONTRIBUTING owns how a change gets accepted: setup, validation, the size of one pull request and submission.
-How the code itself is written lives in `CODING_STANDARDS.md` (ADR-15).
-Audit checks that the size section is present, and never judges whether its commands work or its limits are wise (ADR-1).
+How the code itself is written lives in `CODING_STANDARDS.md` (LBADR-015).
+Audit checks that the size section is present, and never judges whether its commands work or its limits are wise (LBADR-001).
 
 ----
 
@@ -40,7 +40,7 @@ The `minimal` flavour may fold Setup, Validate and Submit into one screen; the s
 ## The size guideline
 
 The limits are defaults.
-A repo's own `CONTRIBUTING.md` overrides them, as any declared dialect line outranks the baseline (ADR-2).
+A repo's own `CONTRIBUTING.md` overrides them, as any declared dialect line outranks the baseline (LBADR-002).
 A different number, a different unit (for example changed lines only) or an explicit exemption for generated files are all compliant.
 A repo that declares no size rule at all is the finding.
 

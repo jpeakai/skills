@@ -10,7 +10,7 @@ enforced_in:
   - skills/librarian/SKILL.md
 ---
 
-# ADR-5: Apply is mechanical, history-preserving, and loss-free
+# LBADR-005: Apply is mechanical, history-preserving, and loss-free
 
 ## Decision
 

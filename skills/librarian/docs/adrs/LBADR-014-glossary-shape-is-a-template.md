@@ -10,11 +10,11 @@ enforced_in:
   - skills/librarian/resources/glossary_template.md
 ---
 
-# ADR-14: GLOSSARY.md has a preferred shape, carried as a template
+# LBADR-014: GLOSSARY.md has a preferred shape, carried as a template
 
 ## Relates to
 
-- Extends [ADR-6](0006-glossary-is-required-and-wired.md).
+- Extends [LBADR-006](LBADR-006-glossary-is-required-and-wired.md).
 
 ## Decision
 
@@ -22,7 +22,7 @@ enforced_in:
 
 #### Given
 
-ADR-6 made GLOSSARY.md required but said nothing about what one looks like.
+LBADR-006 made GLOSSARY.md required but said nothing about what one looks like.
 So init had no shape to write, and audit could only check existence.
 The maintainer settled a shape in another repo.
 It has a four-line intro, a relationship diagram with every term as a node, and one alphabetical H2 per Title Case term.
@@ -31,15 +31,15 @@ It has a four-line intro, a relationship diagram with every term as a node, and 
 
 Carrying that shape as `resources/glossary_template.md`, over describing it in prose.
 It is de-branded, with six seed terms every repo has (Agent, Decision Record, Dialect, Generated File, Maintainer, Requirement).
-Audit judges structure only (ADR-1): intro rules, diagram presence, H2-to-node parity, order.
+Audit judges structure only (LBADR-001): intro rules, diagram presence, H2-to-node parity, order.
 
 #### Because
 
-Same as ADR-8: when the skill prefers a shape, ship the shape as a file.
+When the skill prefers a shape, ship the shape as a file.
 
 #### Unless
 
-The repo declares or consistently uses another shape, because this is a rung-3 dialect line (ADR-2).
+The repo declares or consistently uses another shape, because this is a rung-3 dialect line (LBADR-002).
 
 ## Consequences
 

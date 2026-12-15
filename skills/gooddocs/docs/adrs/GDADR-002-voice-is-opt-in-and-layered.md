@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/voice.md
 ---
 
-# ADR-2: Voice is opt-in and layered, not a fork
+# GDADR-002: Voice is opt-in and layered, not a fork
 
 ## Decision
 

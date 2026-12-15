@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/resources/prose_style.md
 ---
 
-# ADR-15: Global-audience prose style is its own lazy resource; detection stays tooling-agnostic
+# GDADR-015: Global-audience prose style is its own lazy resource; detection stays tooling-agnostic
 
 ## Decision
 
@@ -34,7 +34,7 @@ It governs how one sentence reads, not the page's shape or what to delete.
 
 A separate `resources/prose_style.md`, loaded lazily during write and restructure, over folding it into either existing resource.
 Write mode applies it in full.
-Restructure applies only the meaning-preserving subset, because ADR-5 forbids reword during shape-only passes.
+Restructure applies only the meaning-preserving subset, because GDADR-005 forbids reword during shape-only passes.
 That subset is em-dash removal, spelling, an inclusive-term swap and a single non-claim-altering split.
 
 ESL/translator readability is made an evaluable check (proxy metrics or a round-trip translation), not an adjective.

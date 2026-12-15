@@ -10,11 +10,11 @@ enforced_in:
   - path/to/the/enforcing/surface
 ---
 
-# ADR-NNNN: State the decision as a short assertion
+# GDADR-NNN: State the decision as a short assertion
 
 ## Relates to
 
-- Supersedes [ADR-NNNN](NNNN-slug.md) (what this record replaces; delete this section when there is no relation.)
+- Supersedes [GDADR-NNN](GDADR-NNN-slug.md) (what this record replaces; delete this section when there is no relation.)
 
 ## Decision
 

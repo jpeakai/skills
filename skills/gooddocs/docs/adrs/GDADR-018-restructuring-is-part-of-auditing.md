@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/structure.md
 ---
 
-# ADR-18: Restructuring is part of auditing; disguised lists are a growing rule family
+# GDADR-018: Restructuring is part of auditing; disguised lists are a growing rule family
 
 ## Decision
 

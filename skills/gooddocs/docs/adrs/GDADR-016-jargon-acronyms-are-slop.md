@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/resources/slop_smells.md
 ---
 
-# ADR-16: Jargon acronyms are slop; "BLUF" is banned in favour of plain words
+# GDADR-016: Jargon acronyms are slop; "BLUF" is banned in favour of plain words
 
 ## Decision
 
@@ -28,7 +28,7 @@ Slop smell S6 (insider jargon acronyms) makes audit and write modes catch the fa
 
 #### Because
 
-Like the em-dash (ADR-13), its presence signals machine authorship and forces the reader to decode an acronym that adds nothing over "Summary".
+Like the em-dash (GDADR-013), its presence signals machine authorship and forces the reader to decode an acronym that adds nothing over "Summary".
 A rule is named by the behaviour it demands, in words the reader already knows.
 When doctrine vocabulary itself trips an authorship-tell test, replace the word everywhere and add it to the slop catalog so it cannot re-enter.
 

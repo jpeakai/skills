@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/slop_smells.md
 ---
 
-# ADR-13: Em-dashes are slop, never a voice signature
+# GDADR-013: Em-dashes are slop, never a voice signature
 
 ## Relates to
 

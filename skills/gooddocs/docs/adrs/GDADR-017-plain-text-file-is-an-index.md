@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/prose_style.md
 ---
 
-# ADR-17: The plain-text file is an index too; sentence-per-line, no mid-sentence wraps, no semicolon lists
+# GDADR-017: The plain-text file is an index too; sentence-per-line, no mid-sentence wraps, no semicolon lists
 
 ## Decision
 
@@ -46,7 +46,7 @@ Never; this one is unconditional.
 ### Pros
 
 - Diffs become one-thought-sized.
-- Slopstopper enforces the rules (ADR-19); it parses the Markdown, so code and tables are exempt.
+- Slopstopper enforces the rules (GDADR-019); it parses the Markdown, so code and tables are exempt.
 - It runs as audit step 1b, with findings at the `confirmed-by-execution` tier.
 
 ### Cons

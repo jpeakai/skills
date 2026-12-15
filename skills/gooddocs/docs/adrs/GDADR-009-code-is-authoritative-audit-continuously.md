@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/SKILL.md
 ---
 
-# ADR-9: Code is authoritative; drift is continuous, so is the audit
+# GDADR-009: Code is authoritative; drift is continuous, so is the audit
 
 ## Decision
 
@@ -26,7 +26,6 @@ That run happens *while working*, not as a rare one-shot sweep.
 
 Treating the doc as stale by default when doc and code disagree, over treating either side as equally likely to be wrong.
 The design is for **repeated, scoped** runs against actively-edited files, over a big one-shot.
-The audit fan-out is wrapped as a reusable named dynamic workflow (`.claude/workflows/gooddocs-audit.js`) for loop/schedule use.
 
 #### Because
 

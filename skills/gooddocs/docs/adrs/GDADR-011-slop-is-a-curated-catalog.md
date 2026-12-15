@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/resources/slop_smells.md
 ---
 
-# ADR-11: Slop is a curated, maintainer-grown catalog; pruning it is the one sanctioned deletion
+# GDADR-011: Slop is a curated, maintainer-grown catalog; pruning it is the one sanctioned deletion
 
 ## Decision
 

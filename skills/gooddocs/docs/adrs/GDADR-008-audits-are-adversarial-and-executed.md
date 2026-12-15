@@ -10,11 +10,11 @@ enforced_in:
   - skills/gooddocs/SKILL.md
 ---
 
-# ADR-8: Audits are adversarial and execution-first
+# GDADR-008: Audits are adversarial and execution-first
 
 ## Relates to
 
-- Hardens [ADR-3](0003-claims-are-verified-against-code.md).
+- Hardens [GDADR-003](GDADR-003-claims-are-verified-against-code.md).
 
 ## Decision
 

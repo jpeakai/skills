@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/SKILL.md
 ---
 
-# ADR-1: Audit is the default mode
+# GDADR-001: Audit is the default mode
 
 ## Decision
 

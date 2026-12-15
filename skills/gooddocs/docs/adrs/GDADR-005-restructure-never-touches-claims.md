@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/structure.md
 ---
 
-# ADR-5: Restructure is a distinct mode that never touches claims
+# GDADR-005: Restructure is a distinct mode that never touches claims
 
 ## Decision
 

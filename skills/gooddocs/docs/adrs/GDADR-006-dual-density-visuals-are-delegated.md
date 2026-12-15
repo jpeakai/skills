@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/structure.md
 ---
 
-# ADR-6: Visuals are curated dual-density; authoring delegates to mermaidjs-diagrams
+# GDADR-006: Visuals are curated dual-density; authoring delegates to mermaidjs-diagrams
 
 ## Decision
 

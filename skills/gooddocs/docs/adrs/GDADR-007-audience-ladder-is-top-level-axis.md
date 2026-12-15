@@ -11,11 +11,11 @@ enforced_in:
   - skills/gooddocs/resources/lenses.md
 ---
 
-# ADR-7: The audience ladder is the top-level axis; Diátaxis is within-rung; purity softened
+# GDADR-007: The audience ladder is the top-level axis; Diátaxis is within-rung; purity softened
 
 ## Relates to
 
-- Amends [ADR-4](0004-survey-principles-in-one-resource.md)'s content and the original "non-negotiable" purity stance.
+- Amends [GDADR-004](GDADR-004-survey-principles-in-one-resource.md)'s content and the original "non-negotiable" purity stance.
 
 ## Decision
 

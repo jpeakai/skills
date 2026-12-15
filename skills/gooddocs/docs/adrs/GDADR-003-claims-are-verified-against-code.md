@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/SKILL.md
 ---
 
-# ADR-3: Claims are verified by subagents reading code, never by trusting docs
+# GDADR-003: Claims are verified by subagents reading code, never by trusting docs
 
 ## Decision
 

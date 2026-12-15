@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/slop_smells.md
 ---
 
-# ADR-12: THE WHY is captured in-context as a decision lens; why-gaps are flag-only
+# GDADR-012: THE WHY is captured in-context as a decision lens; why-gaps are flag-only
 
 ## Decision
 

@@ -14,7 +14,7 @@ Clarity for the hardest case is clarity for everyone.
 
 > **Scope by mode.** In **write** mode, apply this file in full.
 > In **restructure** mode, apply only the meaning-preserving subset: remove em-dashes, correct spelling to Australian English, fix a non-inclusive term, and split one over-long sentence whose claim is unchanged.
-> Any rewrite that alters a claim is a mode switch the user must see (ADR-5), not a drive-by edit.
+> Any rewrite that alters a claim is a mode switch the user must see (GDADR-005), not a drive-by edit.
 
 ## Detection is tooling-agnostic
 
@@ -31,7 +31,7 @@ A doc that breaks one is not done.
 ### No em-dash. Ever.
 
 The em-dash `—` (U+2014) is banned in all authored prose.
-It is the most recognisable AI-authorship tell, and it manufactures the exact smell the slop catalogue exists to prune (see `slop_smells.md` S4, and AGENTS.md ADR-13).
+It is the most recognisable AI-authorship tell, and it manufactures the exact smell the slop catalogue exists to prune (see `slop_smells.md` S4, and AGENTS.md GDADR-013).
 Use a comma, a colon, parentheses, or split the sentence in two.
 An en-dash `–` in a genuine numeric range (`1.6–1.11`, `pp. 4–9`) stays legitimate.
 

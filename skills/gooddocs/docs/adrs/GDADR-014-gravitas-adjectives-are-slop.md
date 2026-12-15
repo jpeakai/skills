@@ -10,7 +10,7 @@ enforced_in:
   - skills/gooddocs/resources/slop_smells.md
 ---
 
-# ADR-14: Gravitas adjectives are slop; state the consequence instead
+# GDADR-014: Gravitas adjectives are slop; state the consequence instead
 
 ## Decision
 
@@ -19,7 +19,7 @@ enforced_in:
 #### Given
 
 The maintainer flagged phrases like "load-bearing idea" and "hard-fought idea" as AI slop.
-They are the lexical cousin of the em-dash (ADR-13).
+They are the lexical cousin of the em-dash (GDADR-013).
 
 #### We prefer
 
@@ -46,7 +46,7 @@ Never; this one is unconditional.
 ### Pros
 
 - Write, restructure, and voice passes all strip these phrases.
-- S5 hands off to the why-gap category rather than deleting a real rationale, keeping ADR-12 intact (autofix never invents a WHY).
+- S5 hands off to the why-gap category rather than deleting a real rationale, keeping GDADR-012 intact (autofix never invents a WHY).
 
 ### Cons
 

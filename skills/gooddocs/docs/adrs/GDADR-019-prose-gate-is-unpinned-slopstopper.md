@@ -11,12 +11,12 @@ enforced_in:
   - skills/gooddocs/AGENTS.md
 ---
 
-# ADR-19: The prose gate is Slopstopper, run unpinned
+# GDADR-019: The prose gate is Slopstopper, run unpinned
 
 ## Relates to
 
-- [ADR-17](0017-plain-text-file-is-an-index.md) (the rules it enforces).
-- [ADR-18](0018-restructuring-is-part-of-auditing.md) (where its findings go).
+- [GDADR-017](GDADR-017-plain-text-file-is-an-index.md) (the rules it enforces).
+- [GDADR-018](GDADR-018-restructuring-is-part-of-auditing.md) (where its findings go).
 
 ## Decision
 

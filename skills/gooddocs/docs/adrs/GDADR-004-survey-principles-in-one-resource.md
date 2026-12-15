@@ -11,7 +11,7 @@ enforced_in:
   - skills/gooddocs/resources/lenses.md
 ---
 
-# ADR-4: Survey-derived principles live in one lazy resource
+# GDADR-004: Survey-derived principles live in one lazy resource
 
 ## Decision
 

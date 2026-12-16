@@ -106,6 +106,7 @@ uv run --locked --project tools/plugin-ci plugin-ci --help
 uv run --locked --project tools/plugin-ci plugin-ci sync
 uv run --locked --project tools/plugin-ci plugin-ci sync --check
 uv run --locked --project tools/plugin-ci plugin-ci validate
+uv run --locked --project tools/plugin-ci plugin-ci validate --in-place
 uv run --locked --project tools/plugin-ci plugin-ci check-worktree
 uv run --locked --project tools/plugin-ci plugin-ci tag --dry-run
 uv run --locked --project tools/plugin-ci plugin-ci version minor jpai-essentials
@@ -125,6 +126,9 @@ Missing canonical inputs fail even when other mirrors were successfully regenera
 `validate` copies the canonical sources, `plugins/` and both marketplaces into `tmp/plugin-preview`, runs `sync` on that copy, and checks the copy.
 It never writes the working tree, and it rebuilds the preview from scratch on every run.
 The publication contract tests read the same preview.
+
+`validate --in-place` checks the working tree itself, with no preview.
+The workflow on `main` uses it after `sync`, so it validates the exact files it commits and tags.
 
 It checks:
 

@@ -16,7 +16,10 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command")
     sync = commands.add_parser("sync", parents=[common], help="regenerate plugin mirrors")
     sync.add_argument("--check", action="store_true")
-    commands.add_parser("validate", parents=[common], help="validate plugin contracts in tmp/plugin-preview")
+    validate = commands.add_parser("validate", parents=[common], help="validate plugin contracts in tmp/plugin-preview")
+    validate.add_argument(
+        "--in-place", action="store_true", help="check the working tree itself: the workflow on main, after sync"
+    )
     commands.add_parser("check-worktree", parents=[common], help="require a clean working tree")
     commit = commands.add_parser("commit", parents=[common], help="commit generated mirrors on main")
     commit.add_argument("--push", action="store_true")

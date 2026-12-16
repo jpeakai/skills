@@ -190,8 +190,8 @@ sequenceDiagram
     S->>S: Load plugin composition
     S->>G: Synchronise generated skill and hook trees
     S-->>R: Generation status
-    R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
-    V->>G: Validate a preview copied from the synced checkout
+    R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate --in-place
+    V->>G: Validate the synced files in place, the ones it commits
     V-->>R: Validation exit status
     R->>T: uv run --locked --project tools/plugin-ci pytest<br/>-c tools/plugin-ci/pyproject.toml tools/plugin-ci/tests
     T->>T: Exercise Plugin CI Tool and publication contracts
@@ -278,6 +278,8 @@ It excludes configured development artefacts and `evals/`, and removes stale gen
 It does not update plugin versions.
 
 The validator checks symlink restrictions, exact mirror freshness, composition membership, hook wiring, Claude and Codex manifests, skill frontmatter and marketplace metadata.
+On `main` it runs with `--in-place`, so it checks the files the job commits rather than a copy of them.
+
 The publication test step runs the Plugin CI Tool suite with its own explicit pytest configuration, then runs root hook tests.
 Both jobs install Bun because a root test runs the mermaidjs-diagrams TypeScript port of the design-profile reader.
 Both invocations must pass before publication continues.

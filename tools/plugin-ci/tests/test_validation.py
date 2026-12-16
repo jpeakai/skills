@@ -98,6 +98,15 @@ def test_validate_checks_the_preview_without_writing_the_working_tree(package: P
     assert not stale.exists()
 
 
+def test_in_place_checks_the_files_main_would_publish(package: Path) -> None:
+    stale = package / "plugins/example/skills/example/leftover.md"
+    stale.write_text("not from any canonical source\n")
+    assert main(["validate", "--project-dir", str(package)]) == 0
+    assert main(["validate", "--in-place", "--project-dir", str(package)]) == 1
+    stale.unlink()
+    assert main(["validate", "--in-place", "--project-dir", str(package)]) == 0
+
+
 def test_preview_reports_a_failed_sync(package: Path, capsys: pytest.CaptureFixture[str]) -> None:
     (package / "plugins/composition.yaml").write_text("plugins:\n  example:\n    skills: [missing]\n    hooks: true\n")
     assert main(["validate", "--project-dir", str(package)]) == 1

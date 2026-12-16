@@ -150,7 +150,7 @@ def test_workflow_validates_before_publishing_and_tags_the_sync_commit() -> None
     commands = [step["run"] for step in steps if "run" in step]
     order = [
         "uv run --locked --project tools/plugin-ci plugin-ci sync",
-        "uv run --locked --project tools/plugin-ci plugin-ci validate",
+        "uv run --locked --project tools/plugin-ci plugin-ci validate --in-place",
         "uv run --locked --directory tools/plugin-ci pytest\nuv run --locked pytest\n",
         "uv run --locked --project tools/plugin-ci plugin-ci commit --push",
         "uv run --locked --project tools/plugin-ci plugin-ci tag --push",

@@ -96,7 +96,7 @@ def check_mirror_in_sync(rep: Report, repo: Path) -> None:
     output = io.StringIO()
     with redirect_stdout(output):
         result = sync(True, repo)
-    rep.check(result == 0, "plugins/ mirror is in sync", "run: plugin-ci sync")
+    rep.check(result == 0, "plugins/ mirror is in sync", "only the workflow on main runs plugin-ci sync")
     if result:
         for line in output.getvalue().splitlines()[1:6]:
             print(f"       {line.strip()}")

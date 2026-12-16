@@ -98,6 +98,14 @@ def test_validate_checks_the_preview_without_writing_the_working_tree(package: P
     assert not stale.exists()
 
 
+def test_drift_points_contributors_at_validate_not_sync(package: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (package / "skills/example/SKILL.md").write_text("---\nname: example\n---\nChanged on a branch\n")
+    assert main(["sync", "--check", "--project-dir", str(package)]) == 1
+    advice = capsys.readouterr().err.splitlines()[-1]
+    assert "plugin-ci validate" in advice
+    assert "plugin-ci sync" not in advice
+
+
 def test_in_place_checks_the_files_main_would_publish(package: Path) -> None:
     stale = package / "plugins/example/skills/example/leftover.md"
     stale.write_text("not from any canonical source\n")

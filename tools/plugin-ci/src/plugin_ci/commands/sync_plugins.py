@@ -181,7 +181,8 @@ class Mirror:
             print(f"Plugin mirror is out of date ({len(self.drift)} differences):")
             for difference in self.drift:
                 print(f"  - {difference}")
-            print("Run: uv run --project tools/plugin-ci plugin-ci sync")
+            print("Only the workflow on main writes them.")
+            print("Check a branch with: uv run --project tools/plugin-ci plugin-ci validate")
             return 1
         for action in self.actions:
             print(f"  {action}")

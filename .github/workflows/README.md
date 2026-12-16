@@ -83,7 +83,7 @@ sequenceDiagram
         R->>U: astral-sh/setup-uv@v10.3.3
         U->>U: Make Python 3.12 available and enable dependency caching
         Note over U: Cache dependency globs include uv.lock and tools/plugin-ci/uv.lock
-        R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
+        R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.4.5
         R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
         V->>G: Copy sources and plugins into tmp/plugin-preview
         V->>V: Sync the preview, then check its package contracts
@@ -125,7 +125,7 @@ sequenceDiagram
     Note over G,O: Checkout explicitly selects main, not a queued event's SHA
     R->>U: astral-sh/setup-uv@v10.3.3
     U->>U: Make Python 3.12 available and enable root and Tool lockfile caching
-    R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.3.12
+    R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.4.5
     R->>G: Set github-actions bot name and email
     R->>S: uv run --locked --project tools/plugin-ci plugin-ci sync
     S->>S: Load plugin composition

@@ -15,7 +15,9 @@ Skill executables declare their own dependencies and run independently of the re
 
 Edit canonical files under `skills/` or `hooks/`.
 Change plugin membership in [plugins/composition.yaml](plugins/composition.yaml).
-Run `make fix` to regenerate plugin copies for local validation.
+`plugin-ci validate` builds the generated plugin copies in a plugin preview under `tmp/plugin-preview` and checks them there.
+Local commands never write those copies, so the working tree stays clean for `git worktree remove`.
+Run `make clean` to delete what local checks leave in `tmp/`.
 
 Feature PRs contain canonical changes, root plugin manifests and plugin overviews; omit generated `plugins/*/skills/` and `plugins/*/hooks/` changes.
 The main-branch publication workflow validates and commits those generated copies before creating release tags.
@@ -88,7 +90,7 @@ make docs-ci
 Run the affected skill's `scripts/Makefile` `ci` target when changing its executable code.
 Skill and Tool ci targets share one standard from [make/](make/README.md); change rules and thresholds there, never in a skill or Tool.
 `make skills-ci` runs every opted-in skill gate.
-`make ci` requires authored files to be committed and permits regenerated plugin changes.
+`make ci` requires a clean working tree, before and after its checks, and fails when generated plugin copies are modified.
 `make harness-ci` clones HEAD into isolated harness installs; it verifies committed changes and depends on both external CLIs.
 
 Live evaluation suites run only when an explicit eval path is supplied.

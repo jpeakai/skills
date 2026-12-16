@@ -10,7 +10,6 @@ from ruamel.yaml import YAML
 
 from .manifests import AUTHORED, write_field
 from .plugin_mirrors import git
-from .sync_plugins import sync
 from .validate_plugins import validate
 
 PARTS = ("major", "minor", "patch")
@@ -62,9 +61,8 @@ def version(root: Path, part: str, plugin: str, commit: bool, push: bool) -> int
     path = root / "plugins" / plugin / AUTHORED
     write_field(path, "version", target)
     print(f"{plugin}: {base} ({BASE}) -> {target}")
-    # Sync derives the harness manifests and mirrors locally so validation sees the
-    # published shape; only the authored manifest is committed.
-    status = sync(False, root) or validate(root)
+    # Validation syncs a preview under tmp/, so only the authored manifest changes here.
+    status = validate(root)
     if status:
         print("Validation failed; nothing committed or pushed.")
         return status

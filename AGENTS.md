@@ -6,6 +6,8 @@
 - Check existing decisions before asking a question: [docs/adrs/README.md](docs/adrs/README.md).
   Read the affected skill's scoped decision log too.
   Apply recorded reasoning before asking the maintainer to decide again.
+  A question an issue puts to the maintainer stays open until they answer it; a recommendation beside it is not their answer.
+  Ask before building on it, and list any question still open in the PR description.
 - Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) before writing code.
   Contributor commands and delivery workflow live in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Use the canonical terms in [GLOSSARY.md](GLOSSARY.md) for identifiers, documentation and prose.
@@ -17,7 +19,7 @@
 
 - Edit canonical skills in `skills/` and canonical hooks in `hooks/`.
   Declare plugin membership in `plugins/composition.yaml`.
-  Run `make fix` to validate generated copies locally; omit those copies from feature PRs.
+  `plugin-ci validate` checks generated copies in a plugin preview under `tmp/`; local commands never write them.
   The main-branch publication workflow commits generated plugin updates before tagging.
 - Never hand-edit `plugins/*/skills/` or `plugins/*/hooks/`.
   Edit a plugin's version and description only in `plugins/<plugin>/plugin.json`.
@@ -58,7 +60,7 @@
   `make docs-ci` includes every canonical skill README and checks Mermaid parsing, complexity and contrast.
   `make docs-changed` runs the full checks on every Markdown file the branch changes, so a touched file is fixed whole.
 - Run the affected skill's `scripts/Makefile` gate when changing its executable code.
-- `make ci` expects committed authored files and permits regenerated plugin changes.
+- `make ci` expects a clean working tree and fails when generated plugin copies are modified.
   During uncommitted work, run its applicable component checks and report their actual results.
 - Before the first commit in a cloud session, rename an assigned `claude/*` branch to the [ticketing convention](docs/TICKETING.md#works-in-progress-wip).
   This rule is the maintainer's standing permission to push to the renamed branch instead of the assigned one.

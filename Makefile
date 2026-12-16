@@ -1,11 +1,15 @@
 MAKE_DIR := $(abspath make)
 include $(MAKE_DIR)/test-env.mk
 
-.PHONY: fix ci tools-ci skills-ci docs-ci docs-changed harness-ci ui-ci profile-themes codex-setup kiro-setup
+.PHONY: fix ci clean tools-ci skills-ci docs-ci docs-changed harness-ci ui-ci profile-themes codex-setup kiro-setup
 
-# Regenerate everything that is generated. Safe to run at any time.
+# Rebuild the prebuilt themes. Generated plugin copies are never written locally:
+# `plugin-ci validate` checks them in tmp/plugin-preview, and the workflow on main commits them.
 fix: profile-themes
-	uv run --project tools/plugin-ci plugin-ci sync
+
+# Delete what local checks leave in tmp/. No target depends on this one.
+clean:
+	rm -rf tmp/
 
 # The prebuilt themes: each design-profiles example built by the producer CLI.
 # richdocs also ships each seed.css, so its showcase rebuilds the construction (RD-024).
@@ -32,7 +36,7 @@ profile-themes:
 		cp $(PREBUILT_STORE)/$$n/theme.css skills/scheduliser/resources/themes/$$n/theme.css || exit 1; \
 	done
 
-# Validate regenerated plugins while requiring authored files to be committed.
+# Validate the plugin preview while requiring a clean working tree, before and after.
 # The main-branch publication workflow owns generated plugin commits.
 ci: fix
 	uv run --project tools/plugin-ci plugin-ci check-worktree

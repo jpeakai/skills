@@ -58,7 +58,7 @@ Consult it before creating, moving or renaming documentation.
 | `hooks/README.md` | Hook behavior and configuration | Consumers | Hook contract changes |
 | `plugins/README.md` | Plugin composition and generation | Consumers and maintainers | Composition changes |
 | `plugins/*/README.md` | Human plugin overviews, included skills and workflow diagrams | Plugin consumers | Plugin composition or behaviour changes |
-| `plugins/*/skills/`, `plugins/*/hooks/` | Generated canonical mirrors | Installed agents | `make fix` runs |
+| `plugins/*/skills/`, `plugins/*/hooks/` | Generated canonical mirrors | Installed agents | The workflow on main runs `plugin-ci sync` |
 | `codex-conf/` | Codex configuration references | Consumers | Configuration changes |
 | `rules/` | Reusable operating rules | Agents | Rule contracts change |
 | `.claude/` | Existing local harness rules and configuration | Agents | Harness configuration changes |

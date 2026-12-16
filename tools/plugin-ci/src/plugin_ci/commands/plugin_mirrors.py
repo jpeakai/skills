@@ -39,6 +39,16 @@ def check_worktree(repo: Path) -> list[str]:
     return paths
 
 
+def require_clean(repo: Path) -> None:
+    """Local checks write nothing tracked, so any change to a generated copy is a stray write."""
+    generated = check_worktree(repo)
+    if generated:
+        raise RuntimeError(
+            "Generated plugin copies have uncommitted changes; only the workflow on main writes them.\n"
+            "Restore them from HEAD and delete any untracked ones:\n" + "\n".join(generated)
+        )
+
+
 def commit_mirrors(repo: Path, push: bool) -> None:
     if git(repo, "branch", "--show-current").strip() != "main":
         raise RuntimeError("Generated plugin commits must be made on main.")

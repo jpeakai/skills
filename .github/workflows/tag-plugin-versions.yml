@@ -30,11 +30,9 @@ jobs:
             tools/plugin-ci/uv.lock
       - uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: 1.3.12
+          bun-version: 1.4.5
       - name: Lint changed Markdown
         run: make docs-changed DOCS_BASE=origin/${{ github.base_ref }}
-      - name: Build plugin mirrors
-        run: uv run --locked --project tools/plugin-ci plugin-ci sync
       - name: Validate generated plugins
         run: uv run --locked --project tools/plugin-ci plugin-ci validate
       - name: Test publication contracts
@@ -62,7 +60,7 @@ jobs:
             tools/plugin-ci/uv.lock
       - uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: 1.3.12
+          bun-version: 1.4.5
       - name: Identify the publisher
         run: |
           git config user.name "github-actions[bot]"
@@ -70,7 +68,7 @@ jobs:
       - name: Build plugin mirrors
         run: uv run --locked --project tools/plugin-ci plugin-ci sync
       - name: Validate generated plugins
-        run: uv run --locked --project tools/plugin-ci plugin-ci validate
+        run: uv run --locked --project tools/plugin-ci plugin-ci validate --in-place
       - name: Test publication contracts
         run: |
           uv run --locked --directory tools/plugin-ci pytest

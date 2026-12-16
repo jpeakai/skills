@@ -8,6 +8,7 @@ from typing import Any, cast
 
 from ruamel.yaml import YAML
 
+from .preview import build_preview
 from .sync_plugins import sync
 
 # What a *marketplace* enforces on publication — description caps, unique skill
@@ -95,7 +96,7 @@ def check_mirror_in_sync(rep: Report, repo: Path) -> None:
     output = io.StringIO()
     with redirect_stdout(output):
         result = sync(True, repo)
-    rep.check(result == 0, "plugins/ mirror is in sync", "run: plugin-ci sync")
+    rep.check(result == 0, "plugins/ mirror is in sync", "only the workflow on main runs plugin-ci sync")
     if result:
         for line in output.getvalue().splitlines()[1:6]:
             print(f"       {line.strip()}")
@@ -295,7 +296,11 @@ def check_marketplaces(rep: Report, repo: Path) -> None:
 
 
 def validate(repo: Path) -> int:
+    """Validate the plugin preview, so feature branches never write generated copies."""
+    return check_layout(build_preview(repo))
 
+
+def check_layout(repo: Path) -> int:
     print(f"Validating plugin layout in {repo}")
     rep = Report()
     check_no_symlinks(rep, repo)

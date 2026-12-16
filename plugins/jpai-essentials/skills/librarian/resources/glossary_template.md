@@ -1,7 +1,7 @@
 # Glossary template: the preferred shape of GLOSSARY.md
 
 The format the librarian prefers for the ubiquitous language of a repo.
-Init writes it; audit judges an existing GLOSSARY.md against it structurally, never its definitions (ADR-1).
+Init writes it; audit judges an existing GLOSSARY.md against it structurally, never its definitions (LBADR-001).
 
 Format is a **dialect line like any other** (SKILL.md, authority ladder).
 A repo that has declared a different glossary shape in `docs/CONVENTIONS.md`, or consistently uses one, keeps it.
@@ -111,8 +111,8 @@ Structural only: none of these judges whether a definition is correct or complet
 
 | Finding | Severity |
 |---|---|
-| Intro missing the same-change currency rule | 🔴 |
-| No relationship diagram | 🟡 |
-| A term with an H2 but no diagram node, or a node with no H2 | 🟡 |
-| Terms not in alphabetical order | 🟡 |
-| Terms defined in a table, list or bold run instead of H2s | 🟡 |
+| Intro missing the same-change currency rule | Error |
+| No relationship diagram | Warning |
+| A term with an H2 but no diagram node, or a node with no H2 | Warning |
+| Terms not in alphabetical order | Warning |
+| Terms defined in a table, list or bold run instead of H2s | Warning |

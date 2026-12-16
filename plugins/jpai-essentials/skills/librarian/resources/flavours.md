@@ -4,6 +4,7 @@ For a visual walkthrough, see [flavours-diagrammed.md](flavours-diagrammed.md).
 
 A **flavour** is a named, coherent bundle of layout choices sized to a project's use case, scale, complexity, and rigour.
 Init takes a flavour to scaffold a new or young repo.
+
 The chosen flavour is recorded in `docs/CONVENTIONS.md` (Dialect section).
 It becomes the declared dialect that future audits judge against.
 A repo that has outgrown its declared flavour gets **graduation recommendations**, never findings.
@@ -11,7 +12,7 @@ Per the authority ladder, a declared choice is compliant until the maintainer ch
 
 ## The three flavours
 
-| Dimension | `minimal` | `standard` | `rigorous` |
+| Dimension | `simple` | `standard` | `complex` |
 |-----------|-----------|------------|------------|
 | Fits | solo/prototype, internal tool, single consumer | team product, active contributors | multi-team, regulated, public platform |
 | README | one sectioned README carries orientation + quickstart + ways-of-working | thin hub routing to CONTRIBUTING + docs/ | thin hub; per-directory README indexes throughout |
@@ -42,7 +43,7 @@ Flavours scale the *structure around* the core, never waive it.
 
 Audit checks these when the observed repo exceeds its declared flavour.
 It reports them as a "graduation" section of the shelving plan.
-They are recommendations, severity 🟣, applied only on user acceptance.
+They are Recommendation lines, applied only on user acceptance.
 
 | Element | Introduce when | Graduates toward |
 |---------|----------------|------------------|
@@ -51,26 +52,28 @@ They are recommendations, severity 🟣, applied only on user acceptance.
 | `docs/CONVENTIONS.md` | first audit disagreement about where something goes | standard |
 | CHANGELOG.md | first external consumer or versioned release | standard |
 | Nested agent files | root AGENTS.md carries a rule binding only one subtree (smell P5) | standard |
-| File-per-decision ADRs | log exceeds ~15 decisions, or two decisions land in one week (merge-conflict pressure) | rigorous |
-| Scoped ADR logs | a subtree accumulates 3+ decisions of its own | rigorous |
-| Diátaxis buckets | flat `docs/` exceeds ~10 files or mixes genres readers confuse | rigorous |
-| Contributor tree (`internals/`) | contributor docs interleave with user docs (smell M6) | rigorous |
-| `docs/proposals/` | decisions need review *before* acceptance (multi-team sign-off) | rigorous |
-| Glossary split / per-domain sections | GLOSSARY.md exceeds ~100 terms or serves 2+ bounded contexts | rigorous |
+| File-per-decision ADRs | log exceeds ~15 decisions, or two decisions land in one week (merge-conflict pressure) | complex |
+| Scoped ADR logs | a subtree accumulates 3+ decisions of its own | complex |
+| Diátaxis buckets | flat `docs/` exceeds ~10 files or mixes genres readers confuse | complex |
+| Contributor tree (`internals/`) | contributor docs interleave with user docs (smell M6) | complex |
+| `docs/proposals/` | decisions need review *before* acceptance (multi-team sign-off) | complex |
+| Glossary split / per-domain sections | GLOSSARY.md exceeds ~100 terms or serves 2+ bounded contexts | complex |
 | CODING_STANDARDS.md per-language sections | a second language enters the repo | standard |
-| Per-package CODING_STANDARDS.md files | a package carries a coding rule that binds only that package | rigorous |
-| `.github/` health-file set | project goes public or takes external contributions | rigorous |
+| Per-package CODING_STANDARDS.md files | a package carries a coding rule that binds only that package | complex |
+| `.github/` health-file set | project goes public or takes external contributions | complex |
 
 Downscaling is legitimate too.
-A rigorous layout serving a shrunken project (four near-empty Diátaxis buckets, smell M9) gets a consolidation recommendation toward the smaller flavour.
+A complex layout serving a shrunken project (four near-empty Diátaxis buckets, smell M9) gets a consolidation recommendation toward the smaller flavour.
 
 ## Selecting a flavour (init guidance)
 
 Ask, in order; the first "yes" from the bottom wins:
 
-1. Multiple teams, external contributors, compliance/audit obligations, or a public platform surface? → `rigorous`
-2. A team ships and maintains it; others consume it? → `standard`
-3. Otherwise → `minimal`
+1. Multiple teams, external contributors, compliance/audit obligations, or a public platform surface?
+   → `complex`
+2. A team ships and maintains it; others consume it?
+   → `standard`
+3. Otherwise → `simple`
 
 When init runs on an *existing* repo with a flavour argument, the flavour supplies only what the repo hasn't already decided.
 Observed conventions still outrank the preset (authority ladder).

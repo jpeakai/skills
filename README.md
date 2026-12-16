@@ -276,7 +276,7 @@ To change a skill, edit it under `skills/` and run the checks:
 ```sh
 make fix          # rebuild the prebuilt themes
 make ci           # require a clean working tree, check plugins in tmp/plugin-preview, then run publication, hook and skill gates
-make clean        # delete tmp/ except tmp/_archived/
+make clean        # Clean up derived build products
 make tools-ci     # local checks for every Tool subproject
 make skills-ci    # just the per-skill script gates, discovered from skills/*/scripts/Makefile
 make docs-ci      # prose, diagram-complexity and colour-contrast gates over the authored markdown

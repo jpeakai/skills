@@ -6,6 +6,8 @@
 - Check existing decisions before asking a question: [docs/adrs/README.md](docs/adrs/README.md).
   Read the affected skill's scoped decision log too.
   Apply recorded reasoning before asking the maintainer to decide again.
+  A question an issue puts to the maintainer stays open until they answer it; a recommendation beside it is not their answer.
+  Ask before building on it, and list any question still open in the PR description.
 - Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) before writing code.
   Contributor commands and delivery workflow live in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Use the canonical terms in [GLOSSARY.md](GLOSSARY.md) for identifiers, documentation and prose.

@@ -7,10 +7,9 @@ include $(MAKE_DIR)/test-env.mk
 # `plugin-ci validate` checks them in tmp/plugin-preview, and the workflow on main commits them.
 fix: profile-themes
 
-# Delete what local checks leave in tmp/. tmp/_archived/ stays, because agents move
-# files there for review instead of deleting them. No target depends on this one.
+# Delete what local checks leave in tmp/. No target depends on this one.
 clean:
-	@if [ -d tmp ]; then find tmp -mindepth 1 -maxdepth 1 ! -name _archived -exec rm -rf {} +; fi
+	rm -rf tmp/
 
 # The prebuilt themes: each design-profiles example built by the producer CLI.
 # richdocs also ships each seed.css, so its showcase rebuilds the construction (RD-024).

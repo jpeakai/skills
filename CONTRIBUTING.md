@@ -17,7 +17,7 @@ Edit canonical files under `skills/` or `hooks/`.
 Change plugin membership in [plugins/composition.yaml](plugins/composition.yaml).
 `plugin-ci validate` builds the generated plugin copies in a plugin preview under `tmp/plugin-preview` and checks them there.
 Local commands never write those copies, so the working tree stays clean for `git worktree remove`.
-Run `make clean` to delete what local checks leave in `tmp/`; it keeps `tmp/_archived/`.
+Run `make clean` to delete what local checks leave in `tmp/`.
 
 Feature PRs contain canonical changes, root plugin manifests and plugin overviews; omit generated `plugins/*/skills/` and `plugins/*/hooks/` changes.
 The main-branch publication workflow validates and commits those generated copies before creating release tags.

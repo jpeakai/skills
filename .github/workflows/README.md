@@ -31,14 +31,36 @@ GitHub can replace an older pending run in the same group, so not every queued r
 Pull requests prove that canonical sources generate valid plugins, by checking a plugin preview under `tmp/plugin-preview`.
 Publication on `main` repeats those checks, commits generated mirrors, then creates missing version tags.
 
+Colours mean the same in every diagram on this page:
+
+- purple: GitHub, which raises the event and schedules the job
+- orange: the runner and the toolchain it installs
+- cyan: checks, which sync, validate and test
+- green: Git, the local checkout and the `origin` repository it publishes to
+
 ```mermaid
-%%{init: {"themeVariables": {"actorBkg": "#dbeafe", "actorBorder": "#1e40af", "actorTextColor": "#1e293b", "noteBkgColor": "#fef3c7", "noteBorderColor": "#92400e", "noteTextColor": "#1e293b", "activationBkgColor": "#dbeafe", "activationBorderColor": "#1e40af", "labelBoxBkgColor": "#dbeafe", "labelBoxBorderColor": "#64748b", "labelTextColor": "#1e293b"}}}%%
+---
+config:
+  themeVariables:
+    dropShadow: 'none'
+    nodeShadow: false
+    useGradient: false
+  look: 'neo'
+  layout: 'elk'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+---
 sequenceDiagram
     autonumber
-    participant E as GitHub event
-    participant A as Actions
-    participant C as Checks
-    participant O as origin repository
+    box rgba(195, 175, 253, 0.16) GitHub
+        participant E as GitHub event
+        participant A as Actions
+    end
+    box rgba(88, 209, 229, 0.16) Checks
+        participant C as Checks
+    end
+    box rgba(173, 202, 123, 0.16) Git
+        participant O as origin repository
+    end
     E->>A: Pull request, push to main, or manual dispatch
     alt Pull request
         A->>C: Validate a plugin preview and run tests
@@ -56,33 +78,45 @@ sequenceDiagram
 
 ### Pull request validation sequence
 
-Blue participant boxes identify workflow components.
-Amber notes identify constraints and decisions.
-Message colours follow the reader's GitHub theme.
+The validation job runs on every pull request, with read-only repository access.
 
 ```mermaid
-%%{init: {"themeVariables": {"actorBkg": "#dbeafe", "actorBorder": "#1e40af", "actorTextColor": "#1e293b", "noteBkgColor": "#fef3c7", "noteBorderColor": "#92400e", "noteTextColor": "#1e293b", "activationBkgColor": "#dbeafe", "activationBorderColor": "#1e40af", "labelBoxBkgColor": "#dbeafe", "labelBoxBorderColor": "#64748b", "labelTextColor": "#1e293b"}}}%%
+---
+config:
+  themeVariables:
+    dropShadow: 'none'
+    nodeShadow: false
+    useGradient: false
+  look: 'neo'
+  layout: 'elk'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+---
 sequenceDiagram
     autonumber
-    participant E as GitHub event
-    participant A as Actions scheduler
-    participant R as Ubuntu runner
-    participant U as setup-uv and uv
-    participant V as Plugin validator
-    participant T as Pytest
-    participant G as Local Git checkout
-    participant O as origin repository
+    box rgba(195, 175, 253, 0.16) GitHub
+        participant E as GitHub event
+        participant A as Actions scheduler
+    end
+    box rgba(233, 178, 106, 0.16) Runner
+        participant R as Ubuntu runner
+        participant U as setup-uv and uv
+    end
+    box rgba(88, 209, 229, 0.16) Checks
+        participant V as Plugin validator
+        participant T as Pytest
+    end
+    box rgba(173, 202, 123, 0.16) Git
+        participant G as Local Git checkout
+        participant O as origin repository
+    end
     E->>A: Pull request, push to main, or manual dispatch
     A->>A: Select concurrency group from PR number or main
-    Note over A: Do not cancel the running job
     A->>A: Evaluate job conditions
     alt Pull request event
         A->>R: Start validate job with contents read
         R->>G: actions/checkout@v7.0.1 with default checkout settings
-        Note over R,G: Pull request checkout uses the action's default PR ref
         R->>U: astral-sh/setup-uv@v10.3.3
         U->>U: Make Python 3.12 available and enable dependency caching
-        Note over U: Cache dependency globs include uv.lock and tools/plugin-ci/uv.lock
         R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.4.5
         R->>V: uv run --locked --project tools/plugin-ci plugin-ci validate
         V->>G: Copy sources and plugins into tmp/plugin-preview
@@ -95,7 +129,6 @@ sequenceDiagram
         T->>T: Run root hook tests with root configuration
         T-->>R: Root test exit status
         R-->>A: Job result
-        Note over R,O: No generated commit or tag push occurs on pull requests
     else Push or dispatch on main
         A->>R: Start the publication job, shown in the next sequence
     else Manual dispatch on another ref
@@ -103,26 +136,52 @@ sequenceDiagram
     end
 ```
 
+Constraints on this sequence:
+
+- **The running job is never cancelled** when its concurrency group is selected.
+- **Checkout uses the action's default pull request ref.**
+- **The uv cache keys on both lockfiles:** `uv.lock` and `tools/plugin-ci/uv.lock`.
+- **Pull requests never commit or push tags.**
+
 ### Main publication sequence
 
 The publication job runs on a push to `main` or a manual dispatch on `main`.
+It checks the build first, then commits and tags, so each phase has its own sequence.
+
+#### Checkout and checks
 
 ```mermaid
-%%{init: {"themeVariables": {"actorBkg": "#dbeafe", "actorBorder": "#1e40af", "actorTextColor": "#1e293b", "noteBkgColor": "#fef3c7", "noteBorderColor": "#92400e", "noteTextColor": "#1e293b", "activationBkgColor": "#dbeafe", "activationBorderColor": "#1e40af", "labelBoxBkgColor": "#dbeafe", "labelBoxBorderColor": "#64748b", "labelTextColor": "#1e293b"}}}%%
+---
+config:
+  themeVariables:
+    dropShadow: 'none'
+    nodeShadow: false
+    useGradient: false
+  look: 'neo'
+  layout: 'elk'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+---
 sequenceDiagram
     autonumber
-    participant A as Actions scheduler
-    participant R as Ubuntu runner
-    participant U as setup-uv and uv
-    participant S as Mirror synchroniser
-    participant V as Plugin validator
-    participant T as Pytest
-    participant G as Local Git checkout
-    participant O as origin repository
+    box rgba(195, 175, 253, 0.16) GitHub
+        participant A as Actions scheduler
+    end
+    box rgba(233, 178, 106, 0.16) Runner
+        participant R as Ubuntu runner
+        participant U as setup-uv and uv
+    end
+    box rgba(88, 209, 229, 0.16) Checks
+        participant S as Mirror synchroniser
+        participant V as Plugin validator
+        participant T as Pytest
+    end
+    box rgba(173, 202, 123, 0.16) Git
+        participant G as Local Git checkout
+        participant O as origin repository
+    end
     A->>R: Start tag job with contents write
     R->>O: actions/checkout@v7.0.1, ref main, full history and tags
     O-->>G: Current main checkout and existing tags
-    Note over G,O: Checkout explicitly selects main, not a queued event's SHA
     R->>U: astral-sh/setup-uv@v10.3.3
     U->>U: Make Python 3.12 available and enable root and Tool lockfile caching
     R->>R: oven-sh/setup-bun@v2.2.0 installs Bun 1.4.5
@@ -140,15 +199,48 @@ sequenceDiagram
     R->>T: uv run --locked pytest
     T->>T: Run root hook tests with root configuration
     T-->>R: Root test exit status
-    Note over R,T: Any failing step prevents subsequent publication steps
+    R->>G: Continue to commit and tag, shown in the next sequence
+```
+
+Constraints on this phase:
+
+- **Checkout explicitly selects `main`**, not a queued event's SHA.
+- **Any failing step prevents every later publication step.**
+
+#### Commit and tag
+
+The same job continues once every check has passed.
+
+```mermaid
+---
+config:
+  themeVariables:
+    dropShadow: 'none'
+    nodeShadow: false
+    useGradient: false
+  look: 'neo'
+  layout: 'elk'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+---
+sequenceDiagram
+    autonumber
+    box rgba(195, 175, 253, 0.16) GitHub
+        participant A as Actions scheduler
+    end
+    box rgba(233, 178, 106, 0.16) Runner
+        participant R as Ubuntu runner
+    end
+    box rgba(173, 202, 123, 0.16) Git
+        participant G as Local Git checkout
+        participant O as origin repository
+    end
     R->>G: uv run --locked --project tools/plugin-ci plugin-ci commit --push
     G->>G: Require branch main and an empty staging index
     G->>G: Collect staged, unstaged and untracked paths
     G->>G: Reject changes outside generated skill and hook trees
     alt Generated paths changed
         G->>G: Stage generated paths including deletions
-        G->>G: Commit chore: sync generated plugin mirrors
-        Note over G: Commit uses --no-gpg-sign
+        G->>G: Commit chore: sync generated plugin mirrors with --no-gpg-sign
     else Generated mirrors already match
         G-->>R: Report no generated changes to commit
     end
@@ -217,7 +309,7 @@ This workflow publishes Git commits and tags; it does not create GitHub Releases
 
 Keep this sequence aligned with the workflow YAML and the invoked helpers when commands, guards, permissions or publication order change.
 Use the root contribution checks for documentation.
-Each job has its own sequence, so every diagram passes the complexity rule:
+The pull request job and each publication phase have their own sequence, so every diagram passes the complexity rule:
 
 ```sh
 bunx @jpeakai/remark-lint-slopstopper .github/workflows/README.md

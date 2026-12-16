@@ -64,12 +64,12 @@ config:
 ---
 flowchart LR
     SK["skills/<br/>hooks/"]:::authored
-    CO["composition.yaml"]:::authored
+    CO["Plugin<br/>composition"]:::authored
     PJ["plugin.json<br/>manifests"]:::authored
     VE["version<br/>bumps one manifest"]:::checks
     VA["validate<br/>copies and syncs"]:::checks
     CW["check-worktree<br/>rejects edits"]:::checks
-    PV["tmp/plugin-preview"]:::generated
+    PV["tmp/<br/>plugin-preview"]:::generated
     CK["Contract<br/>checks"]:::checks
     SY["sync<br/>on main"]:::publish
     MI["Mirrors and<br/>derived manifests"]:::generated

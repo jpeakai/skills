@@ -1,3 +1,6 @@
+MAKE_DIR := $(abspath make)
+include $(MAKE_DIR)/test-env.mk
+
 .PHONY: fix ci tools-ci skills-ci docs-ci docs-changed harness-ci ui-ci profile-themes codex-setup kiro-setup
 
 # Regenerate everything that is generated. Safe to run at any time.

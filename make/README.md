@@ -24,6 +24,7 @@ The decision is recorded in [ADR-0012](../docs/adrs/0012-shared-skill-make-stand
 | `bun-ts.mk` | Biome format and lint, strict `tsc`, and per-file coverage for every `*.test.ts` |
 | `shell.mk` | Every `*.sh` starts `#!/usr/bin/env bash` and passes `bash -n` |
 | `ci.mk` | The `ci`, `fix`, `all`, `install`, `clean` and `help` composites, and the `stale` and `audit` composites; include it last |
+| `test-env.mk` | Pins `TMPDIR` inside the repository for everything make runs; `ci.mk` and the root `Makefile` include it |
 | `uv.mk` | `stale` and `audit` for a `uv.lock` and every PEP 723 script; `python.mk` includes it |
 | `bun.mk` | `install` of the locked `bun.lock` beside the Makefile, and `stale` and `audit` for each `bun.lock`; `bun-ts.mk` includes it, and a Makefile without TypeScript includes it directly |
 | `pyproject.toml`, `uv.lock` | The pinned Ruff, mypy and complexipy that `python.mk` runs |
@@ -36,6 +37,11 @@ The `stale` check reports each pin behind its latest release; [update stale pins
 
 Each package manager has one fragment for its locked `install` and its `stale` and `audit` checks.
 Every test target depends on `install`, so a fresh checkout installs locked dependencies before any test reads them.
+
+`test-env.mk` pins `TMPDIR` to `node_modules/.cache/tmp` at the repository root, for every target of every gate and of the root `Makefile`.
+That is the folder the agent hooks prescribe, so every test run through `make` sees a temporary folder inside a git work tree.
+A test that needs a folder outside any repository fails for every caller, and `override` stops any caller changing the pin.
+
 `ci.mk` holds only composites, never a language or package manager command.
 Declare every pinned tool in its package manager's own manifest and lockfile, so native commands check it; never generate a manifest at run time.
 

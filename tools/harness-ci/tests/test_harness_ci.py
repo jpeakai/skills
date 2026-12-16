@@ -19,7 +19,8 @@ def repository(path: Path) -> Path:
     return path
 
 
-def test_root_resolution(tmp_path: Path) -> None:
+def test_root_resolution(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("HARNESS_CI_PROJECT_DIR", raising=False)
     root = repository(tmp_path / "repo")
     child = root / "nested"
     child.mkdir()
@@ -27,8 +28,9 @@ def test_root_resolution(tmp_path: Path) -> None:
     assert project_root(root, tmp_path) == root
     with pytest.raises(ValueError, match=r"No plugins/composition\.yaml"):
         project_root(tmp_path, child)
+    # The filesystem root has no parents, so no repository above tmp_path can answer.
     with pytest.raises(ValueError, match="supply --project-dir"):
-        project_root(None, tmp_path)
+        project_root(None, Path(tmp_path.anchor))
 
 
 def test_cli_help_and_missing_root(tmp_path: Path) -> None:

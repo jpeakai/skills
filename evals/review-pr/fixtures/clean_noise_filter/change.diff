@@ -1,0 +1,30 @@
+diff --git a/src/titles.py b/src/titles.py
+index 3fdc084..9e4bd79 100644
+--- a/src/titles.py
++++ b/src/titles.py
+@@ -1,6 +1,12 @@
+ """Turn article titles into URL paths."""
+ 
++import re
++
++
++def _slug(title: str) -> str:
++    return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
++
+ 
+ def path_for(title: str) -> str:
+     """Return the URL path for an article title."""
+-    return "/articles/" + title.lower().replace(" ", "-")
++    return "/articles/" + _slug(title)
+diff --git a/tests/test_titles.py b/tests/test_titles.py
+index 69f059b..57cfb49 100644
+--- a/tests/test_titles.py
++++ b/tests/test_titles.py
+@@ -3,3 +3,7 @@ from src.titles import path_for
+ 
+ def test_spaces_become_dashes() -> None:
+     assert path_for("Hello World") == "/articles/hello-world"
++
++
++def test_punctuation_collapses_to_one_dash() -> None:
++    assert path_for("  What's New?  Part 2 ") == "/articles/what-s-new-part-2"

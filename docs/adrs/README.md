@@ -68,5 +68,6 @@ Each record's `Relates to` section is the source; keep both ends in step.
 - [Gooddocs skill](../../skills/gooddocs/docs/adrs/README.md)
 - [Librarian skill](../../skills/librarian/docs/adrs/README.md)
 - [Mermaid diagrams](../../skills/mermaidjs-diagrams/docs/adrs/README.md)
+- [Review PR skill](../../skills/review-pr/docs/adrs/README.md)
 - [Richdocs](../../skills/richdocs/docs/adrs/README.md)
 - [Scheduliser skill](../../skills/scheduliser/docs/adrs/README.md)

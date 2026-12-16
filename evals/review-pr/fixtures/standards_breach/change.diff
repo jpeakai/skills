@@ -1,0 +1,16 @@
+diff --git a/src/config.py b/src/config.py
+index 3fc0dca..f132966 100644
+--- a/src/config.py
++++ b/src/config.py
+@@ -2,3 +2,11 @@
+ 
+ import json
+ from pathlib import Path
++
++
++def load(root: Path) -> dict[str, object]:
++    """Return the parsed config.json from the repository root."""
++    try:
++        return json.loads((root / "config.json").read_text(encoding="utf-8"))
++    except FileNotFoundError:
++        return {}

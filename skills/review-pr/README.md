@@ -75,4 +75,4 @@ flowchart LR
 - [Finding schema and severity](resources/findings.md)
 - [Persona prompts](resources/personas/)
 - [Decision log](docs/adrs/README.md)
-- [Seeded-bug evals](evals/README.md)
+- [Seeded-bug evals](../../evals/review-pr/README.md)

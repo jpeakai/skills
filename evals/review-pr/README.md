@@ -20,14 +20,14 @@ Run from the repository root.
 Preview the matrix and run the prechecks first; nothing is invoked or billed:
 
 ```sh
-uv run pytest skills/review-pr/evals --dry-run
+uv run pytest evals/review-pr --dry-run
 ```
 
 Then run it live.
 **Every cell is a billed agent session.**
 
 ```sh
-uv run pytest skills/review-pr/evals -v
+uv run pytest evals/review-pr -v
 ```
 
 Session logs and a browsable report land in `.xharness_eval_cache/` at the repository root.

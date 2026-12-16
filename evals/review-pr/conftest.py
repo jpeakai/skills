@@ -11,6 +11,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parent / "scripts"))
+sys.path.insert(0, str(HERE.parents[1] / "skills" / "review-pr" / "scripts"))
 
 collect_ignore_glob = ["fixtures/*"]

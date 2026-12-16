@@ -19,6 +19,6 @@ Everything else is for maintainers and never binds a run.
 ## Checks
 
 - Run `make -C skills/review-pr/scripts ci` after changing the script or its tests.
-- Run `uv run pytest skills/review-pr/evals --dry-run` after changing a fixture; it runs every precheck without billing.
+- Run `uv run pytest evals/review-pr --dry-run` after changing a fixture; it runs every precheck without billing.
 - A live eval run starts billed agent sessions; run it only on request.
 - A new fixture holds the repository after the patch, the patch as `change.diff`, and a precheck naming the seeded line.

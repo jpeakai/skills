@@ -2,6 +2,8 @@
 # Language fragments append to CI_TARGETS, FIX_TARGETS, INSTALL_TARGETS and CLEAN_PATHS;
 # a skill appends its own checks the same way, before or after this include.
 
+include $(MAKE_DIR)/test-env.mk
+
 .DEFAULT_GOAL := ci
 .SECONDEXPANSION:
 .PHONY: all ci fix help clean format format-check lint lint-fix typecheck test test-cov install

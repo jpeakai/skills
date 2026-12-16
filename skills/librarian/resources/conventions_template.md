@@ -26,7 +26,7 @@ Agents and humans: consult this before creating, moving, or renaming any doc.
 
 One line per genre (the declared choice, not a menu):
 
-- **Flavour:** <minimal | standard | rigorous: the preset this dialect started from (see the librarian's flavours); local lines below override it>
+- **Flavour:** <simple | standard | complex: the preset this dialect started from (see the librarian's flavours); local lines below override it>
 - **Docs taxonomy:** <e.g. "Diátaxis under docs/ (tutorials/, how-to/, reference/, explanation/)" | "single sectioned README until ~10 pages">
 - **Glossary:** <e.g. "GLOSSARY.md at root in the librarian glossary shape: relationship diagram, one alphabetical H2 per Title Case term, new terms added in the same change">
 - **ADR layout:** <e.g. "file-per-decision at adrs/NNNN-short-name.md, MADR template, README index, superseded records in adrs/superseded/" | "single-file ADRs.md log, superseded records in a sibling ADRs-superseded.md, scoped logs federate, nearest log up the tree wins">

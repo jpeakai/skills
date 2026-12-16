@@ -1,7 +1,7 @@
 ---
 name: librarian
-description: "Repo documentation organisation: the canonical document set (README, CONTRIBUTING, CODING_STANDARDS, agent file, ADR surface, GLOSSARY) exists and cross-links, and every doc (and every section in a doc) lives where its content says it belongs. Modes: (1) AUDIT (default): report missing, misfiled and misnamed docs and sections as a shelving plan; (2) APPLY: execute it with history-preserving moves and link rewrites; (3) INIT: bootstrap docs/CONVENTIONS.md from the repo's own dialect or a named flavour (minimal/standard/rigorous); (4) INDEX: curate YAML siblings so docs are queryable with jq/yq and schema-gated. Use when asked to organise repo docs, check doc layout or placement, add missing canonical docs, relocate or rename docs, make docs machine-readable or generate YAML indexes for markdown, or on 'librarian'. Skip when the ask is prose quality, staleness/drift, or within-one-file readability; content-quality skills own those. Skip for what is inside the ADR surface: the adr skill owns it."
-argument-hint: "[audit | apply | init [minimal|standard|rigorous] | index] [paths] (default: audit whole repo)"
+description: "Repo documentation organisation: the canonical document set (README, CONTRIBUTING, CODING_STANDARDS, agent file, ADR surface, GLOSSARY) exists and cross-links, and every doc (and every section in a doc) lives where its content says it belongs. Modes: (1) AUDIT (default): report missing, misfiled and misnamed docs and sections as a shelving plan; (2) APPLY: execute it with history-preserving moves and link rewrites; (3) INIT: bootstrap docs/CONVENTIONS.md from the repo's own dialect or a named flavour (simple/standard/complex). Use when asked to organise repo docs, check doc layout or placement, add missing canonical docs, relocate or rename docs, or on 'librarian'. Skip when the ask is prose quality, staleness/drift, or within-one-file readability; content-quality skills own those. Skip for what is inside the ADR surface: the adr skill owns it."
+argument-hint: "[audit | apply | init [simple|standard|complex]] [paths] (default: audit whole repo)"
 user-invocable: true
 ---
 
@@ -18,7 +18,7 @@ Resources (read on first use):
   Load during audit.
 - [resources/conventions_template.md](resources/conventions_template.md): the docs/CONVENTIONS.md template + bootstrapping guidance.
   Load for init, and during audit when the repo lacks a conventions file.
-- [resources/flavours.md](resources/flavours.md): the named convention presets (minimal / standard / rigorous) and the graduation triggers for scale-up elements.
+- [resources/flavours.md](resources/flavours.md): the named convention presets (simple / standard / complex) and the graduation triggers for scale-up elements.
   Load for init, and during audit to check whether the repo has outgrown its declared flavour.
 - [resources/glossary_template.md](resources/glossary_template.md): the preferred shape of GLOSSARY.md (four-line intro, relationship diagram, one alphabetical H2 per Title Case term) and its structural findings.
   Load when GLOSSARY.md is created or audited.
@@ -26,29 +26,12 @@ Resources (read on first use):
   Load when CODING_STANDARDS.md is created or audited.
 - [resources/contributing_template.md](resources/contributing_template.md): the preferred shape of CONTRIBUTING.md, its pull request size guideline and its structural findings.
   Load when CONTRIBUTING.md is created or audited.
-- [resources/structured_siblings.md](resources/structured_siblings.md): the machine-readable layout in general.
-  It covers authored-YAML records with generated markdown, or generated YAML indexes beside authored markdown, plus the adoption triggers and verification gate.
-  Load for index mode, and during audit only when the repo already has generated siblings.
 - [resources/evidence.md](resources/evidence.md): research citations and counter-evidence behind the baseline (dated; check freshness before extending doctrine).
-- `resources/learned/` (if present): prior user adjudications on placement rulings.
-  Treat as already-decided; do not re-litigate.
 
 The ADR surface is one document of the core set.
 This skill only checks that it exists, sits where the dialect says, and is linked.
 What happens inside it (record shape, setup, layout migration, compliance) belongs to the `adr` skill.
 Point at `/adr setup` for a missing surface and `/adr audit` for one that may not comply; never load that skill's files.
-
-## Resolve the skill location
-
-This skill works across Claude, Codex and Kiro.
-
-`{SKILLS_ROOT}` is a placeholder for the absolute directory containing this installed skill's `librarian/` directory.
-Determine it from the skill location supplied by the active harness or the resolved path of this `SKILL.md`.
-Verify that `{SKILLS_ROOT}/librarian/SKILL.md` exists before running the indexer.
-
-Substitute the resolved absolute path for `{SKILLS_ROOT}` in commands, quote paths containing spaces, and never pass the placeholder literally to a shell.
-Keep the working directory at the target repository root.
-Do not infer the installation location from the harness name or assume a repository-local installation.
 
 ## Mode selection
 
@@ -57,9 +40,6 @@ Do not infer the installation location from the harness name or assume a reposit
 - `apply`: execute a shelving plan (from this session's audit, or a plan the user supplies/edits).
   Mutating; every operation is loss-free.
 - `init`: generate `docs/CONVENTIONS.md` describing the repo's existing dialect and wire the root AGENTS.md reference to it.
-- `index`: curate machine-readable YAML siblings for a document set: generate them, verify the round trip, and record the arrangement as a dialect line.
-  Mutating; generated files only.
-  It indexes markdown in place without changing how anyone authors.
 - A path argument scopes audit/apply to that subtree (monorepo package case); the dialect is still resolved from the repo root downward.
 
 ## Step 0: Discover the dialect (every mode)
@@ -111,8 +91,8 @@ Against the resolved dialect + baseline §1-§2:
 - Required set present?
   (README, CONTRIBUTING, CODING_STANDARDS.md, AGENTS.md + CLAUDE.md stub, ADR surface, GLOSSARY.md; dialect-required extras.)
 - ADR surface present?
-  A missing one is a 🔴 finding whose operation is `/adr setup`.
-  Its internal compliance is never judged here: the plan carries one 🟣 line recommending `/adr audit`.
+  A missing one is an Error finding whose operation is `/adr setup`.
+  Its internal compliance is never judged here: the plan carries one Recommendation line pointing at `/adr audit`.
 - GLOSSARY.md structurally complete?
   Judge against the finding table in [resources/glossary_template.md](resources/glossary_template.md), never a definition's accuracy.
 - CODING_STANDARDS.md carries every baseline tenet, mapped for every language the repo ships?
@@ -132,7 +112,7 @@ Against the resolved dialect + baseline §1-§2:
 - Flavour still fits?
   Compare observed scale against the declared flavour's graduation triggers ([resources/flavours.md](resources/flavours.md)).
   Exceeded triggers become a **Graduation** section of the plan.
-  They are 🟣 recommendations, applied only on user acceptance, never findings.
+  They are Recommendation lines, applied only on user acceptance, never findings.
 
 ### 3. Detect misplacement
 
@@ -149,17 +129,16 @@ Dialect authority: <declared | observed | baseline> (per question where mixed)
 
 | # | Finding | Smell | Evidence | Operation | Severity |
 |---|---------|-------|----------|-----------|----------|
-| 1 | CONTRIBUTING.md missing | M1 | required set | create stub + README link | 🔴 |
-| 2 | Release process inside README §Deploy | P1 | README.md#deploy | extract → docs/how-to/release.md, leave link | 🟡 |
+| 1 | CONTRIBUTING.md missing | M1 | required set | create stub + README link | Error |
+| 2 | Release process inside README §Deploy | P1 | README.md#deploy | extract → docs/how-to/release.md, leave link | Warning |
 ```
 
-Order 🔴 → 🟡 → 🟣.
+Order Error, then Warning, then Recommendation.
 Each row's Operation is one of: **create-stub / move / rename / extract / merge / link / symlink**.
 Offer:
 - apply all,
-- apply 🔴 only,
+- apply Errors only,
 - report only.
-  Findings the user rejects are recorded in `resources/learned/adjudications.md` (create on first use) so later audits honour the ruling.
 
 ## Apply mode
 
@@ -210,36 +189,6 @@ A missing ADR surface is not created here.
 Record the chosen layout as a Dialect line, and end the report by pointing at `/adr setup` to create the surface in that layout.
 Show the draft before writing when running interactively.
 
-## Index mode
-
-Curates machine-readable siblings for a document set.
-Read [resources/structured_siblings.md](resources/structured_siblings.md) first: it holds the two arrangements, the adoption triggers, the output shape, and the gotchas.
-
-1. **Check a trigger fired.**
-   Adoption needs an observable consumer: a script, gate, or derived view that reads the records.
-   Absent one, report that plain markdown is correct and stop; more structure is not a finding.
-2. **Pick the arrangement and say which.**
-   Authored-YAML (records become data, markdown is generated) or indexed-markdown (markdown stays authoritative, YAML is generated beside it).
-   Default to indexed-markdown: it changes nothing about how anyone authors, and it is reversible by deleting the artifacts.
-3. **Generate.**
-   For indexed-markdown, one index per document:
-
-   ```sh
-   bun run {SKILLS_ROOT}/librarian/scripts/md2yaml.ts <doc.md> --out <doc.yml>
-   ```
-
-   `--json` emits the same index for `jq` instead of `yq`; `--check` reconstructs the markdown and exits non-zero on any drift.
-4. **Verify across the whole corpus, not a sample.**
-   Every document must pass `--check`.
-   A document that fails is reported with the construct that broke it; never "fix" the document to suit the tool.
-5. **Wire the regeneration.**
-   A make target, and a banner in each generated file naming its generator.
-   An index regenerated by a remembered command is a stale index.
-6. **Record the dialect.**
-   Add the arrangement, the generated-path glob, and the regeneration command to `docs/CONVENTIONS.md` so later audits treat the artifacts as generated rather than as misfiled documents.
-
-Generated siblings are build artifacts: exempt from naming and placement smells, never findings, and never hand-edited.
-
 ## Cross-cutting rules
 
 - **Never judge content.**
@@ -249,11 +198,9 @@ Generated siblings are build artifacts: exempt from naming and placement smells,
 - **Dialect beats baseline.
   Declared beats observed.
   User beats all.**
-  Prior adjudications in `resources/learned/` are already-decided.
-- **Audit is read-only**; only apply, init and index mutate.
+- **Audit is read-only**; only apply and init mutate.
   Init writes only missing core documents and the reference lines that wire them.
   The core documents init writes are CONVENTIONS.md, the AGENTS.md + CLAUDE.md pair, GLOSSARY.md and CODING_STANDARDS.md.
   The ADR surface is also core, but `/adr setup` writes it.
-  Index writes only generated artifacts and never edits a source document to suit the generator.
 - Respect the repo's file-size conventions when extracting (a target file near its size ceiling gets a new sibling, not a forced append).
 - Report which authority rung answered each contested question so the user can audit the librarian's own reasoning.

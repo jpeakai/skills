@@ -60,37 +60,25 @@ When invoked on an explicit path set (the loop/schedule case), audit exactly tho
 
 ### 1b. Run the deterministic prose gate first
 
-The mechanical prose subset is checked by the published [`@jpeakai/prose-gates`](https://www.npmjs.com/package/@jpeakai/prose-gates) package, not by judgment.
-Run it before fanning out subagents; its findings count as `confirmed-by-execution`:
+The mechanical prose subset is checked by the published [Slopstopper](https://jpeakai.github.io/remark-lint-slopstopper/) linter, not by judgment.
+Run it with no version pinned, before fanning out subagents; its findings count as `confirmed-by-execution`:
 
 ```bash
-bunx @jpeakai/prose-gates@0.1.1 <files.md...> [--json] [--max-words N]
-bunx @jpeakai/prose-gates@0.1.1 <files.md...> --fix   # applies only fixes proven safe
+bunx @jpeakai/remark-lint-slopstopper <files.md...> [--json] [--max-words N]
+bunx @jpeakai/remark-lint-slopstopper --fix <files.md...>   # writes only edits it verifies
+bunx @jpeakai/remark-lint-slopstopper --list-rules
 ```
 
-Where `bunx` is absent, `npx -y @jpeakai/prose-gates@0.1.1` runs the same command.
-A repo that declares the package as a dev dependency runs it as `prose-gates`.
-Exit codes: 0 clean, 1 findings remain, 2 usage error.
+Exit codes: 0 clean, 1 findings remain, 2 invocation or processing error.
 
-Rules:
-- `PG001` mid-sentence line wrap,
-- `PG002` sentence over the 25-word budget,
-- `PG003` semicolon-delimited list,
-- `PG004` em-dash,
-- `PG005` interpunct,
-- `PG006` interpunct-joined inline list,
-- `PG007` enumeration markers,
-- `PG008` comma-joined labelled run,
-- `PG009` stacked interpunct runs.
-
-PG006/PG007/PG008 findings are disguised flat lists; promote them to dot points.
-A PG009 finding is a two-level structure; promote it to a nested list (one parent per stacked line).
-Code blocks, inline code, tables, and YAML/TOML frontmatter are exempt by construction (it parses to mdast).
+It checks sentence layout, sentence and paragraph budgets, disguised lists, em-dashes, interpuncts, and Mermaid contrast and complexity.
+Each finding names its rule, and the package's rule reference says how to fix it.
+Code blocks, inline code, tables and frontmatter are exempt, because it parses the Markdown.
 
 Frontmatter is metadata rather than prose, so a document is judged on its body alone.
 That holds for long field values, as in an OKF decision record or a Jekyll or Astro page.
 The exception: a fence tagged markdown/md is a template, and its body is audited recursively (check-only).
-`--fix` applies every autofix it can prove safe (all rules except PG002) and refuses any case it cannot read unambiguously.
+Budget and Mermaid findings have no automatic edit.
 Whatever remains after `--fix` is report-only for the structure pass below.
 
 ### 1c. Structure pass: restructuring is part of the audit

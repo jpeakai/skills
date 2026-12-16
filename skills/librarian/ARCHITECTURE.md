@@ -2,7 +2,7 @@
 
 How one `/librarian` invocation expands into work.
 Each lens below has an overview that stays visible and a detailed reference you can expand.
-The last section lists the permutation axes and the eval scenario that covers each one.
+The last section lists the permutation axes.
 
 ## 1. Mode dispatch
 
@@ -15,17 +15,14 @@ flowchart LR
     AUD["audit<br/>(default)"]:::step
     APP["apply"]:::step
     INI["init"]:::step
-    IDX["index"]:::step
     PLAN["Shelving plan"]:::artifact
     MOV["Moves, extracts,<br/>stubs, links"]:::artifact
     CORE["Core documents"]:::artifact
-    GEN["Generated siblings"]:::artifact
 
     INV --> S0
     S0 --> AUD --> PLAN
     S0 --> APP --> MOV
     S0 --> INI --> CORE
-    S0 --> IDX --> GEN
     PLAN -. feeds .-> APP
 
     classDef input    fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
@@ -34,7 +31,7 @@ flowchart LR
     classDef artifact fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
 ```
 
-*Four modes, one shared dialect step.*
+*Three modes, one shared dialect step.*
 Audit is the only read-only mode.
 
 <details>
@@ -45,14 +42,13 @@ flowchart LR
     subgraph ARGS["Arguments"]
         BARE["bare"]:::input
         PATH["path scope"]:::input
-        FLV["minimal / standard /<br/>rigorous"]:::input
+        FLV["simple / standard /<br/>complex"]:::input
     end
 
     subgraph MODES["Modes"]
         AUD["audit"]:::step
         APP["apply"]:::step
         INI["init"]:::step
-        IDX["index"]:::step
     end
 
     subgraph RES["Resources loaded"]
@@ -61,14 +57,12 @@ flowchart LR
         FLAV["flavours.md"]:::resource
         CTPL["conventions_template.md"]:::resource
         GTPL["glossary_template.md"]:::resource
-        SIB["structured_siblings.md"]:::resource
     end
 
     subgraph OUT["Outputs"]
         PLAN["Shelving plan"]:::artifact
         MOV["git mv + link rewrites"]:::artifact
         CORE["CONVENTIONS, AGENTS + stub,<br/>GLOSSARY, CODING_STANDARDS"]:::artifact
-        GEN["YAML index"]:::artifact
     end
 
     BARE --> AUD
@@ -80,11 +74,9 @@ flowchart LR
     AUD --> FLAV
     INI --> CTPL
     INI --> GTPL
-    IDX --> SIB
     AUD --> PLAN
     APP --> MOV
     INI --> CORE
-    IDX --> GEN
 
     classDef input    fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
     classDef step     fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
@@ -101,14 +93,12 @@ Every contested question is answered by the highest rung that has evidence, and 
 ```mermaid
 flowchart TB
     Q["Contested question"]:::input
-    ADJ["User adjudication<br/>learned/"]:::rule
     DEC["Declared dialect<br/>docs/CONVENTIONS.md"]:::rule
     OBS["Observed dialect<br/>3+ instances"]:::rule
     BAS["Baseline"]:::resource
     V["Verdict + rung named"]:::artifact
 
-    Q --> ADJ -- silent --> DEC -- silent --> OBS -- silent --> BAS
-    ADJ -- rules --> V
+    Q --> DEC -- silent --> OBS -- silent --> BAS
     DEC -- rules --> V
     OBS -- rules --> V
     BAS --> V
@@ -119,7 +109,7 @@ flowchart TB
     classDef artifact fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
 ```
 
-*User beats declared, declared beats observed, observed beats baseline.*
+*Declared beats observed, and observed beats baseline.*
 
 <details>
 <summary>Complete diagram: named conventions, majority rule and forbidden findings</summary>
@@ -127,7 +117,6 @@ flowchart TB
 ```mermaid
 flowchart TB
     Q["Contested question"]:::input
-    ADJ["Adjudication exists?"]:::rule
     DEC["CONVENTIONS.md<br/>declares it?"]:::rule
     NAMED["Named convention"]:::rule
     OBS["3+ consistent<br/>instances?"]:::rule
@@ -139,9 +128,7 @@ flowchart TB
     REC2["Recommendation only"]:::artifact
     NO["Finding from baseline<br/>over a local choice"]:::forbidden
 
-    Q --> ADJ
-    ADJ -- yes --> V
-    ADJ -- no --> DEC
+    Q --> DEC
     DEC -- yes --> V
     DEC -- names one --> NAMED --> V
     DEC -- no --> OBS
@@ -173,8 +160,8 @@ flowchart LR
     EX["Existence +<br/>cross-links"]:::step
     MIS["Misplacement<br/>M + P smells"]:::step
     GR["Graduation check"]:::step
-    PLAN["Shelving plan<br/>red, yellow, purple"]:::artifact
-    OFFER["Offer: apply all,<br/>red only, report"]:::input
+    PLAN["Shelving plan<br/>Error, Warning,<br/>Recommendation"]:::artifact
+    OFFER["Offer: apply all,<br/>Errors only, report"]:::input
 
     INV --> CH --> EX --> MIS --> GR --> PLAN --> OFFER
 
@@ -214,7 +201,6 @@ flowchart LR
 
     GR["Graduation<br/>triggers"]:::rule
     PLAN["Shelving plan"]:::artifact
-    ADJ["learned/<br/>adjudications"]:::resource
 
     REQ --> PLAN
     STUB --> PLAN
@@ -228,8 +214,7 @@ flowchart LR
     L5 --> PLAN
     M --> PLAN
     P --> PLAN
-    GR -- purple only --> PLAN
-    PLAN -- rejected --> ADJ
+    GR -- Recommendation only --> PLAN
 
     classDef rule     fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef step     fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
@@ -351,9 +336,9 @@ flowchart LR
 flowchart LR
     subgraph FLV["Flavour"]
         NONE["none: infer"]:::input
-        MIN["minimal"]:::input
+        MIN["simple"]:::input
         STD["standard"]:::input
-        RIG["rigorous"]:::input
+        RIG["complex"]:::input
     end
 
     PICK["Preset dialect"]:::rule
@@ -402,58 +387,7 @@ flowchart LR
 
 </details>
 
-## 6. Index
+## 6. Permutations
 
-No consumer, no index.
-
-```mermaid
-flowchart LR
-    ARG["index path"]:::input
-    TRIG["Observable<br/>consumer?"]:::rule
-    STOP["Report: plain<br/>markdown is correct"]:::artifact
-    MD["Indexed markdown<br/>md2yaml.ts"]:::resource
-    GATE["Round-trip gate<br/>whole corpus"]:::step
-
-    ARG --> TRIG
-    TRIG -- no --> STOP
-    TRIG -- yes --> MD --> GATE
-
-    classDef input    fill:#1e40af,stroke:#93c5fd,color:#fff,stroke-width:2px
-    classDef rule     fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
-    classDef step     fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
-    classDef resource fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
-    classDef artifact fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
-```
-
-<details>
-<summary>Complete diagram: the indexed-markdown arrangement end to end</summary>
-
-```mermaid
-flowchart LR
-    TRIG["Consumer exists"]:::rule
-    SRC["doc.md stays<br/>authoritative"]:::step
-    M2Y["md2yaml.ts --out"]:::resource
-    YML["doc.yml sibling"]:::artifact
-    CHK["md2yaml.ts --check"]:::step
-    MK["make target +<br/>generator banner"]:::step
-    CONV["Dialect line in<br/>CONVENTIONS.md"]:::artifact
-    FIXDOC["Edit source to<br/>suit the tool"]:::forbidden
-
-    TRIG --> SRC --> M2Y --> YML --> CHK
-    CHK --> MK
-    MK --> CONV
-    CHK -. never .-> FIXDOC
-
-    classDef rule      fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
-    classDef step      fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
-    classDef resource  fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
-    classDef artifact  fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
-    classDef forbidden fill:#b91c1c,stroke:#fca5a5,color:#fff,stroke-width:2px
-```
-
-</details>
-
-## 7. Permutations
-
-The skill expands along mode, argument, dialect rung, repo state and index trigger.
-No eval suite runs these combinations (ADR-29 in [AGENTS.md](AGENTS.md)); the scripts' tests cover the deterministic parts.
+The skill expands along mode, argument, dialect rung and repo state.
+No eval suite runs these combinations ([LBADR-029](docs/adrs/LBADR-029-the-skill-carries-no-evals.md)).

@@ -2,8 +2,8 @@
 
 The shape the librarian prefers for `CONTRIBUTING.md`.
 CONTRIBUTING owns how a change gets accepted: setup, validation, the size of one pull request and submission.
-How the code itself is written lives in `CODING_STANDARDS.md` (ADR-15).
-Audit checks that the size section is present, and never judges whether its commands work or its limits are wise (ADR-1).
+How the code itself is written lives in `CODING_STANDARDS.md` (LBADR-015).
+Audit checks that the size section is present, and never judges whether its commands work or its limits are wise (LBADR-001).
 
 ----
 
@@ -35,12 +35,12 @@ Follow [CODING_STANDARDS.md](CODING_STANDARDS.md) before writing code.
 ```
 
 Heading names are a suggestion: match a section by what it covers, not by its exact title.
-The `minimal` flavour may fold Setup, Validate and Submit into one screen; the size section still stands on its own.
+The `simple` flavour may fold Setup, Validate and Submit into one screen; the size section still stands on its own.
 
 ## The size guideline
 
 The limits are defaults.
-A repo's own `CONTRIBUTING.md` overrides them, as any declared dialect line outranks the baseline (ADR-2).
+A repo's own `CONTRIBUTING.md` overrides them, as any declared dialect line outranks the baseline (LBADR-002).
 A different number, a different unit (for example changed lines only) or an explicit exemption for generated files are all compliant.
 A repo that declares no size rule at all is the finding.
 
@@ -55,5 +55,5 @@ Structural only: none of these judges whether a limit fits the repo or whether i
 
 | Finding | Severity |
 |---|---|
-| No section limiting the size of one pull request | 🟡 |
-| The size section names no limit, or no route for work that exceeds it | 🟡 |
+| No section limiting the size of one pull request | Warning |
+| The size section names no limit, or no route for work that exceeds it | Warning |

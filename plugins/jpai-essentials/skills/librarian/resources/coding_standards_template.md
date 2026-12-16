@@ -3,7 +3,7 @@
 The shape the librarian prefers for `CODING_STANDARDS.md`.
 Seven baseline tenets apply to every coding project, including applications, libraries, services and command-line tools.
 Each tenet is mapped to the concrete tool, config key or command that enforces it in each language the repo uses.
-Init writes this file; audit checks that every tenet is present and mapped for every language, and never judges whether the code complies (ADR-1).
+Init writes this file; audit checks that every tenet is present and mapped for every language, and never judges whether the code complies (LBADR-001).
 
 ----
 
@@ -77,7 +77,7 @@ Structural only: none of these judges whether the code meets a tenet.
 
 | Finding | Severity |
 |---|---|
-| A baseline tenet is missing from `CODING_STANDARDS.md` | 🔴 |
-| A language the repo ships has no `## <Language>` section | 🟡 |
-| A tenet in a language section names no enforcing tool, config key or gate | 🟡 |
-| A tenet is restated as prose where a tool config already enforces it | 🟡 (smell P8 in reverse: point at the config) |
+| A baseline tenet is missing from `CODING_STANDARDS.md` | Error |
+| A language the repo ships has no `## <Language>` section | Warning |
+| A tenet in a language section names no enforcing tool, config key or gate | Warning |
+| A tenet is restated as prose where a tool config already enforces it | Warning (smell P8 in reverse: point at the config) |

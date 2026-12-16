@@ -22,15 +22,21 @@ Code font names an exact file, directory or flavour.
 ## Every flavour keeps the same core
 
 What changes when a repository chooses a larger preset?
-The core still covers orientation, contribution, coding standards, agent instructions, decisions and vocabulary.
+The core still covers:
+
+- orientation
+- contribution
+- coding standards
+- agent instructions
+- decisions
+- vocabulary
 
 ```mermaid
-%%{init: {"theme":"base","themeCSS":".edgeLabel rect { opacity: 1; fill: #334155; }","flowchart":{"htmlLabels":false},"themeVariables":{"primaryTextColor":"#ffffff","textColor":"#ffffff","lineColor":"#94a3b8","edgeLabelBackground":"#334155"}}}%%
 flowchart LR
     C["Shared core documents<br/>and required links"]:::document
-    C --> M["minimal<br/>Compact organisation"]:::preset
+    C --> M["simple<br/>Compact organisation"]:::preset
     C --> S["standard<br/>Separate contributor and topic docs"]:::preset
-    C --> R["rigorous<br/>Categorised and scoped docs"]:::preset
+    C --> R["complex<br/>Categorised and scoped docs"]:::preset
     M --> D["Local dialect<br/>declared conventions and choices"]:::rule
     S --> D
     R --> D
@@ -51,7 +57,6 @@ Which connections make the core usable by both people and agents?
 The conventions link applies whenever that file exists.
 
 ```mermaid
-%%{init: {"theme":"base","themeCSS":".edgeLabel rect { opacity: 1; fill: #334155; }","flowchart":{"htmlLabels":false},"themeVariables":{"primaryTextColor":"#ffffff","textColor":"#ffffff","lineColor":"#94a3b8","edgeLabelBackground":"#334155"}}}%%
 flowchart LR
     R["README.md"]:::document --> C["CONTRIBUTING.md"]:::document
     C -->|follow before writing code| S["CODING_STANDARDS.md"]:::document
@@ -75,9 +80,9 @@ The main layout differences are how readers reach the detail:
 
 | Flavour | Human documentation | Agent and decision documentation |
 |---|---|---|
-| `minimal` | Sections in `README.md`, brief `CONTRIBUTING.md` | Root agent pair and a single `ADRs.md` log |
+| `simple` | Sections in `README.md`, brief `CONTRIBUTING.md` | Root agent pair and a single `ADRs.md` log |
 | `standard` | README hub, full contributor workflow, flat `docs/topic.md` files | `docs/CONVENTIONS.md`, scoped agent pairs where needed, declared decision layout |
-| `rigorous` | Diátaxis categories, `docs/internals/`, directory README indexes | Per-package agent pairs, indexed decision files and linked scoped logs |
+| `complex` | Diátaxis categories, `docs/internals/`, directory README indexes | Per-package agent pairs, indexed decision files and linked scoped logs |
 
 The [full comparison](flavours.md#the-three-flavours) also covers health files, glossary organisation and decision layouts.
 
@@ -85,19 +90,18 @@ The [full comparison](flavours.md#the-three-flavours) also covers health files, 
 
 How does init choose a flavour without overwriting an existing layout?
 User rulings outrank declared conventions, observed practice and defaults, in that order.
-Multiple teams, external contributors, regulation or a public platform suggest a rigorous context.
+Multiple teams, external contributors, regulation or a public platform suggest a complex context.
 
 ```mermaid
-%%{init: {"theme":"base","themeCSS":".edgeLabel rect { opacity: 1; fill: #334155; }","flowchart":{"htmlLabels":false},"themeVariables":{"primaryTextColor":"#ffffff","textColor":"#ffffff","lineColor":"#94a3b8","edgeLabelBackground":"#334155"}}}%%
 flowchart TD
     L["Preserve declared conventions<br/>and consistent observed practice"]:::rule
     L --> Q{"Flavour supplied?"}:::decision
     Q -->|yes| F["Use supplied flavour<br/>for undecided choices"]:::preset
-    Q -->|no| H{"Rigorous context?"}:::decision
-    H -->|yes| R["rigorous"]:::preset
+    Q -->|no| H{"Complex context?"}:::decision
+    H -->|yes| R["complex"]:::preset
     H -->|no| T{"Team with<br/>other consumers?"}:::decision
     T -->|yes| S["standard"]:::preset
-    T -->|no| M["minimal"]:::preset
+    T -->|no| M["simple"]:::preset
     F --> D["Record the dialect<br/>Mark defaults for maintainer veto"]:::result
     R --> D
     S --> D
@@ -122,7 +126,6 @@ Audit checks against the resolved dialect and reports scale changes separately i
 The two checks are independent: a repository can need both repairs and graduation recommendations.
 
 ```mermaid
-%%{init: {"theme":"base","themeCSS":".edgeLabel rect { opacity: 1; fill: #334155; }","flowchart":{"htmlLabels":false},"themeVariables":{"primaryTextColor":"#ffffff","textColor":"#ffffff","lineColor":"#94a3b8","edgeLabelBackground":"#334155"}}}%%
 flowchart TD
     A["Audit against the resolved dialect"]:::rule
     A --> G{"Required doc missing,<br/>misfiled or unlinked?"}:::decision
@@ -148,9 +151,9 @@ These examples show how the distinction appears in a shelving plan:
 
 | Observation | Plan section | Proposed action |
 |---|---|---|
-| `CONTRIBUTING.md` is missing | Findings | Add the required contributor guide, even for `minimal` |
+| `CONTRIBUTING.md` is missing | Findings | Add the required contributor guide, even for `simple` |
 | Flat topic files mix genres readers confuse | Graduation | Recommend categorised folders, subject to acceptance |
-| A `rigorous` layout has mostly empty topic folders | Graduation | Recommend consolidation, subject to acceptance |
+| A `complex` layout has mostly empty topic folders | Graduation | Recommend consolidation, subject to acceptance |
 
 File-count and size triggers are approximate prompts to inspect the layout, not automatic migration rules.
 Use the [graduation-trigger reference](flavours.md#graduation-triggers-when-to-introduce-each-scale-up-element) for the individual thresholds.

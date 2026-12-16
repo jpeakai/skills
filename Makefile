@@ -1,3 +1,6 @@
+MAKE_DIR := $(abspath make)
+include $(MAKE_DIR)/test-env.mk
+
 .PHONY: fix ci clean tools-ci skills-ci docs-ci docs-changed harness-ci ui-ci profile-themes codex-setup kiro-setup
 
 # Rebuild the prebuilt themes. Generated plugin copies are never written locally:

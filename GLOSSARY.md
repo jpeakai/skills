@@ -3,8 +3,10 @@
 The ubiquitous language for this skill repository.
 Use each Title Case term for its defined meaning rather than introducing a synonym.
 Add new domain terms here in the same change that introduces them.
-Give each term its own alphabetical H2 and a node in the relationship diagram.
+Give each term its own alphabetical H2 and a node in one of the relationship diagrams.
 A term built on another term keeps that term's full name, unless its entry gives a short form.
+
+Governance, review and delivery terms:
 
 ```mermaid
 ---
@@ -26,14 +28,6 @@ flowchart LR
     N["Noise"]:::forbidden
     FI["Finding"]:::record
     PE["Persona"]:::info
-    SP["Shadcn Preset"]:::record
-    DP["Design Profile"]:::record
-    DPL["Design Profile Library"]:::record
-    PT["Prebuilt Theme"]:::record
-    CAT["Categorical Scheme"]:::info
-    SEQ["Sequential Scheme"]:::info
-    RN["Role Name"]:::rule
-    RX["Role Extension"]:::rule
     H["Harness"]:::people
     PW["Power"]:::pipeline
     UB["UI Build"]:::pipeline
@@ -43,16 +37,16 @@ flowchart LR
     RT["Release Tag"]:::record
     T["Tool"]:::pipeline
     SG["Size Guideline"]:::rule
-    M -- sets --> SG
     SR["Skills Root"]:::info
     SKG["Skill CI"]:::rule
-    MCF["Markdown Code Fence"]:::record
-    MF["Markdown Frontmatter"]:::record
-    MJF["MermaidJS Frontmatter"]:::record
-    RB["RichBlock"]:::info
     CMP["ADR Compaction"]:::rule
     NA["NotAccepted"]:::info
     PR["Principle"]:::rule
+    AN["Anchor"]:::record
+    RTK["Research Track"]:::pipeline
+    LT["Lateral Track"]:::pipeline
+    BS["Blindspot"]:::forbidden
+    M -- sets --> SG
     PR -- packaged as --> CS
     T -- validates --> P
     M -- maintains --> T
@@ -69,13 +63,6 @@ flowchart LR
     PE -- reports --> FI
     FI -- triaged into --> S
     FI -- triaged into --> N
-    SP -- resolves into --> DP
-    DPL -- supplies --> DP
-    DP -- provides --> CAT
-    DP -- provides --> SEQ
-    DP -- compiles --> PT
-    SP -- defines --> RN
-    DP -- adds --> RX
     H -- installs --> P
     P -- packaged as --> PW
     RC -- composes --> UB
@@ -85,16 +72,8 @@ flowchart LR
     SS -- downloads from --> RT
     SR -- locates --> CS
     SKG -- checks --> CS
-    MF -- heads the file of --> MCF
-    MCF -- carries --> MJF
-    DP -- styles --> MJF
-    RB -- is a --> MCF
     CMP -- purges superseded --> DR
     NA -- flags --> DR
-    AN["Anchor"]:::record
-    RTK["Research Track"]:::pipeline
-    LT["Lateral Track"]:::pipeline
-    BS["Blindspot"]:::forbidden
     A -- writes --> AN
     AN -- grounds --> RTK
     LT -- is a --> RTK
@@ -104,6 +83,44 @@ flowchart LR
     classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef forbidden fill:#b91c1c,stroke:#fca5a5,color:#fff,stroke-width:2px
     classDef pipeline fill:#047857,stroke:#6ee7b7,color:#fff,stroke-width:2px
+    classDef record fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
+```
+
+Design and document format terms:
+
+```mermaid
+---
+config:
+  themeVariables:
+    textColor: '#010101'
+    edgeLabelBackground: '#ffffff'
+---
+flowchart LR
+    SP["Shadcn Preset"]:::record
+    DP["Design Profile"]:::record
+    DPL["Design Profile Library"]:::record
+    PT["Prebuilt Theme"]:::record
+    CAT["Categorical Scheme"]:::info
+    SEQ["Sequential Scheme"]:::info
+    RN["Role Name"]:::rule
+    RX["Role Extension"]:::rule
+    MCF["Markdown Code Fence"]:::record
+    MF["Markdown Frontmatter"]:::record
+    MJF["MermaidJS Frontmatter"]:::record
+    RB["RichBlock"]:::info
+    SP -- resolves into --> DP
+    DPL -- supplies --> DP
+    DP -- provides --> CAT
+    DP -- provides --> SEQ
+    DP -- compiles --> PT
+    SP -- defines --> RN
+    DP -- adds --> RX
+    MF -- heads the file of --> MCF
+    MCF -- carries --> MJF
+    DP -- styles --> MJF
+    RB -- is a --> MCF
+    classDef info fill:#92400e,stroke:#fcd34d,color:#fff,stroke-width:2px
+    classDef rule fill:#6d28d9,stroke:#c4b5fd,color:#fff,stroke-width:2px
     classDef record fill:#334155,stroke:#cbd5e1,color:#fff,stroke-width:2px
 ```
 
